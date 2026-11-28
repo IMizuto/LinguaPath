@@ -20,6 +20,10 @@
       "paragraphs": [
         "Acclaimed coastal chef Anton Moreau, who previously led the kitchen at Bistro Lumière in Montreal for nine years, opened his newest restaurant, Saffron Harbor, on July 20 inside a restored brick warehouse overlooking Pier 9. Every seasonal menu showcases sustainably caught regional seafood paired with organic herbs harvested from the restaurant's rooftop garden.",
         "In addition to its airy 80-seat main dining room, Saffron Harbor features The Compass Room—a soundproof, glass-enclosed private dining space accommodating up to 44 guests. Equipped with a built-in projection screen and unobstructed harbor views, The Compass Room has quickly become a sought-after venue for corporate milestones. Private venue bookings require at least 14 days' advance notice."
+      ],
+      "paragraphsVi": [
+        "Đầu bếp ẩm thực ven biển danh tiếng Anton Moreau — người từng điều hành căn bếp tại Bistro Lumière ở Montreal suốt chín năm — đã khai trương nhà hàng mới nhất mang tên Saffron Harbor vào ngày 20 tháng 7 trong một nhà kho gạch cổ được trùng tu nhìn ra Bến tàu số 9. Mỗi thực đơn theo mùa đều tôn vinh hải sản đánh bắt bền vững trong vùng kết hợp thảo mộc hữu cơ thu hoạch từ khu vườn trên mái của nhà hàng.",
+        "Bên cạnh sảnh ăn chính thoáng đãng 80 chỗ ngồi, Saffron Harbor sở hữu The Compass Room — phòng ăn riêng vách kính cách âm có sức chứa lên tới 44 khách. Được trang bị màn hình máy chiếu tích hợp sẵn và tầm nhìn ra vịnh không bị che khuất, The Compass Room nhanh chóng trở thành điểm đến được săn đón cho các cột mốc doanh nghiệp. Việc đặt phòng riêng yêu cầu báo trước tối thiểu 14 ngày."
       ]
     },
     {
@@ -32,6 +36,9 @@
       },
       "paragraphs": [
         "Policies: A 20% service charge is added to all private dining invoices. Custom-printed anniversary or branded menus are provided free of charge for Compass Room bookings of 30 or more guests."
+      ],
+      "paragraphsVi": [
+        "Chính sách: Phí dịch vụ 20% được cộng thêm vào tất cả hóa đơn phòng ăn riêng. Thực đơn kỷ niệm hoặc thực đơn mang thương hiệu in riêng được tặng miễn phí cho các đơn đặt phòng The Compass Room từ 30 khách trở lên."
       ],
       "table": {
         "headers": [
@@ -89,6 +96,13 @@
         "Our total corporate hospitality budget has a strict ceiling of $4,200—including the mandatory 20% service charge—so please book us under the private-room package that fits within that budget. Also, we would love to include custom-printed 10th-anniversary menus at each place setting if our group qualifies.",
         "Please confirm availability and send the deposit agreement so we can finalize well ahead of your two-week notice deadline.",
         "Warm regards,\nRiya Patel\nExecutive Assistant, Crestline Architecture"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Điều phối viên Sự kiện Saffron Harbor,",
+        "Crestline Architecture muốn tổ chức tiệc tối kỷ niệm 10 năm thành lập tại Saffron Harbor vào Thứ Năm, ngày 25 tháng 9, cho 36 nhân viên và khách hàng mời. Sau khi đọc bài giới thiệu về Đầu bếp Moreau trên tạp chí Harbor Dining Magazine, các đối tác điều hành của chúng tôi đặc biệt yêu cầu phòng riêng cách âm có màn hình chiếu tích hợp để chiếu đoạn video 10 phút điểm lại dấu ấn công ty trước bữa tối.",
+        "Tổng ngân sách chiêu đãi của công ty có mức trần nghiêm ngặt là 4.200 đô la — đã bao gồm 20% phí dịch vụ bắt buộc — vì vậy xin vui lòng xếp cho chúng tôi gói phòng riêng phù hợp trong phạm vi ngân sách đó. Ngoài ra, chúng tôi rất muốn có thực đơn kỷ niệm 10 năm in riêng tại mỗi chỗ ngồi nếu đoàn của chúng tôi đủ điều kiện.",
+        "Vui lòng xác nhận tình trạng trống và gửi hợp đồng đặt cọc để chúng tôi chốt lịch sớm hơn hạn báo trước hai tuần của nhà hàng.",
+        "Trân trọng,\nRiya Patel\nTrợ lý Điều hành, Crestline Architecture"
       ]
     }
   ],
@@ -97,11 +111,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the article, where did Chef Anton Moreau work prior to opening Saffron Harbor?",
+      "qVi": "Theo bài báo, Đầu bếp Anton Moreau từng làm việc ở đâu trước khi mở Saffron Harbor?",
       "opts": [
         "At a rooftop organic farm near Pier 9",
         "At Harbor Dining Magazine",
         "At a seafood market in Seattle",
         "At Bistro Lumière in Montreal"
+      ],
+      "optsVi": [
+        "Tại một trang trại hữu cơ trên mái gần Bến tàu số 9",
+        "Tại tạp chí Harbor Dining Magazine",
+        "Tại một chợ hải sản ở Seattle",
+        "Tại nhà hàng Bistro Lumière ở Montreal"
       ],
       "ans": 3,
       "exp": "Văn bản 1 (đoạn 1) ghi rõ: 'who previously led the kitchen at Bistro Lumière in Montreal for nine years' → Ông từng điều hành bếp tại Bistro Lumière ở Montreal."
@@ -110,11 +131,18 @@
       "num": 2,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the email, the word \"ceiling\" in paragraph 3 is closest in meaning to",
+      "qVi": "Trong email, từ \"ceiling\" ở đoạn 3 gần nghĩa nhất với",
       "opts": [
         "structure",
         "discount",
         "upper limit",
         "deposit"
+      ],
+      "optsVi": [
+        "kết cấu",
+        "khoản giảm giá",
+        "giới hạn tối đa / mức trần",
+        "tiền đặt cọc"
       ],
       "ans": 2,
       "exp": "Trong câu 'Our total corporate hospitality budget has a strict ceiling of $4,200' (ngân sách tiếp khách có mức trần nghiêm ngặt là $4,200), 'ceiling' mang nghĩa mức giới hạn tối đa → đồng nghĩa với 'upper limit'."
@@ -123,11 +151,18 @@
       "num": 3,
       "tag": "Suy luận / NOT",
       "q": "Which of the following is NOT true about Crestline Architecture's planned September 25 event?",
+      "qVi": "Điều nào sau đây KHÔNG đúng về sự kiện dự kiến ngày 25 tháng 9 của Crestline Architecture?",
       "opts": [
         "Chef Moreau will make a personal greeting included in their selected package.",
         "The reservation inquiry was submitted more than 14 days before the event.",
         "Guests will watch a short company highlight video before eating.",
         "The dinner will take place in a glass-enclosed soundproof room."
+      ],
+      "optsVi": [
+        "Đầu bếp Moreau sẽ trực tiếp đến chào hỏi theo quyền lợi trong gói họ chọn.",
+        "Yêu cầu đặt chỗ được gửi trước ngày tổ chức sự kiện hơn 14 ngày.",
+        "Khách mời sẽ xem một đoạn video ngắn điểm lại thành tựu công ty trước bữa ăn.",
+        "Bữa tối sẽ diễn ra trong một căn phòng cách âm có vách kính."
       ],
       "ans": 0,
       "exp": "Nối chéo cả 3 văn bản: Với 36 khách và trần ngân sách $4,200 (đã gồm 20% phí dịch vụ), gói Chef's Reserve tốn 36 × $135 × 1.2 = $5,832 (vượt trần), nên công ty phải chọn gói Compass Classic ($95 × 36 × 1.2 = $4,104). Lời chào trực tiếp của bếp trưởng Moreau chỉ có ở gói Chef's Reserve → A là SAI."
@@ -136,11 +171,18 @@
       "num": 4,
       "tag": "Nối chéo 3 đoạn",
       "q": "Which package meets both Crestline Architecture's room specifications and budget cap?",
+      "qVi": "Gói tiệc nào đáp ứng cả tiêu chí không gian phòng lẫn hạn mức ngân sách của Crestline Architecture?",
       "opts": [
         "Harbor Tasting",
         "Compass Classic",
         "Chef's Reserve",
         "Full Buyout"
+      ],
+      "optsVi": [
+        "Gói Harbor Tasting",
+        "Gói Compass Classic",
+        "Gói Chef's Reserve",
+        "Gói Full Buyout"
       ],
       "ans": 1,
       "exp": "Nối chéo cả 3 văn bản: (1) Văn bản 1 & 3: phòng cách âm có màn chiếu là The Compass Room (25–44 khách, loại Harbor Tasting tối đa 24 và Full Buyout). (2) Văn bản 2 & 3: 36 khách × $95 = $3,420 + 20% phí dịch vụ ($684) = $4,104 <= $4,200 trần ngân sách → Chỉ gói Compass Classic đạt đủ điều kiện."
@@ -149,11 +191,18 @@
       "num": 5,
       "tag": "Nối chéo 3 đoạn",
       "q": "Why does Crestline Architecture qualify for complimentary custom-printed anniversary menus?",
+      "qVi": "Tại sao Crestline Architecture đủ điều kiện nhận miễn phí thực đơn kỷ niệm in riêng?",
       "opts": [
         "They are paying for an open bar and private patio.",
         "They are booking the event on a weekday evening.",
         "They submitted their inquiry through Harbor Dining Magazine.",
         "They are reserving The Compass Room for at least 30 guests."
+      ],
+      "optsVi": [
+        "Họ thanh toán gói quầy bar mở và sân hiên riêng.",
+        "Họ đặt tiệc vào một buổi tối ngày trong tuần.",
+        "Họ gửi yêu cầu đặt chỗ thông qua tạp chí Harbor Dining Magazine.",
+        "Họ đặt phòng The Compass Room cho ít nhất 30 khách."
       ],
       "ans": 3,
       "exp": "Nối chéo cả 3 văn bản: Văn bản 2 quy định thực đơn in riêng miễn phí áp dụng cho 'Compass Room bookings of 30 or more guests'. Văn bản 1 & 3 xác nhận Crestline Architecture đặt The Compass Room cho 36 khách (>= 30)."

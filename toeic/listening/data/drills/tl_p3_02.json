@@ -56,11 +56,18 @@
         {
           "num": 1,
           "q": "Why is the woman calling?",
+          "qVi": "Tại sao người phụ nữ lại gọi điện?",
           "opts": [
             "To cancel a pending purchase order",
             "To report an incomplete delivery",
             "To request a revised invoice",
             "To complain about damaged packaging"
+          ],
+          "optsVi": [
+            "Để hủy một đơn đặt hàng đang chờ xử lý",
+            "Để báo cáo một lô hàng giao thiếu",
+            "Để yêu cầu một hóa đơn đã chỉnh sửa",
+            "Để phàn nàn về bao bì bị hư hỏng"
           ],
           "ans": 1,
           "exp": "Người phụ nữ nói: 'we're short by fifty units' (chúng tôi bị thiếu 50 chiếc) → báo cáo đơn hàng giao không đủ ('an incomplete delivery'). Chọn (B)."
@@ -68,11 +75,18 @@
         {
           "num": 2,
           "q": "What does the woman imply when she says, \"That's going to push our assembly line back by two days\"?",
+          "qVi": "Người phụ nữ ngụ ý gì khi nói, \"Chuyện đó sẽ làm dây chuyền lắp ráp của chúng tôi bị chậm lại tận hai ngày đấy\"?",
           "opts": [
             "She wants to switch to another supplier immediately.",
             "The factory is scheduled to close for maintenance.",
             "The man miscalculated the number of crates.",
             "She needs the missing items delivered urgently."
+          ],
+          "optsVi": [
+            "Cô ấy muốn đổi sang nhà cung cấp khác ngay lập tức.",
+            "Nhà máy dự kiến đóng cửa để bảo trì.",
+            "Người đàn ông đã tính nhầm số lượng thùng hàng.",
+            "Cô ấy cần các mặt hàng còn thiếu được giao gấp."
           ],
           "ans": 3,
           "exp": "Câu nói dây chuyền lắp ráp bị chậm 2 ngày nhấn mạnh mức độ khẩn cấp; ngay sau đó người đàn ông đáp 'I completely understand the urgency' và đề nghị chuyển phát qua đêm → cô cần hàng giao gấp. Chọn (D)."
@@ -80,11 +94,18 @@
         {
           "num": 3,
           "q": "What does the woman ask the man to send her?",
+          "qVi": "Người phụ nữ nhờ người đàn ông gửi cho mình thứ gì?",
           "opts": [
             "A courier tracking code",
             "A revised packing slip",
             "A refund confirmation",
             "A warehouse inspection report"
+          ],
+          "optsVi": [
+            "Mã theo dõi vận đơn chuyển phát",
+            "Phiếu đóng gói đã chỉnh sửa",
+            "Xác nhận hoàn tiền",
+            "Báo cáo kiểm tra kho hàng"
           ],
           "ans": 0,
           "exp": "Cuối hội thoại, người phụ nữ yêu cầu: 'Please email me the tracking number' → mã theo dõi vận đơn ('A courier tracking code'). Chọn (A)."
@@ -159,11 +180,18 @@
         {
           "num": 4,
           "q": "What is scheduled to take place on Friday afternoon?",
+          "qVi": "Sự kiện gì dự kiến diễn ra vào chiều thứ Sáu?",
           "opts": [
             "A factory safety audit",
             "A lighting design workshop",
             "A media preview event",
             "A budget review meeting"
+          ],
+          "optsVi": [
+            "Đợt kiểm tra an toàn nhà máy",
+            "Hội thảo thiết kế hệ thống chiếu sáng",
+            "Sự kiện xem trước dành cho báo chí",
+            "Cuộc họp rà soát ngân sách"
           ],
           "ans": 2,
           "exp": "Người phụ nữ nhắc tới 'Friday afternoon's press preview' (buổi xem trước cho báo chí chiều thứ Sáu) → 'press' đồng nghĩa với 'media'. Chọn (C)."
@@ -171,11 +199,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. How much will the speakers pay for shipping?",
+          "qVi": "Nhìn vào bảng biểu. Hai người nói sẽ trả bao nhiêu tiền cho phí vận chuyển?",
           "opts": [
             "$45",
             "$95",
             "$160",
             "$310"
+          ],
+          "optsVi": [
+            "45 đô la ($45)",
+            "95 đô la ($95)",
+            "160 đô la ($160)",
+            "310 đô la ($310)"
           ],
           "ans": 1,
           "exp": "Người phụ nữ chọn 'the three-day option' (gói 3 ngày làm việc) và dưới ngân sách $120. Đối chiếu bảng: '3 business days' là gói Standard Air có giá '$95'. Chọn (B)."
@@ -183,11 +218,18 @@
         {
           "num": 6,
           "q": "Why does the woman reject the Priority Next-Day option?",
+          "qVi": "Tại sao người phụ nữ từ chối gói Priority Next-Day?",
           "opts": [
             "It is unavailable for Melbourne deliveries.",
             "The fixtures have not been inspected yet.",
             "The courier does not carry fragile lighting.",
             "It exceeds the allocated shipping budget."
+          ],
+          "optsVi": [
+            "Gói đó không áp dụng cho các đơn giao tới Melbourne.",
+            "Các bộ đèn mẫu vẫn chưa được kiểm tra.",
+            "Đơn vị chuyển phát không nhận chở đèn dễ vỡ.",
+            "Nó vượt quá ngân sách vận chuyển được cấp."
           ],
           "ans": 3,
           "exp": "Cô giải thích chọn gói 3 ngày giúp 'we stay under our $120 shipping budget' (giữ dưới ngân sách $120), trong khi Priority Next-Day tốn $160 → vượt ngân sách. Chọn (D)."

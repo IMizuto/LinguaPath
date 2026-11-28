@@ -23,6 +23,11 @@
         "Following a successful six-month trial period, Crestview Media is pleased to adopt our hybrid work arrangement permanently beginning October 1. Under this policy, eligible employees may work remotely up to two days per week—specifically on Mondays and Fridays—while working on-site from Tuesday through Thursday.",
         "To ensure smooth collaboration across departments, all staff working from home must remain reachable on TeamChat during core hours (9:30 A.M. to 4:00 P.M.) and log their weekly remote days in the HR calendar every Thursday afternoon.",
         "Please note that newly hired employees must complete their first ninety days entirely on-site before joining the hybrid program. Staff who prefer working in the office five days a week may continue to do so."
+      ],
+      "paragraphsVi": [
+        "Sau giai đoạn thử nghiệm sáu tháng thành công, Crestview Media vui mừng áp dụng vĩnh viễn chế độ làm việc kết hợp (hybrid) bắt đầu từ ngày 1 tháng 10. Theo chính sách này, nhân viên đủ điều kiện có thể làm việc từ xa tối đa hai ngày mỗi tuần — cụ thể là vào Thứ Hai và Thứ Sáu — đồng thời làm việc tại văn phòng từ Thứ Ba đến Thứ Năm.",
+        "Để bảo đảm sự phối hợp suôn sẻ giữa các phòng ban, tất cả nhân viên làm việc tại nhà phải luôn sẵn sàng liên lạc trên TeamChat trong khung giờ cốt lõi (9:30 sáng đến 4:00 chiều) và đăng ký các ngày làm từ xa hằng tuần trên lịch Nhân sự vào mỗi chiều Thứ Năm.",
+        "Xin lưu ý rằng nhân viên mới tuyển phải hoàn thành trọn vẹn chín mươi ngày đầu tiên làm việc tại văn phòng trước khi tham gia chương trình hybrid. Những nhân viên thích làm việc tại văn phòng đủ năm ngày mỗi tuần vẫn có thể tiếp tục như vậy."
       ]
     },
     {
@@ -35,6 +40,9 @@
       },
       "paragraphs": [
         "Registration is open to local professionals and corporate teams. Early enrollment is strongly encouraged due to limited classroom seating."
+      ],
+      "paragraphsVi": [
+        "Đăng ký mở rộng cho các chuyên gia địa phương và đội ngũ doanh nghiệp. Chúng tôi khuyến khích đăng ký sớm do số lượng chỗ ngồi trong lớp có hạn."
       ],
       "table": {
         "headers": [
@@ -88,11 +96,18 @@
       "passageId": "p1",
       "tag": "Ý chính",
       "q": "What is the main purpose of the memo?",
+      "qVi": "Mục đích chính của bản ghi nhớ là gì?",
       "opts": [
         "To announce the permanent continuation of a flexible work policy",
         "To recruit temporary editors for the autumn publishing season",
         "To inform employees about a change in office building hours",
         "To evaluate the performance of newly hired managers"
+      ],
+      "optsVi": [
+        "Thông báo duy trì vĩnh viễn chính sách làm việc linh hoạt",
+        "Tuyển dụng biên tập viên thời vụ cho mùa xuất bản mùa thu",
+        "Thông báo cho nhân viên về thay đổi giờ mở cửa tòa nhà văn phòng",
+        "Đánh giá hiệu suất làm việc của các quản lý mới được tuyển dụng"
       ],
       "ans": 0,
       "exp": "Đoạn 1 của Văn bản 1 mở đầu: \"Crestview Media is pleased to adopt our hybrid work arrangement permanently beginning October 1\" (chính thức áp dụng lâu dài chế độ làm việc kết hợp). Chọn (A). Loại (B), (C), (D)."
@@ -102,11 +117,18 @@
       "passageId": "p1",
       "tag": "NOT / Ngoại trừ",
       "q": "According to the memo, which of the following is NOT required for remote employees?",
+      "qVi": "Theo bản ghi nhớ, điều nào sau đây KHÔNG bắt buộc đối với nhân viên làm việc từ xa?",
       "opts": [
         "Being available on TeamChat between 9:30 A.M. and 4:00 P.M.",
         "Recording remote workdays on the HR calendar each Thursday",
         "Working in the office from Tuesday to Thursday",
         "Submitting a written productivity summary every Friday evening"
+      ],
+      "optsVi": [
+        "Luôn trực tuyến sẵn sàng trên TeamChat từ 9:30 sáng đến 4:00 chiều",
+        "Ghi nhận các ngày làm từ xa trên lịch Nhân sự vào mỗi Thứ Năm",
+        "Làm việc tại văn phòng từ Thứ Ba đến Thứ Năm",
+        "Nộp báo cáo tóm tắt năng suất bằng văn bản vào mỗi tối Thứ Sáu"
       ],
       "ans": 3,
       "exp": "Văn bản yêu cầu: có mặt trên TeamChat từ 9:30–16:00 (A), đăng ký lịch trên HR calendar mỗi chiều Thứ Năm (B), và làm trực tiếp tại văn phòng Thứ Ba–Thứ Năm (C). Hoàn toàn KHÔNG yêu cầu nộp báo cáo năng suất tối Thứ Sáu → chọn (D)."
@@ -116,11 +138,18 @@
       "passageId": "p1",
       "tag": "Chi tiết",
       "q": "Who must wait before participating in the hybrid work schedule?",
+      "qVi": "Ai phải chờ đợi trước khi được tham gia lịch làm việc kết hợp?",
       "opts": [
         "Department supervisors",
         "Recently hired employees",
         "Part-time contractors",
         "Staff who have worked more than six months"
+      ],
+      "optsVi": [
+        "Các trưởng nhóm phòng ban",
+        "Nhân viên mới được tuyển dụng gần đây",
+        "Cộng tác viên bán thời gian",
+        "Nhân viên đã làm việc hơn sáu tháng"
       ],
       "ans": 1,
       "exp": "Đoạn 3 nêu rõ: \"newly hired employees must complete their first ninety days entirely on-site before joining the hybrid program\" (nhân viên mới tuyển phải làm trực tiếp trọn 90 ngày đầu trước khi tham gia). \"newly hired\" ↔ \"Recently hired\" → chọn (B)."
@@ -130,11 +159,18 @@
       "passageId": "p2",
       "tag": "Chi tiết",
       "q": "Which workshop has the smallest maximum class size?",
+      "qVi": "Hội thảo nào có sĩ số lớp tối đa nhỏ nhất?",
       "opts": [
         "Data Storytelling with Charts",
         "Negotiating Vendor Contracts",
         "Executive Presentation Skills",
         "Project Budgeting Fundamentals"
+      ],
+      "optsVi": [
+        "Kể chuyện bằng Dữ liệu qua Biểu đồ (Data Storytelling with Charts)",
+        "Đàm phán Hợp đồng Nhà cung cấp (Negotiating Vendor Contracts)",
+        "Kỹ năng Thuyết trình Cấp Điều hành (Executive Presentation Skills)",
+        "Nền tảng Lập Ngân sách Dự án (Project Budgeting Fundamentals)"
       ],
       "ans": 2,
       "exp": "Tra cột \"Max Seats\" trong bảng: Data Storytelling (20), Negotiating Vendor Contracts (35), Executive Presentation Skills (15), Project Budgeting (25). Nhỏ nhất là 15 ghế của lớp \"Executive Presentation Skills\" → chọn (C)."
@@ -144,11 +180,18 @@
       "passageId": "p2",
       "tag": "Chi tiết",
       "q": "What do the October 8 and October 29 workshops have in common?",
+      "qVi": "Hai hội thảo ngày 8 tháng 10 và ngày 29 tháng 10 có điểm gì chung?",
       "opts": [
         "They have the same registration fee.",
         "They are both taught by the same instructor in the same room.",
         "They accommodate up to thirty-five participants.",
         "They focus exclusively on contract negotiations."
+      ],
+      "optsVi": [
+        "Chúng có cùng mức phí đăng ký.",
+        "Cả hai đều do cùng một giảng viên giảng dạy trong cùng một phòng học.",
+        "Chúng có sức chứa tối đa ba mươi lăm người tham gia.",
+        "Chúng chỉ tập trung hoàn toàn vào kỹ năng đàm phán hợp đồng."
       ],
       "ans": 1,
       "exp": "So sánh hàng 1 (Oct 8) và hàng 4 (Oct 29): cả hai đều do \"Dr. Kevin Cho\" giảng dạy tại \"Room 204\". Phí khác nhau ($85 vs $95), sức chứa khác nhau (20 vs 25). Chọn (B)."
@@ -158,11 +201,18 @@
       "passageId": "p2",
       "tag": "Chi tiết",
       "q": "How long does each workshop session last?",
+      "qVi": "Mỗi buổi hội thảo kéo dài bao lâu?",
       "opts": [
         "Two hours",
         "Four hours",
         "Three hours",
         "A full business day"
+      ],
+      "optsVi": [
+        "Hai giờ",
+        "Bốn giờ",
+        "Ba giờ",
+        "Trọn một ngày làm việc"
       ],
       "ans": 2,
       "exp": "Dòng phụ đề ngay trên bảng ghi: \"All Sessions Run 1:30 P.M. – 4:30 P.M.\" (từ 1:30 chiều đến 4:30 chiều = đúng 3 tiếng). Chọn (C). Loại (A), (B), (D)."
@@ -172,11 +222,18 @@
       "passageId": "p2",
       "tag": "Suy luận",
       "q": "How much would it cost for one person to attend both the October 8 and October 15 workshops?",
+      "qVi": "Một người sẽ phải trả bao nhiêu tiền nếu tham dự cả hai hội thảo ngày 8 tháng 10 và ngày 15 tháng 10?",
       "opts": [
         "$180",
         "$230",
         "$205",
         "$195"
+      ],
+      "optsVi": [
+        "180 đô la",
+        "230 đô la",
+        "205 đô la",
+        "195 đô la"
       ],
       "ans": 3,
       "exp": "Tra cột \"Fee\": lớp Oct 8 giá $85 + lớp Oct 15 giá $110 = $195. Chọn (D). Kiểm tra lại: $85 + $95 = $180 (A), $110 + $120 = $230 (B), $85 + $120 = $205 (C)."

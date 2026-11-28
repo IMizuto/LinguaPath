@@ -1,0 +1,259 @@
+{
+  "id": "tl_p3_11",
+  "order": 53,
+  "level": 3,
+  "part": "part3",
+  "partLabel": "Part 3 • Hội thoại",
+  "title": "Part 3 • Bài 11: Hội thoại 3 người Đa giọng — Điều phối Dự án & Lịch giao hàng",
+  "subtitle": "Luyện hội thoại 3 người nói đan xen giọng Mỹ–Anh–Úc xử lý lỗi trước ngày ra mắt và đối chiếu bảng lịch giao thiết bị",
+  "accent": "en-US",
+  "defaultRate": 1.0,
+  "tips": "Với hội thoại 3 người đa giọng (US–UK–AU), hãy theo dõi vai trò từng người (kỹ sư sửa lỗi, điều phối gọi xác nhận, thiết kế viết hướng dẫn) và đối chiếu đúng chi nhánh trong bảng lịch giao hàng.",
+  "groups": [
+    {
+      "groupId": "g1",
+      "title": "Đoạn hội thoại 1 • Hội thoại 3 người: Điều phối nâng cấp cổng thanh toán",
+      "accent": "en-US",
+      "graphic": null,
+      "turns": [
+        {
+          "spk": "M",
+          "name": "Man 1",
+          "accent": "en-US",
+          "en": "Thanks for hopping on this quick check-in, Claire and Liam. Our mobile checkout upgrade is scheduled to go live next Wednesday, so where do we stand?",
+          "vi": "Cảm ơn Claire và Liam đã tham gia buổi kiểm tra nhanh này. Bản nâng cấp thanh toán di động của ta dự kiến ra mắt thứ Tư tuần tới, vậy tiến độ hiện giờ ra sao?"
+        },
+        {
+          "spk": "W",
+          "name": "Woman",
+          "accent": "en-GB",
+          "en": "Design and front-end coding are both signed off, though QA just flagged a minor timeout error when customers pay with corporate gift cards.",
+          "vi": "Phần thiết kế và lập trình giao diện đều đã được duyệt, tuy nhiên bên kiểm thử vừa báo một lỗi quá thời gian chờ nhỏ khi khách thanh toán bằng thẻ quà tặng doanh nghiệp."
+        },
+        {
+          "spk": "M2",
+          "name": "Man 2",
+          "accent": "en-AU",
+          "en": "We only discovered that edge case late yesterday afternoon.",
+          "vi": "Chúng tôi mới chỉ phát hiện trường hợp ngoại lệ đó vào cuối giờ chiều hôm qua thôi."
+        },
+        {
+          "spk": "M",
+          "name": "Man 1",
+          "accent": "en-US",
+          "en": "Okay—how serious is it? Should we postpone Wednesday's launch?",
+          "vi": "Được rồi—lỗi đó nghiêm trọng cỡ nào? Ta có nên hoãn lịch ra mắt ngày thứ Tư không?"
+        },
+        {
+          "spk": "M2",
+          "name": "Man 2",
+          "accent": "en-AU",
+          "en": "Not necessarily. My engineering team already isolated the bug in the API gateway, and we can deploy a patch by tomorrow noon so QA can retest all afternoon.",
+          "vi": "Chưa chắc cần đâu. Nhóm kỹ sư của tôi đã cô lập được lỗi trong cổng API rồi, và ta có thể triển khai bản vá trước trưa mai để QA kiểm thử lại suốt buổi chiều."
+        },
+        {
+          "spk": "W",
+          "name": "Woman",
+          "accent": "en-GB",
+          "en": "Great. Meanwhile, I'll draft an internal FAQ sheet for customer support so agents know how to handle any gift-card questions on launch day.",
+          "vi": "Tuyệt. Trong lúc đó, tôi sẽ soạn một tờ câu hỏi thường gặp nội bộ cho bộ phận hỗ trợ khách hàng để nhân viên biết cách xử lý mọi thắc mắc về thẻ quà tặng vào ngày ra mắt."
+        }
+      ],
+      "questions": [
+        {
+          "num": 1,
+          "q": "What project are the speakers discussing?",
+          "qVi": "Các nhân vật đang thảo luận về dự án nào?",
+          "opts": [
+            "Redesigning corporate gift cards",
+            "Opening a new customer support center",
+            "Upgrading a mobile checkout system",
+            "Hiring additional QA engineers"
+          ],
+          "optsVi": [
+            "Thiết kế lại thẻ quà tặng doanh nghiệp",
+            "Mở một trung tâm hỗ trợ khách hàng mới",
+            "Nâng cấp hệ thống thanh toán di động",
+            "Tuyển thêm kỹ sư kiểm thử chất lượng"
+          ],
+          "ans": 2,
+          "exp": "Man 1 mở đầu bằng 'Our mobile checkout upgrade is scheduled to go live next Wednesday' → nâng cấp hệ thống thanh toán di động. Chọn (C)."
+        },
+        {
+          "num": 2,
+          "q": "What does Man 2 imply when he says, \"We only discovered that edge case late yesterday afternoon\"?",
+          "qVi": "Người đàn ông 2 ngụ ý gì khi nói, \"Chúng tôi mới chỉ phát hiện trường hợp ngoại lệ đó vào cuối giờ chiều hôm qua thôi\"?",
+          "opts": [
+            "The QA team forgot to test gift-card payments earlier.",
+            "The bug appeared too recently to be resolved before today.",
+            "The engineering team needs extra contractors to fix it.",
+            "Corporate clients caused the API gateway overload."
+          ],
+          "optsVi": [
+            "Nhóm kiểm thử đã quên kiểm tra thanh toán thẻ quà tặng sớm hơn.",
+            "Lỗi mới xuất hiện quá gần đây nên chưa kịp xử lý xong trước hôm nay.",
+            "Nhóm kỹ sư cần thêm nhà thầu bên ngoài để sửa lỗi.",
+            "Khách hàng doanh nghiệp đã gây quá tải cổng API."
+          ],
+          "ans": 1,
+          "exp": "Sau khi Claire báo lỗi vừa được gắn cờ, Man 2 giải thích mới phát hiện chiều muộn hôm qua rồi khẳng định nhóm đã cô lập lỗi và sẽ vá trước trưa mai → giải thích lý do lỗi mới phát sinh nên chưa xong ngay. Chọn (B)."
+        },
+        {
+          "num": 3,
+          "q": "What will the woman prepare for the customer support team?",
+          "qVi": "Người phụ nữ sẽ chuẩn bị gì cho đội ngũ hỗ trợ khách hàng?",
+          "opts": [
+            "A live software demonstration",
+            "A revised project launch schedule",
+            "A list of affected API endpoints",
+            "An internal reference guide"
+          ],
+          "optsVi": [
+            "Một buổi trình diễn phần mềm trực tiếp",
+            "Một lịch trình ra mắt dự án đã chỉnh sửa",
+            "Danh sách các điểm cuối API bị ảnh hưởng",
+            "Một tài liệu hướng dẫn tham khảo nội bộ"
+          ],
+          "ans": 3,
+          "exp": "Ở lượt cuối, Claire nói: 'I'll draft an internal FAQ sheet for customer support' → đồng nghĩa với 'An internal reference guide'. Chọn (D)."
+        }
+      ]
+    },
+    {
+      "groupId": "g2",
+      "title": "Đoạn hội thoại 2 • Hội thoại 3 người: Lịch giao thiết bị văn phòng",
+      "accent": "en-GB",
+      "graphic": {
+        "title": "Regional Office Delivery Schedule",
+        "headers": [
+          "Branch",
+          "Shipment",
+          "Delivery Date",
+          "Dock"
+        ],
+        "rows": [
+          [
+            "Northside Hub",
+            "12 Ergonomic Desks",
+            "Tuesday, May 6",
+            "Bay 1"
+          ],
+          [
+            "Harbor Tower",
+            "8 Laser Printers",
+            "Wednesday, May 7",
+            "Bay 3"
+          ],
+          [
+            "Midtown Annex",
+            "20 Mesh Chairs",
+            "Thursday, May 8",
+            "Bay 2"
+          ],
+          [
+            "Westgate Park",
+            "15 Monitor Stands",
+            "Friday, May 9",
+            "Bay 4"
+          ]
+        ]
+      },
+      "turns": [
+        {
+          "spk": "W",
+          "name": "Woman 1",
+          "accent": "en-GB",
+          "en": "Good morning, everyone. Let's verify this week's office furniture and equipment deliveries before the warehouse trucks roll out.",
+          "vi": "Chào buổi sáng mọi người. Hãy xác minh lại lịch giao nội thất và thiết bị văn phòng tuần này trước khi xe tải kho lăn bánh."
+        },
+        {
+          "spk": "M",
+          "name": "Man",
+          "accent": "en-US",
+          "en": "Sure. Harbor Tower's facility manager just called me—they're repaving their loading lane on Wednesday, so no delivery vans can pull up to Bay 3 that day.",
+          "vi": "Chắc chắn rồi. Quản lý cơ sở vật chất của Harbor Tower vừa gọi cho tôi—họ đang trải nhựa lại làn bốc dỡ vào thứ Tư, nên hôm đó xe giao hàng không thể cập vào Cửa số 3 được."
+        },
+        {
+          "spk": "W2",
+          "name": "Woman 2",
+          "accent": "en-AU",
+          "en": "Got it. Looking at the calendar, we have an empty afternoon slot on Friday after dropping off the monitor stands at Westgate Park—what if we move Harbor Tower's shipment to Friday afternoon?",
+          "vi": "Rõ rồi. Nhìn lịch thì chúng ta còn trống một khung buổi chiều thứ Sáu sau khi giao xong giá đỡ màn hình ở Westgate Park—hay ta chuyển chuyến của Harbor Tower sang chiều thứ Sáu nhé?"
+        },
+        {
+          "spk": "W",
+          "name": "Woman 1",
+          "accent": "en-GB",
+          "en": "Let's check—Harbor Tower needs those printers set up before their regional audit on Monday morning, so Friday afternoon still gives their IT crew plenty of time.",
+          "vi": "Để xem nào—Harbor Tower cần lắp xong số máy in đó trước đợt kiểm toán khu vực vào sáng thứ Hai, nên chiều thứ Sáu vẫn giúp đội CNTT của họ có dư thời gian."
+        },
+        {
+          "spk": "M",
+          "name": "Man",
+          "accent": "en-US",
+          "en": "Perfect. I'll call the Harbor Tower manager back to confirm Friday at two o'clock, and I'll print updated route manifests for the drivers.",
+          "vi": "Hoàn hảo. Tôi sẽ gọi lại cho quản lý Harbor Tower để xác nhận lúc hai giờ chiều thứ Sáu, và tôi sẽ in bảng lộ trình cập nhật cho các tài xế."
+        }
+      ],
+      "questions": [
+        {
+          "num": 4,
+          "q": "Look at the graphic. Which shipment needs to be rescheduled?",
+          "qVi": "Nhìn vào bảng biểu. Lô hàng nào cần phải dời lịch giao?",
+          "opts": [
+            "8 Laser Printers",
+            "12 Ergonomic Desks",
+            "20 Mesh Chairs",
+            "15 Monitor Stands"
+          ],
+          "optsVi": [
+            "8 máy in laser (8 Laser Printers)",
+            "12 bàn làm việc công thái học (12 Ergonomic Desks)",
+            "20 ghế lưới (20 Mesh Chairs)",
+            "15 giá đỡ màn hình (15 Monitor Stands)"
+          ],
+          "ans": 0,
+          "exp": "Làn bốc dỡ tại Harbor Tower sửa chữa vào thứ Tư không vào được Bay 3. Đối chiếu bảng: Harbor Tower nhận lô '8 Laser Printers'. Chọn (A)."
+        },
+        {
+          "num": 5,
+          "q": "Why must the shipment arrive at Harbor Tower before Monday?",
+          "qVi": "Tại sao lô hàng phải tới Harbor Tower trước thứ Hai?",
+          "opts": [
+            "The warehouse closes for inventory on Monday.",
+            "The loading lane will be repaved again next week.",
+            "A regional audit is scheduled for Monday morning.",
+            "New IT technicians begin training on Monday."
+          ],
+          "optsVi": [
+            "Nhà kho đóng cửa kiểm kê vào thứ Hai.",
+            "Làn bốc dỡ sẽ được trải nhựa lại vào tuần tới.",
+            "Một đợt kiểm toán khu vực được lên lịch vào sáng thứ Hai.",
+            "Các kỹ thuật viên CNTT mới bắt đầu đào tạo vào thứ Hai."
+          ],
+          "ans": 2,
+          "exp": "Woman 1 nói: 'Harbor Tower needs those printers set up before their regional audit on Monday morning'. Chọn (C)."
+        },
+        {
+          "num": 6,
+          "q": "What will the man do next for the delivery drivers?",
+          "qVi": "Người đàn ông sẽ làm gì tiếp theo cho các tài xế giao hàng?",
+          "opts": [
+            "Assign an extra van to Northside Hub",
+            "Print revised route schedules",
+            "Inspect the printers at the warehouse",
+            "Request parking permits for Bay 4"
+          ],
+          "optsVi": [
+            "Điều thêm một xe tải tới Northside Hub",
+            "In bảng lịch trình tuyến đường đã chỉnh sửa",
+            "Kiểm tra các máy in tại nhà kho",
+            "Xin giấy phép đỗ xe cho Cửa số 4"
+          ],
+          "ans": 1,
+          "exp": "Lượt cuối người đàn ông nói: 'I'll print updated route manifests for the drivers' → in lịch trình tuyến đường cập nhật. Chọn (B)."
+        }
+      ]
+    }
+  ]
+}

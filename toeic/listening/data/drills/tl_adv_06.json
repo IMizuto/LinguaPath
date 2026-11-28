@@ -56,11 +56,18 @@
         {
           "num": 1,
           "q": "What concern does Man 1 raise about the draft contract?",
+          "qVi": "Người đàn ông 1 nêu lên lo ngại gì về bản dự thảo hợp đồng?",
           "opts": [
             "The initial licensing fee is above market rate.",
             "Data storage servers are located overseas.",
             "Technical support hours are not clearly defined.",
             "The automatic renewal period is overly restrictive."
+          ],
+          "optsVi": [
+            "Phí cấp phép ban đầu cao hơn mức thị trường.",
+            "Máy chủ lưu trữ dữ liệu đặt ở nước ngoài.",
+            "Giờ hỗ trợ kỹ thuật không được quy định rõ.",
+            "Thời hạn tự động gia hạn quá bó buộc."
           ],
           "ans": 3,
           "exp": "Man 1 nêu lo ngại về 'the auto-renewal clause that locks us in for another three years' → thời hạn tự động gia hạn quá bó buộc. Chọn (D)."
@@ -68,11 +75,18 @@
         {
           "num": 2,
           "q": "What does Man 2 imply when he says, \"Legal flagged clause nine before we even finished the first draft\"?",
+          "qVi": "Người đàn ông 2 ngụ ý gì khi nói, \"Pháp chế đã đánh dấu cảnh báo điều khoản số chín ngay cả trước khi ta hoàn tất bản thảo đầu tiên\"?",
           "opts": [
             "The legal team delayed the negotiation unnecessarily.",
             "The problematic clause was recognized as a risk early on.",
             "Clause nine was accidentally deleted from the draft.",
             "Outside counsel did not read the latest revision."
+          ],
+          "optsVi": [
+            "Đội ngũ pháp chế đã làm chậm quá trình đàm phán một cách không cần thiết.",
+            "Điều khoản có vấn đề đã được nhận diện là rủi ro ngay từ đầu.",
+            "Điều khoản số chín đã vô tình bị xóa khỏi bản thảo.",
+            "Luật sư bên ngoài chưa đọc bản chỉnh sửa mới nhất."
           ],
           "ans": 1,
           "exp": "Pháp chế đã đánh dấu cảnh báo ngay từ trước khi xong bản nháp đầu → điều khoản gây rủi ro này đã được nhận diện từ rất sớm. Chọn (B)."
@@ -80,11 +94,18 @@
         {
           "num": 3,
           "q": "Why does Man 1 believe Novus Data is likely to accept their counter-proposal?",
+          "qVi": "Tại sao Người đàn ông 1 tin rằng Novus Data có khả năng sẽ chấp nhận đề xuất phản hồi của họ?",
           "opts": [
             "The speakers agreed to prepay for three years.",
             "Another software vendor offered a lower price.",
             "Novus Data wants to finalize the deal before the quarter ends.",
             "Novus Data recently changed its legal counsel."
+          ],
+          "optsVi": [
+            "Hai bên đã đồng ý trả trước cho ba năm.",
+            "Một hãng phần mềm khác đưa ra mức giá thấp hơn.",
+            "Novus Data muốn chốt thỏa thuận trước khi hết quý.",
+            "Novus Data gần đây đã thay đổi cố vấn pháp lý."
           ],
           "ans": 2,
           "exp": "Man 1 nói: 'Novus is eager to close before quarter-end next Friday, so we have solid leverage' → đối tác muốn chốt xong trước cuối quý. Chọn (C)."
@@ -159,11 +180,18 @@
         {
           "num": 4,
           "q": "Look at the graphic. Which market's budget is going to be reduced?",
+          "qVi": "Nhìn vào bảng biểu. Ngân sách của thị trường nào sắp bị cắt giảm?",
           "opts": [
             "Sydney",
             "Singapore",
             "Seoul",
             "Tokyo"
+          ],
+          "optsVi": [
+            "Thị trường Sydney",
+            "Thị trường Singapore",
+            "Thị trường Seoul",
+            "Thị trường Tokyo"
           ],
           "ans": 0,
           "exp": "Họ quyết định rút $15K khỏi 'the print magazine allocation' (thị trường ngân sách nhỏ nhất). Tra bảng: Print Magazines ($40K) thuộc về 'Sydney'. Chọn (A)."
@@ -171,11 +199,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. What will Singapore's revised budget be after the shift?",
+          "qVi": "Nhìn vào bảng biểu. Ngân sách điều chỉnh của Singapore sau khi chuyển khoản sẽ là bao nhiêu?",
           "opts": [
             "$45K",
             "$60K",
             "$90K",
             "$75K"
+          ],
+          "optsVi": [
+            "45 nghìn đô la ($45K)",
+            "60 nghìn đô la ($60K)",
+            "90 nghìn đô la ($90K)",
+            "75 nghìn đô la ($75K)"
           ],
           "ans": 3,
           "exp": "Ngân sách gốc của Singapore là $60K, cộng thêm $15K chuyển từ Sydney → '$75K'. Chọn (D)."
@@ -183,11 +218,18 @@
         {
           "num": 6,
           "q": "Why does Man 1 favor reallocating funds instead of requesting more money?",
+          "qVi": "Tại sao Người đàn ông 1 ủng hộ tái phân bổ ngân sách thay vì xin thêm tiền?",
           "opts": [
             "Print magazines already missed their deadline.",
             "It will speed up approval from the CFO.",
             "Currency exchange rates are unfavorable.",
             "Tokyo's billboard vendor offered a rebate."
+          ],
+          "optsVi": [
+            "Các tạp chí in đã lỡ hạn chót đăng bài.",
+            "Việc đó sẽ đẩy nhanh quá trình phê duyệt từ giám đốc tài chính.",
+            "Tỷ giá hối đoái đang bất lợi.",
+            "Nhà cung cấp biển quảng cáo ở Tokyo đã giảm giá."
           ],
           "ans": 1,
           "exp": "Man 1 giải thích: 'Keeping total spending unchanged will definitely win faster sign-off' → giúp được CFO phê duyệt nhanh hơn. Chọn (B)."

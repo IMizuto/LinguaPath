@@ -39,7 +39,7 @@
     } catch (e) {}
   })();
   </script>
-  <title>Ngữ pháp TOEIC &amp; Mẹo 5s Part 5–6 (50 chuyên đề) | LinguaPath</title>
+  <title>Ngữ pháp TOEIC &amp; Mẹo 5s Part 5–6 (56 chuyên đề) | LinguaPath</title>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
   <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
@@ -817,6 +817,39 @@
       gap: 7px;
     }
     .quiz-title svg { color: var(--lg-accent); }
+    .quiz-top-right {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .quiz-vi-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-surface);
+      color: var(--lg-ink-sub);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .quiz-vi-toggle:hover {
+      border-color: var(--lg-accent);
+      color: var(--lg-ink);
+    }
+    .quiz-vi-toggle.active {
+      background: var(--lg-accent-soft);
+      color: var(--lg-accent);
+      border-color: rgba(180, 83, 9, 0.42);
+    }
+    html.dark .quiz-vi-toggle.active {
+      border-color: rgba(245, 158, 11, 0.48);
+    }
     .quiz-progress-pill {
       padding: 4px 10px;
       border-radius: 999px;
@@ -825,6 +858,155 @@
       background: var(--lg-surface);
       border: 1px solid var(--lg-hairline);
       color: var(--lg-ink-sub);
+    }
+
+    /* Part 6 Passage Glass Frame */
+    .p6-passage-card {
+      background: var(--lg-surface);
+      backdrop-filter: var(--lg-blur);
+      -webkit-backdrop-filter: var(--lg-blur);
+      border: 1px solid var(--lg-hairline);
+      border-top: 2px solid var(--lg-accent);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 1px 0 var(--lg-rim-top, rgba(255, 255, 255, 0.4)), 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .p6-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .p6-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--lg-accent-soft);
+      color: var(--lg-accent);
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .p6-vi-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-wash);
+      color: var(--lg-ink-sub);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .p6-vi-toggle:hover {
+      border-color: var(--lg-accent);
+      color: var(--lg-ink);
+    }
+    .p6-vi-toggle.active {
+      background: var(--lg-accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .p6-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 12px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--lg-wash);
+      border-left: 3px solid var(--lg-accent);
+      font-size: 12.6px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--lg-ink-sub);
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+    .p6-meta-item {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .p6-meta-key {
+      color: var(--lg-accent);
+      font-weight: 800;
+    }
+    .p6-body {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .p6-para-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .p6-en {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: var(--lg-ink);
+      overflow-wrap: anywhere;
+    }
+    .p6-vi {
+      margin: 0;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--lg-wash);
+      border-left: 2.5px solid var(--teal);
+      font-size: 13.3px;
+      font-style: italic;
+      line-height: 1.62;
+      color: var(--lg-ink-sub);
+      overflow-wrap: anywhere;
+    }
+    .p6-vi-tag {
+      display: inline-block;
+      font-style: normal;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      margin-right: 5px;
+    }
+    .p6-blank-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 7px;
+      margin: 0 2px;
+      border-radius: 7px;
+      font-size: 0.88em;
+      font-weight: 800;
+      font-style: normal;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      background: rgba(217, 119, 6, 0.16);
+      color: #b45309;
+      border: 1px solid rgba(217, 119, 6, 0.42);
+      vertical-align: baseline;
+    }
+    html.dark .p6-blank-chip {
+      background: rgba(245, 158, 11, 0.24);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.52);
     }
     .quiz-score-banner {
       display: none;
@@ -874,11 +1056,24 @@
       flex-shrink: 0;
       margin-top: 2px;
     }
+    .quiz-q-body {
+      min-width: 0;
+      flex: 1;
+    }
     .quiz-q-text {
       font-size: 14.8px;
       font-weight: 700;
       line-height: 1.55;
       color: var(--lg-ink);
+      overflow-wrap: anywhere;
+    }
+    .quiz-q-vi {
+      margin-top: 5px;
+      font-size: 13.4px;
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.52;
+      color: var(--lg-ink-sub);
       overflow-wrap: anywhere;
     }
     .q-blank {
@@ -889,6 +1084,10 @@
       text-align: center;
       font-weight: 800;
       padding: 0 4px;
+    }
+    .q-blank.is-vi {
+      font-style: normal;
+      min-width: 44px;
     }
     .quiz-opts {
       display: grid;
@@ -912,6 +1111,34 @@
       line-height: 1.4;
       overflow-wrap: anywhere;
       transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .q-opt-body {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      gap: 2px;
+    }
+    .q-opt-en {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    .q-opt-vi {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--lg-ink-muted);
+      overflow-wrap: anywhere;
+    }
+    .q-opt.selected .q-opt-vi {
+      color: var(--lg-ink-sub);
+    }
+    .q-opt.correct .q-opt-vi,
+    .q-opt.wrong .q-opt-vi {
+      color: inherit;
+      opacity: 0.92;
+      font-weight: 600;
     }
     .q-opt:hover:not(:disabled) { border-color: var(--lg-accent); background: var(--lg-wash-hover); }
     .q-opt:disabled { cursor: default; }
@@ -1018,8 +1245,10 @@
     .g-cs-panel {
       width: 100%;
       max-width: 900px;
+      min-width: 0;
       max-height: 88vh;
       overflow-y: auto;
+      overflow-x: hidden;
       padding: 18px 20px 22px;
       border-radius: 22px;
       background: var(--lg-modal-surface, var(--lg-surface-strong));
@@ -1051,11 +1280,13 @@
       align-items: center;
       gap: 7px;
     }
-    .g-cs-tabs {
+    .g-cs-tabs, .cs-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 14px;
+      min-width: 0;
+      max-width: 100%;
     }
     .g-cs-tab {
       padding: 6px 12px;
@@ -1217,6 +1448,16 @@
       .quiz-opts { grid-template-columns: minmax(0, 1fr); }
       .g-cs-grid { grid-template-columns: minmax(0, 1fr); }
       .g-cs-panel { padding: 14px 13px 18px; border-radius: 18px; }
+      .g-cs-tabs, .cs-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 3px;
+      }
+      .g-cs-tabs::-webkit-scrollbar, .cs-tabs::-webkit-scrollbar { display: none; }
+      .g-cs-tab { flex-shrink: 0; white-space: nowrap; }
       .lesson-title { font-size: 18.5px; }
       .g-pitfall-wrap { overflow-x: visible; border: none; border-radius: 0; }
       .g-pitfall-table { display: block; width: 100%; background: transparent; }
@@ -1271,6 +1512,10 @@
       .main { padding: 10px 8px calc(18px + env(safe-area-inset-bottom, 8px)); }
       .container { padding: 15px 12px; border-radius: 18px; }
       .quiz-section { padding: 13px 11px; border-radius: 15px; }
+      .quiz-top-right { width: 100%; justify-content: space-between; }
+      .p6-passage-card { padding: 12px 11px; border-radius: 14px; }
+      .p6-en { font-size: 14px; line-height: 1.65; }
+      .p6-vi { font-size: 12.8px; padding: 7px 9px; }
       .nav-footer.lp-lesson-nav { gap: 7px; padding: 10px; }
       .nav-footer.lp-lesson-nav .btn { padding: 7px 10px; font-size: 12px; }
     }
@@ -1281,14 +1526,14 @@
   <div class="lp-aurora-layer" aria-hidden="true"></div>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <aside class="sidebar" id="sidebar" aria-label="Danh sách 50 chuyên đề Ngữ pháp TOEIC">
+  <aside class="sidebar" id="sidebar" aria-label="Danh sách 56 chuyên đề Ngữ pháp TOEIC">
     <div class="sidebar-header">
       <div class="sidebar-head-row">
         <h2>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
           <span>Ngữ pháp TOEIC</span>
         </h2>
-        <span class="sb-count-pill" id="sidebarProgBadge">0/50</span>
+        <span class="sb-count-pill" id="sidebarProgBadge">0/56</span>
         <button type="button" class="close-menu-btn" id="btnCloseSidebar" title="Đóng mục lục" aria-label="Đóng mục lục">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -1355,14 +1600,14 @@
   </div>
 
   <div class="g-cs-backdrop" id="cheatSheetModal" role="dialog" aria-modal="true" aria-label="Cheat Sheet Ngữ pháp TOEIC">
-    <div id="cheatSheetHost" style="width:100%;max-width:900px;"></div>
+    <div id="cheatSheetHost" style="width:100%;max-width:900px;min-width:0;"></div>
   </div>
 
-  <script src="data/grammar_part1.js?v=1"></script>
-  <script src="data/grammar_part2.js?v=1"></script>
-  <script src="data/grammar_cheatsheets.js?v=1"></script>
+  <script src="data/grammar_part1.js?v=2"></script>
+  <script src="data/grammar_part2.js?v=2"></script>
+  <script src="data/grammar_cheatsheets.js?v=2"></script>
   <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../auth.js?v=38"></script>
+  <script src="../../auth.js?v=39"></script>
   <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
   <script>
     (function () {
@@ -1458,6 +1703,8 @@
       var activeCheatTab = "";
       var quizSelections = {};
       var quizGraded = false;
+      var showQuizVi = false;
+      var showPart6Vi = false;
 
       var listEl = document.getElementById("lessonList");
       var contentEl = document.getElementById("lessonContent");
@@ -1565,7 +1812,7 @@
       }
 
       function updateProgressUI() {
-        var total = ALL_LESSONS.length || 50;
+        var total = ALL_LESSONS.length || 56;
         var done = ALL_LESSONS.filter(function (x) { return Boolean(completedMap[x.id]); }).length;
         var pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
         var badge = document.getElementById("sidebarProgBadge");
@@ -1695,6 +1942,63 @@
         renderSidebar();
       }
 
+      function formatPart6Rich(raw) {
+        return sanitizeRichInline(raw)
+          .replace(/_{2,}/g, '<span class="q-blank">_____</span>')
+          .replace(/\[(\d+)\]/g, '<span class="p6-blank-chip">[$1]</span>');
+      }
+
+      function renderPart6Meta(metaStr) {
+        var raw = String(metaStr || "").trim();
+        if (!raw) return "";
+        var parts = raw.split(/\s*\|\s*/).filter(Boolean);
+        if (!parts.length) return "";
+        return '<div class="p6-meta">' + parts.map(function (part) {
+          var idx = part.indexOf(":");
+          if (idx > 0 && idx < 18) {
+            var key = part.slice(0, idx + 1);
+            var val = part.slice(idx + 1).trim();
+            return '<span class="p6-meta-item"><span class="p6-meta-key">' + esc(key) + '</span><span>' + esc(val) + '</span></span>';
+          }
+          return '<span class="p6-meta-item">' + esc(part) + '</span>';
+        }).join("") + '</div>';
+      }
+
+      function renderPart6Passage(lesson) {
+        var p6 = lesson && lesson.part6Passage;
+        if (!p6 || typeof p6 !== "object") return "";
+        var paras = Array.isArray(p6.paragraphs) ? p6.paragraphs : [];
+        var viList = Array.isArray(p6.vi) ? p6.vi : (typeof p6.vi === "string" && p6.vi ? [p6.vi] : []);
+        if (!paras.length && !viList.length) return "";
+
+        var maxLen = Math.max(paras.length, viList.length);
+        var bodyRows = [];
+        for (var i = 0; i < maxLen; i++) {
+          var enTxt = paras[i] || "";
+          var viTxt = viList[i] || "";
+          bodyRows.push(
+            '<div class="p6-para-block">'
+            + (enTxt ? '<p class="p6-en">' + formatPart6Rich(enTxt) + '</p>' : '')
+            + (showPart6Vi && viTxt ? '<p class="p6-vi"><span class="p6-vi-tag">Dịch đoạn ' + (i + 1) + '</span>' + formatPart6Rich(viTxt) + '</p>' : '')
+            + '</div>'
+          );
+        }
+
+        return '<div class="p6-passage-card" id="part6PassageCard">'
+          + '<div class="p6-head">'
+          +   '<span class="p6-label">' + svgIcon("reading", 13) + '<span>' + esc(p6.label || "Đoạn văn thực hành Part 6") + '</span></span>'
+          +   (viList.length
+                ? '<button type="button" class="p6-vi-toggle' + (showPart6Vi ? " active" : "") + '" id="btnTogglePart6Vi" aria-pressed="' + (showPart6Vi ? "true" : "false") + '">'
+                  + svgIcon(showPart6Vi ? "eyeOff" : "eye", 13)
+                  + '<span>' + (showPart6Vi ? "Ẩn bản dịch đoạn văn" : "Hiện bản dịch đoạn văn") + '</span>'
+                  + '</button>'
+                : '')
+          + '</div>'
+          + renderPart6Meta(p6.meta)
+          + '<div class="p6-body">' + bodyRows.join("") + '</div>'
+          + '</div>';
+      }
+
       function renderQuizSection(lesson) {
         var quiz = Array.isArray(lesson.quiz) ? lesson.quiz : [];
         if (!quiz.length) return "";
@@ -1706,7 +2010,9 @@
           });
         }
         var pct = quiz.length > 0 ? Math.round((correctCount / quiz.length) * 100) : 0;
+        var passCount = Math.ceil(quiz.length * 0.8);
         var isPass = quizGraded && (correctCount / quiz.length) >= 0.8;
+        var showVi = Boolean(showQuizVi);
 
         var bannerHtml = "";
         if (quizGraded) {
@@ -1715,7 +2021,7 @@
             + '<span>'
             + (isPass
               ? ('Xuất sắc! Bạn đúng ' + correctCount + '/' + quiz.length + ' câu (' + pct + '%) — Đã tự động đánh dấu hoàn thành chuyên đề!')
-              : ('Bạn đúng ' + correctCount + '/' + quiz.length + ' câu (' + pct + '%). Đạt từ 80% (5/6 câu) trở lên để hoàn thành tự động — xem giải thích bên dưới và thử lại nhé!'))
+              : ('Bạn đúng ' + correctCount + '/' + quiz.length + ' câu (' + pct + '%). Đạt từ 80% (' + passCount + '/' + quiz.length + ' câu) trở lên để hoàn thành tự động — xem giải thích bên dưới và thử lại nhé!'))
             + '</span></div>';
         }
 
@@ -1724,10 +2030,21 @@
           var isAnswered = typeof chosen === "number";
           var isRight = quizGraded && chosen === q.ans;
           var cardCls = "quiz-card" + (quizGraded ? (isRight ? " is-graded-right" : " is-graded-wrong") : "");
-          var qHtml = esc(q.q || "").replace(/_{2,}/g, '<span class="q-blank">_____</span>');
+          var qHtml = esc(q.q || "")
+            .replace(/_{2,}/g, '<span class="q-blank">_____</span>')
+            .replace(/\[(\d+)\]/g, '<span class="p6-blank-chip">[$1]</span>');
+          var qViHtml = (showVi && q.qVi)
+            ? ('<div class="quiz-q-vi">'
+              + esc(q.qVi)
+                .replace(/_{2,}/g, '<span class="q-blank is-vi">_____</span>')
+                .replace(/\[(\d+)\]/g, '<span class="p6-blank-chip">[$1]</span>')
+              + '</div>')
+            : '';
 
+          var optsViArr = Array.isArray(q.optsVi) ? q.optsVi : [];
           var optsHtml = (q.opts || []).map(function (optRaw, oIdx) {
             var optTxt = cleanOptionText(optRaw);
+            var optViTxt = (showVi && optsViArr[oIdx]) ? cleanOptionText(optsViArr[oIdx]) : "";
             var cls = "q-opt";
             if (!quizGraded && chosen === oIdx) cls += " selected";
             if (quizGraded) {
@@ -1736,7 +2053,10 @@
             }
             return '<button type="button" class="' + cls + '" data-q-idx="' + qIdx + '" data-opt-idx="' + oIdx + '"' + (quizGraded ? " disabled" : "") + '>'
               + '<span class="q-opt-letter">' + (LETTERS[oIdx] || String(oIdx + 1)) + '</span>'
-              + '<span>' + esc(optTxt) + '</span>'
+              + '<span class="q-opt-body">'
+              +   '<span class="q-opt-en">' + esc(optTxt) + '</span>'
+              +   (optViTxt ? '<span class="q-opt-vi">' + esc(optViTxt) + '</span>' : '')
+              + '</span>'
               + '</button>';
           }).join("");
 
@@ -1755,7 +2075,10 @@
           return '<div class="' + cardCls + '" data-q-card="' + qIdx + '">'
             + '<div class="quiz-q-row">'
             +   '<span class="quiz-q-num">Câu ' + (qIdx + 1) + '</span>'
-            +   '<div class="quiz-q-text">' + qHtml + '</div>'
+            +   '<div class="quiz-q-body">'
+            +     '<div class="quiz-q-text">' + qHtml + '</div>'
+            +     qViHtml
+            +   '</div>'
             + '</div>'
             + '<div class="quiz-opts">' + optsHtml + '</div>'
             + expHtml
@@ -1765,18 +2088,25 @@
         return '<section class="quiz-section" id="quizSection" aria-label="Bài tập thực hành Part 5-6">'
           + '<div class="quiz-top">'
           +   '<h3 class="quiz-title">' + svgIcon("edit", 16) + '<span>Bài tập Thực chiến Part 5–6 (' + quiz.length + ' câu)</span></h3>'
-          +   '<span class="quiz-progress-pill" id="quizProgPill">'
-          +     (quizGraded ? ('Kết quả: ' + correctCount + '/' + quiz.length + ' (' + pct + '%)') : ('Đã chọn: ' + selectedCount + '/' + quiz.length))
-          +   '</span>'
+          +   '<div class="quiz-top-right">'
+          +     '<button type="button" class="quiz-vi-toggle' + (showVi ? " active" : "") + '" id="btnToggleQuizVi" aria-pressed="' + (showVi ? "true" : "false") + '">'
+          +       svgIcon(showVi ? "eyeOff" : "eye", 13)
+          +       '<span>Dịch câu &amp; đáp án</span>'
+          +     '</button>'
+          +     '<span class="quiz-progress-pill" id="quizProgPill">'
+          +       (quizGraded ? ('Kết quả: ' + correctCount + '/' + quiz.length + ' (' + pct + '%)') : ('Đã chọn: ' + selectedCount + '/' + quiz.length))
+          +     '</span>'
+          +   '</div>'
           + '</div>'
           + bannerHtml
+          + renderPart6Passage(lesson)
           + '<div id="quizList">' + questionsHtml + '</div>'
           + '<div class="quiz-actions">'
           +   '<div class="quiz-action-btns">'
           +     '<button type="button" class="btn btn-primary" id="btnGradeQuiz">' + svgIcon("check", 14) + '<span>Chấm điểm bài tập</span></button>'
           +     '<button type="button" class="btn" id="btnResetQuiz">' + svgIcon("refresh", 14) + '<span>Làm lại</span></button>'
           +   '</div>'
-          +   '<span class="quiz-hint">Đạt &ge; 80% (từ 5/' + quiz.length + ' câu) sẽ tự động hoàn thành chuyên đề</span>'
+          +   '<span class="quiz-hint">Đạt &ge; 80% (từ ' + passCount + '/' + quiz.length + ' câu) sẽ tự động hoàn thành chuyên đề</span>'
           + '</div>'
           + '</section>';
       }
@@ -1914,6 +2244,8 @@
         activeId = found.id;
         quizSelections = {};
         quizGraded = false;
+        showQuizVi = false;
+        showPart6Vi = false;
         openLevels.add(Number(found.level) || 1);
         try { localStorage.setItem(LAST_KEY, found.id); } catch (e) {}
         renderSidebar();
@@ -1941,6 +2273,8 @@
         var l = ALL_LESSONS.find(function (x) { return x.id === activeId; });
         if (!l || !Array.isArray(l.quiz) || !l.quiz.length) return;
         quizGraded = true;
+        showQuizVi = true;
+        showPart6Vi = true;
         var total = l.quiz.length;
         var correct = 0;
         l.quiz.forEach(function (q, idx) {
@@ -1971,6 +2305,8 @@
       function resetActiveQuiz() {
         quizSelections = {};
         quizGraded = false;
+        showQuizVi = false;
+        showPart6Vi = false;
         renderLesson(false);
         var qs = document.getElementById("quizSection");
         if (qs) {
@@ -1978,7 +2314,14 @@
         }
       }
 
-      /* ---------------- CHEAT SHEET MODAL (5 TABS) ---------------- */
+      function rerenderQuizOnly() {
+        var l = ALL_LESSONS.find(function (x) { return x.id === activeId; });
+        var qSec = document.getElementById("quizSection");
+        if (!l || !qSec) return;
+        qSec.outerHTML = renderQuizSection(l);
+      }
+
+      /* ---------------- CHEAT SHEET MODAL (6 TABS) ---------------- */
       function getCheatSheetTabIdForLevel(level) {
         var lv = Number(level) || 1;
         var tabs = Array.isArray(CHEAT_DATA.tabs) ? CHEAT_DATA.tabs : [];
@@ -2046,9 +2389,13 @@
           +   '<div class="g-cs-title">' + svgIcon("layers", 16) + '<span>Cheat Sheet Công thức 5s &amp; 20 Bẫy TOEIC</span></div>'
           +   '<button type="button" class="btn" id="btnCloseCheatSheet" style="padding:5px 11px;font-size:12px;">' + svgIcon("close", 13) + '<span>Đóng</span></button>'
           + '</div>'
-          + '<div class="g-cs-tabs" role="tablist">' + tabsHtml + '</div>'
+          + '<div class="g-cs-tabs cs-tabs" role="tablist">' + tabsHtml + '</div>'
           + bodyHtml
           + '</div>';
+        var activeTabEl = host.querySelector(".g-cs-tab.active");
+        if (activeTabEl && typeof activeTabEl.scrollIntoView === "function") {
+          try { activeTabEl.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {}
+        }
       }
 
       function toggleCheatSheetModal(forceOpen, tabId) {
@@ -2194,6 +2541,16 @@
             }
             return;
           }
+          if (e.target.closest("#btnTogglePart6Vi")) {
+            showPart6Vi = !showPart6Vi;
+            rerenderQuizOnly();
+            return;
+          }
+          if (e.target.closest("#btnToggleQuizVi")) {
+            showQuizVi = !showQuizVi;
+            rerenderQuizOnly();
+            return;
+          }
           if (e.target.closest("#btnGradeQuiz")) {
             gradeActiveQuiz();
             return;
@@ -2317,8 +2674,11 @@
         }
 
         var openCs = sp ? String(sp.get("cheatsheet") || sp.get("tab") || "").trim().toLowerCase() : "";
-        if (openCs === "1" || openCs === "true" || openCs === "pitfalls") {
-          toggleCheatSheetModal(true, openCs === "pitfalls" ? "pitfalls" : undefined);
+        if (openCs) {
+          var matchedCsTab = openCs === "pitfalls" ? "pitfalls" : ((CHEAT_DATA.tabs || []).find(function (t) { return String(t.id || "").toLowerCase() === openCs; }) || {}).id;
+          if (openCs === "1" || openCs === "true" || matchedCsTab) {
+            toggleCheatSheetModal(true, matchedCsTab || undefined);
+          }
         }
       })();
     })();

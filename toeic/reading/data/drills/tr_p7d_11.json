@@ -1,0 +1,247 @@
+{
+  "id": "tr_p7d_11",
+  "order": 45,
+  "level": 3,
+  "part": "part7d",
+  "partLabel": "Part 7 • Đoạn kép",
+  "title": "Part 7 Kép • Bộ 11: Tin nhắn Chat nhóm & Lịch điều phối Sự kiện (Inference)",
+  "subtitle": "Kết nối chuỗi tin nhắn 3 người điều phối sự kiện phút chót với bảng lịch hội nghị để suy luận phòng, giờ và diễn giả mới.",
+  "timeLimitMin": 10,
+  "tips": "Với cặp Chat nhóm ↔ Lịch sự kiện, hãy ghi nháp nhanh 2 biến đổi chồng lên nhau: (1) hai diễn giả nào hoán đổi khung giờ cho nhau và (2) phòng nào bị dời sang phòng mới để không sập bẫy chỉ áp dụng 1 trong 2 thay đổi!",
+  "passages": [
+    {
+      "pid": "p1",
+      "label": "Văn bản 1 • Tin nhắn Chat nhóm",
+      "genre": "chat",
+      "meta": {
+        "title": "Pacific FinTech Forum Ops",
+        "subtitle": "Event Coordination Chat • May 18"
+      },
+      "paragraphs": [],
+      "messages": [
+        {
+          "sender": "Carmen Ruiz (Event Producer)",
+          "time": "4:10 P.M.",
+          "text": "Quick check-in everyone before tomorrow's Pacific FinTech Forum. Are all four morning speakers checked into the hotel?",
+          "textVi": "Điểm danh nhanh mọi người trước Diễn đàn Tài chính Công nghệ Thái Bình Dương ngày mai nhé. Cả bốn diễn giả buổi sáng đều đã nhận phòng khách sạn chưa?"
+        },
+        {
+          "sender": "Samira Al-Jamil (Speaker Liaison)",
+          "time": "4:12 P.M.",
+          "text": "Three of them are settled in, including Dr. Henrik Voss. However, Nadia Okafor just texted—her train from Montreal was delayed by track work, so she won't reach Boston until 9:45 A.M. tomorrow.",
+          "textVi": "Ba người đã ổn định xong, kể cả Tiến sĩ Henrik Voss. Tuy nhiên, Nadia Okafor vừa nhắn tin — chuyến tàu từ Montreal của bà bị chậm do bảo trì đường ray nên phải tới 9:45 sáng mai bà mới đến Boston."
+        },
+        {
+          "sender": "Carmen Ruiz (Event Producer)",
+          "time": "4:15 P.M.",
+          "text": "That rules out her opening-morning panel. Can we switch her with Dr. Voss since his slides are already uploaded?",
+          "textVi": "Thế thì loại bỏ khả năng bà ấy dẫn phiên sáng mở màn rồi. Chúng ta có thể đổi lịch bà ấy với Tiến sĩ Voss không vì slide của ông ấy đã tải lên sẵn rồi?"
+        },
+        {
+          "sender": "Samira Al-Jamil (Speaker Liaison)",
+          "time": "4:17 P.M.",
+          "text": "I just spoke to him in the lobby! He's totally fine moving earlier into her room and time slot, and Ms. Okafor confirmed she can easily make his original late-morning slot.",
+          "textVi": "Mình vừa nói chuyện với ông ấy ngoài sảnh rồi! Ông hoàn toàn thoải mái chuyển lên sớm vào khung giờ và phòng của bà Okafor, và bà Okafor cũng xác nhận dư sức kịp khung giờ cuối buổi sáng ban đầu của ông."
+        },
+        {
+          "sender": "Derek Cho (AV Director)",
+          "time": "4:20 P.M.",
+          "text": "Good save! One thing on my end: the projector bulb in Room 302 flickered during rehearsal, so facilities is moving everything scheduled in Room 302 across the hall to Room 305. The room capacity is identical.",
+          "textVi": "Xử lý quá hay! Bên kỹ thuật mình có một việc: bóng đèn máy chiếu ở Phòng 302 bị nhấp nháy lúc chạy thử, nên ban cơ sở vật chất chuyển toàn bộ các phiên xếp ở Phòng 302 sang đối diện hành lang tại Phòng 305. Sức chứa phòng giống hệt nhau."
+        },
+        {
+          "sender": "Carmen Ruiz (Event Producer)",
+          "time": "4:22 P.M.",
+          "text": "Thanks for catching that early, Derek. Make sure the welcome desk updates the digital lobby signs tonight. Are we still okay for the live Spanish interpretation on the afternoon keynote?",
+          "textVi": "Cảm ơn đã phát hiện sớm nhé Derek. Nhớ bảo quầy đón tiếp cập nhật bảng điện tử ngoài sảnh tối nay. Phần phiên dịch tiếng Tây Ban Nha trực tiếp cho bài diễn thuyết chính buổi chiều vẫn ổn chứ?"
+        },
+        {
+          "sender": "Derek Cho (AV Director)",
+          "time": "4:24 P.M.",
+          "text": "All set—the two interpreters tested their headsets in the Main Auditorium at 3:00 P.M. and audio levels were crystal clear.",
+          "textVi": "Sẵn sàng hết rồi — hai phiên dịch viên đã kiểm tra tai nghe tại Hội trường Chính lúc 3:00 chiều và âm thanh nghe cực kỳ rõ nét."
+        }
+      ]
+    },
+    {
+      "pid": "p2",
+      "label": "Văn bản 2 • Lịch hội nghị",
+      "genre": "table",
+      "meta": {
+        "title": "PACIFIC FINTECH FORUM — TENTATIVE SCHEDULE",
+        "subtitle": "Tuesday, May 19 • Harbor Convention Center, Boston"
+      },
+      "paragraphs": [
+        "All morning breakout rooms seat up to 110 attendees. Complimentary coffee and pastries are served in the East Foyer starting at 08:00.",
+        "Note: Live Spanish and French interpretation headsets are available at the Main Auditorium entrance with a photo ID."
+      ],
+      "paragraphsVi": [
+        "Tất cả các phòng hội thảo chuyên đề buổi sáng có sức chứa tối đa 110 người tham dự. Cà phê và bánh ngọt miễn phí được phục vụ tại Tiền sảnh Đông từ 08:00.",
+        "Lưu ý: Tai nghe phiên dịch trực tiếp tiếng Tây Ban Nha và tiếng Pháp được phát tại lối vào Hội trường Chính khi xuất trình giấy tờ tùy thân có ảnh."
+      ],
+      "table": {
+        "headers": [
+          "Time",
+          "Session Title",
+          "Lead Speaker",
+          "Room"
+        ],
+        "rows": [
+          [
+            "09:00 – 09:50",
+            "Cross-Border Payment Rails",
+            "Nadia Okafor",
+            "Room 302"
+          ],
+          [
+            "10:15 – 11:05",
+            "AI Fraud Detection in Banking",
+            "Tomasz Nowak",
+            "Room 304"
+          ],
+          [
+            "11:20 – 12:10",
+            "Open-Banking Regulation 2026",
+            "Dr. Henrik Voss",
+            "Room 302"
+          ],
+          [
+            "13:30 – 14:30",
+            "Keynote: Future of Digital Currencies",
+            "Elena Morales",
+            "Main Auditorium"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "num": 1,
+      "tag": "Ý định người viết",
+      "q": "At 4:15 P.M., what does Ms. Ruiz mean when she writes, \"That rules out her opening-morning panel.\"?",
+      "qVi": "Lúc 4:15 chiều, bà Ruiz có ý gì khi viết \"That rules out her opening-morning panel.\"?",
+      "opts": [
+        "Ms. Okafor forgot to upload her presentation slides before leaving Montreal.",
+        "Room 302 is too small to host the morning payment panel.",
+        "Ms. Okafor will reach Boston too late to lead the 09:00 session.",
+        "The forum organizers decided to cancel the Cross-Border Payment Rails topic."
+      ],
+      "optsVi": [
+        "Bà Okafor quên tải bản trình chiếu trước khi rời Montreal.",
+        "Phòng 302 quá nhỏ không đủ sức chứa cho phiên thanh toán buổi sáng.",
+        "Bà Okafor sẽ tới Boston quá muộn để dẫn dắt phiên lúc 09:00.",
+        "Ban tổ chức diễn đàn quyết định hủy bỏ chủ đề Thanh toán Xuyên biên giới."
+      ],
+      "ans": 2,
+      "exp": "Nối chéo Văn bản 1 & 2: Văn bản 1 lúc 4:12 P.M. báo tàu của bà Nadia Okafor bị trễ nên đến 9:45 A.M. mới tới Boston, trong khi Văn bản 2 cho thấy phiên của bà bắt đầu từ 09:00. Vì vậy \"rules out her opening-morning panel\" có nghĩa bà không thể kịp chủ trì phiên 09:00. Chọn (C)."
+    },
+    {
+      "num": 2,
+      "tag": "Nối chéo 2 đoạn",
+      "q": "At what time and in which room will Dr. Henrik Voss now present \"Open-Banking Regulation 2026\"?",
+      "qVi": "Tiến sĩ Henrik Voss nay sẽ trình bày phiên \"Open-Banking Regulation 2026\" vào khung giờ và phòng nào?",
+      "opts": [
+        "09:00 – 09:50 in Room 305",
+        "09:00 – 09:50 in Room 302",
+        "11:20 – 12:10 in Room 305",
+        "10:15 – 11:05 in Room 304"
+      ],
+      "optsVi": [
+        "09:00 – 09:50 tại Phòng 305",
+        "09:00 – 09:50 tại Phòng 302",
+        "11:20 – 12:10 tại Phòng 305",
+        "10:15 – 11:05 tại Phòng 304"
+      ],
+      "ans": 0,
+      "exp": "Nối chéo hai thay đổi ở Văn bản 1 với bảng Văn bản 2: (1) Tiến sĩ Voss đổi sang khung giờ sớm của bà Okafor là 09:00 – 09:50 (ban đầu ở Room 302). (2) Do bóng đèn máy chiếu Room 302 bị nhấp nháy, toàn bộ phiên ở Room 302 được chuyển sang Room 305. Kết quả: 09:00 – 09:50 tại Room 305. Chọn (A)."
+    },
+    {
+      "num": 3,
+      "tag": "Suy luận",
+      "q": "What can be inferred about Room 305?",
+      "qVi": "Có thể suy ra điều gì về Phòng 305?",
+      "opts": [
+        "It is located next to the East Foyer coffee station.",
+        "It can accommodate up to 110 conference attendees.",
+        "It is equipped with live French and Spanish interpretation booths.",
+        "It will host Tomasz Nowak's AI Fraud Detection session."
+      ],
+      "optsVi": [
+        "Phòng nằm ngay cạnh quầy cà phê Tiền sảnh Đông.",
+        "Phòng có thể tiếp nhận tối đa 110 người tham dự hội nghị.",
+        "Phòng được trang bị cabin phiên dịch trực tiếp tiếng Pháp và tiếng Tây Ban Nha.",
+        "Phòng sẽ tổ chức phiên Phát hiện Gian lận AI của Tomasz Nowak."
+      ],
+      "ans": 1,
+      "exp": "Nối chéo suy luận: Văn bản 2 ghi rõ mọi phòng chuyên đề buổi sáng (kể cả Room 302) có sức chứa tối đa 110 người (\"seat up to 110 attendees\"). Văn bản 1 lúc 4:20 P.M. xác nhận sức chứa của Room 305 giống hệt Room 302 (\"The room capacity is identical\"). Suy ra Room 305 chứa được tối đa 110 người. Chọn (B)."
+    },
+    {
+      "num": 4,
+      "tag": "Nối chéo 2 đoạn",
+      "q": "What is true about the revised schedule for \"Cross-Border Payment Rails\"?",
+      "qVi": "Điều nào đúng về lịch trình đã điều chỉnh của phiên \"Cross-Border Payment Rails\"?",
+      "opts": [
+        "It will be led by Dr. Henrik Voss instead of Nadia Okafor.",
+        "It has been moved to the Main Auditorium after lunch.",
+        "It will take place in Room 302 starting at 10:15.",
+        "It will now run from 11:20 to 12:10 in Room 305."
+      ],
+      "optsVi": [
+        "Phiên sẽ do Tiến sĩ Henrik Voss chủ trì thay cho Nadia Okafor.",
+        "Phiên đã được dời sang Hội trường Chính sau bữa trưa.",
+        "Phiên sẽ diễn ra tại Phòng 302 bắt đầu từ 10:15.",
+        "Phiên nay sẽ diễn ra từ 11:20 đến 12:10 tại Phòng 305."
+      ],
+      "ans": 3,
+      "exp": "Bà Okafor (chủ trì Cross-Border Payment Rails) nhận khung giờ cuối buổi sáng ban đầu của Tiến sĩ Voss là 11:20 – 12:10 (ban đầu ở Room 302). Vì toàn bộ phiên tại Room 302 đã chuyển sang Room 305, phiên của bà Okafor sẽ diễn ra lúc 11:20 – 12:10 tại Room 305. Chọn (D)."
+    },
+    {
+      "num": 5,
+      "tag": "Nối chéo 2 đoạn",
+      "q": "For whose presentation did two interpreters test audio equipment at 3:00 P.M. on May 18?",
+      "qVi": "Hai phiên dịch viên đã kiểm tra thiết bị âm thanh lúc 3:00 chiều ngày 18 tháng 5 để phục vụ bài trình bày của ai?",
+      "opts": [
+        "Nadia Okafor",
+        "Tomasz Nowak",
+        "Elena Morales",
+        "Dr. Henrik Voss"
+      ],
+      "optsVi": [
+        "Bà Nadia Okafor",
+        "Ông Tomasz Nowak",
+        "Bà Elena Morales",
+        "Tiến sĩ Henrik Voss"
+      ],
+      "ans": 2,
+      "exp": "Văn bản 1 (4:22–4:24 P.M.) cho biết hai phiên dịch viên đã thử tai nghe tại Hội trường Chính (Main Auditorium) cho bài diễn thuyết chính buổi chiều (afternoon keynote). Tra bảng Văn bản 2, diễn giả của phiên Keynote buổi chiều (13:30 – 14:30) tại Main Auditorium là Elena Morales. Chọn (C)."
+    }
+  ],
+  "paraphrases": [
+    {
+      "text": "rules out her opening-morning panel",
+      "answer": "reach Boston too late to lead the 09:00 session",
+      "vi": "loại trừ khả năng dự phiên sáng mở màn ↔ tới Boston quá muộn cho phiên 09:00"
+    },
+    {
+      "text": "The room capacity is identical",
+      "answer": "accommodate up to 110 conference attendees",
+      "vi": "sức chứa phòng giống hệt nhau ↔ chứa tối đa 110 người tham dự"
+    },
+    {
+      "text": "moving everything scheduled in Room 302 across the hall to Room 305",
+      "answer": "in Room 305 (instead of Room 302)",
+      "vi": "chuyển toàn bộ lịch Phòng 302 sang Phòng 305"
+    },
+    {
+      "text": "afternoon keynote in the Main Auditorium",
+      "answer": "Elena Morales (13:30 – 14:30)",
+      "vi": "bài diễn thuyết chính buổi chiều tại Hội trường Chính ↔ phiên của Elena Morales"
+    },
+    {
+      "text": "original late-morning slot",
+      "answer": "11:20 – 12:10",
+      "vi": "khung giờ cuối buổi sáng ban đầu ↔ 11:20 – 12:10"
+    }
+  ]
+}

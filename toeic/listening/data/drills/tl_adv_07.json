@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "What was the main driver of the company's revenue growth?",
+          "qVi": "Động lực chính thúc đẩy tăng trưởng doanh thu của công ty là gì?",
           "opts": [
             "Temperature-controlled farm exports",
             "Domestic parcel deliveries",
             "Warehouse property leases",
             "Passenger ferry operations"
+          ],
+          "optsVi": [
+            "Xuất khẩu nông sản kiểm soát nhiệt độ",
+            "Dịch vụ giao bưu kiện nội địa",
+            "Cho thuê bất động sản nhà kho",
+            "Vận hành phà chở khách"
           ],
           "ans": 0,
           "exp": "CEO nêu rõ: 'driven primarily by our cold-chain agricultural exports' → 'cold-chain agricultural exports' được paraphrase thành 'Temperature-controlled farm exports'. Chọn (A)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "What does the speaker imply when he says, \"Our operating margins held steady despite the spike in marine fuel surcharges\"?",
+          "qVi": "Người nói ngụ ý gì khi nói, \"Biên lợi nhuận hoạt động của chúng tôi vẫn giữ vững bất chấp phụ phí nhiên liệu hàng hải tăng vọt\"?",
           "opts": [
             "Fuel suppliers agreed to freeze shipping prices.",
             "Profitability fell sharply during the second quarter.",
             "Cost-saving software successfully offset rising fuel expenses.",
             "The company suspended its overseas cargo routes."
+          ],
+          "optsVi": [
+            "Các nhà cung cấp nhiên liệu đã đồng ý đóng băng giá tàu biển.",
+            "Khả năng sinh lời giảm mạnh trong quý hai.",
+            "Phần mềm tiết kiệm chi phí đã bù đắp thành công chi phí nhiên liệu tăng.",
+            "Công ty đã tạm ngừng các tuyến chở hàng hải ngoại."
           ],
           "ans": 2,
           "exp": "Biên lợi nhuận giữ vững bất chấp giá nhiên liệu tăng mạnh 'thanks to the automated route-optimization software' → phần mềm tiết kiệm chi phí đã bù đắp thành công chi phí nhiên liệu tăng. Chọn (C)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "How will the company use its Q2 surplus?",
+          "qVi": "Công ty sẽ sử dụng khoản thặng dư quý 2 như thế nào?",
           "opts": [
             "To pay a special mid-year shareholder dividend",
             "To transition part of its delivery fleet to electric vehicles",
             "To acquire a rival port operator",
             "To build a new headquarters in Melbourne"
+          ],
+          "optsVi": [
+            "Chi trả cổ tức đặc biệt giữa năm cho cổ đông",
+            "Chuyển đổi một phần đội xe giao hàng sang xe điện",
+            "Mua lại một đơn vị vận hành cảng đối thủ",
+            "Xây dựng trụ sở mới tại Melbourne"
           ],
           "ans": 1,
           "exp": "Câu cuối nói hội đồng chọn 'reinvest this quarter's surplus into electrifying forty percent of our regional delivery fleet' → chuyển đổi một phần đội xe sang xe điện. Chọn (B)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "Why has Berth 6 been closed until midnight?",
+          "qVi": "Tại sao Cầu tàu 6 lại bị đóng cửa cho đến nửa đêm?",
           "opts": [
             "A vessel ran aground near the channel.",
             "Severe coastal swells damaged the pier.",
             "Customs officers are conducting an audit.",
             "A crane developed a hydraulic malfunction."
+          ],
+          "optsVi": [
+            "Một con tàu bị mắc cạn gần luồng lạch.",
+            "Sóng lớn ven biển đã làm hư hại bến cảng.",
+            "Nhân viên hải quan đang tiến hành kiểm toán.",
+            "Một cần cẩu gặp sự cố thủy lực."
           ],
           "ans": 3,
           "exp": "Thông báo nêu rõ: 'A hydraulic fault on Gantry Crane 6' → cần cẩu gặp sự cố thủy lực. Chọn (D)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Where should crews unloading the MV Pacific Dawn report?",
+          "qVi": "Nhìn vào bảng biểu. Tổ đội bốc dỡ tàu MV Pacific Dawn nên trình diện ở đâu?",
           "opts": [
             "Berth 2",
             "Berth 4",
             "Berth 5",
             "Berth 9"
+          ],
+          "optsVi": [
+            "Cầu tàu 2 (Berth 2)",
+            "Cầu tàu 4 (Berth 4)",
+            "Cầu tàu 5 (Berth 5)",
+            "Cầu tàu 9 (Berth 9)"
           ],
           "ans": 0,
           "exp": "Tra bảng: con tàu ban đầu ở Berth 6 là 'MV Pacific Dawn', và cầu tàu phân bổ mới (Revised Berth) của nó là 'Berth 2'. Chọn (A)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "What are workers instructed to do before unloading cargo?",
+          "qVi": "Công nhân được hướng dẫn làm gì trước khi dỡ hàng?",
           "opts": [
             "Wait for a fresh clearance form from customs",
             "Inspect the hydraulic valves on Crane 2",
             "Enter the updated bay code into their scanners",
             "Confirm overtime approval with yard dispatch"
+          ],
+          "optsVi": [
+            "Chờ giấy thông quan mới từ hải quan",
+            "Kiểm tra van thủy lực trên Cần cẩu số 2",
+            "Nhập mã khu bốc dỡ mới vào máy quét của họ",
+            "Xác nhận duyệt làm thêm giờ với điều phối bãi"
           ],
           "ans": 2,
           "exp": "Câu cuối hướng dẫn: 'log your revised bay code on your handheld scanners before commencing discharge' → nhập mã khu vực mới vào máy quét cầm tay. Chọn (C)."

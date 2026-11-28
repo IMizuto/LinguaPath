@@ -51,28 +51,34 @@
     { id: "intensive", label: "Cấp tốc", dailyDesc: "3 giờ+/ngày", factor: 0.65 }
   ];
 
-  // 20 chủ đề chính xác trong ielts/vocab/vocab_data.js (1,827 từ: w_0 .. w_1826)
+  // 26 chủ đề chính xác trong ielts/vocab/vocab_data.js + vocab_expansion_v2.js (2,206 từ: w_0 .. w_2205)
   var VOCAB_TOPICS = [
-    { idx: 0, name: "Relationships, families and early learning (Các mối quan hệ, gia đình và giáo dục sớm)", shortName: "Gia đình & Giáo dục sớm", startIdx: 0, endIdx: 34 },
-    { idx: 1, name: "The body, the mind (Cơ thể, tâm trí)", shortName: "Cơ thể & Tâm trí", startIdx: 35, endIdx: 72 },
-    { idx: 2, name: "Diet, health and exercise (Chế độ dinh dưỡng, sức khỏe và luyện tập)", shortName: "Dinh dưỡng & Sức khỏe", startIdx: 73, endIdx: 162 },
-    { idx: 3, name: "Life, leisure (Cuộc sống, thời gian rảnh)", shortName: "Cuộc sống & Giải trí", startIdx: 163, endIdx: 193 },
-    { idx: 4, name: "Study, education, research (Học tập, giáo dục, nghiên cứu)", shortName: "Học tập & Nghiên cứu", startIdx: 194, endIdx: 277 },
-    { idx: 5, name: "Language, linguistics (Ngôn ngữ, ngôn ngữ học)", shortName: "Ngôn ngữ học", startIdx: 278, endIdx: 340 },
-    { idx: 6, name: "Tourism, travel (Du lịch)", shortName: "Du lịch", startIdx: 341, endIdx: 414 },
-    { idx: 7, name: "Time, history (Thời gian, lịch sử)", shortName: "Thời gian & Lịch sử", startIdx: 415, endIdx: 564 },
-    { idx: 8, name: "Flora and fauna, agriculture (Hệ thực vật, nông nghiệp)", shortName: "Thực vật & Nông nghiệp", startIdx: 565, endIdx: 714 },
-    { idx: 9, name: "Space, the planets (Không gian, các hành tinh)", shortName: "Không gian & Hành tinh", startIdx: 715, endIdx: 830 },
-    { idx: 10, name: "Design and innovation (Thiết kế và đổi mới)", shortName: "Thiết kế & Đổi mới", startIdx: 831, endIdx: 971 },
-    { idx: 11, name: "Technology (Công nghệ)", shortName: "Công nghệ", startIdx: 972, endIdx: 1025 },
-    { idx: 12, name: "Globalisation (Toàn cầu hóa)", shortName: "Toàn cầu hóa", startIdx: 1026, endIdx: 1093 },
-    { idx: 13, name: "Urbanisation (Đô thị hóa)", shortName: "Đô thị hóa", startIdx: 1094, endIdx: 1180 },
-    { idx: 14, name: "Business (Kinh doanh)", shortName: "Kinh doanh", startIdx: 1181, endIdx: 1270 },
-    { idx: 15, name: "The arts (Nghệ thuật)", shortName: "Nghệ thuật", startIdx: 1271, endIdx: 1402 },
-    { idx: 16, name: "The environment (Môi trường)", shortName: "Môi trường", startIdx: 1403, endIdx: 1500 },
-    { idx: 17, name: "Natural resources and alternative fuels (Tài nguyên thiên nhiên và các nguồn năng lượng thay thế)", shortName: "Tài nguyên & Năng lượng", startIdx: 1501, endIdx: 1647 },
-    { idx: 18, name: "Crime and punishment (Tội phạm và hình phạt)", shortName: "Tội phạm & Pháp luật", startIdx: 1648, endIdx: 1747 },
-    { idx: 19, name: "The media (Truyền thông)", shortName: "Truyền thông", startIdx: 1748, endIdx: 1826 }
+    { idx: 0, name: "Relationships, families and early learning (Các mối quan hệ, gia đình và giáo dục sớm)", shortName: "Gia đình & Giáo dục sớm", startIdx: 0, endIdx: 34, count: 35 },
+    { idx: 1, name: "The body, the mind (Cơ thể, tâm trí)", shortName: "Cơ thể & Tâm trí", startIdx: 35, endIdx: 72, count: 38 },
+    { idx: 2, name: "Diet, health and exercise (Chế độ dinh dưỡng, sức khỏe và luyện tập)", shortName: "Dinh dưỡng & Sức khỏe", startIdx: 73, endIdx: 162, count: 90 },
+    { idx: 3, name: "Life, leisure (Cuộc sống, thời gian rảnh)", shortName: "Cuộc sống & Giải trí", startIdx: 163, endIdx: 193, count: 31 },
+    { idx: 4, name: "Study, education, research (Học tập, giáo dục, nghiên cứu)", shortName: "Học tập & Nghiên cứu", startIdx: 194, endIdx: 277, count: 84 },
+    { idx: 5, name: "Language, linguistics (Ngôn ngữ, ngôn ngữ học)", shortName: "Ngôn ngữ học", startIdx: 278, endIdx: 340, count: 63 },
+    { idx: 6, name: "Tourism, travel (Du lịch)", shortName: "Du lịch", startIdx: 341, endIdx: 414, count: 74 },
+    { idx: 7, name: "Time, history (Thời gian, lịch sử)", shortName: "Thời gian & Lịch sử", startIdx: 415, endIdx: 564, count: 150 },
+    { idx: 8, name: "Flora and fauna, agriculture (Hệ thực vật, nông nghiệp)", shortName: "Thực vật & Nông nghiệp", startIdx: 565, endIdx: 714, count: 150 },
+    { idx: 9, name: "Space, the planets (Không gian, các hành tinh)", shortName: "Không gian & Hành tinh", startIdx: 715, endIdx: 830, count: 116 },
+    { idx: 10, name: "Design and innovation (Thiết kế và đổi mới)", shortName: "Thiết kế & Đổi mới", startIdx: 831, endIdx: 971, count: 141 },
+    { idx: 11, name: "Technology (Công nghệ)", shortName: "Công nghệ", startIdx: 972, endIdx: 1025, count: 54 },
+    { idx: 12, name: "Globalisation (Toàn cầu hóa)", shortName: "Toàn cầu hóa", startIdx: 1026, endIdx: 1093, count: 68 },
+    { idx: 13, name: "Urbanisation (Đô thị hóa)", shortName: "Đô thị hóa", startIdx: 1094, endIdx: 1180, count: 87 },
+    { idx: 14, name: "Business (Kinh doanh)", shortName: "Kinh doanh", startIdx: 1181, endIdx: 1270, count: 90 },
+    { idx: 15, name: "The arts (Nghệ thuật)", shortName: "Nghệ thuật", startIdx: 1271, endIdx: 1402, count: 132 },
+    { idx: 16, name: "The environment (Môi trường)", shortName: "Môi trường", startIdx: 1403, endIdx: 1500, count: 98 },
+    { idx: 17, name: "Natural resources and alternative fuels (Tài nguyên thiên nhiên và các nguồn năng lượng thay thế)", shortName: "Tài nguyên & Năng lượng", startIdx: 1501, endIdx: 1647, count: 147 },
+    { idx: 18, name: "Crime and punishment (Tội phạm và hình phạt)", shortName: "Tội phạm & Pháp luật", startIdx: 1648, endIdx: 1747, count: 100 },
+    { idx: 19, name: "The media (Truyền thông)", shortName: "Truyền thông", startIdx: 1748, endIdx: 1826, count: 79 },
+    { idx: 20, name: "Government, Policy and Public Spending (Chính phủ, Chính sách và Ngân sách công)", shortName: "Chính phủ & Chính sách", startIdx: 1827, endIdx: 1891, count: 65 },
+    { idx: 21, name: "Work, Employment and Career Development (Việc làm và Phát triển sự nghiệp)", shortName: "Việc làm & Sự nghiệp", startIdx: 1892, endIdx: 1956, count: 65 },
+    { idx: 22, name: "Transport, Infrastructure and Mobility (Giao thông và Hạ tầng)", shortName: "Giao thông & Hạ tầng", startIdx: 1957, endIdx: 2016, count: 60 },
+    { idx: 23, name: "Culture, Traditions and Social Issues (Văn hóa, Truyền thống và Xã hội)", shortName: "Văn hóa & Xã hội", startIdx: 2017, endIdx: 2076, count: 60 },
+    { idx: 24, name: "Psychology, Emotions and Human Behaviour (Tâm lý, Cảm xúc và Hành vi)", shortName: "Tâm lý & Hành vi", startIdx: 2077, endIdx: 2135, count: 59 },
+    { idx: 25, name: "Academic Power Phrases: Trends, Cause-Effect, Hedging and Discourse (Cụm từ Học thuật 7.5+)", shortName: "Cụm Học thuật 7.5+", startIdx: 2136, endIdx: 2205, count: 70 }
   ];
 
   var SPEAK_PRON_M1_IDS = [
@@ -222,6 +228,19 @@
           unitLabel: "bài"
         },
         {
+          id: "m1_grammar_patterns",
+          module: "grammar",
+          moduleLabel: "Ngữ pháp T1",
+          icon: "📚",
+          title: "5 Mẫu câu cốt lõi, Câu hỏi đuôi, OSASCOMP & Cấu tạo từ",
+          desc: "8 bài (121–128): Trật tự câu, Câu hỏi đuôi, Tính từ & Word Formation.",
+          evalType: "id_list",
+          storageKey: "s4_grammar_done",
+          ids: { prefix: "item_", start: 121, end: 128 },
+          basePath: "ielts/grammar/index.html",
+          unitLabel: "bài"
+        },
+        {
           id: "m1_vocab_t1_5",
           module: "vocab",
           moduleLabel: "Từ vựng nền",
@@ -330,6 +349,24 @@
           unitLabel: "bài"
         },
         {
+          id: "m2_grammar_structures",
+          module: "grammar",
+          moduleLabel: "Ngữ pháp T2–T3",
+          icon: "📚",
+          title: "Cấu trúc Nâng tầng, Hòa hợp S–V, Mệnh đề Danh từ & Song song",
+          desc: "10 bài (129–138): Do/Make, Sai khiến, Giới từ học thuật, S-V & Noun Clauses.",
+          evalType: "id_list",
+          storageKey: "s4_grammar_done",
+          ids: {
+            ranges: [
+              { prefix: "item_", start: 129, end: 132 },
+              { prefix: "item_", start: 133, end: 138 }
+            ]
+          },
+          basePath: "ielts/grammar/index.html",
+          unitLabel: "bài"
+        },
+        {
           id: "m2_vocab_t6_10",
           module: "vocab",
           moduleLabel: "Từ vựng nền",
@@ -341,6 +378,19 @@
           startIdx: 278,
           endIdx: 830,
           topicIndices: [5, 6, 7, 8, 9],
+          basePath: "ielts/vocab/index.html",
+          unitLabel: "từ"
+        },
+        {
+          id: "m2_vocab_work_transport",
+          module: "vocab",
+          moduleLabel: "Từ vựng T2",
+          icon: "🧠",
+          title: "125 từ vựng SRS Chủ đề 22–23 (Việc làm & Giao thông)",
+          desc: "Việc làm & Phát triển sự nghiệp (65) và Giao thông & Hạ tầng (60).",
+          evalType: "vocab_range",
+          storageKey: "s4_vocab_srs_v1",
+          topicIndices: [21, 22],
           basePath: "ielts/vocab/index.html",
           unitLabel: "từ"
         },
@@ -524,6 +574,19 @@
           unitLabel: "bài"
         },
         {
+          id: "m3_grammar_academic_t4",
+          module: "grammar",
+          moduleLabel: "Ngữ pháp T4",
+          icon: "📚",
+          title: "Mệnh đề Phân từ, Hedging, Số liệu Task 1 & Từ dễ nhầm",
+          desc: "6 bài (139–144): Rút gọn phân từ, Hedging & 20 cặp Academic dễ nhầm.",
+          evalType: "id_list",
+          storageKey: "s4_grammar_done",
+          ids: { prefix: "item_", start: 139, end: 144 },
+          basePath: "ielts/grammar/index.html",
+          unitLabel: "bài"
+        },
+        {
           id: "m3_vocab_t11_15",
           module: "vocab",
           moduleLabel: "Từ vựng nền",
@@ -535,6 +598,19 @@
           startIdx: 831,
           endIdx: 1270,
           topicIndices: [10, 11, 12, 13, 14],
+          basePath: "ielts/vocab/index.html",
+          unitLabel: "từ"
+        },
+        {
+          id: "m3_vocab_gov_culture",
+          module: "vocab",
+          moduleLabel: "Từ vựng T3",
+          icon: "🧠",
+          title: "125 từ vựng SRS Chủ đề 21 & 24 (Chính phủ & Văn hóa)",
+          desc: "Chính phủ, Chính sách & Ngân sách công (65) và Văn hóa, Truyền thống & Xã hội (60).",
+          evalType: "vocab_range",
+          storageKey: "s4_vocab_srs_v1",
+          topicIndices: [20, 23],
           basePath: "ielts/vocab/index.html",
           unitLabel: "từ"
         },
@@ -720,21 +796,47 @@
       bandRange: "Band 6.5 → 7.5",
       baseWeeksMin: 6,
       baseWeeksMax: 8,
-      goal: "Hoàn tất 1,827 từ vựng nền; luyện đề CBT Listening/Reading, Task 2 và Speaking Part 3.",
+      goal: "Hoàn tất 2,136 từ vựng học thuật đến Band 7.5; luyện Ngữ pháp GRA nâng cao, đề CBT Listening/Reading, Task 2 và Speaking Part 3.",
       tip: "Sau mỗi đề CBT, xem ngay video chữa câu sai và nghe thêm 2–3 bài TED Talks/tuần.",
       tasks: [
+        {
+          id: "m4_grammar_mastery",
+          module: "grammar",
+          moduleLabel: "Ngữ pháp T5",
+          icon: "📚",
+          title: "Cấu trúc Ăn điểm GRA Band 7.5+ (Đảo ngữ, Câu chẻ & Giả định)",
+          desc: "8 bài (145–152): Inversion, Cleft Sentences, Mixed Conditionals & Ellipsis.",
+          evalType: "id_list",
+          storageKey: "s4_grammar_done",
+          ids: { prefix: "item_", start: 145, end: 152 },
+          basePath: "ielts/grammar/index.html",
+          unitLabel: "bài"
+        },
         {
           id: "m4_vocab_t16_20",
           module: "vocab",
           moduleLabel: "Từ vựng nền",
           icon: "🧠",
-          title: "556 từ vựng SRS Chủ đề 16–20 (Về đích)",
+          title: "556 từ vựng SRS Chủ đề 16–20",
           desc: "Nghệ thuật, Môi trường, Tài nguyên, Tội phạm & Truyền thông.",
           evalType: "vocab_range",
           storageKey: "s4_vocab_srs_v1",
           startIdx: 1271,
           endIdx: 1826,
           topicIndices: [15, 16, 17, 18, 19],
+          basePath: "ielts/vocab/index.html",
+          unitLabel: "từ"
+        },
+        {
+          id: "m4_vocab_psych",
+          module: "vocab",
+          moduleLabel: "Từ vựng T4",
+          icon: "🧠",
+          title: "59 từ vựng SRS Chủ đề 25 (Tâm lý & Hành vi)",
+          desc: "Psychology, Emotions and Human Behaviour (Band 7.5–8.5+).",
+          evalType: "vocab_range",
+          storageKey: "s4_vocab_srs_v1",
+          topicIndices: [24],
           basePath: "ielts/vocab/index.html",
           unitLabel: "từ"
         },
@@ -1059,6 +1161,32 @@
           target: 20,
           defaultUrl: "ielts/speaking/index.html?unit=u_1",
           unitLabel: "chủ đề"
+        },
+        {
+          id: "m5_grammar_speaking_errors",
+          module: "grammar",
+          moduleLabel: "Ngữ pháp T5",
+          icon: "📚",
+          title: "Ngữ pháp Thực chiến Speaking 7.5+ & Tổng ôn 50 Lỗi IELTS",
+          desc: "4 bài (153–156): Phản xạ Speaking Band 7.5+ & soát 50 lỗi ngữ pháp/chính tả kinh điển.",
+          evalType: "id_list",
+          storageKey: "s4_grammar_done",
+          ids: { prefix: "item_", start: 153, end: 156 },
+          basePath: "ielts/grammar/index.html",
+          unitLabel: "bài"
+        },
+        {
+          id: "m5_vocab_power_phrases",
+          module: "vocab",
+          moduleLabel: "Từ vựng T4",
+          icon: "🧠",
+          title: "70 Cụm từ Học thuật 7.5+ (Chủ đề 26 — Về đích 2,206 từ)",
+          desc: "Trends, Cause-Effect, Hedging and Discourse Markers cho Writing & Speaking.",
+          evalType: "vocab_range",
+          storageKey: "s4_vocab_srs_v1",
+          topicIndices: [25],
+          basePath: "ielts/vocab/index.html",
+          unitLabel: "từ"
         },
         {
           id: "m5_srs_daily",

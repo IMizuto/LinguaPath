@@ -405,11 +405,13 @@
     .rm-mod-ico.mod-listening { background: #fef3c7; color: #b45309; }
     .rm-mod-ico.mod-reading { background: #dcfce7; color: #15803d; }
     .rm-mod-ico.mod-mock { background: #f3e8ff; color: #7e22ce; }
+    .rm-mod-ico.mod-sw { background: #ffe4e6; color: #be123c; }
     html.dark .rm-mod-ico.mod-vocab { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
     html.dark .rm-mod-ico.mod-grammar { background: rgba(20, 184, 166, 0.22); color: #5eead4; }
     html.dark .rm-mod-ico.mod-listening { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
     html.dark .rm-mod-ico.mod-reading { background: rgba(34, 197, 94, 0.22); color: #86efac; }
     html.dark .rm-mod-ico.mod-mock { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    html.dark .rm-mod-ico.mod-sw { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
     .rm-focus-item.is-due .rm-mod-ico {
       background: rgba(225, 29, 72, 0.16);
       color: var(--lg-rose);
@@ -584,6 +586,8 @@
       color: var(--lg-ink-sub);
     }
     .rm-badge.band { background: var(--lg-accent-soft); color: var(--lg-accent); }
+    .rm-badge.band-sw { background: #ffe4e6; color: #be123c; }
+    html.dark .rm-badge.band-sw { background: rgba(244, 63, 94, 0.20); color: #fda4af; }
     .rm-badge.status-done { background: var(--lg-green-soft); color: var(--lg-green); }
     .rm-badge.status-cur { background: var(--lg-accent-soft); color: var(--lg-accent); }
     .rm-stage-title {
@@ -738,6 +742,49 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
     }
+    .rm-skill-strip.is-five {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .rm-seg-sw-row { margin-top: 10px; }
+    .rm-sw-banner {
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .rm-sw-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .rm-sw-banner-info { min-width: 0; flex: 1; }
+    .rm-sw-banner-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--lg-ink);
+      line-height: 1.3;
+    }
+    .rm-sw-banner-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--lg-ink-muted);
+      margin-top: 2px;
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+    .rm-sw-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
     .rm-skill-cell {
       border: 1px solid transparent;
       background: var(--lg-wash);
@@ -807,10 +854,14 @@
 
     @media (max-width: 760px) {
       .rm-seg-grid, .rm-focus-grid, .rm-tasks-grid { grid-template-columns: minmax(0, 1fr); }
+      .rm-skill-strip.is-five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rm-skill-strip.is-five .rm-skill-cell:last-child { grid-column: 1 / -1; }
     }
     @media (max-width: 580px) {
       .rm-brand-sub, .rm-hide-xs { display: none; }
-      .rm-skill-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; border-radius: 18px; gap: 8px; }
+      .rm-skill-strip, .rm-skill-strip.is-five { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; border-radius: 18px; gap: 8px; }
+      .rm-sw-banner { padding: 12px; border-radius: 18px; gap: 10px; }
+      .rm-sw-banner-actions { width: 100%; justify-content: flex-start; }
       .rm-topbar { padding: 7px 9px; border-radius: 18px; }
       .rm-summary-strip { padding: 10px 4px; border-radius: 18px; }
       .rm-sum-num { font-size: 17.5px; }
@@ -844,7 +895,7 @@
           </div>
           <div class="rm-brand-text">
             <h1 class="rm-brand-title">Lộ Trình Học TOEIC</h1>
-            <div class="rm-brand-sub">4 Chặng từ số 0 → 990 • Nghe–Đọc ETS</div>
+            <div class="rm-brand-sub">4 Chặng 0 → 450 → 650 → 800 → 990 • 2 &amp; 4 kỹ năng ETS</div>
           </div>
         </div>
       </div>
@@ -864,7 +915,7 @@
       </div>
       <div class="rm-sum-cell">
         <div class="rm-sum-num is-stage" id="sumCurrentStage">Chặng 1</div>
-        <div class="rm-sum-lbl" id="sumStageLevel">0 → 350+</div>
+        <div class="rm-sum-lbl" id="sumStageLevel">0 → 450</div>
       </div>
       <a class="rm-sum-cell clickable" id="sumDueLink" href="../vocab/index.html?filter=due&from=roadmap" title="Mở ôn tập từ vựng TOEIC SRS đến hạn">
         <div class="rm-sum-num is-due" id="sumDueWords">0</div>
@@ -873,6 +924,7 @@
     </section>
 
     <section class="rm-skill-strip rm-glass" id="skillBreakdownStrip" aria-label="Tiến độ 4 kỹ năng TOEIC"></section>
+    <section class="rm-sw-banner rm-glass" id="swExpandBanner" aria-label="Nhánh mở rộng Speaking &amp; Writing" style="display:none;"></section>
 
     <section class="rm-panel rm-glass">
       <div class="rm-panel-head">
@@ -900,6 +952,10 @@
           <div class="rm-seg-label">Nhịp học / ngày</div>
           <div class="rm-seg-track" id="paceChips"></div>
         </div>
+      </div>
+      <div class="rm-seg-sw-row">
+        <div class="rm-seg-label">Mục tiêu kỹ năng</div>
+        <div class="rm-seg-track" id="skillModeChips"></div>
       </div>
       <div class="rm-inline-note" id="prefDescNote"></div>
     </section>
@@ -936,10 +992,10 @@
     </div>
   </div>
 
-  <script src="roadmap_data.js?v=1"></script>
-  <script src="roadmap.js?v=1"></script>
+  <script src="roadmap_data.js?v=2"></script>
+  <script src="roadmap.js?v=2"></script>
   <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../auth.js?v=38"></script>
+  <script src="../../auth.js?v=39"></script>
   <script>
     (function () {
       "use strict";
@@ -950,6 +1006,8 @@
         listening: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/>',
         reading: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
         mock: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+        mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+        sw: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
         bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
         play: '<polygon points="6 4 20 12 6 20 6 4"/>',
         arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -968,7 +1026,8 @@
         grammar: "grammar",
         listening: "listening",
         reading: "reading",
-        mock: "award"
+        mock: "award",
+        sw: "mic"
       };
 
       function svgIcon(name, size) {
@@ -987,7 +1046,8 @@
         { id: "grammar", icon: "grammar", label: "Ngữ pháp" },
         { id: "listening", icon: "listening", label: "Nghe P1–4" },
         { id: "reading", icon: "reading", label: "Đọc P5–7" },
-        { id: "mock", icon: "mock", label: "Thi thử ETS" }
+        { id: "mock", icon: "mock", label: "Thi thử ETS" },
+        { id: "sw", icon: "sw", label: "Nói–Viết S&W" }
       ];
 
       var MODULE_STEP_MAP = {
@@ -995,7 +1055,8 @@
         grammar: "Phân hệ Ngữ pháp TOEIC (Bước 3)",
         listening: "Phân hệ Luyện Nghe Part 1–4 (Bước 4)",
         reading: "Phân hệ Luyện Đọc Part 5–7 (Bước 5)",
-        mock: "Phòng Thi Thử TOEIC 10–990 (Bước 6)"
+        mock: "Phòng Thi Thử TOEIC 10–990 (Bước 6)",
+        sw: "Phân hệ TOEIC Speaking & Writing"
       };
 
       var openStages = {};
@@ -1058,7 +1119,7 @@
         document.getElementById("sumOverallPct").textContent = ev.overallPct + "%";
         document.getElementById("sumTasksDone").textContent = ev.completedTasks + " / " + ev.totalTasks + " học phần";
         document.getElementById("sumCurrentStage").textContent = ev.activeStage ? ("Chặng " + ev.activeStage.order) : "Hoàn tất";
-        document.getElementById("sumStageLevel").textContent = ev.activeStage ? (ev.activeStage.levelRange + " • " + ev.activeStage.estWeeks) : "900+";
+        document.getElementById("sumStageLevel").textContent = ev.activeStage ? (ev.activeStage.levelRange + " • " + ev.activeStage.estWeeks) : "990";
         document.getElementById("sumDueWords").textContent = ev.dueWordsTotal.toLocaleString("en-US");
         var dueLinkEl = document.getElementById("sumDueLink");
         if (dueLinkEl) {
@@ -1068,6 +1129,8 @@
 
         var skillStrip = document.getElementById("skillBreakdownStrip");
         if (skillStrip && ev.skillBreakdown && Array.isArray(ev.skillBreakdown.items)) {
+          skillStrip.classList.toggle("is-five", Boolean(ev.state.includeSW));
+          skillStrip.setAttribute("aria-label", ev.state.includeSW ? "Tiến độ 5 kỹ năng TOEIC" : "Tiến độ 4 phân hệ Nghe–Đọc TOEIC");
           skillStrip.innerHTML = ev.skillBreakdown.items.map(function (it) {
             var lagCls = it.isLagging ? " is-lagging" : "";
             var sub = it.isLagging
@@ -1084,6 +1147,28 @@
           }).join("");
         }
 
+        var swBanner = document.getElementById("swExpandBanner");
+        if (swBanner) {
+          if (!ev.state.includeSW && ev.swSummary) {
+            swBanner.style.display = "flex";
+            swBanner.innerHTML = '<div class="rm-sw-banner-left">'
+              + '  <div class="rm-mod-ico mod-sw">' + svgIcon("sw", 18) + '</div>'
+              + '  <div class="rm-sw-banner-info">'
+              + '    <div class="rm-sw-banner-title">Nhánh mở rộng Speaking &amp; Writing (' + ev.swSummary.doneSets + '/' + ev.swSummary.totalSets + ' bài • 0–200)</div>'
+              + '    <div class="rm-sw-banner-sub">' + ev.swSummary.doneTasks + '/' + ev.swSummary.totalTasks + ' học phần Q1–11 &amp; Q1–8 chuẩn ETS (' + ev.swSummary.pct + '%)</div>'
+              + '    <div class="rm-bar" style="height:4px;"><div class="rm-bar-fill" style="width:' + ev.swSummary.pct + '%;background:#e11d48;"></div></div>'
+              + '  </div>'
+              + '</div>'
+              + '<div class="rm-sw-banner-actions">'
+              + '  <button type="button" class="rm-ghost-btn" data-action="toggle-sw" data-id="sw">Bật lộ trình 4 kỹ năng</button>'
+              + '  <a class="rm-cta-btn" href="../speaking-writing/index.html?from=roadmap" style="background:#be123c;">' + svgIcon("play", 12) + '<span>Mở Nói–Viết</span></a>'
+              + '</div>';
+          } else {
+            swBanner.style.display = "none";
+            swBanner.innerHTML = "";
+          }
+        }
+
         document.getElementById("startLevelChips").innerHTML = data.START_LEVELS.map(function (lv) {
           var act = lv.id === ev.state.startLevel ? " active" : "";
           return '<button type="button" class="rm-seg-btn' + act + '" data-action="start" data-id="' + esc(lv.id) + '">'
@@ -1095,6 +1180,15 @@
           return '<button type="button" class="rm-seg-btn' + act + '" data-action="pace" data-id="' + esc(pc.id) + '">'
             + esc(pc.label) + '<small>' + esc(pc.dailyDesc) + '</small></button>';
         }).join("");
+
+        var skillModeEl = document.getElementById("skillModeChips");
+        if (skillModeEl) {
+          skillModeEl.innerHTML = ''
+            + '<button type="button" class="rm-seg-btn' + (!ev.state.includeSW ? " active" : "") + '" data-action="toggle-sw" data-id="lr">'
+            + '2 kỹ năng (Nghe–Đọc)<small>24 học phần • L&amp;R 0–990</small></button>'
+            + '<button type="button" class="rm-seg-btn' + (ev.state.includeSW ? " active" : "") + '" data-action="toggle-sw" data-id="sw">'
+            + '4 kỹ năng (+ Nói–Viết)<small>32 học phần • + 34 bài S&amp;W</small></button>';
+        }
 
         var ptSavedNote = "";
         try {
@@ -1110,7 +1204,7 @@
           + ptSavedNote + '</span>';
 
         document.getElementById("focusStageLabel").textContent = ev.activeStage
-          ? ("Chặng " + ev.activeStage.order + " • " + ev.activeStage.levelRange)
+          ? ("Chặng " + ev.activeStage.order + " • " + ev.activeStage.levelRange + (ev.state.includeSW && ev.activeStage.swTarget ? (" • " + ev.activeStage.swTarget) : ""))
           : "";
 
         var focusEl = document.getElementById("dailyFocusGrid");
@@ -1166,6 +1260,9 @@
             : (st.isCompleted
               ? '<span class="rm-badge status-done">' + svgIcon("check", 11) + '<span>Hoàn thành</span></span>'
               : (isCur ? '<span class="rm-badge status-cur">Đang học</span>' : '<span class="rm-badge">Sắp tới</span>'));
+          var swBadge = (ev.state.includeSW && st.swTarget)
+            ? '<span class="rm-badge band-sw">' + esc(st.swTarget) + '</span>'
+            : '';
 
           var filteredTasks = st.tasks.filter(function (tk) {
             return activeModuleFilter === "all" || tk.module === activeModuleFilter;
@@ -1213,6 +1310,7 @@
             + '      <div class="rm-stage-badges">'
             + '        <span class="rm-badge">' + esc(st.badge) + '</span>'
             + '        <span class="rm-badge band">' + esc(st.levelRange) + '</span>'
+            +          swBadge
             +          statusBadge
             + '      </div>'
             + '      <h3 class="rm-stage-title">' + esc(st.title) + '</h3>'
@@ -1258,6 +1356,13 @@
         } else if (action === "pace" && api) {
           api.setPace(id);
           renderAll();
+        } else if (action === "toggle-sw" && api) {
+          var nextSw = id === "sw" ? true : (id === "lr" ? false : !api.loadState().includeSW);
+          api.setIncludeSW(nextSw);
+          if (!nextSw && activeModuleFilter === "sw") {
+            activeModuleFilter = "all";
+          }
+          renderAll();
         } else if (action === "skip-task" && api) {
           api.toggleSkipTask(id);
           renderAll();
@@ -1269,6 +1374,9 @@
           if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
         } else if (action === "filter-mod") {
           activeModuleFilter = id || "all";
+          if (activeModuleFilter === "sw" && api && !api.loadState().includeSW) {
+            api.setIncludeSW(true);
+          }
           if (activeModuleFilter !== "all" && data) {
             userToggledStage = true;
             data.STAGES.forEach(function (s) { openStages[s.id] = true; });
@@ -1334,55 +1442,55 @@
       // Đánh giá đầu vào TOEIC nhanh (10 câu • ~5 phút • 3 giọng US/UK/AU + Part 5–7)
       var TOEIC_PLACEMENT_QS = [
         {
-          id: "tp1", tier: "Part 1 (0–350)", group: "Nghe nền tảng",
+          id: "tp1", tier: "Part 1 (0–450)", group: "Nghe nền tảng",
           audioText: "The technician is inspecting a printer beside the desk.", audioAccent: "en-US",
           prompt: "Nghe câu mô tả tranh (giọng Mỹ US). Người kỹ thuật viên đang làm gì?",
           opts: ["Đang kiểm tra máy in bên cạnh bàn", "Đang dọn dẹp phòng họp", "Đang giao hàng ở sảnh"], ans: 0
         },
         {
-          id: "tp2", tier: "Part 5 (0–350)", group: "Ngữ pháp & Từ vựng",
+          id: "tp2", tier: "Part 5 (0–450)", group: "Ngữ pháp & Từ vựng",
           prompt: "Chọn từ loại đúng: “Ms. Linh gave a very ____ presentation at the quarterly meeting.”",
           opts: ["inform", "informative", "information"], ans: 1
         },
         {
-          id: "tp3", tier: "Part 5 (350–550)", group: "Ngữ pháp & Từ vựng",
+          id: "tp3", tier: "Part 5 (450–650)", group: "Ngữ pháp & Từ vựng",
           prompt: "“All visitors must ____ their badges at the security desk before entering.”",
           opts: ["register", "registration", "registered"], ans: 0
         },
         {
-          id: "tp4", tier: "Part 2 (350–550)", group: "Nghe nền tảng",
+          id: "tp4", tier: "Part 2 (450–650)", group: "Nghe nền tảng",
           audioText: "When will the revised budget report be ready? Not until Friday afternoon.", audioAccent: "en-GB",
           prompt: "Nghe cặp hỏi–đáp Part 2 (giọng Anh UK). Báo cáo ngân sách mới khi nào mới xong?",
           opts: ["Sáng thứ Hai", "Tận chiều thứ Sáu", "Cuối tháng sau"], ans: 1
         },
         {
-          id: "tp5", tier: "Part 5 (550–750)", group: "Ngữ pháp & Từ vựng",
+          id: "tp5", tier: "Part 5 (650–800)", group: "Ngữ pháp & Từ vựng",
           prompt: "“____ the heavy rain this morning, the outdoor product launch started on schedule.”",
           opts: ["Although", "Despite", "Because"], ans: 1
         },
         {
-          id: "tp6", tier: "Part 6 (550–750)", group: "Ngữ pháp & Từ vựng",
+          id: "tp6", tier: "Part 6 (650–800)", group: "Ngữ pháp & Từ vựng",
           prompt: "“The warehouse manager ____ to Tokyo last month to negotiate a supply contract.”",
           opts: ["has transferred", "was transferred", "transferring"], ans: 1
         },
         {
-          id: "tp7", tier: "Part 7 (550–750)", group: "Đọc hiểu & Paraphrase",
+          id: "tp7", tier: "Part 7 (650–800)", group: "Đọc hiểu & Paraphrase",
           prompt: "Thông báo ghi: “All invoices submitted after 4 P.M. will be processed on the following business day.” Nếu gửi hóa đơn lúc 5 P.M. thứ Sáu, khi nào được xử lý?",
           opts: ["Trong tối thứ Sáu", "Vào thứ Bảy", "Vào ngày làm việc tiếp theo (thứ Hai)"], ans: 2
         },
         {
-          id: "tp8", tier: "Part 4 (750+)", group: "Nghe nền tảng",
+          id: "tp8", tier: "Part 4 (800+)", group: "Nghe nền tảng",
           audioText: "Attention passengers: Flight 402 to Melbourne has been relocated from Gate 8 to Gate 14 due to routine maintenance.", audioAccent: "en-AU",
           prompt: "Nghe thông báo sân bay (giọng Úc AU). Chuyến bay đi Melbourne có thay đổi gì?",
           opts: ["Bị hủy hoàn toàn", "Đổi cửa khởi hành sang Gate 14", "Đổi giờ bay sang ngày mai"], ans: 1
         },
         {
-          id: "tp9", tier: "Part 5 (850+)", group: "Ngữ pháp & Từ vựng",
+          id: "tp9", tier: "Part 5 (800–990)", group: "Ngữ pháp & Từ vựng",
           prompt: "“____ you require additional copies of the annual report, please contact the accounting office.”",
           opts: ["Should", "Had", "Were"], ans: 0
         },
         {
-          id: "tp10", tier: "Part 7 (850+)", group: "Đọc hiểu & Paraphrase",
+          id: "tp10", tier: "Part 7 (800–990)", group: "Đọc hiểu & Paraphrase",
           prompt: "Trong Part 7, cụm “complimentary refreshments will be provided” đồng nghĩa gần nhất với đáp án nào?",
           opts: ["Guests must pay for snacks.", "Free drinks and light food will be served.", "The conference room has been renovated."], ans: 1
         }
@@ -1391,10 +1499,10 @@
       var ptSubmitted = false;
 
       function getToeicRecommendation(score) {
-        if (score <= 3) return { levelId: "zero", label: "Chặng 1 • Mất gốc (0 → 350+)", note: "Nên bắt đầu từ Chặng 1 với 12 chuyên đề từ loại/thì cơ bản, 800 từ tả tranh Part 1 và nghe chậm 0.75x." };
-        if (score <= 5) return { levelId: "basic", label: "Chặng 2 • Nền tảng (~350 → 550+)", note: "Bạn đã có nền cơ bản; phù hợp đi từ Chặng 2 (600 Essential Words, Part 2 hỏi–đáp, Part 6 & Part 7 đoạn đơn)." };
-        if (score <= 8) return { levelId: "intermediate", label: "Chặng 3 • Trung cấp (~550 → 750+)", note: "Nền tảng khá tốt! Hãy vào Chặng 3 luyện Part 3–4 hội thoại/bài nói, Part 7 đoạn kép và Full Test." };
-        return { levelId: "advanced", label: "Chặng 4 • Bứt phá (~750 → 900+)", note: "Trình độ rất tốt! Phù hợp luyện đảo ngữ/giả định, bẫy Part 2 gián tiếp, Part 7 ba đoạn và Full Test mốc 900+." };
+        if (score <= 3) return { levelId: "zero", label: "Chặng 1 • Mất gốc (0 → 450)", note: "Nên bắt đầu từ Chặng 1 với 12 chuyên đề từ loại/thì cơ bản, 750 từ tả tranh Part 1 và nghe chậm 0.75x." };
+        if (score <= 5) return { levelId: "basic", label: "Chặng 2 • Nền tảng (~450 → 650)", note: "Bạn đã có nền cơ bản; phù hợp đi từ Chặng 2 (600 Essential Words, Part 2 hỏi–đáp, Part 6 & Part 7 đoạn đơn)." };
+        if (score <= 8) return { levelId: "intermediate", label: "Chặng 3 • Trung cấp (~650 → 800)", note: "Nền tảng khá tốt! Hãy vào Chặng 3 luyện Part 3–4 hội thoại/bài nói, Part 7 đoạn kép và Full Test." };
+        return { levelId: "advanced", label: "Chặng 4 • Bứt phá (~800 → 990)", note: "Trình độ rất tốt! Phù hợp luyện đảo ngữ/giả định, bẫy Part 2 gián tiếp, Part 7 ba đoạn và Full Test mốc 800–990." };
       }
 
       function playPlacementSample(text, accent) {

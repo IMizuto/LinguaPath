@@ -2039,7 +2039,7 @@ window.LP_HSK_SPEAKING_DATA = {
       "prepSeconds": 60,
       "speakSeconds": 90,
       "sceneCard": {
-        "emoji": "🍳👨‍👩‍👧",
+        "icon": "image",
         "sceneTitle": "Cả nhà quây quần nấu bữa tối Chủ nhật",
         "setting": "Chiều tối Chủ nhật tại căn bếp gia đình gọn gàng, ánh đèn vàng ấm áp",
         "actors": "Bố mặc áo phông, mẹ đeo tạp dề, cô con gái nhỏ mặc đồ ở nhà",
@@ -2079,7 +2079,7 @@ window.LP_HSK_SPEAKING_DATA = {
       "prepSeconds": 60,
       "speakSeconds": 90,
       "sceneCard": {
-        "emoji": "☔👵🤝",
+        "icon": "image",
         "sceneTitle": "Sẻ chia chiếc ô trên vạch sang đường",
         "setting": "Buổi chiều mưa phùn trên con phố đông đúc, tại vạch kẻ dành cho người đi bộ",
         "actors": "Cô gái trẻ mặc áo khoác xanh cầm ô, cụ bà tóc bạc chống gậy xách túi rau",
@@ -2119,7 +2119,7 @@ window.LP_HSK_SPEAKING_DATA = {
       "prepSeconds": 60,
       "speakSeconds": 90,
       "sceneCard": {
-        "emoji": "📚👩‍💻👨‍🎓",
+        "icon": "image",
         "sceneTitle": "Thảo luận nhóm bên bàn dài thư viện",
         "setting": "Phòng tự học sáng sủa của thư viện đại học, bên cửa sổ lớn đầy nắng",
         "actors": "Ba sinh viên mặc áo sơ mi và áo len giản dị ngồi quanh bàn gỗ",
@@ -2159,7 +2159,7 @@ window.LP_HSK_SPEAKING_DATA = {
       "prepSeconds": 60,
       "speakSeconds": 90,
       "sceneCard": {
-        "emoji": "🌱👴👦",
+        "icon": "image",
         "sceneTitle": "Vườn nhỏ xanh mát ngoài ban công buổi sáng",
         "setting": "Buổi sáng cuối tuần đầy nắng trên ban công trồng nhiều chậu hoa rực rỡ",
         "actors": "Ông nội tóc hoa râm mặc áo thun trắng, bé trai khoảng 6 tuổi đeo mũ vải nhỏ",
@@ -2199,7 +2199,7 @@ window.LP_HSK_SPEAKING_DATA = {
       "prepSeconds": 60,
       "speakSeconds": 90,
       "sceneCard": {
-        "emoji": "📱🍜😅",
+        "icon": "image",
         "sceneTitle": "Khoảng cách vô hình trên bàn ăn",
         "setting": "Buổi tối tại một quán ăn ấm cúng, trên bàn bày nhiều món ngon nóng hổi",
         "actors": "Ba người bạn trẻ ngồi cùng bàn: hai bạn nữ đang nói chuyện, một bạn nam cầm điện thoại",
@@ -2239,7 +2239,7 @@ window.LP_HSK_SPEAKING_DATA = {
       "prepSeconds": 60,
       "speakSeconds": 90,
       "sceneCard": {
-        "emoji": "🏞️🏃‍♀️🎶",
+        "icon": "image",
         "sceneTitle": "Sức sống bình minh trong công viên xanh",
         "setting": "Sáu giờ sáng tại công viên ven hồ, hàng cây xanh rợp bóng và không khí trong lành",
         "actors": "Người cao tuổi tập thái cực quyền, thanh niên chạy bộ, trẻ em dắt chó đi dạo",

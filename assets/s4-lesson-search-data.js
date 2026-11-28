@@ -3710,5 +3710,249 @@ window.LP_LESSON_SEARCH_DATA = [
     "module": "sw",
     "level": 4,
     "badge": "TOEIC S&W"
+  },
+  {
+    "id": "tl_p2_11",
+    "title": "Part 2 • Bài 11: Câu hỏi Đuôi (Tag Questions) & Phủ định (Negative Questions)",
+    "desc": "Phản xạ câu hỏi đuôi (..., isn't it? / ..., didn't you?) và câu hỏi phủ định (Hasn't...? / Aren't...?) trộn 3 giọng Mỹ–Anh–Úc.",
+    "aliases": [
+      "toeic",
+      "toeic listening",
+      "luyện nghe toeic",
+      "nghe toeic",
+      "part 2",
+      "hỏi đáp",
+      "tag questions",
+      "câu hỏi đuôi",
+      "câu hỏi phủ định",
+      "chặng 2"
+    ],
+    "course": "toeic",
+    "module": "listening",
+    "level": 2,
+    "badge": "TOEIC Nghe"
+  },
+  {
+    "id": "tl_p2_12",
+    "title": "Part 2 • Bài 12: Câu Trần thuật (Statements) & Đáp lại Tự nhiên",
+    "desc": "Nhận diện hàm ý đằng sau câu nhận xét, thông báo sự cố và phản hồi đề xuất giải pháp hoặc nối tiếp tự nhiên.",
+    "aliases": [
+      "toeic",
+      "toeic listening",
+      "luyện nghe toeic",
+      "nghe toeic",
+      "part 2",
+      "hỏi đáp",
+      "statements",
+      "câu trần thuật",
+      "chặng 2"
+    ],
+    "course": "toeic",
+    "module": "listening",
+    "level": 2,
+    "badge": "TOEIC Nghe"
+  },
+  {
+    "id": "tl_p2_13",
+    "title": "Part 2 • Bài 13: Bẫy Đồng âm & Nhại từ Kinh điển (Homophones & Sound-Alikes)",
+    "desc": "Phản xạ tốc độ 1.15x tránh bẫy đồng âm kinh điển ETS (wait/weighs, stationery/stationary, suite/sweet, brake/break, hire/higher, role/roll).",
+    "aliases": [
+      "toeic",
+      "toeic listening",
+      "luyện nghe toeic",
+      "nghe toeic",
+      "part 2",
+      "hỏi đáp",
+      "bẫy đồng âm",
+      "homophones",
+      "chặng 4"
+    ],
+    "course": "toeic",
+    "module": "listening",
+    "level": 4,
+    "badge": "TOEIC Nghe"
+  },
+  {
+    "id": "tl_p2_14",
+    "title": "Part 2 • Bài 14: Trả lời Gián tiếp Nâng cao 800–990 (Indirect & Pragmatic Answers)",
+    "desc": "Luyện tốc độ 1.15x với câu trả lời điều kiện, né tránh thực tế, chuyển đầu mối và hỏi ngược chuẩn đề 800–990.",
+    "aliases": [
+      "toeic",
+      "toeic listening",
+      "luyện nghe toeic",
+      "nghe toeic",
+      "part 2",
+      "hỏi đáp",
+      "trả lời gián tiếp",
+      "indirect answers",
+      "chặng 4"
+    ],
+    "course": "toeic",
+    "module": "listening",
+    "level": 4,
+    "badge": "TOEIC Nghe"
+  },
+  {
+    "id": "tl_p3_11",
+    "title": "Part 3 • Bài 11: Hội thoại 3 người Đa giọng — Điều phối Dự án & Lịch giao hàng",
+    "desc": "Luyện hội thoại 3 người nói đan xen giọng Mỹ–Anh–Úc xử lý lỗi trước ngày ra mắt và đối chiếu bảng lịch giao thiết bị.",
+    "aliases": [
+      "toeic",
+      "toeic listening",
+      "luyện nghe toeic",
+      "nghe toeic",
+      "part 3",
+      "hội thoại",
+      "hội thoại 3 người",
+      "graphic",
+      "chặng 3"
+    ],
+    "course": "toeic",
+    "module": "listening",
+    "level": 3,
+    "badge": "TOEIC Nghe"
+  },
+  {
+    "id": "tl_p3_12",
+    "title": "Part 3 • Bài 12: Hội thoại 3 người Nhanh 1.15x — Xử lý Khủng hoảng & Ngân sách (800–990)",
+    "desc": "Nghe nhanh 1.15x hội thoại 3 người đa giọng xử lý sự cố mất điện trung tâm dữ liệu, câu hỏi ngụ ý và bài toán tái phân bổ ngân sách.",
+    "aliases": [
+      "toeic",
+      "toeic listening",
+      "luyện nghe toeic",
+      "nghe toeic",
+      "part 3",
+      "hội thoại",
+      "hội thoại 3 người",
+      "ngụ ý",
+      "chặng 4"
+    ],
+    "course": "toeic",
+    "module": "listening",
+    "level": 4,
+    "badge": "TOEIC Nghe"
+  },
+  {
+    "id": "tr_p7s_07",
+    "title": "Part 7 Đơn • Bộ 07: Chuỗi Tin nhắn Chat nhóm 3 người & Suy luận Ngụ ý",
+    "desc": "Luyện chuỗi tin nhắn nhóm 3 người nói (7 tin nhắn) kèm câu hỏi ý định trong ngoặc kép, suy luận và phiếu dịch vụ thiết bị.",
+    "aliases": [
+      "toeic",
+      "toeic reading",
+      "luyện đọc toeic",
+      "đọc hiểu toeic",
+      "part 7",
+      "đoạn đơn",
+      "chat nhóm",
+      "tin nhắn",
+      "suy luận",
+      "chặng 2"
+    ],
+    "course": "toeic",
+    "module": "reading",
+    "level": 2,
+    "badge": "TOEIC Đọc"
+  },
+  {
+    "id": "tr_p7s_08",
+    "title": "Part 7 Đơn • Bộ 08: Chèn câu [1]..[4], Từ vựng Ngữ cảnh & Câu hỏi NOT",
+    "desc": "Chinh phục trọn bộ dạng khó Part 7 Đoạn đơn: Chèn câu vào vị trí [1]..[4], Từ vựng ngữ cảnh, Câu hỏi NOT và Suy luận.",
+    "aliases": [
+      "toeic",
+      "toeic reading",
+      "luyện đọc toeic",
+      "đọc hiểu toeic",
+      "part 7",
+      "đoạn đơn",
+      "chèn câu",
+      "sentence insertion",
+      "not",
+      "chặng 2"
+    ],
+    "course": "toeic",
+    "module": "reading",
+    "level": 2,
+    "badge": "TOEIC Đọc"
+  },
+  {
+    "id": "tr_p7d_11",
+    "title": "Part 7 Kép • Bộ 11: Tin nhắn Chat nhóm & Lịch điều phối Sự kiện (Inference)",
+    "desc": "Kết nối chuỗi tin nhắn 3 người điều phối sự kiện phút chót với bảng lịch hội nghị để suy luận phòng, giờ và diễn giả mới.",
+    "aliases": [
+      "toeic",
+      "toeic reading",
+      "luyện đọc toeic",
+      "đọc hiểu toeic",
+      "part 7",
+      "đoạn kép",
+      "chat nhóm",
+      "inference",
+      "chặng 3"
+    ],
+    "course": "toeic",
+    "module": "reading",
+    "level": 3,
+    "badge": "TOEIC Đọc"
+  },
+  {
+    "id": "tr_p7t_13",
+    "title": "Part 7 Ba • Bộ 13: Bài báo, Email Khách hàng & Biên lai Đặt hàng (Suy luận 850–990)",
+    "desc": "Tổng hợp nối chéo 3 văn bản thương mại chuyên sâu: Bài báo ra mắt loa kiểm âm, Email khiếu nại hoàn tiền và Biên lai điện tử.",
+    "aliases": [
+      "toeic",
+      "toeic reading",
+      "luyện đọc toeic",
+      "đọc hiểu toeic",
+      "part 7",
+      "đoạn ba",
+      "suy luận",
+      "chặng 4"
+    ],
+    "course": "toeic",
+    "module": "reading",
+    "level": 4,
+    "badge": "TOEIC Đọc"
+  },
+  {
+    "id": "tsw_s_full_01",
+    "title": "Full Speaking Test #1 — Đề thi chuẩn ETS (11 câu • 20 phút)",
+    "desc": "Full 11Q • Đề thi thật trọn bộ 11 câu ETS (5 phần Q1–Q11) • Mục tiêu 160–200",
+    "aliases": [
+      "toeic",
+      "toeic s&w",
+      "toeic speaking writing",
+      "toeic speaking",
+      "luyện nói toeic",
+      "speaking",
+      "Full 11Q",
+      "Full Speaking Test",
+      "Đề thi thật trọn bộ 11 câu ETS",
+      "chặng 4"
+    ],
+    "course": "toeic",
+    "module": "sw",
+    "level": 4,
+    "badge": "TOEIC S&W"
+  },
+  {
+    "id": "tsw_w_full_01",
+    "title": "Full Writing Test #1 — Đề thi chuẩn ETS (8 câu • 60 phút)",
+    "desc": "Full 8Q • Đề thi thật trọn bộ 8 câu ETS (8p Q1–5 • 20p Q6–7 • 30p Q8) • Mục tiêu 170–200",
+    "aliases": [
+      "toeic",
+      "toeic s&w",
+      "toeic speaking writing",
+      "toeic writing",
+      "luyện viết toeic",
+      "writing",
+      "Full 8Q",
+      "Full Writing Test",
+      "Đề thi thật trọn bộ 8 câu ETS",
+      "chặng 4"
+    ],
+    "course": "toeic",
+    "module": "sw",
+    "level": 4,
+    "badge": "TOEIC S&W"
   }
 ];

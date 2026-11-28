@@ -63,11 +63,18 @@
         {
           "num": 1,
           "q": "Why was the shipment held at customs?",
+          "qVi": "Tại sao lô hàng lại bị giữ tại hải quan?",
           "opts": [
             "The refrigeration unit lost power in transit.",
             "The quantity of cartons did not match the manifest.",
             "A stamp on an official document could not be read clearly.",
             "An import tariff had not been paid in advance."
+          ],
+          "optsVi": [
+            "Thiết bị làm lạnh bị mất điện trên đường vận chuyển.",
+            "Số lượng thùng hàng không khớp với bản kê khai.",
+            "Một con dấu trên chứng từ chính thức không đọc rõ được.",
+            "Thuế nhập khẩu chưa được thanh toán trước."
           ],
           "ans": 2,
           "exp": "Man 1 báo lý do: 'because a certificate stamp was illegible' (dấu trên chứng thư bị mờ không đọc được) → 'could not be read clearly'. Chọn (C)."
@@ -75,11 +82,18 @@
         {
           "num": 2,
           "q": "What does the woman mean when she says, \"We can't afford a single day of stockout at the regional clinics\"?",
+          "qVi": "Người phụ nữ có ý gì khi nói, \"Chúng ta không thể để xảy ra dù chỉ một ngày đứt hàng tại các phòng khám khu vực đâu\"?",
           "opts": [
             "Maintaining an uninterrupted supply is critical.",
             "The clinics owe unpaid invoices to the distributor.",
             "They need to build a larger cold-storage warehouse.",
             "Insurance will not cover expired vaccine shipments."
+          ],
+          "optsVi": [
+            "Việc duy trì nguồn cung không gián đoạn là tối quan trọng.",
+            "Các phòng khám còn nợ hóa đơn chưa trả cho nhà phân phối.",
+            "Họ cần xây một kho bảo quản lạnh lớn hơn.",
+            "Bảo hiểm sẽ không bồi thường các lô vắc-xin hết hạn."
           ],
           "ans": 0,
           "exp": "Cô nhấn mạnh không được phép đứt hàng dù 1 ngày rồi ngay lập tức duyệt chuyển kho dự trữ → việc duy trì nguồn cung không gián đoạn là tối quan trọng. Chọn (A)."
@@ -87,11 +101,18 @@
         {
           "num": 3,
           "q": "What does the woman plan to do herself?",
+          "qVi": "Người phụ nữ dự định tự mình làm việc gì?",
           "opts": [
             "Email the quality-assurance laboratory",
             "Call the customs broker in Auckland",
             "Update the regional clinic directors by phone",
             "Approve a reserve stock transfer from Wellington"
+          ],
+          "optsVi": [
+            "Gửi email cho phòng kiểm định chất lượng",
+            "Gọi điện cho đại lý hải quan tại Auckland",
+            "Cập nhật cho giám đốc các phòng khám khu vực qua điện thoại",
+            "Phê duyệt lệnh điều chuyển hàng dự trữ từ Wellington"
           ],
           "ans": 3,
           "exp": "Người phụ nữ nói: 'I'll authorize an emergency transfer of buffer stock from our Wellington hub' (còn Chris/Man 2 là người gọi các giám đốc phòng khám). Chọn (D)."
@@ -173,11 +194,18 @@
         {
           "num": 4,
           "q": "Why is Priya Nair unavailable next week?",
+          "qVi": "Tại sao Priya Nair lại không rảnh vào tuần tới?",
           "opts": [
             "She is attending an ISO certification course.",
             "She has been called for jury duty.",
             "She was assigned to an overseas hub.",
             "She is taking scheduled medical leave."
+          ],
+          "optsVi": [
+            "Cô ấy đi dự một khóa học cấp chứng chỉ ISO.",
+            "Cô ấy đã bị triệu tập làm nhiệm vụ bồi thẩm đoàn.",
+            "Cô ấy được phân công tới một trung tâm ở nước ngoài.",
+            "Cô ấy đang nghỉ ốm theo lịch."
           ],
           "ans": 1,
           "exp": "Man 1 thông báo: 'Priya Nair just received jury duty summons for next week' → cô bị gọi làm nhiệm vụ bồi thẩm đoàn. Chọn (B)."
@@ -185,11 +213,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which site will Rachel Lim now audit?",
+          "qVi": "Nhìn vào bảng biểu. Giờ đây Rachel Lim sẽ kiểm toán cơ sở nào?",
           "opts": [
             "Adelaide Plant",
             "Auckland Hub",
             "Brisbane Lab",
             "Hobart Depot"
+          ],
+          "optsVi": [
+            "Nhà máy Adelaide (Adelaide Plant)",
+            "Trung tâm Auckland (Auckland Hub)",
+            "Phòng thí nghiệm Brisbane (Brisbane Lab)",
+            "Kho Hobart (Hobart Depot)"
           ],
           "ans": 2,
           "exp": "Rachel Lim được chuyển sang thay vị trí của Priya Nair (ưu tiên cao nhất/Critical). Tra bảng: Priya Nair phụ trách 'Brisbane Lab'. Chọn (C)."
@@ -197,11 +232,18 @@
         {
           "num": 6,
           "q": "Look at the graphic. Which additional facility will Owen Vance take over?",
+          "qVi": "Nhìn vào bảng biểu. Owen Vance sẽ tiếp quản thêm cơ sở nào?",
           "opts": [
             "Adelaide Plant",
             "Auckland Hub",
             "Brisbane Lab",
             "Wellington Hub"
+          ],
+          "optsVi": [
+            "Nhà máy Adelaide (Adelaide Plant)",
+            "Trung tâm Auckland (Auckland Hub)",
+            "Phòng thí nghiệm Brisbane (Brisbane Lab)",
+            "Trung tâm Wellington (Wellington Hub)"
           ],
           "ans": 0,
           "exp": "Người phụ nữ nói: 'Owen can handle both Standard sites'. Tra bảng: hai điểm mức Standard là Hobart Depot (Owen đang giữ) và 'Adelaide Plant' (trước là của Rachel) → Owen nhận thêm Adelaide Plant. Chọn (A)."

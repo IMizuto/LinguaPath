@@ -1,4 +1,4 @@
-/* LinguaPath — HSK 4–6 Advanced Grammar Handbook Data (60 Advanced Topics) */
+/* LinguaPath — HSK 4–6 Advanced Grammar Handbook Data (66 Advanced Topics) */
 window.LP_HSK_GRAMMAR_ADV_DATA = [
   {
     "id": "hsk4_jiu_cai",
@@ -4917,6 +4917,432 @@ window.LP_HSK_GRAMMAR_ADV_DATA = [
         ],
         "ans": 1,
         "exp": "Mục đích tối cao của nhà xuất bản/tổ chức dùng 宗旨 (办社宗旨)."
+      }
+    ]
+  },
+  {
+    "id": "hsk4_approx_zuoyou_shangxia_lai",
+    "level": 4,
+    "category": "Phó từ & Hư từ",
+    "title": "Hệ thống ước lượng & xấp xỉ nâng cao: 大约, 左右, 上下, 来, 多 (Boya & HSK 4)",
+    "formula": "大约 + Số lượng | Số lượng + 左右 (tuổi/tiền/giờ/số lượng) | Số tuổi/độ cao + 上下 | Số tròn chục + 来 + Lượng từ",
+    "summary": "Nâng cấp từ ước lượng HSK 1 lên văn phong tự nhiên của HSK 4 và Boya Trung cấp. Ngoài 大约 (khoảng chừng) đứng trước cụm số lượng, cần phân biệt rành mạch 左右 (dùng rộng rãi cho mọi đại lượng), 上下 (chuyên dùng cho tuổi tác, trình độ, con số ước chừng lên xuống) và 来 (đứng sau số tròn chục 10, 20, 100 mang nghĩa xấp xỉ hơn kém một chút, khác với 多 luôn là HƠN).",
+    "deepNotesHtml": "<p><strong>1. Phân biệt <code>大约</code> vs <code>左右</code> / <code>上下</code>:</strong></p><ul><li><code>大约</code> (dàyuē) là phó từ đứng <strong>TRƯỚC</strong> số: <code>大约三点</code>, <code>大约需要两天</code>. Trong khẩu ngữ hay văn viết không bao giờ ghép <code>大约三点左右</code> (dư thừa trong đề HSK 5–6, dù nói chuyện đôi khi lỡ miệng!).</li><li><code>左右</code> (zuǒyòu) đứng <strong>SAU</strong> cụm số + lượng từ/danh từ: <code>十点左右</code> (khoảng 10 giờ), <code>五百块左右</code> (khoảng 500 tệ).</li><li><code>上下</code> (shàngxià) dùng hẹp hơn <code>左右</code>, chủ yếu ước lượng <em>tuổi tác, chiều cao, trọng lượng, số lượng tương đối</em>: <code>三十岁上下</code> (tầm 30 tuổi), <code>一米七上下</code> (cao khoảng 1m70), không dùng cho thời điểm đồng hồ (<s>十点上下</s>).</li></ul><p><strong>2. Tinh tế giữa <code>来</code> và <code>多</code> sau số tròn chục:</strong> <code>三十多个人</code> chắc chắn &gt; 30 (31–39 người). Còn <code>三十来个人</code> (xấp xỉ trên dưới 30, có thể 28, 29 hoặc 31, 32 người). Chữ <code>来</code> chỉ đi với số chẵn hàng chục/trăm/nghìn hoặc hàng đơn vị <code>一两</code> (<code>十来天</code>, <code>一百来人</code>).</p>",
+    "examples": [
+      {
+        "zh": "从广州坐高铁到长沙大约需要两个半小时。",
+        "py": "Cóng Guǎngzhōu zuò gāotiě dào Chángshā dàyuē xūyào liǎng gè bàn xiǎoshí.",
+        "vi": "Đi tàu cao tốc từ Quảng Châu đến Trường Sa mất khoảng hai tiếng rưỡi."
+      },
+      {
+        "zh": "那位新来的部门经理大概四十岁上下。",
+        "py": "Nà wèi xīn lái de bùmén jīnglǐ dàgài sìshí suì shàngxià.",
+        "vi": "Vị trưởng phòng mới đến đó tầm bốn mươi tuổi."
+      },
+      {
+        "zh": "会议室里一共坐着二十来位记者。",
+        "py": "Huìyìshì lǐ yígòng zuòzhe èrshí lái wèi jìzhě.",
+        "vi": "Trong phòng họp có tổng cộng xấp xỉ hai mươi phóng viên đang ngồi."
+      },
+      {
+        "zh": "我们明天早上八点半左右在学校大门口集合。",
+        "py": "Wǒmen míngtiān zǎoshang bā diǎn bàn zuǒyòu zài xuéxiào dàménkǒu jíhé.",
+        "vi": "Sáng mai khoảng 8 rưỡi chúng ta tập trung ở cổng lớn trường học."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 明天大约九点左右出发 → ✅ 明天大约九点出发 / 明天九点左右出发 (Trong đề thi HSK, ghép cả 大约 và 左右 cùng lúc bị coi là lỗi lặp nghĩa 语意重复).",
+      "❌ 我们两点上下见面 → ✅ 我们两点左右见面 (Thời điểm giờ giấc dùng 左右, không dùng 上下).",
+      "❌ 十个来人 / 五来个人 → ✅ 十来个人 / 五六个人 (来 đứng trước lượng từ sau số tròn chục 10, 20, 100...; không đi sau số lẻ)."
+    ],
+    "quiz": [
+      {
+        "q": "Câu nào ĐÚNG chuẩn viết HSK (không bị lỗi dư nghĩa hay sai kết hợp)?",
+        "opts": [
+          "他大约三十岁左右。",
+          "今天大概四点上下下课。",
+          "这次活动来了五十来位校友。",
+          "这本字典一共八十页左右大约。"
+        ],
+        "ans": 2,
+        "exp": "五十来位 kết hợp số tròn chục + 来 + lượng từ cực kỳ chuẩn; 3 câu kia hoặc lặp 大约...左右, hoặc dùng 上下 cho giờ giấc."
+      },
+      {
+        "q": "Sự khác biệt giữa '二十多块钱' và '二十来块钱' là gì?",
+        "opts": [
+          "Cả hai đều có nghĩa ít hơn 20 tệ.",
+          "二十多 chắc chắn nhiều hơn 20 tệ (21–29); 二十来 là xấp xỉ 20 tệ (có thể 18–22).",
+          "二十来 dùng cho tiền, 二十多 chỉ dùng cho người.",
+          "Không có sự khác biệt nào."
+        ],
+        "ans": 1,
+        "exp": "多 là hơn hẳn mốc tròn; 来 là dao động sát quanh mốc tròn (kém một hai đơn vị hoặc hơn một hai đơn vị)."
+      },
+      {
+        "q": "Không nên dùng '上下' trong trường hợp nào sau đây?",
+        "opts": [
+          "四十岁上下",
+          "一米七五上下",
+          "下午三点一刻上下",
+          "五十公斤上下"
+        ],
+        "ans": 2,
+        "exp": "Điểm thời gian cụ thể trên đồng hồ dùng 左右, không dùng 上下."
+      }
+    ]
+  },
+  {
+    "id": "hsk4_vn_negation_ba_bei_modal",
+    "level": 4,
+    "category": "Lỗi người Việt",
+    "title": "Lỗi kinh điển người Việt HSK 4: Phủ định câu 被, Động từ ly hợp (见面/帮忙) & Vị trí năng nguyện",
+    "formula": "Chủ ngữ + 没/不/别 + 被 (+ Tác nhân) + V + Kết quả | ĐT ly hợp (见 + O + 的 + 面 / 帮 + O + 的 + 忙) | 跟/向/替 + O + V",
+    "summary": "Ở trình độ HSK 4, người Việt vẫn dính bẫy nghiêm trọng với động từ ly hợp (离合词) khi mang thẳng tân ngữ ra sau như động từ đơn (nói 见面他, 结婚他, 帮忙我) và đặt chữ phủ định/năng nguyện chui vào giữa câu 被. Cần thuộc lòng nguyên tắc tách đôi động từ ly hợp hoặc đổi sang giới từ 跟/和/向.",
+    "deepNotesHtml": "<p><strong>1. Bẫy Động từ ly hợp mang tân ngữ trực tiếp:</strong> Các từ như <code>见面</code> (gặp mặt), <code>结婚</code> (kết hôn), <code>聊天</code> (tán gẫu), <code>帮忙</code> (giúp đỡ), <code>道歉</code> (xin lỗi), <code>担心</code> (nhớ lại → chú ý <code>担心</code> mang trực tiếp được, nhưng <code>生气</code> giận dỗi thì không nói <code>生气他</code>!) bản thân đã là <strong>Động từ + Tân ngữ</strong> nên <strong>KHÔNG</strong> thể kéo thêm một tân ngữ trực tiếp phía sau.</p><ul><li><em>Sai:</em> <code>我昨天见面他</code> → <em>Đúng:</em> <code>我昨天跟他见面了</code> (hoặc <code>见了他的面</code>).</li><li><em>Sai:</em> <code>请帮忙我一下</code> → <em>Đúng:</em> <code>请帮我一个忙</code> / <code>请帮我一下</code>.</li><li><em>Sai:</em> <code>你别生气我</code> → <em>Đúng:</em> <code>你别生我的气</code> / <code>你别对我生气</code>.</li><li><em>Sai:</em> <code>他睡觉八个小时</code> → <em>Đúng:</em> <code>他睡了八个小时（的觉）</code>.</li></ul><p><strong>2. Bẫy phủ định &amp; thời lượng trong câu bị động <code>被</code>:</strong> Phó từ <code>没/不</code> và năng nguyện <code>可能/会/应该</code> phải đứng <strong>TRƯỚC <code>被</code></strong> (<code>没被发现</code>, không viết <code>被没发现</code>).</p>",
+    "examples": [
+      {
+        "zh": "幸好这次迟到没被老板批评。",
+        "py": "Xìnghǎo zhè cì chídào méi bèi lǎobǎn pīpíng.",
+        "vi": "May quá lần đi muộn này không bị sếp phê bình (没 đứng trước 被)."
+      },
+      {
+        "zh": "明天下午我想跟老朋友在茶馆见个面。",
+        "py": "Míngtiān xiàwǔ wǒ xiǎng gēn lǎo péngyou zài cháguǎn jiàn gè miàn.",
+        "vi": "Chiều mai tôi muốn gặp mặt người bạn cũ ở quán trà (tách 见个面 hoặc dùng 跟)."
+      },
+      {
+        "zh": "请你帮我一个忙，把这份文件翻译一下。",
+        "py": "Qǐng nǐ bāng wǒ yí gè máng, bǎ zhè fèn wénjiàn fānyì yíxià.",
+        "vi": "Nhờ bạn giúp tôi một việc, dịch giúp tài liệu này (tách 帮 + 我 + 一个忙)."
+      },
+      {
+        "zh": "他向同学道了歉，大家很快就原谅了他。",
+        "py": "Tā xiàng tóngxué dào le qiàn, dàjiā hěn kuài jiù yuánliàng le tā.",
+        "vi": "Cậu ấy đã xin lỗi bạn học, mọi người nhanh chóng tha thứ cho cậu ấy."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 谢谢你一直帮忙我 → ✅ 谢谢你一直帮我的忙 / 谢谢你一直帮我 (帮忙 không mang tân ngữ trực tiếp đứng sau).",
+      "❌ 我要结婚小王了 → ✅ 我要跟小王结婚了 (结婚 là động từ ly hợp, dùng 跟/和 + người + 结婚).",
+      "❌ 手机被他没偷走 → ✅ 手机没被他偷走 (Phủ định 没/不 luôn đặt trước 被)."
+    ],
+    "quiz": [
+      {
+        "q": "Câu nào ĐÚNG khi dùng động từ ly hợp?",
+        "opts": [
+          "我昨天见面了两位老同学。",
+          "他经常游泳两个小时在公园。",
+          "谢谢你今天帮了我一个大忙。",
+          "哥哥打算明年结婚他的女朋友。"
+        ],
+        "ans": 2,
+        "exp": "帮忙 tách đúng quy tắc: 帮 + 了 + 我 (tân ngữ) + 一个大忙. Các câu khác đều nhét tân ngữ/thời lượng sai sau ly hợp từ."
+      },
+      {
+        "q": "Chuyển đúng sang câu phủ định: 'Bí mật đó vẫn chưa bị lộ ra ngoài':",
+        "opts": [
+          "那个秘密被还没说出去。",
+          "那个秘密还没被说出去。",
+          "那个秘密被说没出去。",
+          "那个秘密不被说出去。"
+        ],
+        "ans": 1,
+        "exp": "还没 đứng trước 被; động từ mang kết quả 出去."
+      },
+      {
+        "q": "Để nói 'Tôi muốn xin lỗi bạn', câu nào SAI ngữ pháp?",
+        "opts": [
+          "我想向你道歉。",
+          "我想给你道个歉。",
+          "我想跟你道歉。",
+          "我想道歉你。"
+        ],
+        "ans": 3,
+        "exp": "道歉 (đạo khiếm) là động từ ly hợp nên tuyệt đối không viết 道歉你."
+      }
+    ]
+  },
+  {
+    "id": "hsk5_contracted_sentences",
+    "level": 5,
+    "category": "Cấu trúc câu",
+    "title": "Câu phức rút gọn (紧缩复句): 越…越…, 不…不…, 再…也…, 非…不可",
+    "formula": "越 A 越 B | 不 A 不 B | 再 A 也 B | 非 + Hành động + 不可 | 一 A 就 B | 爱 A 不 A",
+    "summary": "Mẫu câu đặc trưng trong Boya Trung cấp & đề Đọc–Viết HSK 5: nén quan hệ điều kiện, nhân quả, nhượng bộ hoặc quyết tâm của một câu phức hai vế vào chung một nhịp điệu không cần dấu phẩy, tạo âm hưởng ngắn gọn, đanh thép và tự nhiên.",
+    "deepNotesHtml": "<p><strong>1. Bốn cặp rút gọn đắt giá nhất để nâng điểm Writing HSK 5:</strong></p><ul><li><code>不…不…</code> (không… thì không…): <code>不吃不喝</code>, <code>不见不散</code> (không gặp không về), <code>不学不会</code> (không học không biết).</li><li><code>再…也…</code> (dù có… đến mấy cũng…): <code>再忙也要休息</code> (bận mấy cũng phải nghỉ), <code>再难也得坚持</code> (khó mấy cũng phải kiên trì). Lưu ý <code>再</code> đứng TRƯỚC tính từ/động từ vế 1!</li><li><code>非…不可</code> (nhất định phải / không thể không): <code>我非去不可</code> (Tôi nhất quyết phải đi), <code>这件事非解决不可</code> (Việc này buộc phải giải quyết).</li><li><code>越…越…</code> (càng… càng…): có thể cùng một chủ ngữ hoặc hai chủ ngữ khác nhau (<code>风越大，浪越高</code>).</li></ul><p><strong>2. Bẫy thứ tự chủ ngữ:</strong> Khi hai vế có cùng chủ ngữ, chủ ngữ đứng đầu câu trước toàn bộ cặp rút gọn (<code>他越说越激动</code>, không nói <code>越他说越激动</code>).</p>",
+    "examples": [
+      {
+        "zh": "时间过得真快，转眼间我们在这儿生活得越久越有感情。",
+        "py": "Shíjiān guò de zhēn kuài, zhuǎnyǎnjiān wǒmen zài zhèr shēnghuó de yuè jiǔ yuè yǒu gǎnqíng.",
+        "vi": "Thời gian trôi thật nhanh, thoáng chốc sống ở đây càng lâu chúng tôi càng thấy gắn bó."
+      },
+      {
+        "zh": "工作中不管遇到多大的挫折，再苦再累也不能轻言放弃。",
+        "py": "Gōngzuò zhōng bùguǎn yùdào duō dà de cuòzhé, zài kǔ zài lèi yě bù néng qīngyán fàngqì.",
+        "vi": "Trong công việc dù gặp trắc trở lớn đến đâu, có khổ có mệt mấy cũng không thể dễ dàng bỏ cuộc."
+      },
+      {
+        "zh": "俗话说“不打不相识”，他们吵了一架反而成了好朋友。",
+        "py": "Súhuà shuō “bù dǎ bù xiāngshí”, tāmen chǎo le yí jià fǎn'ér chéng le hǎo péngyou.",
+        "vi": "Tục ngữ có câu 'không đánh không quen biết', họ cãi nhau một trận lại hóa thành bạn thân."
+      },
+      {
+        "zh": "既然已经答应了大家，今天这场比赛我非参加不可。",
+        "py": "Jìrán yǐjīng dāying le dàjiā, jīntiān zhè chǎng bǐsài wǒ fēi cānjiā bù kě.",
+        "vi": "Đã hứa với mọi người rồi, trận đấu hôm nay tôi nhất định phải tham gia."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 忙再我也要完成这个报告 → ✅ 再忙我也要完成这个报告 (再 đứng ngay trước tính từ 忙 để biểu thị 'dù bận đến mấy').",
+      "❌ 越我学汉语越喜欢 → ✅ 我越学汉语越喜欢 (Cùng một chủ ngữ thì chủ ngữ 我 đặt ra trước 越…越…).",
+      "❌ 我非不吃这个药不可 (diễn đạt nhầm phủ định thành hai lần) → ✅ 我非吃这个药不可 (我一定得吃这个药)."
+    ],
+    "quiz": [
+      {
+        "q": "Chọn câu rút gọn ĐÚNG diễn tả 'Khó khăn mấy chúng ta cũng phải thử một lần':",
+        "opts": [
+          "难再我们也要试一试。",
+          "我们难再也要试一试。",
+          "再难我们也要试一试。",
+          "我们再也难要试一试。"
+        ],
+        "ans": 2,
+        "exp": "Mẫu nhượng bộ rút gọn: 再 + Tính từ + Chủ ngữ + 也 + Động từ."
+      },
+      {
+        "q": "Thành ngữ câu rút gọn '不听老人言，吃亏在眼前' và '不入虎穴，焉得虎子' dựa trên cặp logic nào?",
+        "opts": [
+          "Nhượng bộ",
+          "Điều kiện – kết quả rút gọn (không A thì B)",
+          "Lựa chọn",
+          "Tăng tiến"
+        ],
+        "ans": 1,
+        "exp": "Cặp 不… + vế hệ quả nêu rõ điều kiện tất yếu."
+      },
+      {
+        "q": "Câu '这次出差，李经理非去不可' mang nghĩa gì?",
+        "opts": [
+          "Giám đốc Lý không được phép đi công tác lần này.",
+          "Giám đốc Lý nhất định phải đi công tác lần này.",
+          "Giám đốc Lý có thể đi hoặc không đi.",
+          "Giám đốc Lý không muốn đi chút nào."
+        ],
+        "ans": 1,
+        "exp": "非…不可 là cấu trúc nhấn mạnh quyết tâm hoặc yêu cầu bắt buộc (nhất định phải)."
+      }
+    ]
+  },
+  {
+    "id": "hsk5_vn_function_word_traps",
+    "level": 5,
+    "category": "Lỗi người Việt",
+    "title": "Lỗi kinh điển người Việt HSK 5: Nhầm hư từ song sinh (对于/关于, 终于/到底, 竟然/果然, 难怪)",
+    "formula": "对于 + Đối tượng chịu tác động | 关于 + Phạm vi đề tài | 终于 (kỳ vọng đạt được) vs 到底 (truy hỏi tận cùng) | 竟然 (bất ngờ trái dự đoán) vs 果然 (đúng như dự đoán)",
+    "summary": "Ở HSK 5, rất nhiều học viên Việt chọn sai đáp án trắc nghiệm vì dịch sang tiếng Việt thấy hai từ giống hệt nhau: cùng là 'về' (对于 vs 关于), cùng là 'cuối cùng' (终于 vs 到底), cùng là 'quả nhiên/hóa ra' (果然 vs 竟然 vs 难怪). Bắt buộc nắm chức năng ngữ pháp và sắc thái tâm lý từng từ.",
+    "deepNotesHtml": "<p><strong>1. Cặp 'về': <code>对于</code> vs <code>关于</code>:</strong></p><ul><li><code>对于</code> chỉ đối tượng nhận thái độ/hành động, <strong>có thể đứng trước hoặc sau chủ ngữ</strong>: <code>对于这件事，我很有信心</code> = <code>我对这件事很有信心</code>. Không làm định ngữ đứng một mình kiểu tiêu đề.</li><li><code>关于</code> chỉ phạm vi đề tài, <strong>chỉ đứng trước chủ ngữ hoặc làm tiêu đề</strong> (<code>关于环保的调查</code> — không nói <code>我关于环保了解</code>).</li></ul><p><strong>2. Cặp 'cuối cùng': <code>终于</code> vs <code>到底</code>:</strong> <code>终于</code> mang niềm vui/kỳ vọng chờ đợi lâu rồi thành công (không dùng trong câu hỏi); <code>到底</code> dùng để truy hỏi tới cùng trong câu hỏi (<code>他到底来不来？</code>) hoặc tổng kết chân lý cuối cùng.</p><p><strong>3. Bộ ba thái độ dự đoán: <code>果然</code> vs <code>竟然</code> vs <code>难怪</code>:</strong></p><ul><li><code>果然</code> (quả nhiên): đúng y như lời đoán trước.</li><li><code>竟然 / 居然</code> (vậy mà lại, không ngờ): trái ngược hoàn toàn với suy nghĩ thông thường (ngạc nhiên/bức xúc).</li><li><code>难怪</code> (thảo nào, bảo sao): trước đó thấy kết quả lạ, sau đó biết nguyên nhân nên vỡ lẽ.</li></ul>",
+    "examples": [
+      {
+        "zh": "关于明年留学的事，老师给我们提供了很多重要信息。",
+        "py": "Guānyú míngnián liúxué de shì, lǎoshī gěi wǒmen tígōng le hěn duō zhòngyào xìnxī.",
+        "vi": "Về chuyện du học năm sau, thầy giáo đã cung cấp cho chúng tôi nhiều thông tin quan trọng (làm đề tài → 关于)."
+      },
+      {
+        "zh": "预报说今天降温，下午果然下起雪来了。",
+        "py": "Yùbào shuō jīntiān jiàngwēn, xiàwǔ guǒrán xiàqǐ xuě lái le.",
+        "vi": "Dự báo nói hôm nay giảm nhiệt, buổi chiều quả nhiên đổ tuyết rồi (đúng dự báo → 果然)."
+      },
+      {
+        "zh": "他平时不怎么发言，今天会议上竟然提出了这么好的方案！",
+        "py": "Tā píngshí bù zěnme fāyán, jīntiān huìyì shàng jìngrán tíchū le zhème hǎo de fāng'àn!",
+        "vi": "Bình thường anh ấy ít phát biểu, thế mà cuộc họp hôm nay lại đưa ra phương án hay thế! (bất ngờ → 竟然)."
+      },
+      {
+        "zh": "原来他连续加了三天班，难怪脸色看起来这么疲惫。",
+        "py": "Yuánlái tā liánxù jiā le sān tiān bān, nánguài liǎnsè kàn qǐlái zhème píbèi.",
+        "vi": "Hóa ra anh ấy tăng ca liền ba ngày, thảo nào sắc mặt trông mệt mỏi đến vậy (vỡ lẽ nguyên nhân → 难怪)."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 你终于去不去北京？ → ✅ 你到底去不去北京？ (Câu hỏi truy vấn bắt buộc dùng 到底/究竟, không dùng 终于).",
+      "❌ 我关于中国文化非常感兴趣 → ✅ 我对中国文化非常感兴趣 / 对于中国文化，我非常感兴趣 (关于 không kẹp giữa chủ ngữ và vị ngữ như 对/对于).",
+      "❌ 大家都以为他会失败，但他果然成功了 → ✅ 大家都以为他会失败，但他竟然成功了 (Trái ngược dự đoán dùng 竟然/居然, không dùng 果然)."
+    ],
+    "quiz": [
+      {
+        "q": "Điền từ đúng: 我查阅了许多___中国古代建筑的书籍。",
+        "opts": [
+          "对于",
+          "关于",
+          "至于",
+          "自从"
+        ],
+        "ans": 1,
+        "exp": "Làm định ngữ trước danh từ (…的书籍) để chỉ phạm vi đề tài chỉ có thể dùng 关于, không dùng 对于."
+      },
+      {
+        "q": "Điền từ đúng: 天气预报说明天有暴雨，第二天早上___下起了倾盆大雨。",
+        "opts": [
+          "竟然",
+          "到底",
+          "果然",
+          "难怪"
+        ],
+        "ans": 2,
+        "exp": "Kết quả xảy ra trùng khớp với dự báo trước đó dùng 果然 (quả nhiên)."
+      },
+      {
+        "q": "Điền từ đúng: ___昨天半夜下雨了，___今天早晨地面这么湿！",
+        "opts": [
+          "难怪 / 果然",
+          "原来 / 难怪",
+          "竟然 / 原来",
+          "虽然 / 难怪"
+        ],
+        "ans": 1,
+        "exp": "Vế 1 giải thích lý do mới phát hiện (原来: hóa ra), vế 2 bày tỏ sự vỡ lẽ (难怪: thảo nào)."
+      }
+    ]
+  },
+  {
+    "id": "hsk6_rhetorical_interjections_hs3",
+    "level": 6,
+    "category": "Phó từ & Hư từ",
+    "title": "Khẩu khí tu từ, Thán từ & Từ tượng thanh chuẩn HSK 3.0 (反问句, 叹词, 拟声词)",
+    "formula": "岂不是 / 何尝不是 / 谁说不是呢 | Thán từ (哎呀/咦/嗯/哇) + câu | ĐT + 得 + Từ tượng thanh (哗啦/叮咚/呼呼/沙沙)",
+    "summary": "Bảng chuẩn HSK 3.0 mới nhấn mạnh rất kỹ nhóm Thán từ (叹词) và Từ tượng thanh (拟声词) cùng cấu trúc câu phản vấn tinh tế (岂不是, 何尝不是) thường xuất hiện trong phần Đọc hiểu văn học/bình luận xã hội HSK 6 và HSKK Cao cấp. Nắm vững nhóm từ này giúp diễn đạt giàu cảm xúc, đọc hiểu chính xác thái độ ngầm của tác giả.",
+    "deepNotesHtml": "<p><strong>1. Cụm phản vấn đẳng cấp văn viết &amp; khẩu ngữ cao cấp:</strong></p><ul><li><code>岂不是…吗？</code> (qǐ bú shì… ma — chẳng phải là… sao?): mang sắc thái khẳng định mạnh mẽ hoặc châm biếm nhẹ. Ví dụ: <code>这样做岂不是因小失大吗？</code> (Làm vậy chẳng phải là mất lớn vì cái nhỏ sao?).</li><li><code>何尝不是</code> (hécháng bú shì — há chẳng phải / đâu phải không): đồng tình sâu sắc mà lịch sự. Ví dụ: <code>失败何尝不是一种宝贵的经验？</code> (Thất bại đâu chẳng phải là một kinh nghiệm quý báu?).</li></ul><p><strong>2. Thán từ HSK 3.0 theo cảm xúc:</strong></p><ul><li><code>咦</code> (yí): ngạc nhiên, nghi hoặc (<em>Ủa? Kì vậy?</em>).</li><li><code>哎呀</code> (āiyā): bất ngờ, tiếc nuối, than thở.</li><li><code>哇</code> (wā) / <code>嗯</code> (ǹg / ńg): trầm trồ / ừm đồng tình hoặc hỏi lại (<code>嗯？你说什么？</code>).</li></ul><p><strong>3. Từ tượng thanh hay gặp trong bài tóm tắt HSK 6:</strong> <code>哗啦哗啦</code> (tiếng mưa rơi/nước chảy ào ào), <code>呼呼</code> (gió thổi vù vù / ngáy khò khò), <code>叮咚</code> (tiếng chuông/nước nhỏ giọt leng keng), <code>沙沙</code> (tiếng lá xào xạc / viết sột soạt).</p>",
+    "examples": [
+      {
+        "zh": "如果只图眼前省事而忽略质量，到头来岂不是因小失大？",
+        "py": "Rúguǒ zhǐ tú yǎnqián shěngshì ér hūlüè zhìliàng, dàotóulái qǐ bú shì yīnxiǎoshīdà?",
+        "vi": "Nếu chỉ ham tiện trước mắt mà bỏ qua chất lượng, rốt cuộc chẳng phải là tham bát bỏ mâm sao?"
+      },
+      {
+        "zh": "人生的每一次挫折，何尝不是促使我们成长的契机呢？",
+        "py": "Rénshēng de měi yí cì cuòzhé, hécháng bú shì cùshǐ wǒmen chéngzhǎng de qìjī ne?",
+        "vi": "Mỗi lần vấp ngã trong đời há chẳng phải đều là cơ hội thúc đẩy chúng ta trưởng thành sao?"
+      },
+      {
+        "zh": "咦，刚才还放在桌子上的钥匙怎么转眼就不见了？",
+        "py": "Yí, gāngcái hái fàng zài zhuōzi shàng de yàoshi zěnme zhuǎnyǎn jiù bújiàn le?",
+        "vi": "Ủa, chùm chìa khóa vừa mới để trên bàn sao thoáng cái đã biến mất rồi?"
+      },
+      {
+        "zh": "窗外北风呼呼地吹着，屋里的炉火却烧得正旺。",
+        "py": "Chuāngwài běifēng hūhū de chuīzhe, wū lǐ de lúhuǒ què shāo de zhèng wàng.",
+        "vi": "Ngoài cửa sổ gió bắc thổi vù vù, nhưng bếp lửa trong phòng lại đang cháy rất đượm."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 何尝 không dùng chung với phủ định thành nghĩa phủ định → ✅ 何尝 + không có 不 mới mang nghĩa phủ định ('tôi đâu có từng...'); còn 何尝不(是) mang nghĩa khẳng định mạnh ('há chẳng phải là...').",
+      "❌ 岂是这样吗 với ý 'chẳng phải như vậy sao' → ✅ 岂不是这样吗 (thiếu 不 sẽ đảo ngược thái độ câu phản vấn!).",
+      "❌ Dùng 哗啦 cho tiếng chim hót hoặc gió thổi → ✅ 风呼呼地吹 / 雨哗啦哗啦地下 / 叶子沙沙地响 (Mỗi tượng thanh gắn đúng loại âm thanh tự nhiên)."
+    ],
+    "quiz": [
+      {
+        "q": "Câu '这何尝不是一件好事呢？' biểu đạt thái độ gì của người nói?",
+        "opts": [
+          "Phủ định hoàn toàn: đây tuyệt đối không phải việc tốt.",
+          "Khẳng định sâu sắc: xét ở góc độ khác, đây chính là một việc tốt.",
+          "Hỏi thăm thông tin chưa biết.",
+          "Từ chối đề nghị một cách gay gắt."
+        ],
+        "ans": 1,
+        "exp": "何尝不是 (phủ định kép trong phản vấn) nhấn mạnh ý khẳng định 'há chẳng phải cũng là...'."
+      },
+      {
+        "q": "Khi bước vào phòng tìm chiếc ví vừa cầm trên tay mà không thấy, bạn thốt lên thán từ nào phù hợp nhất?",
+        "opts": [
+          "哼 (hng)",
+          "咦 (yí)",
+          "呸 (pēi)",
+          "哈哈 (hāhā)"
+        ],
+        "ans": 1,
+        "exp": "咦 (yí) chuyên biểu thị sự ngạc nhiên, thắc mắc trước điều bất ngờ kỳ lạ."
+      },
+      {
+        "q": "Điền từ tượng thanh hợp ngữ cảnh: 夜深人静，只有窗外风吹竹叶发出___的声响。",
+        "opts": [
+          "叮咚",
+          "沙沙",
+          "哇哇",
+          "嘎嘎"
+        ],
+        "ans": 1,
+        "exp": "Tiếng gió thổi lá cây xào xạc dùng từ tượng thanh 沙沙 (shāshā)."
+      }
+    ]
+  },
+  {
+    "id": "hsk6_vn_literal_translation_bingju",
+    "level": 6,
+    "category": "Lỗi người Việt",
+    "title": "Lỗi kinh điển người Việt HSK 6: Bệnh câu (语病) do dịch từng chữ Việt–Hán",
+    "formula": "Tránh 5 bệnh câu: [1] 缺主语 (Mất CN: 通过…使…) [2] 搭配不当 (Lệch Động–Tân) [3] 语意重复 (Dư thừa) [4] 否定不当 (Phủ định kép) [5] 语序不当",
+    "summary": "Phần 1 Đọc hiểu HSK 6 (tìm câu sai ngữ pháp 语病) là cơn ác mộng với thí sinh Việt Nam vì rất nhiều câu 'sai chuẩn Hán' đọc dịch sang tiếng Việt lại thấy vô cùng xuôi tai! Chuyên đề này tổng hợp đúng 5 bẫy dịch Việt–Hán hay sai nhất để nhận diện 病句 chỉ trong 10 giây.",
+    "deepNotesHtml": "<p><strong>1. Bẫy 1 — Mất chủ ngữ do giữ cả <code>通过/随着/在…下</code> và <code>使/让</code>:</strong> Dịch tiếng Việt <em>\"Thông qua hoạt động này, khiến tôi học được nhiều điều\"</em> nghe có vẻ ổn nhưng tiếng Trung BẮT BUỘC có chủ ngữ thực. Nếu đã dùng <code>通过这次活动</code> thì bỏ <code>使</code> (→ <code>我学到了…</code>); hoặc bỏ <code>通过</code> để <code>这次活动</code> làm chủ ngữ (→ <code>这次活动使我学到了…</code>).</p><p><strong>2. Bẫy 2 — Lệch phối hợp Động–Tân do nghĩa Hán–Việt (搭配不当):</strong></p><ul><li><em>Sai:</em> <code>提高数量 / 增加水平 / 改善心情</code> → Tiếng Việt nói <em>\"cải thiện tâm trạng\"</em>, <em>\"tăng trình độ\"</em>, nhưng tiếng Trung bắt buộc ghép cố định: <code>提高水平/质量</code>, <code>增加数量/收入</code>, <code>改善条件/生活/环境</code>, <code>调节心情/情绪</code>, <code>养成习惯</code> (không nói <code>培养习惯</code> nhiều bằng <code>养成</code>!).</li></ul><p><strong>3. Bẫy 3 — Phủ định kép ngược nghĩa (<code>防止/避免/切忌 + 不</code>):</strong> Dịch tiếng Việt <em>\"tránh để xảy ra sai sót\"</em> đôi khi bị chèn chữ <em>không</em> thành <code>避免不犯错误</code> (= tránh việc không phạm lỗi = cố tình phạm lỗi!). Đúng là <code>避免犯错误</code> hoặc <code>防止事故发生</code>.</p><p><strong>4. Bẫy 4 — Lặp nghĩa (语意重复):</strong> <code>大约…左右</code>, <code>可以堪称</code> (chữ <code>堪</code> đã là <em>có thể</em>), <code>十分非常</code>, <code>免费赠送</code> (thường chấp nhận quảng cáo nhưng HSK coi <code>无故旷课的原因</code> / <code>由于…的原因</code> là dư thừa: bỏ <code>的原因</code> hoặc đổi <code>由于</code>).</p>",
+    "examples": [
+      {
+        "zh": "这次社会实践活动使大学生们增长了不少见识。",
+        "py": "Zhè cì shèhuì shíjiàn huódòng shǐ dàxuéshēngmen zēngzhǎng le bùshǎo jiànshí.",
+        "vi": "Hoạt động thực tế xã hội lần này đã giúp sinh viên mở mang nhiều hiểu biết (không chen 通过 đầu câu)."
+      },
+      {
+        "zh": "我们要采取有效措施，防止类似的安全事故再次发生。",
+        "py": "Wǒmen yào cǎiqǔ yǒuxiào cuòshī, fángzhǐ lèisì de ānquán shìgù zàicì fāshēng.",
+        "vi": "Chúng ta phải áp dụng biện pháp hiệu quả để ngăn chặn sự cố an toàn tương tự tái diễn (không thêm 不 trước 发生)."
+      },
+      {
+        "zh": "不断阅读经典名著，有助于提高我们的写作水平和审美能力。",
+        "py": "Búduàn yuèdú jīngdiǎn míngzhù, yǒuzhùyú tígāo wǒmen de xiězuò shuǐpíng hé shěnměi nénglì.",
+        "vi": "Không ngừng đọc danh tác kinh điển giúp nâng cao trình độ viết và năng lực thẩm mỹ (提高 phối hợp 水平/能力)."
+      },
+      {
+        "zh": "由于交通突然严重拥堵，他没能按时赶到会场。",
+        "py": "Yóuyú jiāotōng tūrán yánzhòng yōngdǔ, tā méi néng ànshí gǎndào huìchǎng.",
+        "vi": "Do giao thông đột ngột ùn tắc nghiêm trọng, anh ấy không kịp tới hội trường (không lặp 由于…的原因)."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 通过努力学习，使我的汉语成绩提高了不少 → ✅ 努力学习使我的汉语成绩提高了不少 / 通过努力学习，我的汉语成绩提高了不少 (Lỗi mất chủ ngữ kinh điển HSK 6).",
+      "❌ 为了避免不再出现同样的失误，请仔细检查 → ✅ 为了避免再次出现同样的失误，请仔细检查 (避免 mang nghĩa phủ định sẵn, thêm 不 làm đảo ngược ý).",
+      "❌ 大家应该积极改善自己的汉语水平 → ✅ 大家应该积极提高自己的汉语水平 (改善 đi với 条件/环境/关系; 提高 đi với 水平/质量/效率)."
+    ],
+    "quiz": [
+      {
+        "q": "Câu nào dưới đây KHÔNG mắc bệnh câu (tức câu ĐÚNG chuẩn HSK 6)?",
+        "opts": [
+          "通过这次讲座，使我明白了时间管理的重要性。",
+          "他之所以迟到的原因，是因为半路汽车抛锚了。",
+          "学校采取多项举措，以防止食物中毒事件再次发生。",
+          "为了增加大家的阅读水平，图书馆新购入了一批原版书。"
+        ],
+        "ans": 2,
+        "exp": "Câu C chuẩn 100%. Câu A mất chủ ngữ (通过…使…); Câu B lặp 之所以…的原因…是因为; Câu D lệch phối hợp 增加水平 (phải là 提高水平)."
+      },
+      {
+        "q": "Sửa lỗi phối hợp động–tân: 'Cải thiện chất lượng không khí & nâng cao thu nhập người dân':",
+        "opts": [
+          "提高空气质量 / 改善居民收入",
+          "改善空气质量 / 增加居民收入",
+          "增加空气质量 / 提高居民收入",
+          "改进空气质量 / 培养居民收入"
+        ],
+        "ans": 1,
+        "exp": "Chuẩn collocation HSK 5–6: 改善空气质量 (cải thiện chất lượng không khí) và 增加/提高居民收入 (tăng thu nhập)."
+      },
+      {
+        "q": "Trong câu '全校师生无不称赞他这种助人为乐的精神', vế '无不' có nghĩa là:",
+        "opts": [
+          "Không ai khen ngợi cả.",
+          "Hầu hết đều không khen.",
+          "Không một ai là không khen (tức tất cả mọi người đều khen).",
+          "Câu mắc bệnh phủ định kép sai."
+        ],
+        "ans": 2,
+        "exp": "无不 là phủ định kép CỐ ĐỊNH mang nghĩa khẳng định toàn phần ('ai ai cũng…'), khác với lỗi sai khi ghép 避免/防止 + 不."
       }
     ]
   }

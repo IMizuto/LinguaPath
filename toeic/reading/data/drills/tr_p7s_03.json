@@ -21,6 +21,11 @@
         "Solis Robotics designs automated cleaning machines used in hospitals, airports, and logistics centers across North America. We are seeking an energetic Bilingual Customer Success Manager to guide enterprise accounts from initial installation through annual renewals.",
         "Key Requirements: A bachelor’s degree in business, engineering, or a related field; at least four years of experience managing B2B client accounts; fluency in both English and Spanish; and willingness to travel regionally up to 25 percent of the time.",
         "We offer a competitive salary, comprehensive medical insurance, a $1,500 annual learning stipend, and quarterly performance bonuses. To apply, email your résumé and a short cover letter to careers@solisrobotics.com with the subject line \"CSM-Austin\" by June 28. Please do not call our office regarding application status."
+      ],
+      "paragraphsVi": [
+        "Solis Robotics thiết kế các thiết bị vệ sinh tự động được sử dụng trong bệnh viện, sân bay và trung tâm hậu cần trên khắp Bắc Mỹ. Chúng tôi đang tìm kiếm một Quản lý Thành công Khách hàng Song ngữ năng động để đồng hành cùng các khách hàng doanh nghiệp từ khâu lắp đặt ban đầu cho đến gia hạn hợp đồng hằng năm.",
+        "Yêu cầu chính: Có bằng cử nhân về kinh doanh, kỹ thuật hoặc ngành liên quan; tối thiểu bốn năm kinh nghiệm quản lý khách hàng doanh nghiệp (B2B); thành thạo cả tiếng Anh và tiếng Tây Ban Nha; và sẵn sàng đi công tác trong khu vực tối đa 25 phần trăm thời gian.",
+        "Chúng tôi mang đến mức lương cạnh tranh, bảo hiểm y tế toàn diện, trợ cấp học tập 1.500 đô la mỗi năm và thưởng hiệu suất theo quý. Để ứng tuyển, vui lòng gửi email kèm sơ yếu lý lịch và thư xin việc ngắn tới careers@solisrobotics.com với tiêu đề \"CSM-Austin\" trước ngày 28 tháng 6. Vui lòng không gọi điện tới văn phòng để hỏi tình trạng hồ sơ."
       ]
     },
     {
@@ -35,6 +40,11 @@
         "VANCOUVER — Cedar & Bean, a specialty coffee roaster founded twelve years ago as a single neighborhood café, announced yesterday that it will open four express kiosks inside major Canadian airports before December.",
         "The expansion follows a remarkable year for the company. Sales of its whole-bean blends rose 38 percent after the firm partnered with a national grocery chain last autumn. To keep pace with demand, Cedar & Bean recently leased a larger roasting plant in Burnaby and hired twenty-two additional staff.",
         "Chief Executive Maya Lin noted that the airport kiosks will feature a streamlined menu focused on fast-brewing espresso drinks and locally baked pastries. \"Travelers rarely have twenty minutes to wait for a pour-over,\" Lin explained. \"Our goal is to maintain artisan quality while cutting service times in half.\" The company also plans to launch 100 percent compostable coffee pods for home brewers early next year."
+      ],
+      "paragraphsVi": [
+        "VANCOUVER — Cedar & Bean, thương hiệu rang xay cà phê đặc sản được thành lập mười hai năm trước từ một quán cà phê khu phố duy nhất, hôm qua thông báo sẽ mở bốn ki-ốt phục vụ nhanh bên trong các sân bay lớn của Canada trước tháng Mười Hai.",
+        "Đợt mở rộng này tiếp nối một năm tăng trưởng ấn tượng của công ty. Doanh số các dòng cà phê nguyên hạt đã tăng 38 phần trăm sau khi công ty hợp tác với một chuỗi siêu thị toàn quốc vào mùa thu năm ngoái. Để đáp ứng nhu cầu, Cedar & Bean gần đây đã thuê một xưởng rang lớn hơn tại Burnaby và tuyển thêm hai mươi hai nhân viên.",
+        "Giám đốc điều hành Maya Lin cho biết các ki-ốt sân bay sẽ phục vụ thực đơn tinh gọn tập trung vào các món espresso pha nhanh và bánh ngọt nướng tại địa phương. \"Hành khách hiếm khi có hai mươi phút để chờ pha thủ công pour-over,\" bà Lin giải thích. \"Mục tiêu của chúng tôi là giữ trọn chất lượng thủ công trong khi cắt giảm một nửa thời gian phục vụ.\" Công ty cũng dự kiến ra mắt viên nén cà phê phân hủy sinh học 100 phần trăm cho máy pha tại nhà vào đầu năm tới."
       ]
     }
   ],
@@ -44,11 +54,18 @@
       "passageId": "p1",
       "tag": "Chi tiết",
       "q": "What does Solis Robotics produce?",
+      "qVi": "Solis Robotics sản xuất sản phẩm gì?",
       "opts": [
         "Medical diagnostic scanners",
         "Automated cleaning equipment",
         "Language translation software",
         "Commercial airline seating"
+      ],
+      "optsVi": [
+        "Máy quét chẩn đoán y tế",
+        "Thiết bị vệ sinh tự động",
+        "Phần mềm dịch thuật ngôn ngữ",
+        "Ghế ngồi cho máy bay thương mại"
       ],
       "ans": 1,
       "exp": "Câu đầu của Văn bản 1 viết: \"Solis Robotics designs automated cleaning machines used in hospitals, airports, and logistics centers\". \"machines\" ↔ \"equipment\". Chọn (B). Loại (A), (C), (D)."
@@ -58,11 +75,18 @@
       "passageId": "p1",
       "tag": "NOT / Ngoại trừ",
       "q": "Which of the following is NOT listed as a job requirement?",
+      "qVi": "Điều nào sau đây KHÔNG được liệt kê là yêu cầu công việc?",
       "opts": [
         "A university degree in a relevant discipline",
         "Four years of business-to-business account experience",
         "Ability to communicate in English and Spanish",
         "Prior employment at an international airport"
+      ],
+      "optsVi": [
+        "Bằng đại học chuyên ngành liên quan",
+        "Bốn năm kinh nghiệm quản lý khách hàng doanh nghiệp B2B",
+        "Khả năng giao tiếp bằng tiếng Anh và tiếng Tây Ban Nha",
+        "Từng làm việc trước đó tại một sân bay quốc tế"
       ],
       "ans": 3,
       "exp": "Đoạn 2 liệt kê: bằng đại học (A), tối thiểu 4 năm kinh nghiệm B2B (B), thông thạo tiếng Anh & Tây Ban Nha (C), và sẵn sàng công tác khu vực 25% thời gian. Sân bay chỉ là nơi sử dụng sản phẩm của công ty, KHÔNG phải yêu cầu kinh nghiệm của ứng viên → chọn (D)."
@@ -72,11 +96,18 @@
       "passageId": "p1",
       "tag": "Chi tiết",
       "q": "What are applicants instructed to do when submitting their materials?",
+      "qVi": "Ứng viên được hướng dẫn làm gì khi nộp hồ sơ?",
       "opts": [
         "Call the Austin headquarters to confirm receipt",
         "Include a specific code in the email subject line",
         "Complete an online Spanish grammar test first",
         "Deliver printed references in person by June 28"
+      ],
+      "optsVi": [
+        "Gọi điện tới trụ sở Austin để xác nhận đã nhận hồ sơ",
+        "Ghi một mã cụ thể trên dòng tiêu đề email",
+        "Hoàn thành bài kiểm tra ngữ pháp tiếng Tây Ban Nha trực tuyến trước",
+        "Mang trực tiếp thư giới thiệu bản in đến nộp trước ngày 28 tháng 6"
       ],
       "ans": 1,
       "exp": "Đoạn 3 hướng dẫn: \"email your résumé and a short cover letter to careers@solisrobotics.com with the subject line 'CSM-Austin' by June 28\" và lưu ý không gọi điện thoại (loại A). Chọn (B). Loại (C), (D)."
@@ -86,11 +117,18 @@
       "passageId": "p2",
       "tag": "Ý chính",
       "q": "What is the article mainly about?",
+      "qVi": "Bài báo chủ yếu nói về nội dung gì?",
       "opts": [
         "A coffee company’s rapid growth and new retail locations",
         "Rising international tariffs on imported coffee beans",
         "A national grocery chain closing several urban branches",
         "Renovations taking place at Burnaby’s main airport"
+      ],
+      "optsVi": [
+        "Sự tăng trưởng nhanh chóng và các điểm bán lẻ mới của một công ty cà phê",
+        "Thuế quan quốc tế tăng cao đối với hạt cà phê nhập khẩu",
+        "Một chuỗi siêu thị quốc gia đóng cửa một số chi nhánh nội đô",
+        "Công tác cải tạo đang diễn ra tại sân bay chính của Burnaby"
       ],
       "ans": 0,
       "exp": "Cả bài báo xoay quanh sự tăng trưởng mạnh của Cedar & Bean (doanh số tăng 38%, thuê xưởng rang lớn hơn) và việc mở 4 quầy tốc hành trong các sân bay lớn ở Canada. Chọn (A). Loại (B), (C), (D)."
@@ -100,11 +138,18 @@
       "passageId": "p2",
       "tag": "Từ vựng ngữ cảnh",
       "q": "In paragraph 3, the word \"streamlined\" is closest in meaning to:",
+      "qVi": "Trong đoạn 3, từ \"streamlined\" gần nghĩa nhất với:",
       "opts": [
         "simplified",
         "expensive",
         "traditional",
         "seasonal"
+      ],
+      "optsVi": [
+        "được đơn giản hóa / tinh gọn",
+        "đắt đỏ",
+        "truyền thống",
+        "theo mùa"
       ],
       "ans": 0,
       "exp": "Câu gốc: \"the airport kiosks will feature a streamlined menu focused on fast-brewing espresso drinks... cutting service times in half\". Để phục vụ hành khách vội vàng, thực đơn được \"tinh gọn/đơn giản hóa\" (simplified). Chọn (A). Loại (B) đắt đỏ, (C) truyền thống, (D) theo mùa."
@@ -114,11 +159,18 @@
       "passageId": "p2",
       "tag": "Chi tiết",
       "q": "What helped boost Cedar & Bean’s whole-bean sales by 38 percent?",
+      "qVi": "Yếu tố nào đã giúp thúc đẩy doanh số cà phê nguyên hạt của Cedar & Bean tăng 38 phần trăm?",
       "opts": [
         "Opening four express kiosks in Canadian airports",
         "Launching compostable home coffee pods last autumn",
         "Collaborating with a nationwide grocery retailer",
         "Reducing the retail price of its neighborhood café drinks"
+      ],
+      "optsVi": [
+        "Mở bốn ki-ốt phục vụ nhanh tại các sân bay Canada",
+        "Ra mắt viên nén cà phê phân hủy sinh học tại nhà vào mùa thu năm ngoái",
+        "Hợp tác với một nhà bán lẻ thực phẩm quy mô toàn quốc",
+        "Giảm giá bán lẻ đồ uống tại quán cà phê khu phố"
       ],
       "ans": 2,
       "exp": "Đoạn 2 nêu rõ: \"Sales of its whole-bean blends rose 38 percent after the firm partnered with a national grocery chain last autumn.\" \"partnered with a national grocery chain\" ↔ \"Collaborating with a nationwide grocery retailer\". Chọn (C). Lưu ý (A) và (B) là kế hoạch sắp tới, chưa diễn ra."
@@ -128,11 +180,18 @@
       "passageId": "p2",
       "tag": "Suy luận",
       "q": "What does Ms. Lin suggest about airport customers?",
+      "qVi": "Bà Lin ngụ ý điều gì về khách hàng tại sân bay?",
       "opts": [
         "They prefer buying whole-bean bags over brewed drinks.",
         "They rarely purchase baked goods while traveling.",
         "They are willing to pay extra for compostable packaging.",
         "They typically do not have much time to wait for orders."
+      ],
+      "optsVi": [
+        "Họ thích mua túi cà phê nguyên hạt hơn là đồ uống pha sẵn.",
+        "Họ hiếm khi mua bánh ngọt trong khi đi công tác hay du lịch.",
+        "Họ sẵn sàng trả thêm tiền cho bao bì phân hủy sinh học.",
+        "Họ thường không có nhiều thời gian để chờ đợi đơn hàng."
       ],
       "ans": 3,
       "exp": "Bà Maya Lin trích dẫn: \"Travelers rarely have twenty minutes to wait for a pour-over\" (Hành khách hiếm khi có 20 phút để đợi cà phê pha tay) → cho thấy họ thường không có nhiều thời gian chờ đợi. Chọn (D). Loại (A), (B), (C)."

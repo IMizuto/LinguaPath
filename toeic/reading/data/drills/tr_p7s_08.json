@@ -1,0 +1,206 @@
+{
+  "id": "tr_p7s_08",
+  "order": 44,
+  "level": 2,
+  "part": "part7s",
+  "partLabel": "Part 7 • Đoạn đơn",
+  "title": "Part 7 Đơn • Bộ 08: Chèn câu [1]..[4], Từ vựng Ngữ cảnh & Câu hỏi NOT",
+  "subtitle": "Chinh phục trọn bộ dạng khó Part 7 Đoạn đơn: Chèn câu vào vị trí [1]..[4], Từ vựng ngữ cảnh, Câu hỏi NOT và Suy luận.",
+  "timeLimitMin": 9,
+  "tips": "Với câu hỏi Chèn câu [1]..[4], hãy khoanh tròn các từ chỉ định liên kết trong câu cần chèn (như \"that cutoff\", \"this program\", \"they\") rồi dò xem danh từ gốc mà nó thay thế nằm ngay trước vị trí [1], [2], [3] hay [4]!",
+  "passages": [
+    {
+      "pid": "p1",
+      "label": "Văn bản 1 • Thông báo Nhân sự",
+      "genre": "notice",
+      "meta": {
+        "title": "EXPANDED COMMUTER & LEARNING STIPEND POLICY",
+        "subtitle": "Redstone Analytics Human Resources • Effective July 1"
+      },
+      "paragraphs": [
+        "Effective July 1, Redstone Analytics is expanding its annual employee benefits package to support both sustainable commuting and continuous skill building. [1] Eligible full-time staff may now claim up to $100 per month toward public rail passes, municipal bus cards, or bicycle maintenance costs.",
+        "In addition, our annual Professional Development Stipend is increasing from $1,200 to $1,800 per employee. [2] Funds may be applied toward accredited technical certifications, industry conference passes, or peer-reviewed digital journal subscriptions. [3] Requests exceeding $600 for a single event must receive department-head sign-off at least two weeks before registration closes.",
+        "To streamline payouts, employees should upload PDF invoices through the PeopleHub portal before the 25th of each month. [4] Questions regarding eligible vendors or tax reporting may be directed to benefits@redstoneanalytics.com."
+      ],
+      "paragraphsVi": [
+        "Từ ngày 1 tháng 7, Redstone Analytics sẽ mở rộng gói phúc lợi nhân viên hằng năm nhằm hỗ trợ cả việc đi làm bền vững lẫn phát triển kỹ năng liên tục. [1] Nhân viên toàn thời gian đủ điều kiện hiện có thể yêu cầu hoàn tối đa 100 đô la mỗi tháng cho vé tàu công cộng, thẻ xe buýt thành phố hoặc chi phí bảo dưỡng xe đạp.",
+        "Bên cạnh đó, Trợ cấp Phát triển Chuyên môn hằng năm của chúng tôi tăng từ 1.200 đô la lên 1.800 đô la cho mỗi nhân viên. [2] Khoản kinh phí này có thể dùng cho các chứng chỉ kỹ thuật được công nhận, vé tham dự hội nghị ngành hoặc gói đăng ký tạp chí học thuật kỹ thuật số có bình duyệt. [3] Các yêu cầu vượt quá 600 đô la cho một sự kiện đơn lẻ phải được trưởng bộ phận phê duyệt ít nhất hai tuần trước khi đóng cổng đăng ký.",
+        "Để tinh gọn quy trình chi trả, nhân viên cần tải hóa đơn PDF lên cổng thông tin PeopleHub trước ngày 25 hằng tháng. [4] Mọi câu hỏi về nhà cung cấp hợp lệ hoặc kê khai thuế vui lòng gửi tới benefits@redstoneanalytics.com."
+      ]
+    },
+    {
+      "pid": "p2",
+      "label": "Văn bản 2 • Bài báo",
+      "genre": "article",
+      "meta": {
+        "title": "Compact City Hubs Reshape Local Grocery Delivery",
+        "subtitle": "Pacific Retail Gazette • October 9 • By Jordan Alvarez"
+      },
+      "paragraphs": [
+        "SEATTLE — FreshRoute Markets opened its fifth urban micro-fulfillment center yesterday inside a converted ground-floor parking annex in Ballard. Unlike suburban distribution depots located twenty miles outside city limits, the 9,000-square-foot facility sits directly within a dense residential district and stocks 3,500 fast-moving staples.",
+        "Using compact vertical shelving and battery-powered cargo trikes, FreshRoute has trimmed average neighborhood delivery times from three hours to under forty-five minutes. Chief Operating Officer Devon Morales noted that replacing large diesel box trucks for final-mile trips also lowered urban delivery fuel costs by 52 percent over the past two quarters. \"Customers want fresh produce quickly, yet they also expect quieter, cleaner neighborhood streets,\" Morales remarked.",
+        "Although leasing commercial space inside central neighborhoods carries higher rent per square foot than suburban warehouses, analysts say FreshRoute's surging repeat-order volume has already offset those overhead expenses. The company intends to retrofit three additional downtown sites in Tacoma and Everett before next spring."
+      ],
+      "paragraphsVi": [
+        "SEATTLE — FreshRoute Markets hôm qua đã khai trương trung tâm hoàn tất đơn hàng siêu nhỏ đô thị thứ năm bên trong một khu nhà để xe tầng trệt được cải tạo tại Ballard. Khác với các kho phân phối ngoại ô nằm cách ranh giới thành phố hai mươi dặm, cơ sở rộng 9.000 bộ vuông này tọa lạc ngay giữa khu dân cư đông đúc và lưu trữ 3.500 mặt hàng thiết yếu xoay vòng nhanh.",
+        "Nhờ sử dụng hệ thống kệ đứng nhỏ gọn và xe đạp ba bánh chở hàng chạy pin, FreshRoute đã rút ngắn thời gian giao hàng trung bình trong khu phố từ ba giờ xuống còn dưới bốn mươi lăm phút. Giám đốc Vận hành Devon Morales cho biết việc thay thế xe tải thùng diesel cỡ lớn cho chặng giao hàng cuối cùng cũng đã giúp giảm 52 phần trăm chi phí nhiên liệu giao hàng đô thị trong hai quý vừa qua. \"Khách hàng muốn nhận nông sản tươi nhanh chóng, đồng thời cũng mong đợi những con phố yên tĩnh và sạch sẽ hơn,\" ông Morales nhận xét.",
+        "Mặc dù thuê mặt bằng thương mại tại các khu dân cư trung tâm có giá thuê trên mỗi bộ vuông cao hơn kho ngoại ô, giới phân tích cho rằng lượng đơn hàng quay lại tăng mạnh của FreshRoute đã bù đắp hoàn toàn các chi phí vận hành đó. Công ty dự định cải tạo thêm ba địa điểm trung tâm tại Tacoma và Everett trước mùa xuân tới."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "num": 1,
+      "passageId": "p1",
+      "tag": "Chèn câu [1]..[4]",
+      "q": "In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong?\n\"Approved claims submitted by that cutoff will appear as a separate line item on the following month's payroll statement.\"",
+      "qVi": "Câu sau đây phù hợp nhất khi chèn vào vị trí nào trong các vị trí được đánh dấu [1], [2], [3] và [4]?\n\"Các yêu cầu được duyệt nộp trước hạn chót đó sẽ xuất hiện thành một dòng riêng trên bảng lương tháng kế tiếp.\"",
+      "opts": [
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]"
+      ],
+      "optsVi": [
+        "Vị trí [1]",
+        "Vị trí [2]",
+        "Vị trí [3]",
+        "Vị trí [4]"
+      ],
+      "ans": 3,
+      "exp": "Cụm từ liên kết \"by that cutoff\" (trước hạn chót đó) trong câu cần chèn quy chiếu trực tiếp tới mốc \"before the 25th of each month\" (trước ngày 25 hằng tháng) nằm ngay trước vị trí [4], đồng thời nối mượt với ý \"streamline payouts\" (tinh gọn quy trình chi trả). Chọn [4] (D)."
+    },
+    {
+      "num": 2,
+      "passageId": "p1",
+      "tag": "NOT / Ngoại trừ",
+      "q": "According to the notice, which of the following is NOT listed as eligible for the Professional Development Stipend?",
+      "qVi": "Theo thông báo, hạng mục nào sau đây KHÔNG được liệt kê là đủ điều kiện dùng Trợ cấp Phát triển Chuyên môn?",
+      "opts": [
+        "Accredited technical certification exams",
+        "Personal laptop hardware upgrades",
+        "Industry conference admission passes",
+        "Peer-reviewed digital journal subscriptions"
+      ],
+      "optsVi": [
+        "Các kỳ thi chứng chỉ kỹ thuật được công nhận",
+        "Nâng cấp phần cứng máy tính xách tay cá nhân",
+        "Vé tham dự các hội nghị chuyên ngành",
+        "Gói đăng ký tạp chí học thuật kỹ thuật số có bình duyệt"
+      ],
+      "ans": 1,
+      "exp": "Đoạn 2 liệt kê rõ ba hạng mục hợp lệ cho Professional Development Stipend: accredited technical certifications (A), industry conference passes (C), và peer-reviewed digital journal subscriptions (D). Nâng cấp phần cứng laptop cá nhân (B) không hề được nhắc tới. Chọn (B)."
+    },
+    {
+      "num": 3,
+      "passageId": "p1",
+      "tag": "Suy luận",
+      "q": "What must an employee do before registering for an $850 industry conference using stipend funds?",
+      "qVi": "Nhân viên phải làm gì trước khi đăng ký một hội nghị ngành trị giá 850 đô la bằng khoản trợ cấp?",
+      "opts": [
+        "Obtain approval from their department head at least two weeks before registration closes",
+        "Split the invoice across two consecutive monthly commuter claims",
+        "Email benefits@redstoneanalytics.com to request an increase in the annual cap",
+        "Wait until after the 25th of the month to upload the conference brochure"
+      ],
+      "optsVi": [
+        "Xin phê duyệt của trưởng bộ phận ít nhất hai tuần trước khi đóng đăng ký",
+        "Chia nhỏ hóa đơn sang hai kỳ yêu cầu trợ cấp đi lại liên tiếp",
+        "Gửi email tới benefits@redstoneanalytics.com để xin tăng mức trần hằng năm",
+        "Chờ đến sau ngày 25 của tháng mới tải tờ rơi hội nghị lên"
+      ],
+      "ans": 0,
+      "exp": "Đoạn 2 quy định: \"Requests exceeding $600 for a single event must receive department-head sign-off at least two weeks before registration closes.\" Vì hội nghị có giá $850 (> $600), nhân viên phải xin phê duyệt của trưởng bộ phận trước hạn đóng đăng ký ít nhất hai tuần. Chọn (A)."
+    },
+    {
+      "num": 4,
+      "passageId": "p2",
+      "tag": "Ý chính",
+      "q": "What is the article mainly about?",
+      "qVi": "Bài báo chủ yếu nói về nội dung gì?",
+      "opts": [
+        "A municipal ban on diesel box trucks in downtown Seattle",
+        "A decline in suburban residential grocery spending",
+        "A grocer's use of compact urban hubs to speed up and green local deliveries",
+        "A merger between FreshRoute Markets and a bicycle manufacturer"
+      ],
+      "optsVi": [
+        "Lệnh cấm xe tải thùng chạy dầu diesel của thành phố tại trung tâm Seattle",
+        "Sự sụt giảm chi tiêu thực phẩm của cư dân vùng ngoại ô",
+        "Việc một chuỗi thực phẩm sử dụng các trung tâm đô thị nhỏ gọn để đẩy nhanh và xanh hóa giao hàng địa phương",
+        "Thương vụ sáp nhập giữa FreshRoute Markets và một hãng sản xuất xe đạp"
+      ],
+      "ans": 2,
+      "exp": "Toàn bài báo xoay quanh việc FreshRoute Markets mở các trung tâm hoàn tất đơn hàng nhỏ ngay trong khu dân cư đô thị kết hợp xe chở hàng chạy pin để giảm thời gian giao hàng xuống dưới 45 phút và cắt giảm 52% chi phí nhiên liệu. Chọn (C)."
+    },
+    {
+      "num": 5,
+      "passageId": "p2",
+      "tag": "Từ vựng ngữ cảnh",
+      "q": "In paragraph 2 of the article, the word \"trimmed\" is closest in meaning to",
+      "qVi": "Trong đoạn 2 của bài báo, từ \"trimmed\" gần nghĩa nhất với",
+      "opts": [
+        "reduced",
+        "decorated",
+        "postponed",
+        "measured"
+      ],
+      "optsVi": [
+        "cắt giảm / rút ngắn",
+        "trang trí",
+        "trì hoãn",
+        "đo lường"
+      ],
+      "ans": 0,
+      "exp": "Trong câu \"FreshRoute has trimmed average neighborhood delivery times from three hours to under forty-five minutes\" (rút ngắn thời gian giao trung bình từ ba giờ xuống dưới 45 phút), \"trimmed\" đồng nghĩa với \"reduced\" (A). Loại (B), (C), (D)."
+    },
+    {
+      "num": 6,
+      "passageId": "p2",
+      "tag": "Suy luận",
+      "q": "What is implied about FreshRoute's urban micro-fulfillment model?",
+      "qVi": "Điều gì được ngụ ý về mô hình trung tâm hoàn tất đơn hàng siêu nhỏ đô thị của FreshRoute?",
+      "opts": [
+        "It requires larger warehouse floor space than suburban distribution depots.",
+        "It prevents the company from expanding into Tacoma and Everett.",
+        "Its per-square-foot rent is lower than that of suburban depots.",
+        "Increased repeat customer orders have made up for higher city rental costs."
+      ],
+      "optsVi": [
+        "Mô hình này đòi hỏi diện tích sàn kho lớn hơn các kho phân phối ngoại ô.",
+        "Mô hình này ngăn cản công ty mở rộng sang Tacoma và Everett.",
+        "Giá thuê theo bộ vuông của nó thấp hơn kho ngoại ô.",
+        "Lượng đơn đặt hàng lặp lại tăng cao đã bù đắp cho chi phí thuê mặt bằng đô thị đắt hơn."
+      ],
+      "ans": 3,
+      "exp": "Đoạn 3 nêu rõ: dù giá thuê mặt bằng tại khu trung tâm đắt hơn kho ngoại ô, \"FreshRoute's surging repeat-order volume has already offset those overhead expenses\" (lượng đơn hàng quay lại tăng mạnh đã bù đắp chi phí đó). \"offset\" ↔ \"made up for\". Chọn (D)."
+    }
+  ],
+  "paraphrases": [
+    {
+      "text": "before the 25th of each month",
+      "answer": "by that cutoff",
+      "vi": "trước ngày 25 hằng tháng ↔ trước hạn chót đó"
+    },
+    {
+      "text": "department-head sign-off",
+      "answer": "approval from their department head",
+      "vi": "chữ ký chấp thuận của trưởng bộ phận ↔ sự phê duyệt của trưởng bộ phận"
+    },
+    {
+      "text": "trimmed average neighborhood delivery times",
+      "answer": "reduced delivery times",
+      "vi": "rút ngắn thời gian giao hàng trung bình ↔ cắt giảm thời gian giao hàng"
+    },
+    {
+      "text": "surging repeat-order volume has already offset those overhead expenses",
+      "answer": "increased repeat customer orders have made up for higher rental costs",
+      "vi": "lượng đơn lặp lại tăng mạnh đã bù đắp chi phí vận hành ↔ đơn quay lại bù đắp tiền thuê cao hơn"
+    },
+    {
+      "text": "converted ground-floor parking annex",
+      "answer": "compact urban hub",
+      "vi": "nhà để xe tầng trệt cải tạo ↔ trung tâm đô thị nhỏ gọn"
+    }
+  ]
+}

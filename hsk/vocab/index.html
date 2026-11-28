@@ -40,7 +40,7 @@
   </script>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
-  <title>Từ vựng HSK 1–6 SRS Thông minh (5,112 từ) | LinguaPath</title>
+  <title>Từ vựng HSK 1–6 &amp; HSK 3.0 SRS Thông minh (5,212 từ) | LinguaPath</title>
   <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,6 +95,18 @@
       background: var(--lg-wash, var(--bg)); color: var(--lg-ink, var(--text)); font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .lv-tab.active { background: var(--lg-accent, #dc2626); color: #fff; border-color: transparent; }
+    .lv-tab.lv-tab-modern {
+      grid-column: 1 / -1;
+      background: rgba(16,185,129,0.12);
+      border-color: rgba(16,185,129,0.34);
+      color: #047857;
+    }
+    html.dark .lv-tab.lv-tab-modern {
+      background: rgba(16,185,129,0.18);
+      border-color: rgba(52,211,153,0.38);
+      color: #6ee7b7;
+    }
+    .lv-tab.lv-tab-modern.active { background: var(--lg-accent, #dc2626); color: #fff; border-color: transparent; }
     .pack-list { overflow-y: auto; flex: 1; padding-right: 2px; }
     .pack-btn {
       width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
@@ -196,6 +208,8 @@
     .meta-tag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(148,163,184,0.16); color: var(--text); }
     .meta-tag.hv { background: rgba(217,119,6,0.16); color: #d97706; }
     html.dark .meta-tag.hv { color: #fbbf24; }
+    .meta-tag.hsk3m { background: rgba(16,185,129,0.16); color: #047857; }
+    html.dark .meta-tag.hsk3m { background: rgba(16,185,129,0.22); color: #6ee7b7; }
     .detail-box { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); text-align: left; }
     .def-panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
     .def-vi-main { font-size: 17.5px; font-weight: 800; line-height: 1.45; }
@@ -420,9 +434,9 @@
             <button type="button" class="pill-toggle on" id="btnPinyin" onclick="togglePinyin()"></button>
             <button type="button" class="pill-toggle on" id="btnTone" onclick="toggleToneColor()"></button>
             <button type="button" class="pill-toggle" id="btnSlow" onclick="toggleSlow()"></button>
-            <button type="button" class="pill-toggle" id="btnQuickSearchHsk" onclick="openQuickHskSearch()" title="Tra cứu nhanh trong toàn bộ 5,112 từ HSK 1–6">
+            <button type="button" class="pill-toggle" id="btnQuickSearchHsk" onclick="openQuickHskSearch()" title="Tra cứu nhanh trong toàn bộ 5,212 từ (5,112 HSK 1–6 + 100 HSK 3.0 Hiện đại)">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <span>Tra 5,112 từ</span>
+              <span>Tra 5,212 từ</span>
             </button>
           </div>
           <div style="font-weight:700;color:var(--muted);" id="packStatsInline"></div>
@@ -441,10 +455,11 @@
   </div>
 
   <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../hsk-tts.js?v=2"></script>
+  <script src="../hsk-tts.js?v=3"></script>
   <script src="../hanzi-writer.min.js"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
-  <script src="./vocab_data.js?v=2"></script>
+  <script src="./vocab_data.js?v=4"></script>
+  <script src="./vocab_hsk3_modern.js?v=1"></script>
   <script src="./vocab_examples_vi.js?v=1"></script>
   <script src="./hsk-shooter.js?v=3"></script>
   <script>
@@ -467,13 +482,31 @@
     };
 
     const STEP_NAMES = ["Làm quen", "Nhận diện", "Nghe & Nhớ", "Ghi nhớ sâu"];
-    const ALL_WORDS = window.LP_HSK_VOCAB_DATA || [];
+    const BASE_WORDS = window.LP_HSK_VOCAB_DATA || [];
+    const MODERN_WORDS = window.LP_HSK3_MODERN_VOCAB || [];
+    const ALL_WORDS = BASE_WORDS.concat(MODERN_WORDS);
+    const TOTAL_WORDS_FMT = ALL_WORDS.length.toLocaleString("en-US");
     const WORDS_BY_ID = new Map();
     const WORDS_BY_WORD = new Map();
-    const WORDS_BY_LEVEL = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
-    const PACKS_BY_LEVEL = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+    const WORDS_BY_LEVEL = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], "3m": [] };
+    const PACKS_BY_LEVEL = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], "3m": [] };
     let lessonShooterPool = null;
     let lessonSrsPool = null;
+
+    function isModernLevel(lv) { return String(lv) === "3m"; }
+    function levelDisplayName(lv) { return isModernLevel(lv) ? "HSK 3.0 Hiện đại" : ("HSK " + lv); }
+    function renderLevelTag(w) {
+      return isModernLevel(w.level)
+        ? `<span class="meta-tag hsk3m">HSK 3.0 Hiện đại</span>`
+        : `<span class="meta-tag">HSK ${w.level}</span>`;
+    }
+    function parseLevelParam(raw) {
+      const s = String(raw || "").trim().toLowerCase();
+      if (s === "3m" || s === "hsk3m" || s === "modern") return "3m";
+      const n = Number(s);
+      if (n >= 1 && n <= 6) return n;
+      return null;
+    }
 
     const EX_EXTRA_MAP = window.LP_HSK_VOCAB_EX_EXTRA || {};
     const EX_VI_MAP = window.LP_HSK_VOCAB_EX_VI || {};
@@ -488,14 +521,14 @@
       if (!WORDS_BY_WORD.has(w.word)) WORDS_BY_WORD.set(w.word, w);
       if (WORDS_BY_LEVEL[w.level]) WORDS_BY_LEVEL[w.level].push(w);
     });
-    for (let lv = 1; lv <= 6; lv++) {
+    [1, 2, 3, 4, 5, 6, "3m"].forEach((lv) => {
       const map = new Map();
-      WORDS_BY_LEVEL[lv].forEach((w) => {
+      (WORDS_BY_LEVEL[lv] || []).forEach((w) => {
         if (!map.has(w.topic)) map.set(w.topic, []);
         map.get(w.topic).push(w);
       });
       PACKS_BY_LEVEL[lv] = [...map.entries()].map(([topic, items]) => ({ topic, items }));
-    }
+    });
     if (window.S4SearchEngine) window.S4SearchEngine.initWasm("../../assets/s4-core.wasm?v=1");
     const hskSearchIndex = (window.S4SearchEngine && typeof window.S4SearchEngine.createIndex === "function")
       ? window.S4SearchEngine.createIndex(ALL_WORDS, {
@@ -591,15 +624,16 @@
       return out;
     })();
     function getLevelPacks(lv) {
-      if (hsk1OrderMode === "lesson" && LESSON_PACKS_BY_LEVEL[lv] && LESSON_PACKS_BY_LEVEL[lv].length) {
+      if (!isModernLevel(lv) && hsk1OrderMode === "lesson" && LESSON_PACKS_BY_LEVEL[lv] && LESSON_PACKS_BY_LEVEL[lv].length) {
         return LESSON_PACKS_BY_LEVEL[lv];
       }
       return PACKS_BY_LEVEL[lv] || [];
     }
 
     const qs = new URLSearchParams(location.search);
-    let currentLevel = Math.min(6, Math.max(1, Number(qs.get("level") || qs.get("lv") || 1) || 1));
-    let hasDueLevelFilter = Boolean(Number(qs.get("level") || qs.get("lv") || 0));
+    const initLvParam = parseLevelParam(qs.get("level") || qs.get("lv"));
+    let currentLevel = initLvParam || 1;
+    let hasDueLevelFilter = Boolean(initLvParam);
     const reqOrder = (qs.get("order") || "").toLowerCase();
     const savedOrder = (() => { try { return localStorage.getItem("lp_hsk1_vocab_order") || ""; } catch (e) { return ""; } })();
     let hsk1OrderMode = (reqOrder === "freq" || reqOrder === "lesson")
@@ -768,7 +802,7 @@
         return basePool.filter((w) => isDueWord(w, now)).sort((a, b) => (srsMap[a.id].due || 0) - (srsMap[b.id].due || 0));
       }
       if (currentTopic === "__ALL__") {
-        if (hsk1OrderMode === "lesson" && LESSON_PACKS_BY_LEVEL[currentLevel] && LESSON_PACKS_BY_LEVEL[currentLevel].length) {
+        if (!isModernLevel(currentLevel) && hsk1OrderMode === "lesson" && LESSON_PACKS_BY_LEVEL[currentLevel] && LESSON_PACKS_BY_LEVEL[currentLevel].length) {
           return LESSON_PACKS_BY_LEVEL[currentLevel].reduce((acc, p) => acc.concat(p.items), []);
         }
         return WORDS_BY_LEVEL[currentLevel] || [];
@@ -1192,7 +1226,8 @@
     }
 
     function pickDistractors(target, count) {
-      const pool = WORDS_BY_LEVEL[currentLevel].length >= 12 ? WORDS_BY_LEVEL[currentLevel] : ALL_WORDS;
+      const lvPool = WORDS_BY_LEVEL[currentLevel] || [];
+      const pool = lvPool.length >= 12 ? lvPool : ALL_WORDS;
       const out = [];
       const seen = new Set([target.id]);
       let guard = 0;
@@ -1420,7 +1455,7 @@
           ${w.trad ? `<div class="fc-trad">Phồn thể: ${esc(w.trad)}</div>` : ""}
           <div class="fc-pinyin">${renderPinyinHtml(w, isIntro)}</div>
           <div class="fc-meta">
-            <span class="meta-tag">HSK ${w.level}</span>
+            ${renderLevelTag(w)}
             ${w.hsk3 ? `<span class="meta-tag">HSK 3.0: Cấp ${Number(w.hsk3) >= 7 ? "7–9" : w.hsk3}</span>` : ""}
             ${w.radical ? `<span class="meta-tag">Bộ thủ: ${esc(w.radical)}</span>` : ""}
             ${w.pos ? `<span class="meta-tag">${esc(w.pos)}</span>` : ""}
@@ -1743,7 +1778,7 @@
       const slice = filtered.slice((listPage - 1) * pageSize, listPage * pageSize);
       const qList = listSearch.trim();
       const scopeHint = qList
-        ? `${vIcon("search", 13)} Đang tra cứu toàn bộ 5,112 từ HSK 1–6 — Khớp <b>${filtered.length.toLocaleString("en-US")}</b> từ (Trang ${listPage}/${totalPages})`
+        ? `${vIcon("search", 13)} Đang tra cứu toàn bộ ${TOTAL_WORDS_FMT} từ (HSK 1–6 &amp; HSK 3.0) — Khớp <b>${filtered.length.toLocaleString("en-US")}</b> từ (Trang ${listPage}/${totalPages})`
         : `Hiển thị ${slice.length} / ${filtered.length.toLocaleString("en-US")} từ (Trang ${listPage}/${totalPages})`;
       if (!filtered.length) {
         return `
@@ -1772,7 +1807,7 @@
                 <span style="font-size:21px;font-weight:800;">${highlightHskText(w.word, qList)}</span>
                 <span style="font-size:14.5px;font-weight:700;">${renderPinyinHtml(w)}</span>
                 ${w.hanViet ? `<span class="meta-tag hv">${highlightHskText(w.hanViet, qList)}</span>` : ""}
-                <span class="meta-tag">HSK ${w.level}</span>
+                ${renderLevelTag(w)}
                 ${w.hsk3 ? `<span class="meta-tag">HSK 3.0: C${Number(w.hsk3) >= 7 ? "7–9" : w.hsk3}</span>` : ""}
                 ${w.radical ? `<span class="meta-tag">Bộ ${esc(w.radical)}</span>` : ""}
                 ${statusHtml}
@@ -1832,7 +1867,7 @@
       return `
         <div class="search-row">
           <div class="hsk-search-field">
-            <input class="search-input" id="listSearchInput" value="${esc(listSearch)}" placeholder="Tìm tức thì trong 5,112 từ (Hán tự, Pinyin ü/v/số thanh, Hán-Việt, nghĩa Việt/Anh không dấu)..." autocomplete="off" oninput="onHskListSearch(this.value)">
+            <input class="search-input" id="listSearchInput" value="${esc(listSearch)}" placeholder="Tìm tức thì trong ${TOTAL_WORDS_FMT} từ (Hán tự, Pinyin ü/v/số thanh, Hán-Việt, nghĩa Việt/Anh không dấu)..." autocomplete="off" oninput="onHskListSearch(this.value)">
             <button type="button" class="hsk-search-clear" id="listSearchClear" style="display:${hasQ ? "inline-flex" : "none"};" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm" onclick="clearHskListSearch()">${vIcon("x", 13)}</button>
           </div>
           <div class="ctrl-group">
@@ -1879,7 +1914,7 @@
       if (currentMode === "shooter") {
         if (window.HskWordShooter) {
           window.HskWordShooter.mount(stage, {
-            scopeTitle: currentTopic === "__ALL__" ? ("Toàn bộ HSK " + currentLevel) : currentTopic,
+            scopeTitle: currentTopic === "__ALL__" ? ("Toàn bộ " + levelDisplayName(currentLevel)) : currentTopic,
             lessonPool: lessonShooterPool,
             getPackWords: () => getActiveWords(),
             getLevelWords: () => WORDS_BY_LEVEL[currentLevel] || ALL_WORDS,
@@ -1957,13 +1992,17 @@
     }
 
     function renderSidebar() {
+      const modernCnt = (WORDS_BY_LEVEL["3m"] || []).length;
       document.getElementById("lvTabs").innerHTML = [1, 2, 3, 4, 5, 6].map((lv) => `
         <button class="lv-tab ${lv === currentLevel ? "active" : ""}" onclick="selectLevel(${lv})">HSK ${lv}</button>
-      `).join("");
+      `).join("") + (modernCnt ? `
+        <button class="lv-tab lv-tab-modern ${isModernLevel(currentLevel) ? "active" : ""}" onclick="selectLevel('3m')">HSK 3.0 Hiện đại (${modernCnt})</button>
+      ` : "");
 
       const lvWords = WORDS_BY_LEVEL[currentLevel] || [];
       const lvDone = lvWords.filter((w) => isTouchedWord(w)).length;
-      document.getElementById("lvSubtitle").textContent = `HSK ${currentLevel}: ${lvWords.length.toLocaleString("en-US")} từ (đã học/biết ${lvDone})`;
+      const lvName = levelDisplayName(currentLevel);
+      document.getElementById("lvSubtitle").textContent = `${lvName}: ${lvWords.length.toLocaleString("en-US")} từ (đã học/biết ${lvDone})`;
 
       const now = Date.now();
       const allDueCount = ALL_WORDS.filter((w) => isDueWord(w, now)).length;
@@ -1979,17 +2018,19 @@
           <span style="display:inline-flex;align-items:center;gap:6px;">${vIcon("bell", 13)}<span>Cần ôn hôm nay</span></span><span class="pack-cnt">${allDueCount}</span>
         </button>`;
       }
-      html += `<div style="display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--lg-seg-track,rgba(148,163,184,0.16));margin:2px 0 6px;">
-        <button type="button" onclick="setHsk1OrderMode('lesson')" style="flex:1;border:none;border-radius:9px;padding:6px 8px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;background:${hsk1OrderMode === "lesson" ? "var(--lg-seg-active,#fff)" : "transparent"};color:${hsk1OrderMode === "lesson" ? "var(--accent)" : "var(--muted)"};">Theo bài giảng</button>
-        <button type="button" onclick="setHsk1OrderMode('freq')" style="flex:1;border:none;border-radius:9px;padding:6px 8px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;background:${hsk1OrderMode === "freq" ? "var(--lg-seg-active,#fff)" : "transparent"};color:${hsk1OrderMode === "freq" ? "var(--accent)" : "var(--muted)"};">Theo tần suất</button>
-      </div>`;
+      if (!isModernLevel(currentLevel)) {
+        html += `<div style="display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--lg-seg-track,rgba(148,163,184,0.16));margin:2px 0 6px;">
+          <button type="button" onclick="setHsk1OrderMode('lesson')" style="flex:1;border:none;border-radius:9px;padding:6px 8px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;background:${hsk1OrderMode === "lesson" ? "var(--lg-seg-active,#fff)" : "transparent"};color:${hsk1OrderMode === "lesson" ? "var(--accent)" : "var(--muted)"};">Theo bài giảng</button>
+          <button type="button" onclick="setHsk1OrderMode('freq')" style="flex:1;border:none;border-radius:9px;padding:6px 8px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;background:${hsk1OrderMode === "freq" ? "var(--lg-seg-active,#fff)" : "transparent"};color:${hsk1OrderMode === "freq" ? "var(--accent)" : "var(--muted)"};">Theo tần suất</button>
+        </div>`;
+      }
       const packs = getLevelPacks(currentLevel);
       html += `<button class="pack-btn ${currentTopic === "__ALL__" ? "active" : ""}" onclick="selectTopic('__ALL__')">
-        <span style="display:inline-flex;align-items:center;gap:6px;">${vIcon("book", 13)}<span>Toàn bộ HSK ${currentLevel}</span></span><span class="pack-cnt">${lvDone}/${lvWords.length}</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">${vIcon("book", 13)}<span>Toàn bộ ${lvName}</span></span><span class="pack-cnt">${lvDone}/${lvWords.length}</span>
       </button>`;
       packs.forEach((p) => {
         const done = p.items.filter((w) => isTouchedWord(w)).length;
-        const shortName = p.shortName || p.topic.replace(`HSK ${currentLevel} — `, "");
+        const shortName = p.shortName || p.topic.replace(isModernLevel(currentLevel) ? /^HSK 3\.0 Hiện đại — / : `HSK ${currentLevel} — `, "");
         html += `<button class="pack-btn ${currentTopic === p.topic ? "active" : ""}" onclick="selectTopic('${escJsAttr(p.topic)}')">
           <span>${esc(shortName)}</span><span class="pack-cnt">${done}/${p.items.length}</span>
         </button>`;
@@ -2001,8 +2042,8 @@
       const titleText = currentTopic === "__LESSON__" && lessonSrsPool
         ? ("Ôn SRS: " + lessonSrsPool.title)
         : (currentTopic === "__DUE__"
-          ? (hasDueLevelFilter ? ("Ôn từ đến hạn HSK " + currentLevel) : "Ôn từ HSK đến hạn")
-          : (currentTopic === "__ALL__" ? ("Toàn bộ HSK " + currentLevel) : currentTopic));
+          ? (hasDueLevelFilter ? ("Ôn từ đến hạn " + lvName) : "Ôn từ HSK đến hạn")
+          : (currentTopic === "__ALL__" ? ("Toàn bộ " + lvName) : currentTopic));
       document.getElementById("topTitle").textContent = titleText;
     }
 
@@ -2213,8 +2254,8 @@
     (function bootFromUrl() {
       try {
         const sp = new URLSearchParams(window.location.search);
-        const lvParam = Number(sp.get("lv") || sp.get("level") || 0);
-        if (lvParam >= 1 && lvParam <= 6) {
+        const lvParam = parseLevelParam(sp.get("lv") || sp.get("level"));
+        if (lvParam !== null) {
           currentLevel = lvParam;
           const bootPacks = getLevelPacks(lvParam);
           currentTopic = bootPacks[0] ? bootPacks[0].topic : "__ALL__";
@@ -2261,7 +2302,7 @@
           return;
         }
         if (sp.get("filter") === "due") {
-          hasDueLevelFilter = Boolean(lvParam >= 1 && lvParam <= 6);
+          hasDueLevelFilter = Boolean(lvParam !== null);
           currentTopic = "__DUE__";
           const reqMode = (sp.get("mode") || "").trim();
           if (["smart", "flashcard", "quiz", "listen", "match", "cloze", "shooter", "list"].includes(reqMode)) {
@@ -2298,7 +2339,7 @@
       renderAll();
     })();
   </script>
-  <script src="../../auth.js?v=38"></script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=26"></script>
+  <script src="../../auth.js?v=39"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
 </body>
 </html>

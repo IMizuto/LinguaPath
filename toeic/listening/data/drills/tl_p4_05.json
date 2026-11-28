@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "What caused the traffic backup on Interstate 90?",
+          "qVi": "Điều gì đã gây ra tình trạng ùn tắc giao thông trên xa lộ Interstate 90?",
           "opts": [
             "Road repaving on Riverfront Bridge",
             "A flooded highway tunnel",
             "A stalled delivery vehicle",
             "A parade heading downtown"
+          ],
+          "optsVi": [
+            "Việc trải nhựa lại mặt đường trên Cầu Riverfront",
+            "Một đường hầm cao tốc bị ngập nước",
+            "Một xe giao hàng bị chết máy",
+            "Một đoàn diễu hành hướng vào trung tâm"
           ],
           "ans": 2,
           "exp": "Bản tin cho biết 'a delivery van broke down' (một xe giao hàng bị chết máy/hỏng) → đồng nghĩa với 'A stalled delivery vehicle'. Chọn (C)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "What does the reporter mean when he says, \"If you haven't left the driveway yet, consider taking the commuter rail\"?",
+          "qVi": "Phóng viên có ý gì khi nói, \"Nếu quý vị vẫn chưa lái xe ra khỏi nhà, hãy cân nhắc đi tàu ngoại ô\"?",
           "opts": [
             "Public transit will be much faster than driving this morning.",
             "Commuter train tickets are free during rainstorms.",
             "Parking garages downtown are completely full.",
             "Highway tolls have increased during rush hour."
+          ],
+          "optsVi": [
+            "Giao thông công cộng sáng nay sẽ nhanh hơn nhiều so với lái xe.",
+            "Vé tàu ngoại ô được miễn phí trong những cơn mưa bão.",
+            "Các nhà xe ở trung tâm thành phố đã kín hết chỗ.",
+            "Phí cầu đường cao tốc đã tăng trong giờ cao điểm."
           ],
           "ans": 0,
           "exp": "Vì đường cao tốc tắc gần 4 dặm trong khi tàu chạy đúng giờ, lời khuyên đi tàu ngoại ô ngụ ý phương tiện công cộng sáng nay nhanh hơn nhiều so với lái xe. Chọn (A)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "What will listeners hear immediately after this report?",
+          "qVi": "Thính giả sẽ nghe thấy nội dung gì ngay sau bản tin này?",
           "opts": [
             "A weekend weather forecast",
             "An interview with city transit officials",
             "Local sports highlights",
             "A business and finance update"
+          ],
+          "optsVi": [
+            "Dự báo thời tiết cuối tuần",
+            "Cuộc phỏng vấn với quan chức giao thông thành phố",
+            "Điểm tin thể thao địa phương",
+            "Bản tin cập nhật kinh doanh và tài chính"
           ],
           "ans": 3,
           "exp": "Câu cuối giới thiệu: 'up next is Lisa Chang with today's financial market preview' → bản tin kinh doanh và tài chính. Chọn (D)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "What weather is predicted for Saturday?",
+          "qVi": "Thời tiết ngày thứ Bảy được dự báo như thế nào?",
           "opts": [
             "Unusually hot and humid conditions",
             "Persistent rain and strong winds",
             "Early morning fog followed by sunshine",
             "Freezing temperatures overnight"
+          ],
+          "optsVi": [
+            "Trời nóng bức và ẩm ướt bất thường",
+            "Mưa liên tục và gió mạnh",
+            "Sương mù sáng sớm sau đó hửng nắng",
+            "Nhiệt độ đóng băng vào ban đêm"
           ],
           "ans": 1,
           "exp": "Dự báo nói: 'steady rain and gusty winds... all day Saturday' → mưa liên tục và gió mạnh ('Persistent rain and strong winds'). Chọn (B)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Where will the Youth Art Fair take place?",
+          "qVi": "Nhìn vào bảng biểu. Hội chợ Nghệ thuật Thanh thiếu niên sẽ diễn ra ở đâu?",
           "opts": [
             "Pavilion B",
             "Civic Theater",
             "Library Atrium",
             "Central Plaza"
+          ],
+          "optsVi": [
+            "Khu nhà B (Pavilion B)",
+            "Nhà hát Thành phố (Civic Theater)",
+            "Sảnh Thư viện (Library Atrium)",
+            "Quảng trường Trung tâm (Central Plaza)"
           ],
           "ans": 2,
           "exp": "Bản tin bảo khách dự 'Youth Art Fair' đi thẳng tới địa điểm dự phòng trong nhà. Tra bảng: Backup Venue của Youth Art Fair là 'Library Atrium'. Chọn (C)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "What is mentioned about Sunday's weather?",
+          "qVi": "Điều gì được đề cập về thời tiết ngày Chủ nhật?",
           "opts": [
             "It will clear up with mild temperatures.",
             "Showers will continue until noon.",
             "Coastal wind advisories will remain active.",
             "All outdoor events will stay canceled."
+          ],
+          "optsVi": [
+            "Trời sẽ quang đãng với nhiệt độ dịu nhẹ.",
+            "Những cơn mưa rào sẽ tiếp diễn đến trưa.",
+            "Cảnh báo gió ven biển vẫn tiếp tục có hiệu lực.",
+            "Mọi sự kiện ngoài trời sẽ vẫn bị hủy."
           ],
           "ans": 0,
           "exp": "Câu cuối nói: 'Skies will clear up nicely by Sunday morning, with mild temperatures' → trời quang đãng, nhiệt độ dịu nhẹ. Chọn (A)."

@@ -22,32 +22,38 @@
         {
           "sender": "Kenji Sato (Systems Lead)",
           "time": "09:12",
-          "text": "Morning everyone. Our cloud storage vendor just issued an urgent security patch that requires a full server reboot. We need to move our database migration up from next Friday to this Saturday night."
+          "text": "Morning everyone. Our cloud storage vendor just issued an urgent security patch that requires a full server reboot. We need to move our database migration up from next Friday to this Saturday night.",
+          "textVi": "Chào buổi sáng mọi người. Nhà cung cấp lưu trữ đám mây của chúng ta vừa phát hành bản vá bảo mật khẩn cấp đòi hỏi phải khởi động lại toàn bộ máy chủ. Chúng ta cần đẩy lịch di chuyển cơ sở dữ liệu sớm lên từ Thứ Sáu tuần sau thành tối Thứ Bảy tuần này."
         },
         {
           "sender": "Nadia Patel (Database Admin)",
           "time": "09:15",
-          "text": "This Saturday, August 23? How long will the CRM and payroll portals be offline?"
+          "text": "This Saturday, August 23? How long will the CRM and payroll portals be offline?",
+          "textVi": "Thứ Bảy tuần này, ngày 23 tháng 8 sao? Hệ thống CRM và cổng bảng lương sẽ ngừng hoạt động trong bao lâu?"
         },
         {
           "sender": "Kenji Sato (Systems Lead)",
           "time": "09:18",
-          "text": "Roughly four hours—from 10:00 P.M. Saturday until 2:00 A.M. Sunday EST. Corporate email servers won't be affected, though."
+          "text": "Roughly four hours—from 10:00 P.M. Saturday until 2:00 A.M. Sunday EST. Corporate email servers won't be affected, though.",
+          "textVi": "Khoảng bốn tiếng — từ 10:00 tối Thứ Bảy đến 2:00 sáng Chủ Nhật theo giờ EST. Tuy nhiên các máy chủ email doanh nghiệp sẽ không bị ảnh hưởng."
         },
         {
           "sender": "Tomás Rivera (Support Manager)",
           "time": "09:21",
-          "text": "Good to know. Our weekend support crew in Dublin starts their shift at 1:00 A.M. EST, so they'll lose CRM access during their first hour. I'll send them an offline ticket template before Friday."
+          "text": "Good to know. Our weekend support crew in Dublin starts their shift at 1:00 A.M. EST, so they'll lose CRM access during their first hour. I'll send them an offline ticket template before Friday.",
+          "textVi": "May quá đã biết trước. Nhóm hỗ trợ cuối tuần ở Dublin bắt đầu ca lúc 1:00 sáng EST, nên họ sẽ mất quyền truy cập CRM trong tiếng đầu tiên. Mình sẽ gửi cho họ mẫu ghi nhận yêu cầu ngoại tuyến trước Thứ Sáu."
         },
         {
           "sender": "Nadia Patel (Database Admin)",
           "time": "09:24",
-          "text": "Since I'll be monitoring the database migration overnight on Saturday, can I take Monday off as compensatory leave?"
+          "text": "Since I'll be monitoring the database migration overnight on Saturday, can I take Monday off as compensatory leave?",
+          "textVi": "Vì mình sẽ trực theo dõi quá trình di chuyển cơ sở dữ liệu xuyên đêm Thứ Bảy, mình có thể nghỉ bù vào Thứ Hai được không?"
         },
         {
           "sender": "Kenji Sato (Systems Lead)",
           "time": "09:27",
-          "text": "Definitely—HR already approved comp time for anyone covering the maintenance window. I'll circulate a company-wide memo before noon so everyone logs out properly."
+          "text": "Definitely—HR already approved comp time for anyone covering the maintenance window. I'll circulate a company-wide memo before noon so everyone logs out properly.",
+          "textVi": "Chắc chắn rồi — Phòng Nhân sự đã duyệt nghỉ bù cho bất kỳ ai trực khung giờ bảo trì. Mình sẽ gửi thông báo toàn công ty trước trưa để mọi người đăng xuất đúng cách."
         }
       ]
     },
@@ -65,6 +71,11 @@
         "To deploy an urgent security update and complete our quarterly database migration, the IT Department will perform scheduled server maintenance this Saturday, August 23, from 10:00 P.M. to 2:00 A.M. EST.",
         "During this four-hour window, the Customer Relationship Management (CRM) platform, the employee payroll portal, and shared network drives will be unavailable. Corporate email will continue operating without interruption.",
         "All employees are asked to save their work and log out of cloud applications by 9:30 P.M. on Saturday to prevent file corruption. If you encounter login difficulties on Monday morning, August 25, please call the IT Help Desk at extension 4410 rather than contacting Nadia Patel directly, as she will be out of the office."
+      ],
+      "paragraphsVi": [
+        "Nhằm triển khai bản cập nhật bảo mật khẩn cấp và hoàn tất đợt di chuyển cơ sở dữ liệu hằng quý, Phòng CNTT sẽ tiến hành bảo trì máy chủ định kỳ vào Thứ Bảy tuần này, ngày 23 tháng 8, từ 10:00 tối đến 2:00 sáng giờ EST.",
+        "Trong khung thời gian bốn tiếng này, nền tảng Quản lý Quan hệ Khách hàng (CRM), cổng bảng lương nhân viên và các ổ đĩa mạng dùng chung sẽ không thể truy cập. Email doanh nghiệp vẫn tiếp tục hoạt động bình thường không bị gián đoạn.",
+        "Tất cả nhân viên được đề nghị lưu lại công việc và đăng xuất khỏi các ứng dụng đám mây trước 9:30 tối Thứ Bảy để tránh hư hỏng tệp tin. Nếu bạn gặp sự cố đăng nhập vào sáng Thứ Hai, ngày 25 tháng 8, vui lòng gọi Bàn Hỗ trợ CNTT theo số máy lẻ 4410 thay vì liên hệ trực tiếp với Nadia Patel vì cô ấy sẽ vắng mặt tại văn phòng."
       ]
     }
   ],
@@ -73,11 +84,18 @@
       "num": 1,
       "tag": "Ý chính",
       "q": "What is the main topic of the online chat discussion?",
+      "qVi": "Chủ đề chính của cuộc thảo luận trực tuyến là gì?",
       "opts": [
         "Hiring additional weekend customer support staff in Dublin",
         "Choosing a new cloud storage vendor for next year",
         "Moving up a server maintenance window and preparing for downtime",
         "Updating the company's annual paid vacation policy"
+      ],
+      "optsVi": [
+        "Tuyển thêm nhân sự hỗ trợ khách hàng cuối tuần tại Dublin",
+        "Lựa chọn nhà cung cấp lưu trữ đám mây mới cho năm tới",
+        "Đẩy sớm khung giờ bảo trì máy chủ và chuẩn bị cho thời gian gián đoạn",
+        "Cập nhật chính sách nghỉ phép có lương hằng năm của công ty"
       ],
       "ans": 2,
       "exp": "Đoạn chat (Văn bản 1) xoay quanh việc dời sớm lịch chuyển đổi dữ liệu sang tối thứ Bảy 23/8 để cài bản vá bảo mật khẩn và xử lý ảnh hưởng gián đoạn cho nhóm Dublin cũng như lịch nghỉ bù."
@@ -86,11 +104,18 @@
       "num": 2,
       "tag": "Chi tiết",
       "q": "Which system will continue working normally during the maintenance window?",
+      "qVi": "Hệ thống nào sẽ tiếp tục hoạt động bình thường trong khung giờ bảo trì?",
       "opts": [
         "Corporate email",
         "The payroll portal",
         "Shared network drives",
         "The CRM platform"
+      ],
+      "optsVi": [
+        "Email doanh nghiệp",
+        "Cổng bảng lương",
+        "Các ổ đĩa mạng dùng chung",
+        "Nền tảng CRM"
       ],
       "ans": 0,
       "exp": "Cả hai văn bản đều khẳng định rõ: 'Corporate email will continue operating without interruption' (Văn bản 2) / 'Corporate email servers won't be affected' (Văn bản 1)."
@@ -99,11 +124,18 @@
       "num": 3,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the memo, the word \"unavailable\" in paragraph 2 is closest in meaning to",
+      "qVi": "Trong bản ghi nhớ, từ \"unavailable\" ở đoạn 2 gần nghĩa nhất với",
       "opts": [
         "outdated",
         "optional",
         "unsecured",
         "inaccessible"
+      ],
+      "optsVi": [
+        "lỗi thời",
+        "tự chọn",
+        "không bảo mật",
+        "không thể truy cập"
       ],
       "ans": 3,
       "exp": "Trong ngữ cảnh bảo trì máy chủ khiến CRM, cổng lương và ổ đĩa dùng chung 'will be unavailable' (không thể truy cập), từ gần nghĩa nhất là 'inaccessible' (không truy cập được)."
@@ -112,11 +144,18 @@
       "num": 4,
       "tag": "Nối chéo 2 đoạn",
       "q": "Why will Ms. Patel be out of the office on Monday, August 25?",
+      "qVi": "Tại sao cô Patel sẽ vắng mặt tại văn phòng vào Thứ Hai, ngày 25 tháng 8?",
       "opts": [
         "She will be traveling to train the support team in Dublin.",
         "She is taking compensatory leave after working Saturday night.",
         "She is attending a security conference with the storage vendor.",
         "She has a scheduled meeting with the HR department."
+      ],
+      "optsVi": [
+        "Cô sẽ đi công tác để đào tạo nhóm hỗ trợ tại Dublin.",
+        "Cô nghỉ bù sau khi làm việc xuyên đêm Thứ Bảy.",
+        "Cô tham dự hội nghị bảo mật cùng nhà cung cấp lưu trữ.",
+        "Cô có cuộc họp theo lịch với phòng Nhân sự."
       ],
       "ans": 1,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 2 báo Nadia Patel vắng mặt sáng thứ Hai 25/8. Văn bản 1 (lúc 09:24 và 09:27) giải thích rõ cô xin nghỉ bù thứ Hai ('take Monday off as compensatory leave') vì phải trực giám sát chuyển dữ liệu suốt đêm thứ Bảy."
@@ -125,11 +164,18 @@
       "num": 5,
       "tag": "Nối chéo 2 đoạn",
       "q": "What will the Dublin support team have to do between 1:00 A.M. and 2:00 A.M. EST on Sunday?",
+      "qVi": "Đội ngũ hỗ trợ tại Dublin sẽ phải làm gì từ 1:00 sáng đến 2:00 sáng EST ngày Chủ Nhật?",
       "opts": [
         "Wait until 2:00 A.M. before starting their shift",
         "Call the IT Help Desk at extension 4410 for every ticket",
         "Log customer requests using an offline template",
         "Reply to customers through the payroll portal"
+      ],
+      "optsVi": [
+        "Chờ đến 2:00 sáng mới bắt đầu ca làm việc",
+        "Gọi Bàn Hỗ trợ CNTT theo số máy lẻ 4410 cho từng yêu cầu",
+        "Ghi nhận yêu cầu của khách hàng bằng biểu mẫu ngoại tuyến",
+        "Trả lời khách hàng thông qua cổng bảng lương"
       ],
       "ans": 2,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 2 cho biết CRM ngoại tuyến tới 2:00 A.M. EST Chủ nhật. Văn bản 1 (lúc 09:21) Tomás nói ca làm của nhóm Dublin bắt đầu lúc 1:00 A.M. EST nên mất quyền truy cập CRM trong tiếng đầu tiên và anh sẽ gửi 'an offline ticket template' để họ ghi nhận yêu cầu."

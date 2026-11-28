@@ -14,11 +14,18 @@
       "num": 1,
       "tag": "Thì động từ",
       "q": "Northstar Textiles _____ eco-friendly packaging materials to European retailers since 2019.",
+      "qVi": "Northstar Textiles _____ vật liệu đóng gói thân thiện với môi trường cho các nhà bán lẻ châu Âu kể từ năm 2019.",
       "opts": [
         "supplies",
         "supplied",
         "has supplied",
         "will supply"
+      ],
+      "optsVi": [
+        "cung cấp (hiện tại đơn)",
+        "đã cung cấp (quá khứ đơn)",
+        "đã và đang cung cấp (hiện tại hoàn thành)",
+        "sẽ cung cấp (tương lai đơn)"
       ],
       "ans": 2,
       "exp": "Cụm thời gian \"since 2019\" (từ năm 2019 đến nay) là dấu hiệu kinh điển của thì Hiện tại hoàn thành (have/has + V3). Chủ ngữ \"Northstar Textiles\" là tên một công ty (số ít) nên chọn \"has supplied\" (C). Loại (A) hiện tại đơn, (B) quá khứ đơn, (D) tương lai đơn."
@@ -27,11 +34,18 @@
       "num": 2,
       "tag": "Bị động",
       "q": "All incoming international parcels must _____ by customs officers before being released for delivery.",
+      "qVi": "Tất cả bưu kiện quốc tế gửi đến phải _____ bởi nhân viên hải quan trước khi được thông quan giao hàng.",
       "opts": [
         "inspect",
         "be inspected",
         "inspecting",
         "have inspected"
+      ],
+      "optsVi": [
+        "kiểm tra (chủ động nguyên mẫu)",
+        "được kiểm tra (bị động sau động từ khuyết thiếu)",
+        "đang kiểm tra (V-ing)",
+        "đã kiểm tra (hoàn thành chủ động)"
       ],
       "ans": 1,
       "exp": "Chủ ngữ là vật (\"All incoming international parcels\" - bưu kiện) và phía sau có tác nhân \"by customs officers\", nên câu mang nghĩa bị động. Sau động từ khuyết thiếu \"must\" dùng \"be + V3\". Chọn \"be inspected\" (B). Loại (A), (C), (D) đều mang nghĩa chủ động."
@@ -40,11 +54,18 @@
       "num": 3,
       "tag": "Thì động từ",
       "q": "Once the software update _____ completely, employees will be able to access the shared archive.",
+      "qVi": "Một khi bản cập nhật phần mềm _____ hoàn tất, nhân viên sẽ có thể truy cập kho lưu trữ dùng chung.",
       "opts": [
         "installs",
         "installed",
         "is installed",
         "will be installed"
+      ],
+      "optsVi": [
+        "cài đặt (hiện tại đơn chủ động)",
+        "đã cài đặt (quá khứ đơn)",
+        "được cài đặt (hiện tại đơn bị động)",
+        "sẽ được cài đặt (tương lai đơn bị động)"
       ],
       "ans": 2,
       "exp": "Trong mệnh đề trạng ngữ chỉ thời gian bắt đầu bằng \"Once\" (một khi), ta KHÔNG dùng thì tương lai (\"will\") mà dùng Hiện tại đơn để diễn tả hành động tương lai. \"The software update\" là vật chịu tác động nên dùng bị động hiện tại đơn \"is installed\" (C). Loại (A) chủ động, (B) quá khứ, (D) chứa \"will\"."
@@ -53,11 +74,18 @@
       "num": 4,
       "tag": "Phân từ",
       "q": "The brochure _____ the hotel’s newly renovated spa facilities is available at the front desk.",
+      "qVi": "Tờ rơi _____ các tiện ích spa mới cải tạo của khách sạn hiện có sẵn tại quầy lễ tân.",
       "opts": [
         "describing",
         "described",
         "describes",
         "description"
+      ],
+      "optsVi": [
+        "mô tả (phân từ hiện tại rút gọn chủ động)",
+        "được mô tả (phân từ quá khứ bị động)",
+        "mô tả (động từ chia thì hiện tại đơn)",
+        "sự mô tả (danh từ)"
       ],
       "ans": 0,
       "exp": "Câu đã có động từ chính là \"is\", nên chỗ trống là mệnh đề quan hệ rút gọn bổ nghĩa cho \"The brochure\". Phía sau có tân ngữ trực tiếp (\"the hotel’s newly renovated spa facilities\") → mang nghĩa chủ động, chọn V-ing \"describing\" (A). Loại (B) bị động, (C) động từ chia thì gây thừa động từ chính, (D) danh từ."
@@ -66,11 +94,18 @@
       "num": 5,
       "tag": "Thì động từ",
       "q": "By the end of this fiscal year, the logistics division _____ twelve electric delivery vans.",
+      "qVi": "Tính đến cuối năm tài chính này, bộ phận hậu cần _____ mười hai xe tải giao hàng chạy điện.",
       "opts": [
         "acquires",
         "acquired",
         "was acquiring",
         "will have acquired"
+      ],
+      "optsVi": [
+        "mua lại / trang bị (hiện tại đơn)",
+        "đã mua lại (quá khứ đơn)",
+        "đang mua lại (quá khứ tiếp diễn)",
+        "sẽ đã trang bị xong (tương lai hoàn thành)"
       ],
       "ans": 3,
       "exp": "Cụm \"By the end of this fiscal year\" (tính đến cuối năm tài chính này) chỉ mốc hoàn tất trong tương lai — dấu hiệu đặc trưng của thì Tương lai hoàn thành (will have + V3). Chọn \"will have acquired\" (D). Loại (A) hiện tại đơn, (B) và (C) thuộc quá khứ."
@@ -79,11 +114,18 @@
       "num": 6,
       "tag": "Bị động",
       "q": "Several outdated desktop computers _____ from the third-floor accounting office last weekend.",
+      "qVi": "Một số máy tính để bàn lỗi thời _____ khỏi văn phòng kế toán tầng ba vào cuối tuần trước.",
       "opts": [
         "removed",
         "were removed",
         "have removed",
         "are removing"
+      ],
+      "optsVi": [
+        "đã gỡ bỏ (quá khứ đơn chủ động)",
+        "đã được gỡ bỏ (quá khứ đơn bị động)",
+        "đã gỡ bỏ (hiện tại hoàn thành chủ động)",
+        "đang gỡ bỏ (hiện tại tiếp diễn chủ động)"
       ],
       "ans": 1,
       "exp": "Mốc thời gian \"last weekend\" xác định thì Quá khứ đơn. Chủ ngữ là vật (\"desktop computers\") và sau chỗ trống là giới từ \"from\" (không có tân ngữ) → cần bị động quá khứ đơn số nhiều \"were removed\" (B). Loại (A), (C), (D) đều ở thể chủ động."
@@ -92,11 +134,18 @@
       "num": 7,
       "tag": "Phân từ",
       "q": "Any equipment _____ without prior written approval from a supervisor will not be reimbursed.",
+      "qVi": "Bất kỳ thiết bị nào _____ mà không có phê duyệt bằng văn bản trước của cấp trên sẽ không được hoàn tiền.",
       "opts": [
         "purchased",
         "purchasing",
         "purchases",
         "purchase"
+      ],
+      "optsVi": [
+        "được mua (phân từ quá khứ rút gọn bị động)",
+        "đang mua (phân từ hiện tại chủ động)",
+        "mua (động từ chia ngôi thứ 3 số ít)",
+        "mua (động từ nguyên mẫu / danh từ)"
       ],
       "ans": 0,
       "exp": "Câu đã có động từ chính \"will not be reimbursed\". Mệnh đề quan hệ rút gọn bổ nghĩa cho \"Any equipment\" (thiết bị ĐƯỢC mua) mang nghĩa bị động (phía sau là giới từ \"without\", không có tân ngữ). Chọn phân từ quá khứ \"purchased\" (A). Loại (B) chủ động, (C) và (D) động từ chia thì."
@@ -105,11 +154,18 @@
       "num": 8,
       "tag": "Thì động từ",
       "q": "Ms. Morales _____ as chief financial officer for six years before joining Apex Consulting in May.",
+      "qVi": "Bà Morales _____ ở vị trí giám đốc tài chính trong sáu năm trước khi gia nhập Apex Consulting vào tháng Năm.",
       "opts": [
         "serves",
         "is serving",
         "will serve",
         "had served"
+      ],
+      "optsVi": [
+        "đảm nhiệm (hiện tại đơn)",
+        "đang đảm nhiệm (hiện tại tiếp diễn)",
+        "sẽ đảm nhiệm (tương lai đơn)",
+        "đã từng đảm nhiệm (quá khứ hoàn thành)"
       ],
       "ans": 3,
       "exp": "Hành động làm giám đốc tài chính kéo dài 6 năm xảy ra và kết thúc TRƯỚC một mốc quá khứ khác (\"before joining Apex Consulting in May\"), nên dùng thì Quá khứ hoàn thành (had + V3). Chọn \"had served\" (D). Loại (A), (B) hiện tại và (C) tương lai."

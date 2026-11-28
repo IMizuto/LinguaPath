@@ -652,7 +652,7 @@
           <div class="picker-head">
             <button class="mode-pill active" id="modeCharsBtn" onclick="setPickerMode('chars')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              60 Chữ HSK 1–2
+              <span id="modeCharsLabel">160 Chữ HSK 1–6</span>
             </button>
             <button class="mode-pill" id="modeRadicalsBtn" onclick="setPickerMode('radicals')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
@@ -661,6 +661,16 @@
             <input type="search" class="search-inp" id="pickerSearch" placeholder="Tìm chữ / 214 bộ (số bộ, Pinyin, nghĩa)..." oninput="debouncedRenderPicker()">
           </div>
           <div class="filter-row" id="pickerFilters"></div>
+          <details id="strokeRulesCard" class="info-collapse" style="margin:0 0 10px 0;font-size:12.5px;">
+            <summary style="cursor:pointer;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:6px;list-style:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>8 Nét cơ bản (永字八法) &amp; 7 Quy tắc Bút thuận chuẩn</span>
+            </summary>
+            <div style="margin-top:8px;line-height:1.6;">
+              <div><b>8 Nét cơ bản:</b> <b>丶</b> Chấm (Điểm) · <b>一</b> Ngang (Hoành) · <b>丨</b> Sổ (Thụ) · <b>丿</b> Phẩy (Phiệt) · <b>㇏</b> Mác (Nại) · <b>㇀</b> Hất (Đề) · <b>亅</b> Móc (Câu) · <b>𠃌/乙</b> Gập (Chiết).</div>
+              <div style="margin-top:5px;"><b>7 Quy tắc Bút thuận:</b> (1) Ngang trước sổ sau (十); (2) Phẩy trước mác sau (人); (3) Trên trước dưới sau (三); (4) Trái trước phải sau (好); (5) Ngoài trước trong sau (同); (6) Vào trước đóng cửa sau (回); (7) Giữa trước hai bên sau (小).</div>
+            </div>
+          </details>
           <div id="radStageHint" style="display:none;margin-bottom:10px;"></div>
           <div class="tile-grid" id="pickerGrid"></div>
         </div>
@@ -674,11 +684,11 @@
     <section id="tab-essay" class="panel-card" style="display:none;"></section>
   </div>
 
-  <script src="../hsk-tts.js?v=2"></script>
+  <script src="../hsk-tts.js?v=3"></script>
   <script src="../hanzi-writer.min.js"></script>
   <script src="./radicals_214_data.js?v=1"></script>
-  <script src="./writing_essays_data.js?v=1"></script>
-  <script src="./writing_data.js?v=2"></script>
+  <script src="./writing_essays_data.js?v=2"></script>
+  <script src="./writing_data.js?v=3"></script>
   <script src="../../assets/s4-ui.js?v=69"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
   <script>
@@ -1407,6 +1417,7 @@
             if (pickerFilter === "lv1" && Number(item.level) !== 1) return false;
             if (pickerFilter === "lv2" && Number(item.level) !== 2) return false;
             if (pickerFilter === "lv3" && Number(item.level) !== 3) return false;
+            if (pickerFilter === "lv46" && Number(item.level) < 4) return false;
             if (pickerFilter === "todo" && bucket[item.char]) return false;
             if (pickerFilter === "num" && !"一二三四五六七八九十".includes(item.char)) return false;
             if (pickerFilter === "low" && item.strokes > 5) return false;
@@ -1557,12 +1568,14 @@
         const lv1Cnt = DATA.practiceChars.filter(function (c) { return Number(c.level) === 1; }).length;
         const lv2Cnt = DATA.practiceChars.filter(function (c) { return Number(c.level) === 2; }).length;
         const lv3Cnt = DATA.practiceChars.filter(function (c) { return Number(c.level) === 3; }).length;
+        const lv46Cnt = DATA.practiceChars.filter(function (c) { return Number(c.level) >= 4; }).length;
         const opts = pickerMode === "chars"
           ? [
               ["all", "Tất cả (" + DATA.practiceChars.length + ")"],
               ["lv1", "HSK 1 (" + lv1Cnt + ")"],
               ["lv2", "HSK 2 (" + lv2Cnt + ")"],
               ["lv3", "HSK 3 (" + lv3Cnt + ")"],
+              ["lv46", "HSK 4–6 (" + lv46Cnt + ")"],
               ["todo", "Chưa tập"],
               ["num", "Số đếm (1–10)"],
               ["low", "Ít nét (≤5)"]
@@ -2435,6 +2448,7 @@
               <button class="tool-btn" id="btnSpeakSample">${wIcon("volume", 13)} Nghe bài mẫu</button>
             </div>
             <div style="font-size:15.5px;line-height:1.75;white-space:pre-line;">${esc(p.sampleZh)}</div>
+            ${p.samplePy ? `<div style="margin-top:8px;color:var(--primary);font-size:13.5px;line-height:1.65;white-space:pre-line;"><b>Pinyin:</b> ${esc(p.samplePy)}</div>` : ""}
             <div style="margin-top:8px;color:var(--muted);font-size:13.5px;white-space:pre-line;"><b>Dịch nghĩa:</b> ${esc(p.sampleVi)}</div>
           </div>
         ` : "";
@@ -2598,8 +2612,12 @@
           }
           if (qTab === "canvas") {
             window.setPickerMode("chars");
-            if (qLevel >= 1 && qLevel <= 3) {
+            if (qLevel === 46 || (qLevel >= 4 && qLevel <= 6)) {
+              pickerFilter = "lv46";
+            } else if (qLevel >= 1 && qLevel <= 3) {
               pickerFilter = "lv" + qLevel;
+            }
+            if (pickerFilter !== "all") {
               renderPickerFilters();
               renderPicker();
               const listNow = getFilteredPickerItems();
@@ -2666,7 +2684,7 @@
       })();
     })();
   </script>
-  <script src="../../auth.js?v=38"></script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=26"></script>
+  <script src="../../auth.js?v=39"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
 </body>
 </html>

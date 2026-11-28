@@ -22,6 +22,12 @@
         "At Oakridge Modern Furniture, we stand behind the craftsmanship of every item we sell. Rather than asking you to repack the damaged table, we have arranged for our white-glove crew to deliver a brand-new replacement and remove the original piece at the same time on Saturday, October 19, between 1:00 P.M. and 3:00 P.M.",
         "In addition, please accept the enclosed $75 store credit voucher as a token of our appreciation for your patience. This voucher may be redeemed either online or at any Oakridge showroom through March 31 of next year. If Saturday’s delivery window does not work for you, please call our dispatch line at 555-0194 before Thursday noon.",
         "Warm regards,\nDenise O’Connor, Director of Customer Experience"
+      ],
+      "paragraphsVi": [
+        "Cảm ơn ông đã gửi hình ảnh chiếc Bàn ăn Alder được giao đến nhà ông vào ngày 11 tháng 10. Sau khi xem xét các bức ảnh cùng đối tác vận chuyển, chúng tôi chân thành xin lỗi về vết xước sâu dọc theo mép mặt bàn phát sinh trong quá trình vận chuyển.",
+        "Tại Oakridge Modern Furniture, chúng tôi luôn cam kết chất lượng thủ công cho từng sản phẩm bán ra. Thay vì yêu cầu ông phải đóng gói lại chiếc bàn bị hư hại, chúng tôi đã sắp xếp đội ngũ giao hàng cao cấp mang đến một chiếc bàn mới tinh thay thế và thu hồi lại sản phẩm cũ cùng lúc vào Thứ Bảy, ngày 19 tháng 10, trong khung giờ từ 1:00 chiều đến 3:00 chiều.",
+        "Bên cạnh đó, xin ông vui lòng nhận phiếu mua hàng trị giá 75 đô la đính kèm như lời cảm ơn vì sự kiên nhẫn của ông. Phiếu này có thể sử dụng trực tuyến hoặc tại bất kỳ phòng trưng bày nào của Oakridge đến hết ngày 31 tháng 3 năm sau. Nếu khung giờ giao hàng Thứ Bảy không thuận tiện cho ông, vui lòng gọi đường dây điều phối của chúng tôi theo số 555-0194 trước trưa Thứ Năm.",
+        "Trân trọng,\nDenise O'Connor, Giám đốc Trải nghiệm Khách hàng"
       ]
     },
     {
@@ -34,6 +40,9 @@
       },
       "paragraphs": [
         "Rates below apply to standard rectangular boxes shipped from our Chicago sorting hub. Fragile or temperature-controlled items require an additional $12 handling surcharge per parcel."
+      ],
+      "paragraphsVi": [
+        "Bảng cước bên dưới áp dụng cho các thùng hàng hình chữ nhật tiêu chuẩn gửi từ trung tâm phân loại Chicago của chúng tôi. Hàng dễ vỡ hoặc cần kiểm soát nhiệt độ sẽ áp dụng thêm phụ phí xử lý 12 đô la mỗi kiện."
       ],
       "table": {
         "headers": [
@@ -82,11 +91,18 @@
       "passageId": "p1",
       "tag": "Ý chính",
       "q": "Why did Ms. O’Connor write to Mr. Nakamura?",
+      "qVi": "Tại sao bà O'Connor viết thư cho ông Nakamura?",
       "opts": [
         "To confirm payment for a newly ordered set of dining chairs",
         "To apologize for a delivery issue and outline a replacement plan",
         "To announce the grand opening of a new Oakridge showroom",
         "To request additional photos of a warranty receipt"
+      ],
+      "optsVi": [
+        "Để xác nhận thanh toán cho một bộ ghế ăn mới đặt mua",
+        "Để xin lỗi về sự cố giao hàng và thông báo phương án đổi mới",
+        "Để công bố lễ khai trương phòng trưng bày Oakridge mới",
+        "Để yêu cầu bổ sung ảnh chụp biên lai bảo hành"
       ],
       "ans": 1,
       "exp": "Đoạn 1 xin lỗi vì vết trầy sâu trên mặt bàn do vận chuyển (\"sincerely apologize for the deep scratch... caused during transit\") và đoạn 2 nêu kế hoạch đổi chiếc bàn mới hoàn toàn vào Thứ Bảy 19/10. Chọn (B). Loại (A), (C), (D)."
@@ -96,11 +112,18 @@
       "passageId": "p1",
       "tag": "Chi tiết",
       "q": "What will the white-glove crew do on October 19?",
+      "qVi": "Đội ngũ giao hàng cao cấp sẽ làm gì vào ngày 19 tháng 10?",
       "opts": [
         "Repair the scratched tabletop inside Mr. Nakamura’s home",
         "Deliver a new table and haul away the damaged one",
         "Collect a $75 delivery fee for Saturday service",
         "Bring packaging boxes for Mr. Nakamura to pack himself"
+      ],
+      "optsVi": [
+        "Sửa chữa mặt bàn bị xước ngay trong nhà ông Nakamura",
+        "Giao một chiếc bàn mới và mang chiếc bàn bị hỏng đi",
+        "Thu phí giao hàng 75 đô la cho dịch vụ ngày Thứ Bảy",
+        "Mang thùng đóng gói đến để ông Nakamura tự đóng gói"
       ],
       "ans": 1,
       "exp": "Đoạn 2 viết: \"deliver a brand-new replacement and remove the original piece at the same time\" (giao bàn thay thế mới và mang chiếc cũ đi cùng lúc) và nói rõ không yêu cầu khách tự đóng gói lại (\"Rather than asking you to repack...\"). Chọn (B). Loại (A), (C), (D)."
@@ -110,11 +133,18 @@
       "passageId": "p1",
       "tag": "Suy luận",
       "q": "What should Mr. Nakamura do if he will not be home on Saturday afternoon?",
+      "qVi": "Ông Nakamura nên làm gì nếu không có nhà vào chiều Thứ Bảy?",
       "opts": [
         "Visit an Oakridge showroom to exchange the voucher",
         "Email new photographs to the delivery partner",
         "Phone the dispatch line by midday on Thursday",
         "Wait for the crew to leave the table outside his door"
+      ],
+      "optsVi": [
+        "Ghé một phòng trưng bày Oakridge để đổi phiếu mua hàng",
+        "Gửi email ảnh chụp mới cho đối tác vận chuyển",
+        "Gọi điện tới đường dây điều phối chậm nhất là trưa Thứ Năm",
+        "Chờ đội giao hàng đặt chiếc bàn bên ngoài cửa nhà"
       ],
       "ans": 2,
       "exp": "Câu cuối đoạn 3: \"If Saturday’s delivery window does not work for you, please call our dispatch line at 555-0194 before Thursday noon.\" \"call\" ↔ \"Phone\", \"before Thursday noon\" ↔ \"by midday on Thursday\". Chọn (C)."
@@ -124,11 +154,18 @@
       "passageId": "p2",
       "tag": "Chi tiết",
       "q": "Which service tier is ONLY offered for deliveries within 50 kilometers?",
+      "qVi": "Gói dịch vụ nào CHỈ được cung cấp cho các đơn giao hàng trong phạm vi 50 km?",
       "opts": [
         "Economy Ground",
         "Standard Express",
         "Priority Morning",
         "Same-Day Direct"
+      ],
+      "optsVi": [
+        "Chuyển phát đường bộ tiết kiệm (Economy Ground)",
+        "Chuyển phát nhanh tiêu chuẩn (Standard Express)",
+        "Giao ưu tiên buổi sáng (Priority Morning)",
+        "Giao trực tiếp trong ngày (Same-Day Direct)"
       ],
       "ans": 3,
       "exp": "Tra cột \"Regional (51–300 km)\" ở hàng cuối: \"Same-Day Direct\" ghi \"Not available\" (không áp dụng cho tuyến 51–300 km), tức chỉ phục vụ phạm vi Local (0–50 km). Chọn (D)."
@@ -138,11 +175,18 @@
       "passageId": "p2",
       "tag": "Suy luận",
       "q": "How much would a monthly account holder pay to ship one fragile parcel 120 kilometers using Standard Express?",
+      "qVi": "Khách hàng có tài khoản tháng sẽ phải trả bao nhiêu để gửi một kiện hàng dễ vỡ đi quãng đường 120 km bằng gói Standard Express?",
       "opts": [
         "$24.50",
         "$28.00",
         "$36.50",
         "$48.00"
+      ],
+      "optsVi": [
+        "24,50 đô la",
+        "28,00 đô la",
+        "36,50 đô la",
+        "48,00 đô la"
       ],
       "ans": 2,
       "exp": "Tính theo 2 bước: (1) Khoảng cách 120 km thuộc cột Regional (51–300 km), gói Standard Express có cước $24.50 (đã bao gồm chữ ký). (2) Đoạn mô tả phía trên ghi: hàng dễ vỡ (\"Fragile\") cộng thêm phụ phí $12 (\"additional $12 handling surcharge\"). Tổng = $24.50 + $12.00 = $36.50 → chọn (C)."
@@ -152,7 +196,14 @@
       "passageId": "p2",
       "tag": "NOT / Ngoại trừ",
       "q": "For which service tier does Signature Proof cost extra?",
+      "qVi": "Gói dịch vụ nào tính thêm phí cho tùy chọn Xác nhận Chữ ký (Signature Proof)?",
       "opts": [
+        "Economy Ground",
+        "Standard Express",
+        "Priority Morning",
+        "Same-Day Direct"
+      ],
+      "optsVi": [
         "Economy Ground",
         "Standard Express",
         "Priority Morning",
@@ -166,11 +217,18 @@
       "passageId": "p2",
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the introductory note, the word \"surcharge\" is closest in meaning to:",
+      "qVi": "Trong đoạn ghi chú mở đầu, từ \"surcharge\" gần nghĩa nhất với:",
       "opts": [
         "discount",
         "packaging label",
         "weight limit",
         "extra fee"
+      ],
+      "optsVi": [
+        "khoản giảm giá",
+        "nhãn dán đóng gói",
+        "giới hạn trọng lượng",
+        "phụ phí / khoản phí phát sinh thêm"
       ],
       "ans": 3,
       "exp": "Cụm \"require an additional $12 handling surcharge per parcel\" dùng \"surcharge\" với nghĩa \"khoản phụ phí thu thêm\" = \"extra fee\". Chọn (D). Loại (A) giảm giá, (B) nhãn đóng gói, (C) giới hạn cân nặng."

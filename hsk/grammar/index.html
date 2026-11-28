@@ -41,7 +41,7 @@
   </script>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
-  <title>Ngữ pháp HSK 1–6 &amp; 168 Lượng từ | LinguaPath</title>
+  <title>Ngữ pháp HSK 1–6 &amp; 176 Lượng từ | LinguaPath</title>
   <style>
     :root {
       --bg: var(--lg-bg, #f1f5f9);
@@ -592,19 +592,19 @@
         <div class="ms-main">
           <div class="ms-title">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>120 Chuyên đề Ngữ pháp</span>
+            <span>132 Chuyên đề Ngữ pháp</span>
           </div>
         </div>
-        <span class="ms-badge" id="badgeGrammarCount">0/120</span>
+        <span class="ms-badge" id="badgeGrammarCount">0/132</span>
       </button>
       <button type="button" class="mode-switch-btn" id="modeBtnMw" onclick="switchMode('mw')">
         <div class="ms-main">
           <div class="ms-title">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3"/><path d="M21 12H9"/><path d="M21 18H7"/><path d="M3 10v8"/></svg>
-            <span>168 Lượng từ &amp; Trắc nghiệm</span>
+            <span>176 Lượng từ &amp; Trắc nghiệm</span>
           </div>
         </div>
-        <span class="ms-badge" id="badgeMwCount">0/168</span>
+        <span class="ms-badge" id="badgeMwCount">0/176</span>
       </button>
     </div>
 
@@ -618,10 +618,10 @@
 
   <script src="../../assets/s4-ui.js?v=69"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
-  <script src="../hsk-tts.js?v=2"></script>
-  <script src="./grammar_data.js?v=2"></script>
-  <script src="./grammar_data_adv.js?v=1"></script>
-  <script src="./measure_words_data.js?v=1"></script>
+  <script src="../hsk-tts.js?v=3"></script>
+  <script src="./grammar_data.js?v=3"></script>
+  <script src="./grammar_data_adv.js?v=2"></script>
+  <script src="./measure_words_data.js?v=2"></script>
   <script>
     const DONE_KEY = "lp_hsk_grammar_done_v1";
     const LAST_KEY = "lp_hsk_grammar_last_v1";
@@ -633,7 +633,8 @@
       "Phó từ & Hư từ",
       "Bổ ngữ",
       "Từ đồng nghĩa",
-      "Thành ngữ HSK 5–6"
+      "Thành ngữ HSK 5–6",
+      "Lỗi người Việt"
     ];
 
     const MW_CATEGORIES = [
@@ -1564,7 +1565,7 @@
     switchMode(activeMode);
     window.addEventListener("pagehide", () => { if (window.HskTTS && window.HskTTS.stop) window.HskTTS.stop(); });
   </script>
-  <script src="../../auth.js?v=38"></script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=26"></script>
+  <script src="../../auth.js?v=39"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
 </body>
 </html>

@@ -1857,6 +1857,406 @@
     "radical": "人 (Nhân)",
     "strokes": 9,
     "tip": "Trái bộ Nhân đứng 亻 (2 nét), phải chữ 言 (lời nói, 7 nét) — lời con người nói ra phải đáng tin."
+  },
+  {
+    "char": "赢",
+    "pinyin": "yíng",
+    "hv": "Doanh",
+    "level": 4,
+    "meaning": "Thắng lợi, chiến thắng (赢了比赛)",
+    "radical": "贝 (Bối)",
+    "strokes": 17,
+    "tip": "Cấu trúc 'Vong 口 Nguyệt Bối Phàm': 亡(3) + 口(3) + 月(4) + 贝(4) + 凡(3) — dễ quên nét trong 亡 và nhầm 月/贝."
+  },
+  {
+    "char": "戴",
+    "pinyin": "dài",
+    "hv": "Đái",
+    "level": 4,
+    "meaning": "Đeo, đội (戴眼镜, 戴帽子)",
+    "radical": "戈 (Qua)",
+    "strokes": 17,
+    "tip": "Trên viết 土 trước nét nghiêng 戈, bên dưới là 田 + 共 rồi mới móc mác 戈 và chấm."
+  },
+  {
+    "char": "带",
+    "pinyin": "dài",
+    "hv": "Đới",
+    "level": 4,
+    "meaning": "Mang theo, dây đai (带伞, 手机带)",
+    "radical": "巾 (Cân)",
+    "strokes": 9,
+    "tip": "Đầu trên 3 nét sổ cắt bởi 1 nét ngang dài, giữa 冖 che, dưới là bộ Cân 巾 — tránh nhầm với 戴."
+  },
+  {
+    "char": "懒",
+    "pinyin": "lǎn",
+    "hv": "Lãn",
+    "level": 4,
+    "meaning": "Lười biếng (懒得做)",
+    "radical": "心 (Tâm)",
+    "strokes": 16,
+    "tip": "Trái 忄 (3 nét), giữa 束 (7 nét), phải 负 (6 nét) — viết gọn thân tránh tách rời 3 phần."
+  },
+  {
+    "char": "醒",
+    "pinyin": "xǐng",
+    "hv": "Tỉnh",
+    "level": 4,
+    "meaning": "Tỉnh giấc, tỉnh táo (睡醒, 提醒)",
+    "radical": "酉 (Dậu)",
+    "strokes": 16,
+    "tip": "Trái bộ 酉 (7 nét, nhớ có 1 nét ngang bên trong như bình rượu), phải chữ 星 (日 + 生)."
+  },
+  {
+    "char": "具",
+    "pinyin": "jù",
+    "hv": "Cụ",
+    "level": 4,
+    "meaning": "Công cụ, đồ dùng (具体, 工具)",
+    "radical": "八 (Bát)",
+    "strokes": 8,
+    "tip": "Bên trong khung ngoài có ĐÚNG 3 nét ngang đều nhau, không viết thiếu thành 2 nét!"
+  },
+  {
+    "char": "真",
+    "pinyin": "zhēn",
+    "hv": "Chân",
+    "level": 4,
+    "meaning": "Thật, chân thực (认真, 真正)",
+    "radical": "目 (Mục)",
+    "strokes": 10,
+    "tip": "Chữ 十 trên đầu + 具 bên dưới (bên trong khung cũng có ĐÚNG 3 nét ngang)."
+  },
+  {
+    "char": "直",
+    "pinyin": "zhí",
+    "hv": "Trực",
+    "level": 4,
+    "meaning": "Thẳng, luôn luôn (一直, 直接)",
+    "radical": "目 (Mục)",
+    "strokes": 8,
+    "tip": "Chữ 十 trên + khung chữ có 3 nét ngang bên trong + nét ngang dài đỡ đáy ở dưới cùng."
+  },
+  {
+    "char": "假",
+    "pinyin": "jiǎ",
+    "hv": "Giả / Giá",
+    "level": 4,
+    "meaning": "Giả vờ; kỳ nghỉ (真假 jiǎ, 放假 jià)",
+    "radical": "人 (Nhân)",
+    "strokes": 11,
+    "tip": "Trái 亻(2 nét), phần phải viết phía trái trước rồi mới viết 𠃌 + 又 bên phải."
+  },
+  {
+    "char": "烦",
+    "pinyin": "fán",
+    "hv": "Phiền",
+    "level": 4,
+    "meaning": "Phiền muộn, làm phiền (麻烦, 烦恼)",
+    "radical": "火 (Hỏa)",
+    "strokes": 10,
+    "tip": "Trái bộ Hỏa 火 (chấm phải thu gọn thành chấm nhỏ), phải chữ 页 (6 nét)."
+  },
+  {
+    "char": "恼",
+    "pinyin": "nǎo",
+    "hv": "Não",
+    "level": 4,
+    "meaning": "Tức giận, phiền não (烦恼, 恼火)",
+    "radical": "心 (Tâm)",
+    "strokes": 9,
+    "tip": "Trái 忄(3 nét), phải gồm đầu 亠 + chữ 凶 (4 nét) — tránh viết theo lối phồn thể 惱."
+  },
+  {
+    "char": "紧",
+    "pinyin": "jǐn",
+    "hv": "Khẩn",
+    "level": 4,
+    "meaning": "Khẩn trương, căng thẳng, chật (紧张, 赶紧)",
+    "radical": "糸 (Mịch)",
+    "strokes": 10,
+    "tip": "Trên trái 2 nét sổ (ngắn rồi dài) + 又 bên phải; dưới là bộ Mịch 糸 (6 nét)."
+  },
+  {
+    "char": "张",
+    "pinyin": "zhāng",
+    "hv": "Trương",
+    "level": 4,
+    "meaning": "Mở ra; tờ/tấm (紧张, 一张纸)",
+    "radical": "弓 (Cung)",
+    "strokes": 7,
+    "tip": "Trái bộ Cung 弓 (3 nét: ngang-gập, ngang, sổ-gập-móc), phải chữ 长 (4 nét: phẩy, ngang, sổ-hất, mác)."
+  },
+  {
+    "char": "舒",
+    "pinyin": "shū",
+    "hv": "Thư",
+    "level": 4,
+    "meaning": "Thoải mái, thư giãn (舒服, 舒适)",
+    "radical": "舌 (Thiệt)",
+    "strokes": 12,
+    "tip": "Trái chữ 舍 (8 nét), phải chữ 予 (4 nét — KHÔNG có nét phẩy phụ giống chữ 矛!)."
+  },
+  {
+    "char": "谦",
+    "pinyin": "qiān",
+    "hv": "Khiêm",
+    "level": 5,
+    "meaning": "Khiêm tốn (谦虚, 谦让)",
+    "radical": "言 (Ngôn)",
+    "strokes": 12,
+    "tip": "Trái 讠(2 nét), phải chữ 兼 (10 nét: chấm phẩy trên đầu trước hai nét ngang xuyên qua sổ)."
+  },
+  {
+    "char": "虚",
+    "pinyin": "xū",
+    "hv": "Hư",
+    "level": 5,
+    "meaning": "Khiêm tốn; trống rỗng (谦虚, 虚心)",
+    "radical": "虍 (Hô)",
+    "strokes": 11,
+    "tip": "Đầu Hô 虍 (6 nét) bao ngoài, bên trong là chữ 业 (5 nét: hai nét sổ trước hai chấm)."
+  },
+  {
+    "char": "谨",
+    "pinyin": "jǐn",
+    "hv": "Cẩn",
+    "level": 5,
+    "meaning": "Cẩn trọng, nghiêm chỉnh (谨慎)",
+    "radical": "言 (Ngôn)",
+    "strokes": 13,
+    "tip": "Trái 讠, phải gồm 艹 + phần giữa giống 中 rồi mới đến nét ngang đáy; tránh viết thừa nét."
+  },
+  {
+    "char": "慎",
+    "pinyin": "shèn",
+    "hv": "Thận",
+    "level": 5,
+    "meaning": "Thận trọng (谨慎, 慎重)",
+    "radical": "心 (Tâm)",
+    "strokes": 13,
+    "tip": "Trái bộ 忄(3 nét), phải chữ 真 (10 nét — nhớ đủ 3 gạch ngang trong lòng chữ 真!)."
+  },
+  {
+    "char": "犹",
+    "pinyin": "yóu",
+    "hv": "Do",
+    "level": 5,
+    "meaning": "Do dự; giống như (犹豫, 犹如)",
+    "radical": "犬 (Khuyển)",
+    "strokes": 7,
+    "tip": "Trái bộ Khuyển đứng 犭(3 nét), phải chữ 尤 (4 nét — nhớ dấu chấm ở góc trên phải!)."
+  },
+  {
+    "char": "豫",
+    "pinyin": "yù",
+    "hv": "Dự",
+    "level": 5,
+    "meaning": "Do dự (犹豫)",
+    "radical": "豕 (Thỉ)",
+    "strokes": 15,
+    "tip": "Trái chữ 予 (4 nét, không phải 矛!), phải chữ 象 (con voi, 11 nét)."
+  },
+  {
+    "char": "尴",
+    "pinyin": "gān",
+    "hv": "Giam",
+    "level": 5,
+    "meaning": "Ngượng ngùng (尴尬)",
+    "radical": "尢 (Uông)",
+    "strokes": 13,
+    "tip": "Trái bộ Uông 尢 (3 nét: ngang, phẩy, sổ-cong-móc kéo dài đỡ đáy), phải chữ 监 (10 nét)."
+  },
+  {
+    "char": "尬",
+    "pinyin": "gà",
+    "hv": "Giới",
+    "level": 5,
+    "meaning": "Ngượng ngùng (尴尬)",
+    "radical": "尢 (Uông)",
+    "strokes": 7,
+    "tip": "Trái bộ Uông 尢 kéo nét móc dài sang phải để nâng chữ 介 (4 nét)."
+  },
+  {
+    "char": "鼓",
+    "pinyin": "gǔ",
+    "hv": "Cổ",
+    "level": 5,
+    "meaning": "Cổ vũ; cái trống (鼓励, 鼓掌)",
+    "radical": "鼓 (Cổ)",
+    "strokes": 13,
+    "tip": "Trái gồm 土 + 口 + hai chấm hất; phải là bộ Chi 支 (4 nét, CHÚ Ý không viết thành chữ 攵!)."
+  },
+  {
+    "char": "励",
+    "pinyin": "lì",
+    "hv": "Lệ",
+    "level": 5,
+    "meaning": "Khích lệ, động viên (鼓励, 激励)",
+    "radical": "力 (Lực)",
+    "strokes": 7,
+    "tip": "Ngoài bao 厂(2 nét), bên dưới là 万(3 nét) ghép với 力(2 nét) ở bên phải."
+  },
+  {
+    "char": "锻",
+    "pinyin": "duàn",
+    "hv": "Đoán",
+    "level": 5,
+    "meaning": "Rèn luyện (锻炼)",
+    "radical": "金 (Kim)",
+    "strokes": 14,
+    "tip": "Trái bộ Kim 钅(5 nét), phải chữ 段 (9 nét: viết nửa trái trước, 几+又 sau)."
+  },
+  {
+    "char": "炼",
+    "pinyin": "liàn",
+    "hv": "Luyện",
+    "level": 5,
+    "meaning": "Luyện tập, tôi luyện (锻炼, 练习)",
+    "radical": "火 (Hỏa)",
+    "strokes": 9,
+    "tip": "Trái bộ 火 (4 nét), phải là 东 biến thể không có dấu phẩy giữa chữ 东 như chữ 练! Hãy soi kỹ 2 chữ 炼 vs 东."
+  },
+  {
+    "char": "熟",
+    "pinyin": "shú",
+    "hv": "Thục",
+    "level": 5,
+    "meaning": "Quen thuộc, chín kỹ (熟悉, 成熟)",
+    "radical": "灬 (Hỏa)",
+    "strokes": 15,
+    "tip": "Trên trái 享(8 nét), trên phải 丸(3 nét — có chấm ở giữa!), dưới cùng là 4 chấm Hỏa 灬."
+  },
+  {
+    "char": "悉",
+    "pinyin": "xī",
+    "hv": "Tất",
+    "level": 5,
+    "meaning": "Hiểu rõ, quen thuộc (熟悉, 获悉)",
+    "radical": "心 (Tâm)",
+    "strokes": 11,
+    "tip": "Trên là bộ Biện 釆 (7 nét: phẩy đầu + 米), dưới là bộ Tâm 心 (4 nét)."
+  },
+  {
+    "char": "疑",
+    "pinyin": "yí",
+    "hv": "Nghi",
+    "level": 6,
+    "meaning": "Nghi ngờ (怀疑, 疑惑)",
+    "radical": "疋 (Thất)",
+    "strokes": 14,
+    "tip": "Góc trên trái 匕(2), dưới trái 矢(5, nét cuối biến thành chấm), trên phải 龴(2), dưới phải 疋(5)."
+  },
+  {
+    "char": "藏",
+    "pinyin": "cáng",
+    "hv": "Tàng",
+    "level": 6,
+    "meaning": "Cất giấu; kho tàng (隐藏 cáng, 西藏 Zàng)",
+    "radical": "艹 (Thảo)",
+    "strokes": 17,
+    "tip": "Đầu 艹(3 nét) → ngang-phẩy ngoài → nét 爿 bên trong → 臣 → cuối cùng mới móc mác 戈 và chấm!"
+  },
+  {
+    "char": "避",
+    "pinyin": "bì",
+    "hv": "Tị",
+    "level": 6,
+    "meaning": "Tránh né (避免, 躲避)",
+    "radical": "辶 (Sước)",
+    "strokes": 16,
+    "tip": "Quy tắc bao 辶: viết xong toàn bộ chữ 辟 (13 nét) trước rồi mới viết bộ Quai sước 辶 (3 nét) sau cùng."
+  },
+  {
+    "char": "衡",
+    "pinyin": "héng",
+    "hv": "Hành",
+    "level": 6,
+    "meaning": "Cân bằng, đo lường (平衡, 衡量)",
+    "radical": "行 (Hành)",
+    "strokes": 16,
+    "tip": "Cấu trúc Trái–Giữa–Phải nằm trong chữ 行: viết 彳(3) → giữa(角+大 = 10) → 亍(3)."
+  },
+  {
+    "char": "默",
+    "pinyin": "mò",
+    "hv": "Mặc",
+    "level": 6,
+    "meaning": "Im lặng, hài hước thầm (沉默, 幽默)",
+    "radical": "黑 (Hắc)",
+    "strokes": 16,
+    "tip": "Trái bộ Hắc 黑 (12 nét gồm đầu và 4 chấm đáy), phải bộ Khuyển 犬 (4 nét — không quên dấu chấm!)."
+  },
+  {
+    "char": "籍",
+    "pinyin": "jí",
+    "hv": "Tịch",
+    "level": 6,
+    "meaning": "Sách vở, quốc tịch (书籍, 国籍)",
+    "radical": "竹 (Trúc)",
+    "strokes": 20,
+    "tip": "Đầu bộ Trúc ⺮ (6 nét), dưới trái là 耒 (6 nét), dưới phải là 昔 (8 nét)."
+  },
+  {
+    "char": "翻",
+    "pinyin": "fān",
+    "hv": "Phiên",
+    "level": 6,
+    "meaning": "Lật, phiên dịch (翻译, 翻开)",
+    "radical": "羽 (Vũ)",
+    "strokes": 18,
+    "tip": "Trái chữ 番 (12 nét: 釆 + 田), phải chữ 羽 (6 nét đối xứng)."
+  },
+  {
+    "char": "译",
+    "pinyin": "yì",
+    "hv": "Dịch",
+    "level": 6,
+    "meaning": "Dịch thuật (翻译, 译文)",
+    "radical": "言 (Ngôn)",
+    "strokes": 7,
+    "tip": "Trái 讠(2 nét), phải gồm 又(2 nét) ở trên và 二 + 丨(3 nét) ở dưới — rất gọn so với chữ phồn thể 譯."
+  },
+  {
+    "char": "骄",
+    "pinyin": "jiāo",
+    "hv": "Kiêu",
+    "level": 6,
+    "meaning": "Kiêu ngạo, tự hào (骄傲)",
+    "radical": "马 (Mã)",
+    "strokes": 9,
+    "tip": "Trái bộ Mã 马 (3 nét), phải chữ 乔 (6 nét: phẩy, ngang, phẩy, sổ — tránh nhầm 桥)."
+  },
+  {
+    "char": "傲",
+    "pinyin": "ào",
+    "hv": "Ngạo",
+    "level": 6,
+    "meaning": "Ngạo mạn (骄傲, 傲慢)",
+    "radical": "人 (Nhân)",
+    "strokes": 12,
+    "tip": "Trái 亻(2 nét), phải chữ 敖 (10 nét: bên trái phần giữa có nét phẩy nhỏ trước 反文 攵)."
+  },
+  {
+    "char": "厉",
+    "pinyin": "lì",
+    "hv": "Lệ",
+    "level": 6,
+    "meaning": "Nghiêm khắc, lợi hại (厉害, 严厉)",
+    "radical": "厂 (Hán)",
+    "strokes": 5,
+    "tip": "Bên trong mái 厂 là chữ 万 (ngang trước, ngang-gập-móc trước phẩy sau) — KHÔNG thêm dấu chấm nào."
+  },
+  {
+    "char": "拜",
+    "pinyin": "bài",
+    "hv": "Bái",
+    "level": 6,
+    "meaning": "Bái phỏng, chào tạm biệt (拜访, 拜托)",
+    "radical": "手 (Thủ)",
+    "strokes": 9,
+    "tip": "Trái 4 nét (như 手), phải có ĐÚNG 4 nét ngang trên 1 nét sổ thẳng — hay bị thiếu gạch thứ 4!"
   }
 ];
 

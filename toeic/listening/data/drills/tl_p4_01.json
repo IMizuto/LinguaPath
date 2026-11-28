@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "What is the main purpose of the announcement?",
+          "qVi": "Mục đích chính của thông báo này là gì?",
           "opts": [
             "To announce a change in office working hours",
             "To introduce new security guards at the lobby",
             "To inform employees about a new access badge system",
             "To report a break-in on the parking level"
+          ],
+          "optsVi": [
+            "Thông báo thay đổi giờ làm việc văn phòng",
+            "Giới thiệu các nhân viên bảo vệ mới ở sảnh",
+            "Thông báo cho nhân viên về hệ thống thẻ ra vào mới",
+            "Báo cáo một vụ đột nhập ở tầng để xe"
           ],
           "ans": 2,
           "exp": "Người nói thông báo 'replacing all magnetic keycards with encrypted smart badges' → thông báo cho nhân viên về hệ thống thẻ ra vào mới. Chọn (C)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "Why does the speaker say, \"Our current security badges are nearly ten years old\"?",
+          "qVi": "Tại sao người nói lại nói, \"Thẻ an ninh hiện tại của chúng ta đã gần mười năm tuổi rồi\"?",
           "opts": [
             "To explain why the upgrade is necessary",
             "To celebrate the company's tenth anniversary",
             "To praise the durability of the old cards",
             "To remind staff to renew their contracts"
+          ],
+          "optsVi": [
+            "Để giải thích vì sao việc nâng cấp là cần thiết",
+            "Để kỷ niệm mười năm thành lập công ty",
+            "Để khen ngợi độ bền của những chiếc thẻ cũ",
+            "Để nhắc nhân viên gia hạn hợp đồng"
           ],
           "ans": 0,
           "exp": "Cô nhấn mạnh thẻ cũ đã gần 10 năm tuổi và 'the lobby turnstiles have been misreading them almost daily' → giải thích lý do phải nâng cấp hệ thống thẻ. Chọn (A)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "What are listeners asked to bring to the reception desk?",
+          "qVi": "Người nghe được yêu cầu mang theo gì tới quầy lễ tân?",
           "opts": [
             "A signed HR approval form",
             "A digital passport photo",
             "Their parking permit receipt",
             "An identification document with a photo"
+          ],
+          "optsVi": [
+            "Mẫu đơn phê duyệt có chữ ký của nhân sự",
+            "Một ảnh hộ chiếu kỹ thuật số",
+            "Biên lai vé gửi xe của họ",
+            "Một giấy tờ tùy thân có ảnh"
           ],
           "ans": 3,
           "exp": "Câu cuối yêu cầu: 'stop by the front reception desk with a photo ID' → giấy tờ tùy thân có ảnh ('An identification document with a photo'). Chọn (D)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "Why are departments scheduled in separate time slots?",
+          "qVi": "Tại sao các phòng ban được xếp lịch vào các khung giờ riêng biệt?",
           "opts": [
             "Because only one instructor is certified",
             "To keep regular business running smoothly",
             "To allow extra time for equipment demos",
             "Because the parking lot is being repaved"
+          ],
+          "optsVi": [
+            "Vì chỉ có một giảng viên được cấp chứng chỉ",
+            "Để giữ cho hoạt động kinh doanh thường ngày diễn ra trôi chảy",
+            "Để có thêm thời gian trình diễn thiết bị",
+            "Vì bãi đỗ xe đang được trải nhựa lại"
           ],
           "ans": 1,
           "exp": "Người nói giải thích: 'so our daily operations continue without disruption' → giữ cho hoạt động kinh doanh thường ngày chạy trơn tru. Chọn (B)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which department's briefing location has changed?",
+          "qVi": "Nhìn vào bảng biểu. Địa điểm tập huấn của phòng ban nào đã thay đổi?",
           "opts": [
             "Logistics",
             "Customer Support",
             "Engineering",
             "Finance & Admin"
+          ],
+          "optsVi": [
+            "Hậu cần (Logistics)",
+            "Hỗ trợ Khách hàng (Customer Support)",
+            "Kỹ thuật (Engineering)",
+            "Tài chính & Hành chính (Finance & Admin)"
           ],
           "ans": 2,
           "exp": "Thông báo nói buổi lúc 10:30 tại Lab Annex đã chuyển sang Main Auditorium. Tra bảng: khung giờ 10:30 AM ở Lab Annex thuộc phòng 'Engineering'. Chọn (C)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "What should employees who are traveling tomorrow do?",
+          "qVi": "Nhân viên đi công tác ngày mai nên làm gì?",
           "opts": [
             "Finish an online training module by Monday",
             "Email their supervisor for an exemption",
             "Attend the 3:00 PM session instead",
             "Pick up a printed safety handbook"
+          ],
+          "optsVi": [
+            "Hoàn thành học phần đào tạo trực tuyến trước thứ Hai",
+            "Gửi email cho quản lý để xin miễn tham gia",
+            "Tham dự buổi lúc 3 giờ chiều thay thế",
+            "Nhận một cuốn sổ tay an toàn bản in"
           ],
           "ans": 0,
           "exp": "Câu cuối nêu rõ: 'anyone traveling off-site tomorrow must complete the online module by Monday' → hoàn thành học phần trực tuyến trước thứ Hai. Chọn (A)."

@@ -21,6 +21,11 @@
         "Prepare your booth with vibrant, fade-resistant displays from ColorCraft Print Studio:",
         "• Standard Turnaround: 5 business days from artwork approval.\n• Rush Production (48-Hour Turnaround): Available for a 20% surcharge calculated on the print subtotal.\n• Courier Delivery: Complimentary standard courier delivery on print orders exceeding $1,000; $45 flat fee for orders of $1,000 or less.",
         "Autumn Promotion: Enter promo code EXPO15 to receive 15% off retractable vinyl banner stands! Note: EXPO15 applies exclusively to banner stands and cannot be combined with discounts on brochures, spec cards, or rush fees."
+      ],
+      "paragraphsVi": [
+        "Chuẩn bị gian hàng của bạn với các vật phẩm trưng bày sắc nét, bền màu từ ColorCraft Print Studio:",
+        "• Thời gian hoàn thành tiêu chuẩn: 5 ngày làm việc kể từ khi duyệt bản thiết kế.\n• Sản xuất hỏa tốc (Hoàn thành trong 48 giờ): Áp dụng phụ phí 20% tính trên tổng tiền in.\n• Giao hàng chuyển phát: Miễn phí chuyển phát tiêu chuẩn cho đơn hàng in vượt quá 1.000 đô la; phí cố định 45 đô la cho đơn từ 1.000 đô la trở xuống.",
+        "Khuyến mãi Mùa thu: Nhập mã ưu đãi EXPO15 để được giảm 15% cho giá đỡ standee cuốn nhựa vinyl! Lưu ý: Mã EXPO15 chỉ áp dụng riêng cho giá đỡ standee và không áp dụng đồng thời với ưu đãi tờ rơi, thẻ thông số hay phụ phí in gấp."
       ]
     },
     {
@@ -39,6 +44,13 @@
         "Our print-ready PDF artwork is attached and already approved by our brand team. Since we do not need delivery at our Chicago office until Monday, September 15, your standard five-business-day turnaround works perfectly—we do NOT need rush production.",
         "Please remember to apply promotional code EXPO15 to our banner stands and send over the confirmation invoice so we can issue a purchase order today.",
         "Thank you,\nAnna Kowalski\nMarketing Coordinator, MedCore Diagnostics"
+      ],
+      "paragraphsVi": [
+        "Chào đội ngũ ColorCraft,",
+        "MedCore Diagnostics muốn đặt đơn hàng in ấn sau cho Triển lãm BioMed khai mạc vào ngày 17 tháng 9:\n• 4 Giá đỡ Standee cuốn nhựa Vinyl (33\" × 80\")\n• 1.000 Tờ rơi gấp ba giấy bóng\n• 500 Thẻ thông số sản phẩm cán màng",
+        "Tệp thiết kế PDF sẵn sàng in đã được đính kèm và được đội ngũ thương hiệu của chúng tôi phê duyệt. Vì chúng tôi không cần nhận hàng tại văn phòng Chicago cho đến Thứ Hai, ngày 15 tháng 9, tiến độ tiêu chuẩn năm ngày làm việc của quý công ty hoàn toàn phù hợp — chúng tôi KHÔNG cần sản xuất hỏa tốc.",
+        "Vui lòng nhớ áp dụng mã khuyến mãi EXPO15 cho các giá đỡ standee và gửi hóa đơn xác nhận để chúng tôi có thể phát hành đơn đặt hàng ngay hôm nay.",
+        "Cảm ơn,\nAnna Kowalski\nĐiều phối viên Tiếp thị, MedCore Diagnostics"
       ]
     },
     {
@@ -51,6 +63,9 @@
       },
       "paragraphs": [
         "Print Subtotal: $1,220.00 | Rush Production Surcharge: $244.00 | Promo Code EXPO15: -$90.00 | Standard Courier Shipping: $0.00 | Total Due: $1,374.00"
+      ],
+      "paragraphsVi": [
+        "Tổng tiền in: 1.220,00 đô la | Phụ phí sản xuất hỏa tốc: 244,00 đô la | Mã ưu đãi EXPO15: -90,00 đô la | Giao chuyển phát tiêu chuẩn: 0,00 đô la | Tổng tiền cần thanh toán: 1.374,00 đô la"
       ],
       "table": {
         "headers": [
@@ -98,11 +113,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the advertisement, what restriction applies to promo code EXPO15?",
+      "qVi": "Theo quảng cáo, điều kiện giới hạn nào áp dụng đối với mã khuyến mãi EXPO15?",
       "opts": [
         "It is valid only for orders placed with rush production.",
         "It applies exclusively to retractable vinyl banner stands.",
         "It requires a minimum order of 1,000 glossy brochures.",
         "It cannot be used with complimentary courier delivery."
+      ],
+      "optsVi": [
+        "Mã chỉ có hiệu lực cho các đơn hàng đặt sản xuất hỏa tốc.",
+        "Mã chỉ áp dụng riêng cho các giá đỡ standee cuốn nhựa vinyl.",
+        "Mã yêu cầu đặt tối thiểu 1.000 tờ rơi giấy bóng.",
+        "Mã không thể dùng kèm với miễn phí giao chuyển phát."
       ],
       "ans": 1,
       "exp": "Văn bản 1 (đoạn 3) ghi rõ: 'EXPO15 applies exclusively to banner stands and cannot be combined with discounts on brochures, spec cards, or rush fees.' → Chỉ áp dụng riêng cho chân standee cuốn."
@@ -111,11 +133,18 @@
       "num": 2,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the advertisement, the word \"turnaround\" is closest in meaning to",
+      "qVi": "Trong quảng cáo, từ \"turnaround\" gần nghĩa nhất với",
       "opts": [
         "processing time",
         "refund policy",
         "shipping weight",
         "print resolution"
+      ],
+      "optsVi": [
+        "thời gian xử lý / hoàn thành",
+        "chính sách hoàn tiền",
+        "trọng lượng vận chuyển",
+        "độ phân giải bản in"
       ],
       "ans": 0,
       "exp": "Trong cụm 'Standard Turnaround: 5 business days from artwork approval' và '48-Hour Turnaround', 'turnaround' chỉ khoảng thời gian hoàn thành xử lý/sản xuất đơn hàng → đồng nghĩa với 'processing time'."
@@ -124,11 +153,18 @@
       "num": 3,
       "tag": "Suy luận / NOT",
       "q": "Why was MedCore Diagnostics charged $0.00 for standard courier shipping?",
+      "qVi": "Tại sao MedCore Diagnostics được tính phí 0,00 đô la cho giao hàng chuyển phát tiêu chuẩn?",
       "opts": [
         "Ms. Kowalski agreed to pick up the materials at the studio.",
         "Promo code EXPO15 automatically waives all courier fees.",
         "The company's print subtotal exceeded the $1,000 free-shipping threshold.",
         "The delivery address was located inside the BioMed Expo hall."
+      ],
+      "optsVi": [
+        "Cô Kowalski đồng ý tự đến xưởng in nhận vật phẩm.",
+        "Mã khuyến mãi EXPO15 tự động miễn mọi phí chuyển phát.",
+        "Tổng tiền in của công ty vượt quá ngưỡng miễn phí vận chuyển 1.000 đô la.",
+        "Địa chỉ giao hàng nằm ngay bên trong sảnh Triển lãm BioMed."
       ],
       "ans": 2,
       "exp": "Nối chéo Văn bản 1 & 3: Văn bản 1 quy định miễn phí giao hàng tiêu chuẩn cho đơn in vượt $1,000 ('exceeding $1,000'). Văn bản 3 cho thấy Print Subtotal là $1,220.00 (> $1,000) nên phí ship bằng $0.00."
@@ -137,11 +173,18 @@
       "num": 4,
       "tag": "Nối chéo 3 đoạn",
       "q": "What billing mistake appears on Order Confirmation #CC-5519?",
+      "qVi": "Sai sót tính phí nào xuất hiện trên Xác nhận Đơn hàng #CC-5519?",
       "opts": [
         "The EXPO15 discount was omitted from the banner stands.",
         "Too many packs of Tri-Fold Glossy Brochures were billed.",
         "Standard courier shipping was mistakenly charged at $45.",
         "A 48-hour rush production surcharge was wrongly added."
+      ],
+      "optsVi": [
+        "Mức giảm giá EXPO15 bị bỏ sót khỏi các giá đỡ standee.",
+        "Số lượng gói Tờ rơi gấp ba giấy bóng bị tính thừa.",
+        "Phí giao hàng chuyển phát tiêu chuẩn bị tính nhầm 45 đô la.",
+        "Khoản phụ phí sản xuất hỏa tốc 48 giờ đã bị cộng nhầm."
       ],
       "ans": 3,
       "exp": "Nối chéo cả 3 văn bản: Văn bản 2 cô Kowalski nhấn mạnh rõ 'standard five-business-day turnaround works perfectly—we do NOT need rush production'. Tuy nhiên hóa đơn ở Văn bản 3 lại tính thêm mã RS-48 '48-Hour Rush Production Surcharge (20%)' trị giá $244.00 (định nghĩa ở Văn bản 1). Còn mã EXPO15 giảm 15% × $600 = $90 và 2 gói 500 tờ rơi (= 1,000 tờ) đều hoàn toàn đúng!"
@@ -150,11 +193,18 @@
       "num": 5,
       "tag": "Nối chéo 3 đoạn",
       "q": "Once the billing error is corrected, what should MedCore Diagnostics's final total due be?",
+      "qVi": "Sau khi lỗi hóa đơn được điều chỉnh, tổng số tiền cuối cùng MedCore Diagnostics phải thanh toán là bao nhiêu?",
       "opts": [
         "$1,085.00",
         "$1,130.00",
         "$1,220.00",
         "$1,284.00"
+      ],
+      "optsVi": [
+        "1.085,00 đô la",
+        "1.130,00 đô la",
+        "1.220,00 đô la",
+        "1.284,00 đô la"
       ],
       "ans": 1,
       "exp": "Nối chéo cả 3 văn bản: Tổng tiền in = $1,220.00 (đủ miễn phí ship > $1,000); trừ mã EXPO15 hợp lệ cho 4 banner (15% × $600 = -$90.00); bỏ khoản phụ thu in gấp bị tính nhầm (-$244.00) → Tổng thanh toán đúng là $1,220.00 − $90.00 = $1,130.00 (hoặc $1,374.00 − $244.00 = $1,130.00)."

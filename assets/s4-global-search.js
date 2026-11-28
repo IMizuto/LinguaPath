@@ -1,11 +1,11 @@
 /* LinguaPath Global Spotlight Search (Lazy-Loaded On-Demand for 0 ms Startup & 8 GB RAM)
  * Searches across:
- *   1. IELTS Academic Vocabulary (1,827 words)
- *   2. TOEIC Vocabulary (3,189 words)
- *   3. HSK 1-6 Vocabulary (5,112 words)
- *   4. IELTS Grammar (120 lessons), TOEIC Grammar (50 topics), HSK Grammar (120 topics) & HSK Measure Words (168 items)
+ *   1. IELTS Academic Vocabulary (2,206 words: base 1,827 + expansion v2 379)
+ *   2. TOEIC Vocabulary (3,470 words)
+ *   3. HSK 1-6 & HSK 3.0 Modern Vocabulary (5,212 words)
+ *   4. IELTS Grammar (156 lessons), TOEIC Grammar (56 topics), HSK Grammar (132 topics) & HSK Measure Words (176 items)
  *   5. TED Talks Bilingual Subtitles (202 talks)
- *   6. Lessons Index (HSK, IELTS Foundation & 142 TOEIC modules)
+ *   6. Lessons Index (HSK, IELTS Foundation & 154 TOEIC modules)
  */
 (function (globalScope) {
   "use strict";
@@ -177,19 +177,27 @@
 
   function buildIeltsVocabStore() {
     if (store.ieltsVocab.ready || !globalScope.S4SearchEngine) return;
-    var raw = globalScope.STUDY4_VOCAB_DATA || globalScope.LINGUAPATH_VOCAB_DATA || [];
-    var slim = new Array(raw.length);
+    var rawBase = globalScope.STUDY4_VOCAB_DATA || globalScope.LINGUAPATH_VOCAB_DATA || [];
+    var rawExp = (globalScope.LP_VOCAB_EXPANSION_V2 && Array.isArray(globalScope.LP_VOCAB_EXPANSION_V2.items))
+      ? globalScope.LP_VOCAB_EXPANSION_V2.items
+      : [];
+    var raw = rawBase.concat(rawExp);
+    var seenIds = Object.create(null);
+    var slim = [];
     for (var i = 0; i < raw.length; i++) {
       var v = raw[i] || {};
+      var vid = v.id || ("w_" + i);
+      if (seenIds[vid]) continue;
+      seenIds[vid] = true;
       var exArr = Array.isArray(v.examples) ? v.examples : [];
       var exParts = [];
       for (var j = 0; j < exArr.length; j++) {
         var cleaned = stripHtmlToText(exArr[j]).replace(/\(=Dịch:\s*/gi, "").replace(/\)\s*$/g, "");
         if (cleaned) exParts.push(cleaned);
       }
-      slim[i] = {
+      slim.push({
         kind: "ielts_vocab",
-        id: v.id || ("w_" + i),
+        id: vid,
         word: v.word || "",
         pos: v.pos || "",
         ipa: v.ipa || "",
@@ -197,9 +205,9 @@
         defEn: v.defEn || "",
         topic: v.topic || "",
         exPlain: exParts.join(" • ")
-      };
+      });
     }
-    releaseGlobal(["STUDY4_VOCAB_DATA", "LINGUAPATH_VOCAB_DATA"]);
+    releaseGlobal(["STUDY4_VOCAB_DATA", "LINGUAPATH_VOCAB_DATA", "LP_VOCAB_EXPANSION_V2"]);
     store.ieltsVocab.count = slim.length;
     store.ieltsVocab.index = globalScope.S4SearchEngine.createIndex(slim, {
       lazy: true,
@@ -268,16 +276,23 @@
 
   function buildHskVocabStore() {
     if (store.hskVocab.ready || !globalScope.S4SearchEngine) return;
-    var raw = globalScope.LP_HSK_VOCAB_DATA || [];
-    var slim = new Array(raw.length);
+    var rawBase = Array.isArray(globalScope.LP_HSK_VOCAB_DATA) ? globalScope.LP_HSK_VOCAB_DATA : [];
+    var rawModern = Array.isArray(globalScope.LP_HSK3_MODERN_VOCAB) ? globalScope.LP_HSK3_MODERN_VOCAB : [];
+    var raw = rawBase.concat(rawModern);
+    var seenIds = Object.create(null);
+    var slim = [];
     for (var i = 0; i < raw.length; i++) {
       var w = raw[i] || {};
+      var wid = w.id || ("hsk_" + i);
+      if (seenIds[wid]) continue;
+      seenIds[wid] = true;
       var exObj = (w.ex && typeof w.ex === "object") ? w.ex : null;
       var exText = exObj ? [exObj.z || "", exObj.p || "", exObj.v || exObj.e || ""].join(" ").trim() : "";
-      slim[i] = {
+      var lvVal = String(w.level) === "3m" ? "3m" : (Number(w.level) || 1);
+      slim.push({
         kind: "hsk_vocab",
-        id: w.id || ("hsk_" + i),
-        level: Number(w.level) || 1,
+        id: wid,
+        level: lvVal,
         word: w.word || "",
         trad: w.trad || "",
         pinyin: w.pinyin || "",
@@ -287,9 +302,9 @@
         defEn: w.defEn || "",
         radical: w.radical || "",
         exText: exText
-      };
+      });
     }
-    releaseGlobal(["LP_HSK_VOCAB_DATA"]);
+    releaseGlobal(["LP_HSK_VOCAB_DATA", "LP_HSK3_MODERN_VOCAB"]);
     store.hskVocab.count = slim.length;
     store.hskVocab.index = globalScope.S4SearchEngine.createIndex(slim, {
       lazy: true,
@@ -308,7 +323,11 @@
 
   function buildGrammarStore() {
     if (store.grammar.ready || !globalScope.S4SearchEngine) return;
-    var rawIelts = globalScope.STUDY4_GRAMMAR_DATA || globalScope.LINGUAPATH_GRAMMAR_DATA || [];
+    var rawIeltsBase = globalScope.STUDY4_GRAMMAR_DATA || globalScope.LINGUAPATH_GRAMMAR_DATA || [];
+    var rawIeltsV2 = (globalScope.LP_GRAMMAR_FRAMEWORK_V2 && Array.isArray(globalScope.LP_GRAMMAR_FRAMEWORK_V2.items))
+      ? globalScope.LP_GRAMMAR_FRAMEWORK_V2.items
+      : [];
+    var rawIelts = rawIeltsBase.concat(rawIeltsV2);
     var rawHskBase = Array.isArray(globalScope.LP_HSK_GRAMMAR_DATA) ? globalScope.LP_HSK_GRAMMAR_DATA : [];
     var rawHskAdv = Array.isArray(globalScope.LP_HSK_GRAMMAR_ADV_DATA) ? globalScope.LP_HSK_GRAMMAR_ADV_DATA : [];
     var rawHsk = rawHskBase.concat(rawHskAdv);
@@ -317,12 +336,16 @@
     var rawToeic2 = Array.isArray(globalScope.__LP_TOEIC_GRAMMAR_P2) ? globalScope.__LP_TOEIC_GRAMMAR_P2 : [];
     var rawToeic = rawToeic1.concat(rawToeic2);
     var slim = [];
+    var seenIeltsIds = Object.create(null);
     for (var i = 0; i < rawIelts.length; i++) {
       var g = rawIelts[i] || {};
+      var gid = g.id || ("item_" + (i + 1));
+      if (seenIeltsIds[gid]) continue;
+      seenIeltsIds[gid] = true;
       var noteTxt = g.notesHtml ? stripHtmlToText(g.notesHtml).slice(0, 1200) : "";
       slim.push({
         kind: "ielts_grammar",
-        id: g.id || ("item_" + (i + 1)),
+        id: gid,
         index: g.index || (i + 1),
         unitTitle: String(g.unitTitle || "").replace("[Grammar] ", ""),
         sectionName: g.sectionName || "",
@@ -399,6 +422,7 @@
     releaseGlobal([
       "STUDY4_GRAMMAR_DATA",
       "LINGUAPATH_GRAMMAR_DATA",
+      "LP_GRAMMAR_FRAMEWORK_V2",
       "LP_HSK_GRAMMAR_DATA",
       "LP_HSK_GRAMMAR_ADV_DATA",
       "LP_HSK_MEASURE_WORDS",
@@ -507,12 +531,15 @@
       ? Promise.resolve()
       : loadScriptOnce("assets/s4-search-engine.js?v=1");
 
-    loadScriptOnce("assets/s4-lesson-search-data.js").then(refreshLiveIfOpen).catch(function () {});
+    loadScriptOnce("assets/s4-lesson-search-data.js?v=2").then(refreshLiveIfOpen).catch(function () {});
     loadPromise = engineReady.then(function () {
       if (globalScope.S4SearchEngine && typeof globalScope.S4SearchEngine.initWasm === "function") {
         globalScope.S4SearchEngine.initWasm(new URL("assets/s4-core.wasm?v=1", siteRoot).href).catch(function () {});
       }
-      return loadScriptOnce("ielts/vocab/vocab_data.js");
+      return Promise.all([
+        loadScriptOnce("ielts/vocab/vocab_data.js"),
+        loadScriptOnce("ielts/vocab/vocab_expansion_v2.js?v=1").catch(function () {})
+      ]);
     }).then(function () {
       return yieldFrame();
     }).then(function () {
@@ -520,10 +547,10 @@
       store.doneCount = 1;
       refreshLiveIfOpen();
       return Promise.all([
-        loadScriptOnce("toeic/vocab/data/vocab_u_1.js"),
-        loadScriptOnce("toeic/vocab/data/vocab_u_2.js"),
-        loadScriptOnce("toeic/vocab/data/vocab_u_3.js"),
-        loadScriptOnce("toeic/vocab/data/vocab_u_4.js")
+        loadScriptOnce("toeic/vocab/data/vocab_u_1.js?v=2"),
+        loadScriptOnce("toeic/vocab/data/vocab_u_2.js?v=2"),
+        loadScriptOnce("toeic/vocab/data/vocab_u_3.js?v=2"),
+        loadScriptOnce("toeic/vocab/data/vocab_u_4.js?v=2")
       ]);
     }).then(function () {
       return yieldFrame();
@@ -531,7 +558,10 @@
       buildToeicVocabStore();
       store.doneCount = 2;
       refreshLiveIfOpen();
-      return loadScriptOnce("hsk/vocab/vocab_data.js");
+      return Promise.all([
+        loadScriptOnce("hsk/vocab/vocab_data.js?v=4"),
+        loadScriptOnce("hsk/vocab/vocab_hsk3_modern.js?v=1").catch(function () {})
+      ]);
     }).then(function () {
       return yieldFrame();
     }).then(function () {
@@ -540,11 +570,12 @@
       refreshLiveIfOpen();
       return Promise.all([
         loadScriptOnce("ielts/grammar/grammar_data.js"),
-        loadScriptOnce("hsk/grammar/grammar_data.js"),
-        loadScriptOnce("hsk/grammar/grammar_data_adv.js"),
-        loadScriptOnce("hsk/grammar/measure_words_data.js"),
-        loadScriptOnce("toeic/grammar/data/grammar_part1.js"),
-        loadScriptOnce("toeic/grammar/data/grammar_part2.js")
+        loadScriptOnce("ielts/grammar/grammar_framework_v2.js?v=1").catch(function () {}),
+        loadScriptOnce("hsk/grammar/grammar_data.js?v=3"),
+        loadScriptOnce("hsk/grammar/grammar_data_adv.js?v=2"),
+        loadScriptOnce("hsk/grammar/measure_words_data.js?v=2"),
+        loadScriptOnce("toeic/grammar/data/grammar_part1.js?v=2"),
+        loadScriptOnce("toeic/grammar/data/grammar_part2.js?v=2")
       ]);
     }).then(function () {
       return yieldFrame();
@@ -983,7 +1014,8 @@
       metaHtml = it.ipa ? '<span class="lp-gs-submeta">' + escHtml(it.ipa) + '</span>' : "";
       descHtml = hlHtml(it.defVi || it.defEn || it.trap || "", q);
     } else if (entry.bucket === "hsk_vocab") {
-      badge = '<span class="lp-gs-badge hsk_vocab">' + gsIcon("hsk", 12) + '<span>HSK ' + escHtml(it.level) + '</span></span>';
+      var hskLvLabel = String(it.level) === "3m" ? "HSK 3.0" : ("HSK " + it.level);
+      badge = '<span class="lp-gs-badge hsk_vocab">' + gsIcon("hsk", 12) + '<span>' + escHtml(hskLvLabel) + '</span></span>';
       titleHtml = hlHtml(it.word, q) + (it.pinyin ? ' <span class="lp-gs-submeta">' + escHtml(it.pinyin) + '</span>' : "");
       metaHtml = it.hanViet ? '<span class="lp-gs-submeta">[' + hlHtml(it.hanViet, q) + ']</span>' : "";
       descHtml = hlHtml(it.defVi || it.defEn || it.exText || "", q);

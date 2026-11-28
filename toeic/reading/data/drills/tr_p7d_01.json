@@ -25,6 +25,13 @@
         "However, I noticed two issues that need immediate attention. First, while our invoice bills us for six Ergonomic Mesh Chairs, only five chairs were unloaded from the truck. Your delivery driver acknowledged the shortage and signed a note on our packing slip. Because a group of newly hired designers will begin working on the fourth floor on April 21, we need the missing chair delivered no later than Friday, April 18.",
         "Second, Crestview Design Studio qualifies for your 10% Corporate Loyalty Discount on merchandise orders exceeding $5,000 before delivery fees, yet this discount was omitted from the invoice. Could you please confirm the shipment date for the remaining chair and email a corrected invoice so our accounting department can process payment promptly?",
         "Best regards,\nHannah Cho\nOperations Manager, Crestview Design Studio"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Bộ phận Hỗ trợ Khách hàng Apex,",
+        "Sáng nay chúng tôi đã nhận được lô nội thất công thái học cho không gian làm việc tầng bốn vừa cải tạo theo Hóa đơn #AO-4821. Đội ngũ của chúng tôi rất cảm kích việc giao hàng nhanh chóng và thao tác lắp ráp bàn đứng gọn lẹ của nhân viên kỹ thuật. Các giá đỡ màn hình kép cũng đã được lắp đặt và hoạt động trơn tru.",
+        "Tuy nhiên, tôi phát hiện hai vấn đề cần xử lý ngay lập tức. Thứ nhất, dù hóa đơn tính tiền cho sáu chiếc Ghế Lưới Công thái học, thực tế chỉ có năm chiếc được dỡ xuống từ xe tải. Tài xế giao hàng của quý công ty đã xác nhận sự thiếu hụt này và ký ghi chú vào phiếu đóng gói của chúng tôi. Vì một nhóm nhà thiết kế mới tuyển sẽ bắt đầu làm việc trên tầng bốn vào ngày 21 tháng 4, chúng tôi cần chiếc ghế còn thiếu được giao chậm nhất là Thứ Sáu, ngày 18 tháng 4.",
+        "Thứ hai, Crestview Design Studio đủ điều kiện hưởng Mức Chiết khấu Khách hàng Thân thiết Doanh nghiệp 10% cho các đơn hàng sản phẩm vượt quá 5.000 đô la trước phí giao hàng, nhưng khoản chiết khấu này lại bị bỏ sót trên hóa đơn. Quý công ty vui lòng xác nhận ngày giao chiếc ghế còn lại và gửi email hóa đơn đã điều chỉnh để phòng kế toán của chúng tôi có thể tiến hành thanh toán kịp thời?",
+        "Trân trọng,\nHannah Cho\nQuản lý Vận hành, Crestview Design Studio"
       ]
     },
     {
@@ -38,6 +45,10 @@
       "paragraphs": [
         "Order Date: April 3 | Shipping Method: White-Glove Commercial Delivery",
         "Merchandise Subtotal: $5,460.00 | Delivery & Assembly Fee: $150.00 | Total Billed: $5,610.00 (Payment Terms: Net 30 Days)"
+      ],
+      "paragraphsVi": [
+        "Ngày đặt hàng: 3 tháng 4 | Phương thức vận chuyển: Giao hàng Thương mại Cao cấp (White-Glove)",
+        "Tạm tính tiền hàng: 5.460,00 đô la | Phí giao hàng & lắp ráp: 150,00 đô la | Tổng cộng hóa đơn: 5.610,00 đô la (Điều khoản thanh toán: Trong vòng 30 ngày)"
       ],
       "table": {
         "headers": [
@@ -85,11 +96,18 @@
       "num": 1,
       "tag": "Ý chính",
       "q": "Why did Ms. Cho write to Apex Office Solutions?",
+      "qVi": "Tại sao bà Cho viết thư cho Apex Office Solutions?",
       "opts": [
         "To cancel a pending order for fourth-floor furniture",
         "To report delivery and billing errors on a recent order",
         "To ask for assembly instructions for standing desks",
         "To request an extension on the payment deadline"
+      ],
+      "optsVi": [
+        "Để hủy một đơn hàng nội thất tầng bốn đang chờ xử lý",
+        "Để báo cáo sai sót về giao hàng và lập hóa đơn trên một đơn hàng gần đây",
+        "Để xin hướng dẫn lắp ráp cho các bàn làm việc đứng",
+        "Để yêu cầu gia hạn thời hạn thanh toán"
       ],
       "ans": 1,
       "exp": "Trong Văn bản 1 (đoạn 2 & 3), bà Cho nêu hai sai sót cần xử lý ngay: giao thiếu 1 chiếc ghế (delivery error) và hóa đơn bỏ sót khoản chiết khấu 10% (billing error). Các phương án A (hủy đơn), C (hỏi cách lắp bàn — bàn đã được lắp xong), D (xin gia hạn thanh toán) đều sai."
@@ -98,11 +116,18 @@
       "num": 2,
       "tag": "Chi tiết",
       "q": "According to the email, what will happen at Crestview Design Studio on April 21?",
+      "qVi": "Theo email, sự kiện nào sẽ diễn ra tại Crestview Design Studio vào ngày 21 tháng 4?",
       "opts": [
         "The fourth-floor renovation will begin.",
         "An invoice payment will become overdue.",
         "Newly hired designers will start working.",
         "The accounting department will relocate."
+      ],
+      "optsVi": [
+        "Công tác cải tạo tầng bốn sẽ bắt đầu.",
+        "Một khoản thanh toán hóa đơn sẽ bị quá hạn.",
+        "Các nhà thiết kế mới được tuyển dụng sẽ bắt đầu làm việc.",
+        "Phòng kế toán sẽ chuyển địa điểm."
       ],
       "ans": 2,
       "exp": "Văn bản 1 (đoạn 2) viết rõ: 'Because a group of newly hired designers will begin working on the fourth floor on April 21...' → Nhóm thiết kế mới tuyển sẽ bắt đầu làm việc vào ngày 21/4."
@@ -111,11 +136,18 @@
       "num": 3,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the email, the word \"omitted\" in paragraph 3 is closest in meaning to",
+      "qVi": "Trong email, từ \"omitted\" ở đoạn 3 gần nghĩa nhất với",
       "opts": [
         "left out",
         "calculated",
         "doubled",
         "approved"
+      ],
+      "optsVi": [
+        "bị bỏ sót / không đưa vào",
+        "được tính toán",
+        "được nhân đôi",
+        "được phê duyệt"
       ],
       "ans": 0,
       "exp": "Trong câu '...yet this discount was omitted from the invoice' (tuy nhiên khoản chiết khấu này đã bị bỏ sót trên hóa đơn), 'omitted' đồng nghĩa với 'left out' (bị bỏ quên/không đưa vào)."
@@ -124,11 +156,18 @@
       "num": 4,
       "tag": "Nối chéo 2 đoạn",
       "q": "What is the item code of the product that was delivered in an incorrect quantity?",
+      "qVi": "Mã sản phẩm của mặt hàng bị giao sai số lượng là gì?",
       "opts": [
         "SD-400",
         "MA-108",
         "CL-050",
         "EC-215"
+      ],
+      "optsVi": [
+        "Mã sản phẩm SD-400",
+        "Mã sản phẩm MA-108",
+        "Mã sản phẩm CL-050",
+        "Mã sản phẩm EC-215"
       ],
       "ans": 3,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 1 cho biết sản phẩm giao thiếu là 'Ergonomic Mesh Chairs' (đặt 6 nhưng chỉ giao 5). Tra bảng Hóa đơn ở Văn bản 2, 'Ergonomic Mesh Chair (Graphite)' có mã sản phẩm là EC-215."
@@ -137,11 +176,18 @@
       "num": 5,
       "tag": "Nối chéo 2 đoạn",
       "q": "How much of a discount does Ms. Cho expect to receive on the merchandise subtotal?",
+      "qVi": "Bà Cho kỳ vọng sẽ nhận được khoản chiết khấu bao nhiêu trên tổng tiền hàng?",
       "opts": [
         "$450.00",
         "$546.00",
         "$561.00",
         "$650.00"
+      ],
+      "optsVi": [
+        "450,00 đô la",
+        "546,00 đô la",
+        "561,00 đô la",
+        "650,00 đô la"
       ],
       "ans": 1,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 1 nêu Crestview đủ điều kiện hưởng '10% Corporate Loyalty Discount on merchandise orders exceeding $5,000 before delivery fees'. Từ bảng Hóa đơn ở Văn bản 2, tổng tiền hàng = $2,600 + $1,920 + $760 + $180 = $5,460.00. Mức giảm 10% là $5,460 × 10% = $546.00."

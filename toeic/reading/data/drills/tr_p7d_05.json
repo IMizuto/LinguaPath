@@ -23,6 +23,13 @@
         "First, the breakfast pastry and coffee station was not set up until 8:45 A.M.—forty-five minutes after the 8:00 A.M. time specified in our contract—leaving early arrivals without refreshments prior to the opening address. Second, eight boxed vegan lunches ordered for attendees with dietary restrictions were mistakenly packed with vegetarian cheese wraps instead, leaving those guests without a suitable meal.",
         "Given these issues, I am requesting a partial refund on our $3,400 invoice as well as a written explanation of the measures Northstar will implement to prevent similar lapses. We will review your response carefully before deciding whether to book your firm for our November regional conference.",
         "Sincerely,\nRachel Kim\nEvent Director, Summit Pharma Group"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Quản lý Quan hệ Khách hàng,",
+        "Tôi viết thư này liên quan đến Hợp đồng #NC-904 cho hội thảo lãnh đạo thường niên của Summit Pharma Group tổ chức vào ngày 3 tháng 7 tại Trung tâm Hội nghị Lakeside. Dù quầy buffet nóng chính rất ngon miệng và nhân viên phục vụ chu đáo suốt buổi chiều, hai lỗi vận hành đã không đạt tiêu chuẩn chúng tôi kỳ vọng.",
+        "Thứ nhất, quầy bánh ngọt và cà phê sáng phải đến 8:45 sáng mới bày trí xong — trễ bốn mươi lăm phút so với mốc 8:00 sáng ghi trong hợp đồng — khiến những vị khách đến sớm không có đồ dùng nhẹ trước bài phát biểu khai mạc. Thứ hai, tám hộp bữa trưa thuần chay đặt cho người tham dự có chế độ ăn kiêng đặc biệt lại bị đóng nhầm thành bánh cuộn phô mai ăn chay có sữa, khiến những vị khách đó không có bữa ăn phù hợp.",
+        "Trước những sự cố này, tôi đề nghị hoàn trả một phần trên hóa đơn 3.400 đô la của chúng tôi cùng văn bản giải thích các biện pháp mà Northstar sẽ áp dụng để ngăn ngừa sai sót tương tự. Chúng tôi sẽ cân nhắc kỹ phản hồi của quý công ty trước khi quyết định có tiếp tục đặt dịch vụ cho hội nghị khu vực tháng Mười Một hay không.",
+        "Trân trọng,\nRachel Kim\nGiám đốc Sự kiện, Summit Pharma Group"
       ]
     },
     {
@@ -41,6 +48,13 @@
         "To make this right, we are issuing a $450 refund directly to Summit Pharma's corporate card within three business days. This credit covers both the full $290 breakfast service charge and the $160 cost of the eight specialty lunches. In addition, we have instituted a mandatory two-person dietary verification checklist before any order leaves our kitchen.",
         "We greatly value our relationship with Summit Pharma Group. Should you choose to partner with us again for your upcoming autumn event, I would be pleased to extend a 15% courtesy discount on the entire catering package.",
         "Respectfully,\nDavid Morales\nDirector of Client Services, Northstar Event Catering"
+      ],
+      "paragraphsVi": [
+        "Kính gửi bà Kim,",
+        "Xin bà vui lòng chấp nhận lời xin lỗi chân thành của chúng tôi về những thiếu sót dịch vụ tại hội thảo ngày 3 tháng 7. Sau khi rà soát nhật ký sự kiện cùng đội vận hành, chúng tôi xác nhận một đợt cấm đường ngoài kế hoạch gần Cầu Harbor đã làm chậm xe giao hàng buổi sáng, còn lỗi dán nhãn trong lúc giao ca bếp đã dẫn tới sự nhầm lẫn với các suất trưa đặc biệt.",
+        "Để khắc phục sự việc, chúng tôi đang tiến hành hoàn trả 450 đô la trực tiếp vào thẻ doanh nghiệp của Summit Pharma trong vòng ba ngày làm việc. Khoản hoàn trả này bao gồm toàn bộ 290 đô la phí phục vụ bữa sáng và 160 đô la chi phí tám suất trưa đặc biệt. Ngoài ra, chúng tôi đã thiết lập bảng kiểm tra xác nhận chế độ ăn kiêng bắt buộc do hai người đối chiếu trước khi bất kỳ đơn hàng nào rời khỏi bếp.",
+        "Chúng tôi vô cùng trân trọng mối quan hệ hợp tác với Summit Pharma Group. Nếu quý công ty tiếp tục lựa chọn đồng hành cùng chúng tôi cho sự kiện mùa thu sắp tới, tôi rất hân hạnh dành tặng mức chiết khấu thiện chí 15% trên toàn bộ gói tiệc.",
+        "Trân trọng,\nDavid Morales\nGiám đốc Dịch vụ Khách hàng, Northstar Event Catering"
       ]
     }
   ],
@@ -49,11 +63,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "What aspect of Northstar Event Catering's service did Ms. Kim praise?",
+      "qVi": "Bà Kim đã khen ngợi khía cạnh nào trong dịch vụ của Northstar Event Catering?",
       "opts": [
         "The main hot buffet and serving staff",
         "The punctuality of the morning coffee service",
         "The variety of specialty boxed lunches",
         "The low cost of the catering package"
+      ],
+      "optsVi": [
+        "Quầy buffet nóng chính và đội ngũ nhân viên phục vụ",
+        "Sự đúng giờ của dịch vụ cà phê buổi sáng",
+        "Sự phong phú của các hộp bữa trưa đặc biệt",
+        "Chi phí thấp của gói tiệc"
       ],
       "ans": 0,
       "exp": "Văn bản 1 (đoạn 2) viết: 'While the main hot buffet was flavorful and your waitstaff were attentive throughout the afternoon...' → Bà Kim khen quầy buffet nóng chính và đội ngũ phục vụ."
@@ -62,11 +83,18 @@
       "num": 2,
       "tag": "Chi tiết",
       "q": "According to Mr. Morales, why did the breakfast station arrive late?",
+      "qVi": "Theo ông Morales, tại sao quầy bữa sáng lại tới muộn?",
       "opts": [
         "The conference center doors were locked.",
         "A kitchen oven broke down before dawn.",
         "A road closure near a bridge delayed the delivery van.",
         "The driver went to the wrong hotel address."
+      ],
+      "optsVi": [
+        "Cửa trung tâm hội nghị bị khóa.",
+        "Một lò nướng trong bếp bị hỏng trước bình minh.",
+        "Một đoạn đường bị phong tỏa gần cây cầu đã làm chậm xe giao hàng.",
+        "Tài xế đi nhầm sang địa chỉ khách sạn khác."
       ],
       "ans": 2,
       "exp": "Văn bản 2 (đoạn 2) nêu rõ nguyên nhân: 'an unscheduled road closure near Harbor Bridge delayed our morning delivery van' → Đường gần cầu Harbor bị đóng đột xuất làm trễ xe giao hàng."
@@ -75,11 +103,18 @@
       "num": 3,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the letter, the word \"lapses\" in paragraph 4 is closest in meaning to",
+      "qVi": "Trong lá thư, từ \"lapses\" ở đoạn 4 gần nghĩa nhất với",
       "opts": [
         "discounts",
         "failures",
         "menus",
         "schedules"
+      ],
+      "optsVi": [
+        "khoản giảm giá",
+        "sai sót / thiếu sót",
+        "thực đơn",
+        "lịch trình"
       ],
       "ans": 1,
       "exp": "Cụm 'to prevent similar lapses' (ngăn chặn những sai sót tương tự) xuất hiện sau khi bà Kim liệt kê 2 lỗi vận hành, và Văn bản 2 cũng paraphrase bằng 'service shortcomings' → 'lapses' gần nghĩa nhất với 'failures'."
@@ -88,11 +123,18 @@
       "num": 4,
       "tag": "Nối chéo 2 đoạn",
       "q": "What was the price of each boxed vegan lunch?",
+      "qVi": "Giá của mỗi hộp bữa trưa thuần chay là bao nhiêu?",
       "opts": [
         "$12",
         "$15",
         "$18",
         "$20"
+      ],
+      "optsVi": [
+        "12 đô la",
+        "15 đô la",
+        "18 đô la",
+        "20 đô la"
       ],
       "ans": 3,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 1 cho biết có 'eight boxed vegan lunches' (8 suất cơm hộp thuần chay). Văn bản 2 xác nhận hoàn trả '$160 cost of the eight specialty lunches' → Đơn giá mỗi hộp là $160 ÷ 8 = $20."
@@ -101,11 +143,18 @@
       "num": 5,
       "tag": "Nối chéo 2 đoạn",
       "q": "For which event is Mr. Morales offering a 15% courtesy discount?",
+      "qVi": "Ông Morales đề nghị mức giảm giá thiện chí 15% cho sự kiện nào?",
       "opts": [
         "The November regional conference",
         "Next year's July leadership seminar",
         "A private dinner at Harbor Bridge",
         "An employee holiday party in December"
+      ],
+      "optsVi": [
+        "Hội nghị khu vực tháng Mười Một",
+        "Hội thảo lãnh đạo tháng Bảy năm sau",
+        "Một bữa tối riêng tư tại Cầu Harbor",
+        "Tiệc lễ hội nhân viên vào tháng Mười Hai"
       ],
       "ans": 0,
       "exp": "Nối chéo Văn bản 1 & 2: Trong Văn bản 2, ông Morales tặng ưu đãi 15% cho 'your upcoming autumn event' (sự kiện mùa thu sắp tới). Đối chiếu Văn bản 1 (đoạn 4), bà Kim nhắc tới sự kiện tiếp theo cần cân nhắc đặt tiệc là 'our November regional conference' (hội nghị khu vực tháng 11)."

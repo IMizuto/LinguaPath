@@ -56,11 +56,18 @@
         {
           "num": 1,
           "q": "What impressed the man about Priya Nair?",
+          "qVi": "Điều gì ở Priya Nair đã gây ấn tượng với người đàn ông?",
           "opts": [
             "Her academic degree in cybersecurity",
             "Her presentation at a campus recruiting fair",
             "Her background in cloud migration projects",
             "Her recommendation from a former manager"
+          ],
+          "optsVi": [
+            "Bằng cấp học thuật về an ninh mạng của cô ấy",
+            "Bài thuyết trình của cô ấy tại ngày hội tuyển dụng đại học",
+            "Nền tảng kinh nghiệm trong các dự án chuyển đổi đám mây",
+            "Thư giới thiệu từ một quản lý cũ"
           ],
           "ans": 2,
           "exp": "Người đàn ông nói: 'her experience leading cloud migrations is exactly what our team needs' → kinh nghiệm dẫn dắt dự án chuyển đổi đám mây. Chọn (C)."
@@ -68,11 +75,18 @@
         {
           "num": 2,
           "q": "What does the woman mean when she says, \"I barely have time to grab lunch on Thursday\"?",
+          "qVi": "Người phụ nữ có ý gì khi nói, \"Thứ Năm tôi thậm chí còn chẳng có nổi thời gian đi ăn trưa\"?",
           "opts": [
             "Her schedule on Thursday is completely full.",
             "The cafeteria is overcrowded on Thursdays.",
             "She prefers interviewing candidates over lunch.",
             "She forgot to reserve a conference room."
+          ],
+          "optsVi": [
+            "Lịch làm việc ngày thứ Năm của cô ấy đã kín hoàn toàn.",
+            "Nhà ăn thường quá đông đúc vào các ngày thứ Năm.",
+            "Cô ấy thích phỏng vấn ứng viên trong bữa trưa hơn.",
+            "Cô ấy quên đặt trước một phòng họp."
           ],
           "ans": 0,
           "exp": "Câu nói 'chẳng có nổi thời gian ăn trưa vào thứ Năm' là cách diễn đạt gián tiếp rằng lịch thứ Năm đã kín mít ('completely full') nên không thể phỏng vấn hôm đó. Chọn (A)."
@@ -80,11 +94,18 @@
         {
           "num": 3,
           "q": "What will the woman send to Priya this afternoon?",
+          "qVi": "Chiều nay người phụ nữ sẽ gửi gì cho Priya?",
           "opts": [
             "A formal employment contract",
             "Directions to the office building",
             "A list of panel interviewers",
             "A technical preparation task"
+          ],
+          "optsVi": [
+            "Hợp đồng lao động chính thức",
+            "Chỉ dẫn đường tới tòa nhà văn phòng",
+            "Danh sách hội đồng phỏng vấn",
+            "Bài tập chuẩn bị kỹ thuật"
           ],
           "ans": 3,
           "exp": "Ở cuối hội thoại, cô nói sẽ 'share the coding exercise in advance' → bài tập lập trình gửi trước đồng nghĩa với 'A technical preparation task'. Chọn (D)."
@@ -159,11 +180,18 @@
         {
           "num": 4,
           "q": "Why will Marcus Reed be away on Tuesday?",
+          "qVi": "Tại sao Marcus Reed lại vắng mặt vào thứ Ba?",
           "opts": [
             "He is attending an overseas conference.",
             "He has to handle a server upgrade at another branch.",
             "He is on scheduled annual leave.",
             "He is interviewing IT candidates in Manchester."
+          ],
+          "optsVi": [
+            "Anh ấy đi dự một hội nghị ở nước ngoài.",
+            "Anh ấy phải xử lý nâng cấp máy chủ tại một chi nhánh khác.",
+            "Anh ấy đang nghỉ phép năm theo lịch.",
+            "Anh ấy đi phỏng vấn ứng viên CNTT ở Manchester."
           ],
           "ans": 1,
           "exp": "Sonia nói: 'he's been called out to our Manchester branch on Tuesday for an urgent server upgrade' → đi xử lý nâng cấp máy chủ ở chi nhánh khác. Chọn (B)."
@@ -171,11 +199,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which workshop will Hannah lead?",
+          "qVi": "Nhìn vào bảng biểu. Hannah sẽ dẫn dắt buổi tập huấn nào?",
           "opts": [
             "Company Policies & HR",
             "Product Architecture",
             "IT Security & Tools",
             "Client Service Standards"
+          ],
+          "optsVi": [
+            "Chính sách Công ty & Nhân sự (Company Policies & HR)",
+            "Kiến trúc Sản phẩm (Product Architecture)",
+            "An ninh CNTT & Công cụ (IT Security & Tools)",
+            "Tiêu chuẩn Dịch vụ Khách hàng (Client Service Standards)"
           ],
           "ans": 2,
           "exp": "Hannah sẽ dạy thay Marcus Reed vào thứ Ba. Đối chiếu bảng: Marcus Reed phụ trách 'IT Security & Tools'. Chọn (C)."
@@ -183,11 +218,18 @@
         {
           "num": 6,
           "q": "What does the woman suggest the man do?",
+          "qVi": "Người phụ nữ gợi ý người đàn ông làm gì?",
           "opts": [
             "Modify the printed schedule handout",
             "Create a new set of training slides",
             "Postpone orientation by one week",
             "Issue temporary logins to the new hires"
+          ],
+          "optsVi": [
+            "Chỉnh sửa tờ lịch trình in phát tay",
+            "Tạo một bộ trang chiếu tập huấn mới",
+            "Hoãn chương trình định hướng thêm một tuần",
+            "Cấp tài khoản đăng nhập tạm thời cho nhân viên mới"
           ],
           "ans": 0,
           "exp": "Câu cuối Sonia nói: 'you should update the handout before printing it' → sửa tờ lịch phát tay trước khi in ('Modify the printed schedule handout'). Chọn (A)."

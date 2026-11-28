@@ -56,11 +56,18 @@
         {
           "num": 1,
           "q": "Why does the woman want to exchange the jacket?",
+          "qVi": "Tại sao người phụ nữ muốn đổi chiếc áo khoác?",
           "opts": [
             "The zipper is broken.",
             "She prefers a lighter fabric.",
             "It does not fit comfortably.",
             "It is not completely waterproof."
+          ],
+          "optsVi": [
+            "Khóa kéo bị hỏng.",
+            "Cô ấy thích chất liệu vải nhẹ hơn.",
+            "Áo mặc không vừa vặn thoải mái.",
+            "Áo không chống thấm nước hoàn toàn."
           ],
           "ans": 2,
           "exp": "Cô nói 'the sleeves turned out a bit too tight' (tay áo hơi bị chật) → không vừa vặn thoải mái ('does not fit comfortably'). Chọn (C)."
@@ -68,11 +75,18 @@
         {
           "num": 2,
           "q": "What does the woman mean when she says, \"Actually, I still have the receipt in my email\"?",
+          "qVi": "Người phụ nữ có ý gì khi nói, \"Thực ra tôi vẫn còn lưu hóa đơn trong email\"?",
           "opts": [
             "She can provide a digital copy instead of a paper receipt.",
             "She wants the clerk to email her a refund voucher.",
             "She purchased the jacket from the online store.",
             "She accidentally deleted her order confirmation."
+          ],
+          "optsVi": [
+            "Cô ấy có thể cung cấp bản điện tử thay cho hóa đơn giấy.",
+            "Cô ấy muốn nhân viên gửi email phiếu hoàn tiền cho mình.",
+            "Cô ấy đã mua chiếc áo khoác từ cửa hàng trực tuyến.",
+            "Cô ấy vô tình xóa mất xác nhận đơn hàng."
           ],
           "ans": 0,
           "exp": "Nhân viên hỏi có mang hóa đơn giấy không, cô đáp vẫn còn lưu trong email → có thể xuất trình bản điện tử thay cho hóa đơn giấy. Chọn (A)."
@@ -80,11 +94,18 @@
         {
           "num": 3,
           "q": "What does the man say about the navy blue jacket in size medium?",
+          "qVi": "Người đàn ông nói gì về chiếc áo khoác màu xanh hải quân cỡ vừa?",
           "opts": [
             "It has been discontinued this season.",
             "It is on sale for members only.",
             "It can be shipped from another branch tomorrow.",
             "It is currently out of stock on the sales floor."
+          ],
+          "optsVi": [
+            "Mẫu đó đã ngừng sản xuất trong mùa này.",
+            "Mẫu đó đang giảm giá chỉ dành cho hội viên.",
+            "Nó có thể được chuyển từ chi nhánh khác vào ngày mai.",
+            "Hiện tại ở khu trưng bày bán hàng đã hết hàng."
           ],
           "ans": 3,
           "exp": "Nhân viên nói: 'we sold out of the navy blue medium on the floor' → hiện đã hết hàng ở khu bày bán. Chọn (D)."
@@ -159,11 +180,18 @@
         {
           "num": 4,
           "q": "Where is the conversation most likely taking place?",
+          "qVi": "Cuộc hội thoại rất có thể đang diễn ra ở đâu?",
           "opts": [
             "At a restaurant kitchen",
             "At a customer service counter",
             "At a bank branch",
             "At a shipping warehouse"
+          ],
+          "optsVi": [
+            "Tại khu bếp của một nhà hàng",
+            "Tại quầy dịch vụ khách hàng",
+            "Tại một chi nhánh ngân hàng",
+            "Tại một nhà kho vận chuyển"
           ],
           "ans": 1,
           "exp": "Khách hàng vừa thanh toán ở quầy số 3 ('register three') và nhờ nhân viên cửa hàng kiểm tra hóa đơn hoàn tiền → quầy dịch vụ khách hàng ('customer service counter'). Chọn (B)."
@@ -171,11 +199,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which item was scanned twice by mistake?",
+          "qVi": "Nhìn vào bảng biểu. Mặt hàng nào đã bị quét nhầm hai lần?",
           "opts": [
             "Ceramic Dinner Plates",
             "Linen Tablecloth",
             "Stainless Kettle",
             "Bamboo Cutting Board"
+          ],
+          "optsVi": [
+            "Đĩa ăn gốm sứ (Ceramic Dinner Plates)",
+            "Khăn trải bàn vải lanh (Linen Tablecloth)",
+            "Ấm đun thép không gỉ (Stainless Kettle)",
+            "Thớt tre (Bamboo Cutting Board)"
           ],
           "ans": 2,
           "exp": "Khách nói mua 1 chiếc ấm ('kettle') giá $45 nhưng bị tính $90. Tra bảng hóa đơn: 'Stainless Kettle' có Qty = 2 và Unit Price = $45.00. Chọn (C)."
@@ -183,11 +218,18 @@
         {
           "num": 6,
           "q": "What does the woman ask the man to do?",
+          "qVi": "Người phụ nữ yêu cầu người đàn ông làm gì?",
           "opts": [
             "Insert his debit card",
             "Sign a store credit voucher",
             "Return to register three",
             "Show his membership ID"
+          ],
+          "optsVi": [
+            "Cắm thẻ ghi nợ của ông ấy",
+            "Ký một phiếu tín dụng cửa hàng",
+            "Quay lại quầy thanh toán số ba",
+            "Xuất trình mã thẻ hội viên của ông"
           ],
           "ans": 0,
           "exp": "Nhân viên nói: 'If you insert the debit card you used, I'll issue an instant refund' → yêu cầu cắm thẻ ghi nợ đã dùng. Chọn (A)."

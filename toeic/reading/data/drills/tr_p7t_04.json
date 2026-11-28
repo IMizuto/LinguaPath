@@ -20,6 +20,10 @@
       "paragraphs": [
         "Boutique hospitality chain Solis Suites celebrated the grand opening of its fourth property, Solis Monterey Bay, on March 28. Powered entirely by rooftop solar arrays, the 110-room coastal retreat blends sustainable architecture with executive convenience.",
         "General Manager Victor Delgado highlighted two headline amenities: a 24-hour geothermal fitness pavilion and a complimentary electric shuttle running every 30 minutes between the resort and downtown Monterey Pier. To guarantee seating, guests reserve shuttle departures through the Solis mobile app. Standard Ocean Rooms start at $310 per night, while upgraded Harbor Suites include complimentary buffet breakfast and daily spa credits."
+      ],
+      "paragraphsVi": [
+        "Chuỗi khách sạn nghỉ dưỡng cao cấp Solis Suites đã tổ chức lễ khai trương cơ sở thứ tư mang tên Solis Monterey Bay vào ngày 28 tháng 3. Vận hành hoàn toàn bằng hệ thống pin mặt trời trên mái, khu nghỉ dưỡng ven biển 110 phòng này kết hợp kiến trúc bền vững với tiện nghi dành cho doanh nhân.",
+        "Tổng Giám đốc Victor Delgado nhấn mạnh hai tiện ích nổi bật: khu tập thể hình địa nhiệt mở cửa 24 giờ và xe trung chuyển chạy điện miễn phí chạy 30 phút một chuyến giữa khu nghỉ dưỡng và trung tâm Cầu tàu Monterey. Để bảo đảm chỗ ngồi, khách đặt trước chuyến xe qua ứng dụng di động Solis. Phòng Standard Ocean có giá từ 310 đô la mỗi đêm, trong khi hạng phòng nâng cấp Harbor Suite bao gồm buffet sáng miễn phí và tín dụng spa hằng ngày."
       ]
     },
     {
@@ -35,6 +39,11 @@
         "The design of Solis Monterey Bay is genuinely impressive—our Harbor Suite balcony was spotless, quiet, and offered sweeping views of the bay. We also loved the complimentary breakfast buffet, which featured freshly baked pastries and local organic fruit.",
         "Unfortunately, two operational hiccups kept this from being a five-star stay. First, although I reserved two seats on Friday's 18:00 electric shuttle through the Solis mobile app the previous evening, the concierge desk had no record of our booking, and the bus departed full. I ended up paying $34 for a rideshare to avoid being late for my client dinner downtown.",
         "Second, when I walked down to the fitness pavilion at 22:30 on Friday night, the glass doors were locked with only a handwritten sign saying 'Closed for Maintenance'—hardly what you expect from a facility promoted as open around the clock."
+      ],
+      "paragraphsVi": [
+        "Thiết kế của Solis Monterey Bay thực sự ấn tượng — ban công phòng Harbor Suite của chúng tôi sạch bóng, yên tĩnh và sở hữu tầm nhìn bao quát cả vịnh. Chúng tôi cũng rất thích bữa sáng buffet miễn phí với bánh ngọt nướng mới và trái cây hữu cơ địa phương.",
+        "Tiếc là hai trục trặc vận hành đã khiến kỳ nghỉ này chưa đạt chuẩn năm sao. Thứ nhất, dù tôi đã đặt hai chỗ trên chuyến xe điện lúc 18:00 Thứ Sáu qua ứng dụng di động Solis từ tối hôm trước, quầy lễ tân hỗ trợ không hề có dữ liệu đặt chỗ của chúng tôi và xe đã rời bến khi kín khách. Cuối cùng tôi phải trả 34 đô la gọi xe công nghệ để không bị trễ bữa tối gặp khách hàng ở trung tâm.",
+        "Thứ hai, khi tôi xuống khu tập thể hình lúc 22:30 tối Thứ Sáu, cửa kính bị khóa ngoài chỉ với tấm biển viết tay 'Đóng cửa để Bảo trì' — hoàn toàn không đúng với điều bạn mong đợi ở một tiện ích quảng cáo mở cửa suốt ngày đêm."
       ]
     },
     {
@@ -53,6 +62,13 @@
         "First, IT Operations confirmed that an API sync glitch prevented mobile app shuttle reservations from refreshing on the concierge tablet. IT is deploying a patch tonight. Second, regarding Friday night's fitness pavilion closure: engineering had to conduct an unscheduled geothermal pump inspection between 22:00 and 01:00. Going forward, any temporary facility closure must be pushed to all in-room tablets by 18:00 so guests are never caught off guard.",
         "Front Desk Leads: please call Ms. Lindstrom today to apologize sincerely, reimburse her $34 rideshare receipt, and email her a $150 stay voucher redeemable at any of Solis Suites's four locations.",
         "Regards,\nVictor Delgado\nGeneral Manager, Solis Monterey Bay"
+      ],
+      "paragraphsVi": [
+        "Gửi cả đội ngũ,",
+        "Vui lòng xem bài đánh giá trên StayAdvisor của bà Nora Lindstrom sau kỳ nghỉ ngày 10–12 tháng 4. Phản hồi của bà chỉ ra hai trục trặc hoàn toàn có thể phòng tránh mà chúng ta phải khắc phục ngay lập tức.",
+        "Thứ nhất, Bộ phận Vận hành CNTT xác nhận lỗi đồng bộ API khiến lượt đặt xe trung chuyển trên ứng dụng di động không hiển thị cập nhật trên máy tính bảng của lễ tân. CNTT đang triển khai bản vá tối nay. Thứ hai, về việc đóng cửa khu tập thể hình tối Thứ Sáu: bộ phận kỹ thuật phải tiến hành kiểm tra bơm địa nhiệt đột xuất từ 22:00 đến 01:00. Kể từ nay về sau, mọi thông báo đóng cửa tiện ích tạm thời phải được gửi lên toàn bộ máy tính bảng trong phòng trước 18:00 để khách không bao giờ bị bất ngờ.",
+        "Các Trưởng ca Lễ tân: vui lòng gọi điện cho bà Lindstrom trong hôm nay để chân thành xin lỗi, hoàn lại hóa đơn 34 đô la xe công nghệ và gửi email tặng bà phiếu nghỉ dưỡng trị giá 150 đô la sử dụng được tại bất kỳ cơ sở nào trong bốn địa điểm của Solis Suites.",
+        "Trân trọng,\nVictor Delgado\nTổng Giám đốc, Solis Monterey Bay"
       ]
     }
   ],
@@ -61,11 +77,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the article, what perks are included with a Harbor Suite booking?",
+      "qVi": "Theo bài báo, những đặc quyền nào đi kèm khi đặt phòng Harbor Suite?",
       "opts": [
         "Free rideshare transfers to downtown Monterey",
         "Private access to the rooftop solar terrace",
         "Priority seating without using the mobile app",
         "Complimentary buffet breakfast and daily spa credits"
+      ],
+      "optsVi": [
+        "Đưa đón bằng xe công nghệ miễn phí vào trung tâm Monterey",
+        "Quyền tiếp cận riêng sân thượng pin mặt trời",
+        "Ưu tiên chỗ ngồi trên xe mà không cần dùng ứng dụng di động",
+        "Buffet sáng miễn phí và tín dụng spa hằng ngày"
       ],
       "ans": 3,
       "exp": "Văn bản 1 (đoạn 2) ghi rõ: 'upgraded Harbor Suites include complimentary buffet breakfast and daily spa credits.' → Gồm bữa sáng buffet miễn phí và tín dụng dịch vụ spa hằng ngày."
@@ -74,11 +97,18 @@
       "num": 2,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the review title, the word \"polish\" is closest in meaning to",
+      "qVi": "Trong tiêu đề bài đánh giá, từ \"polish\" gần nghĩa nhất với",
       "opts": [
         "cleaning",
         "refinement",
         "expansion",
         "publicity"
+      ],
+      "optsVi": [
+        "việc lau dọn",
+        "sự trau chuốt / hoàn thiện",
+        "sự mở rộng",
+        "hoạt động quảng bá"
       ],
       "ans": 1,
       "exp": "Trong tiêu đề 'opening-month logistics need polish' (khâu hậu cần tháng khai trương cần được trau chuốt/hoàn thiện hơn), 'polish' mang nghĩa bóng là sự hoàn thiện, tinh chỉnh → gần nghĩa nhất với 'refinement'."
@@ -87,11 +117,18 @@
       "num": 3,
       "tag": "Suy luận / NOT",
       "q": "According to the three documents, which of the following was NOT an issue during Ms. Lindstrom's stay?",
+      "qVi": "Theo ba văn bản, điều nào sau đây KHÔNG phải là vấn đề trong kỳ nghỉ của bà Lindstrom?",
       "opts": [
         "Her shuttle booking did not appear on the concierge tablet.",
         "The fitness pavilion was unexpectedly locked at 22:30.",
         "The quality of the breakfast buffet failed to meet expectations.",
         "She had to pay out of pocket for alternative downtown transport."
+      ],
+      "optsVi": [
+        "Lượt đặt xe trung chuyển của bà không hiển thị trên máy tính bảng lễ tân.",
+        "Khu tập thể hình bất ngờ bị khóa lúc 22:30.",
+        "Chất lượng bữa sáng buffet không đáp ứng kỳ vọng.",
+        "Bà phải tự bỏ tiền túi thuê phương tiện khác vào trung tâm."
       ],
       "ans": 2,
       "exp": "Trong Văn bản 2 (đoạn 1), bà Lindstrom hết lời khen bữa sáng buffet miễn phí ('We also loved the complimentary breakfast buffet, which featured freshly baked pastries and local organic fruit'). Cả 3 phương án A, B, D đều là sự cố có thật được nêu ở Văn bản 2 & 3."
@@ -100,11 +137,18 @@
       "num": 4,
       "tag": "Nối chéo 3 đoạn",
       "q": "Why was Ms. Lindstrom unable to enter the 24-hour fitness pavilion on Friday night?",
+      "qVi": "Tại sao bà Lindstrom không thể vào khu tập thể hình 24 giờ vào tối Thứ Sáu?",
       "opts": [
         "Engineers were performing an unscheduled geothermal pump inspection.",
         "The rooftop solar arrays lost power after sunset.",
         "She forgot to reserve a workout slot through the mobile app.",
         "The resort permanently shortened the pavilion's operating hours."
+      ],
+      "optsVi": [
+        "Các kỹ sư đang thực hiện kiểm tra bơm địa nhiệt ngoài kế hoạch.",
+        "Hệ thống pin mặt trời trên mái mất điện sau khi mặt trời lặn.",
+        "Bà quên đặt trước khung giờ tập qua ứng dụng di động.",
+        "Khu nghỉ dưỡng đã rút ngắn vĩnh viễn giờ mở cửa của khu tập thể hình."
       ],
       "ans": 0,
       "exp": "Nối chéo cả 3 văn bản: (1) Văn bản 1 mô tả phòng tập là '24-hour geothermal fitness pavilion'. (2) Văn bản 2 kể cô thấy phòng tập khóa lúc 22:30 tối thứ Sáu với biển đóng cửa bảo trì. (3) Văn bản 3 giải thích rõ nguyên nhân: bộ phận kỹ thuật phải kiểm tra đột xuất máy bơm địa nhiệt ('unscheduled geothermal pump inspection') từ 22:00 tới 01:00."
@@ -113,11 +157,18 @@
       "num": 5,
       "tag": "Nối chéo 3 đoạn",
       "q": "Where can Ms. Lindstrom use the $150 voucher authorized by Mr. Delgado?",
+      "qVi": "Bà Lindstrom có thể sử dụng phiếu trị giá 150 đô la do ông Delgado phê duyệt ở đâu?",
       "opts": [
         "Only at the Monterey Pier dining partners",
         "Only toward future spa services at Solis Monterey Bay",
         "Exclusively for rideshare reimbursements",
         "At Solis Monterey Bay or any of Solis Suites's three other properties"
+      ],
+      "optsVi": [
+        "Chỉ tại các nhà hàng đối tác ở Cầu tàu Monterey",
+        "Chỉ cho các dịch vụ spa trong tương lai tại Solis Monterey Bay",
+        "Chỉ dùng để hoàn tiền xe công nghệ",
+        "Tại Solis Monterey Bay hoặc bất kỳ cơ sở nào trong ba khu nghỉ dưỡng khác của Solis Suites"
       ],
       "ans": 3,
       "exp": "Nối chéo cả 3 văn bản: Văn bản 1 cho biết Solis Monterey Bay là cơ sở thứ tư ('its fourth property') của chuỗi Solis Suites. Văn bản 3 cho biết phiếu ưu đãi $150 có hiệu lực tại 'any of Solis Suites's four locations' → Dùng được tại Solis Monterey Bay hoặc bất kỳ chi nhánh nào trong 3 cơ sở còn lại."

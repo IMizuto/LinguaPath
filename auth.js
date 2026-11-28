@@ -40,7 +40,7 @@
   const P_HLDONE = "lp_hsk_lessons_done_v1", P_HLLAST = "lp_hsk_lessons_last_v1", P_HWBDONE = "lp_hsk_workbook_done_v1";
   const P_HGDONE = "lp_hsk_grammar_done_v1", P_HGLAST = "lp_hsk_grammar_last_v1", P_HWDONE = "lp_hsk_writing_done_v1", P_HWDRAFTS = "lp_hsk_writing_drafts_v1", P_HLISDONE = "lp_hsk_listening_done_v1", P_HLISLAST = "lp_hsk_listening_last_v1", P_HRDONE = "lp_hsk_reading_done_v1", P_HRLAST = "lp_hsk_reading_last_v1", P_HSDONE = "lp_hsk_speaking_done_v1", P_HSHOOT = "lp_hsk_shooter_best_v1", P_HSHOOTPREF = "lp_hsk_shooter_prefs_v1";
   const P_TOEIC_RM = "lp_toeic_roadmap_v1", P_TOEIC_PT = "lp_toeic_placement_v1";
-  const P_TVSRS = "lp_toeic_vocab_srs_v1", P_TVDAYS = "lp_toeic_vocab_days_v1", P_TVSET = "lp_toeic_vocab_settings_v1", P_TVSES = "lp_toeic_vocab_session_v1";
+  const P_TVSRS = "lp_toeic_vocab_srs_v1", P_TVDAYS = "lp_toeic_vocab_days_v1", P_TVSET = "lp_toeic_vocab_settings_v1", P_TVSES = "lp_toeic_vocab_session_v1", P_TVCONF = "lp_toeic_confusables_done_v1";
   const P_TGDONE = "lp_toeic_grammar_done_v1", P_TGLAST = "lp_toeic_grammar_last_v1";
   const P_TLISDONE = "lp_toeic_listening_done_v1", P_TLISLAST = "lp_toeic_listening_last_v1";
   const P_TRDONE = "lp_toeic_reading_done_v1", P_TRLAST = "lp_toeic_reading_last_v1";
@@ -59,12 +59,12 @@
     P_HVSRS, P_HVDAYS, P_HVSET, P_HVSES, P_HLDONE, P_HLLAST, P_HWBDONE,
     P_HGDONE, P_HGLAST, P_HWDONE, P_HWDRAFTS, P_HLISDONE, P_HLISLAST, P_HRDONE, P_HRLAST, P_HSDONE, P_HSHOOT, P_HSHOOTPREF,
     P_TOEIC_RM, P_TOEIC_PT,
-    P_TVSRS, P_TVDAYS, P_TVSET, P_TVSES,
+    P_TVSRS, P_TVDAYS, P_TVSET, P_TVSES, P_TVCONF,
     P_TGDONE, P_TGLAST, P_TLISDONE, P_TLISLAST, P_TRDONE, P_TRLAST,
     P_TMOCKSUBS, P_TSWDONE, P_TSWLAST, P_TSWDRAFTS, P_TSWSUBS
   ];
   const SUBMISSION_KEYS = [P_SSUBS, P_WSUBS, P_RSUBS, P_LSUBS, P_TMOCKSUBS, P_TSWSUBS];
-  const DONE_MAP_KEYS = [P_GDONE, P_TDONE, P_HLDONE, P_HWBDONE, P_HGDONE, P_HLISDONE, P_HRDONE, P_HSDONE, P_HMWDONE, P_FND_DONE, P_TGDONE, P_TLISDONE, P_TRDONE, P_TSWDONE];
+  const DONE_MAP_KEYS = [P_GDONE, P_TDONE, P_HLDONE, P_HWBDONE, P_HGDONE, P_HLISDONE, P_HRDONE, P_HSDONE, P_HMWDONE, P_FND_DONE, P_TVCONF, P_TGDONE, P_TLISDONE, P_TRDONE, P_TSWDONE];
   const DONE_ARR_KEYS = [P_LDONE, P_RDONE, P_WDONE, P_SDONE];
   const DELETABLE_MAP_KEYS = [P_WESSAYS, P_HWDRAFTS, P_TSWDRAFTS, P_SNOTES, P_LNOTES, P_RNOTES, P_WNOTES, P_RPZANS, P_LPZANS, P_PZFLAGS];
   const isPzDraftKey = k => typeof k === "string" && /^lp_pz_draft_[A-Za-z0-9_-]+$/.test(k);
@@ -74,8 +74,8 @@
     "s4_listen_last_rendered_html", "s4_listen_last_sidebar_html", "s4_listen_last_lesson_cache",
     "s4_read_last_rendered_html", "s4_read_last_sidebar_html", "s4_read_last_lesson_cache"
   ];
-  const TOTAL_VOCAB = 1827;
-  const TOTAL_GRAMMAR = 120;
+  const TOTAL_VOCAB = 2206;
+  const TOTAL_GRAMMAR = 156;
   const TOTAL_LISTENING_LESSONS = 1482;
   const TOTAL_LISTENING_VOCAB = 2176;
   const TOTAL_READING_LESSONS = 1220;
@@ -84,10 +84,10 @@
   const TOTAL_SPEAKING_LESSONS = 2490;
   const TOTAL_SPEAKING_VOCAB = 9214;
   const TOTAL_TED_LESSONS = 202;
-  const TOTAL_HSK_VOCAB = 5112;
-  const TOTAL_HSK_ITEMS = 924;
-  const TOTAL_TOEIC_VOCAB = 3189;
-  const TOTAL_TOEIC_ITEMS = 192;
+  const TOTAL_HSK_VOCAB = 5212;
+  const TOTAL_HSK_ITEMS = 976;
+  const TOTAL_TOEIC_VOCAB = 3470;
+  const TOTAL_TOEIC_ITEMS = 210;
 
   const AVATAR_PRESETS = ["🎓", "🦊", "🐼", "🦁", "🐯", "🐨", "🦉", "🦄", "🐲", "🚀", "⚡", "🌟", "💎", "🔥", "🍀", "🎯"];
 
@@ -236,7 +236,6 @@
   }
 
   /* ---------- Firebase REST & Ghi Nguyên tử Chống lộ authProof ---------- */
-  let legacyFirebaseRulesActive = false;
 
   async function db(path, method, body, opts) {
     opts = opts || {};
@@ -380,18 +379,7 @@
       }
     }
 
-    try {
-      return await db("", "PATCH", multi, opts);
-    } catch (e) {
-      if (!isAuthDeniedErr(e) || opts.allowLegacyFallback === false) throw e;
-      legacyFirebaseRulesActive = true;
-      if (opts.delete) {
-        return await db(targetPath, "DELETE", undefined, opts);
-      }
-      const legacyBody = Object.assign({}, stripSensitiveFields(payload));
-      if (ph && !opts.omitLegacyProof) legacyBody.authProof = ph;
-      return await db(targetPath, opts.replace ? "PUT" : "PATCH", legacyBody, opts);
-    }
+    return await db("", "PATCH", multi, opts);
   }
 
   // Lưu mã băm mật khẩu & readKey sang nhánh bảo mật riêng (study4_auth/$username có .read: false)
@@ -458,28 +446,18 @@
 
   async function writeRemoteProgress(uname, body, ph, opts) {
     const activePh = ph || (session && session.ph) || "";
+    if (!activePh) throw new Error("Thiếu mã xác thực phiên để đồng bộ Cloud.");
     const cleanBody = stripSensitiveFields(body);
-    if (activePh) {
-      try {
-        const rk = await deriveReadKey(uname, activePh);
-        const multi = {
-          [`study4_write_proof/${uname}`]: makeWriteProofToken(activePh),
-          [`study4_progress_priv/${uname}/${rk}`]: cleanBody
-        };
-        if (opts && opts.scrubLegacy) {
-          multi[`study4_progress/${uname}`] = null;
-        }
-        const small = JSON.stringify(multi).length < 60000;
-        await db("", "PATCH", multi, { keepalive: !!(opts && opts.keepalive && small) });
-        return true;
-      } catch (e) {
-        if (!isAuthDeniedErr(e)) throw e;
-        legacyFirebaseRulesActive = true;
-      }
+    const rk = await deriveReadKey(uname, activePh);
+    const multi = {
+      [`study4_write_proof/${uname}`]: makeWriteProofToken(activePh),
+      [`study4_progress_priv/${uname}/${rk}`]: cleanBody
+    };
+    if (opts && opts.scrubLegacy) {
+      multi[`study4_progress/${uname}`] = null;
     }
-    const legacyBody = Object.assign({}, cleanBody, { authProof: activePh });
-    const small = JSON.stringify(legacyBody).length < 60000;
-    await db(`study4_progress/${uname}`, "PUT", legacyBody, { keepalive: !!(opts && opts.keepalive && small) });
+    const small = JSON.stringify(multi).length < 60000;
+    await db("", "PATCH", multi, { keepalive: !!(opts && opts.keepalive && small) });
     return true;
   }
 
@@ -1396,7 +1374,7 @@
 
   function countHskWritingEntries(raw) {
     const hw = parseJ(raw, {});
-    const caps = { chars: 120, radicals: 214, reorder: 40, pinyinWrite: 40, makeSentence: 40, essays: 20 };
+    const caps = { chars: 160, radicals: 214, reorder: 40, pinyinWrite: 40, makeSentence: 40, essays: 20 };
     return Object.keys(caps).reduce((sum, bk) => {
       const b = hw && hw[bk];
       const cnt = b && typeof b === "object" ? Object.values(b).filter(Boolean).length : 0;
@@ -1484,15 +1462,15 @@
     const hskDoneItems = hskLessons + hskGrammar + hskWriting + hskListening + hskReading + hskSpeaking + hskMockPassed;
     const hskPct = Math.min(100, Math.round(((hskWords + hskDoneItems * 10) / (TOTAL_HSK_VOCAB + TOTAL_HSK_ITEMS * 10)) * 100));
 
-    // TOEIC 0-990 (3,189 từ vựng SRS + 192 bài: 50 Grammar + 48 Listening + 42 Reading + 20 Mock >= 350 + 32 S&W)
+    // TOEIC 0-990 (3,470 từ vựng SRS + 210 bài: 56 Grammar + 54 Listening + 46 Reading + 20 Mock >= 350 + 34 S&W)
     const toeicSrsStat = countSrsEntries(map[P_TVSRS]);
     const toeicWords = Math.min(TOTAL_TOEIC_VOCAB, toeicSrsStat.totalDone);
     const toeicDue = toeicSrsStat.due;
-    const toeicGrammar = Math.min(50, countDoneEntries(map[P_TGDONE]));
-    const toeicListening = Math.min(48, countDoneEntries(map[P_TLISDONE]));
-    const toeicReading = Math.min(42, countDoneEntries(map[P_TRDONE]));
+    const toeicGrammar = Math.min(56, countDoneEntries(map[P_TGDONE]));
+    const toeicListening = Math.min(54, countDoneEntries(map[P_TLISDONE]));
+    const toeicReading = Math.min(46, countDoneEntries(map[P_TRDONE]));
     const toeicMockPassed = countToeicMockPassed(map[P_TMOCKSUBS]);
-    const toeicSW = Math.min(32, countDoneEntries(map[P_TSWDONE]));
+    const toeicSW = Math.min(34, countDoneEntries(map[P_TSWDONE]));
     const toeicDoneItems = toeicGrammar + toeicListening + toeicReading + toeicMockPassed + toeicSW;
     const toeicPct = Math.min(100, Math.round(((toeicWords + toeicDoneItems * 10) / (TOTAL_TOEIC_VOCAB + TOTAL_TOEIC_ITEMS * 10)) * 100));
 
@@ -2039,11 +2017,8 @@
       username: "admin", displayName: "Quản trị viên", avatar: "🛡️", targetBand: "8.0+", role: "admin", status: "active",
       expiresAt: "PERM", createdAt: new Date().toISOString().slice(0, 10)
     });
-    if (migrated) {
-      await dbSecureWrite("admin", "study4_users/admin", full, ph, { replace: true });
-    } else {
-      await db("study4_users/admin", "PUT", Object.assign({}, full, { passwordHash: ph, authProof: ph }));
-    }
+    if (!migrated) return { ok: false, msg: "Không thể lưu khóa xác thực Admin vào nhánh bảo mật study4_auth." };
+    await dbSecureWrite("admin", "study4_users/admin", full, ph, { replace: true });
     await startSession(full, ph);
     return { ok: true };
   }
@@ -2390,7 +2365,7 @@
                 <div style="font-size:16px;font-weight:800;color:#0d9488;margin:2px 0;">${st.grammarDone} / ${TOTAL_GRAMMAR} <span style="font-size:12px;">(${st.grammarPct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${st.grammarPct}%;background:#0d9488;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
-                  Đã hoàn thành: <b style="color:#16a34a">${st.grammarDone} bài</b> • Chưa học: <b>${Math.max(0, TOTAL_GRAMMAR - st.grammarDone)} bài</b> (4 chương)
+                  Đã hoàn thành: <b style="color:#16a34a">${st.grammarDone} bài</b> • Chưa học: <b>${Math.max(0, TOTAL_GRAMMAR - st.grammarDone)} bài</b> (5 tầng)
                 </div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(217,119,6,0.08);">
@@ -2431,7 +2406,7 @@
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${tedPct}%;background:#dc2626;"></div></div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(185,28,28,0.08);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;">🏮 Tiếng Trung HSK 1–6</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;">🏮 Tiếng Trung HSK 1–6 &amp; 3.0</div>
                 <div style="font-size:15.5px;font-weight:800;color:#b91c1c;margin:2px 0;">${st.hskDoneItems} / ${TOTAL_HSK_ITEMS} bài <span style="font-size:12px;">(${st.hskPct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${st.hskPct}%;background:#b91c1c;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
@@ -2626,9 +2601,7 @@
               ? await readRemoteProgress(curU.username, activeOldHash).catch(() => null)
               : null;
             const migrated = await syncAuthSecret(curU.username, newHash, activeOldHash);
-            if (!migrated) {
-              await db(`study4_users/${curU.username}`, "PATCH", { passwordHash: newHash, authProof: activeOldHash });
-            }
+            if (!migrated) throw new Error("Không thể cập nhật mật khẩu trên nhánh bảo mật.");
             session.ph = newHash;
             saveSession();
             if (cache[curU.username]) { cache[curU.username].passwordHash = newHash; saveCache(); }
@@ -2801,11 +2774,8 @@
             role: "basic", status: "active", expiresAt: "PERM",
             createdAt: new Date().toISOString().slice(0, 10)
           };
-          if (migrated) {
-            await dbSecureWrite(raw, "study4_users/" + raw, rec, ph, { replace: true });
-          } else {
-            await db("study4_users/" + raw, "PUT", Object.assign({}, rec, { passwordHash: ph, authProof: ph }));
-          }
+          if (!migrated) throw new Error("Không thể khởi tạo khóa xác thực tài khoản trên máy chủ. Vui lòng thử lại.");
+          await dbSecureWrite(raw, "study4_users/" + raw, rec, ph, { replace: true });
           await startSession(rec, ph);
           closeModals(); location.reload();
         }
@@ -2985,12 +2955,50 @@
             }
           }
           resetRequests = (await db("study4_reset_requests", "GET", undefined, { authToken: token }).catch(() => ({}))) || {};
-          // Tự động di trú mã băm mật khẩu còn sót sang nhánh bảo mật riêng study4_auth
-          Object.keys(users).forEach(k => {
-            if (users[k] && users[k].passwordHash) {
-              syncAuthSecret(k, users[k].passwordHash, (session && session.ph) || users[k].passwordHash).catch(() => {});
+          // Tự động di trú tuần tự (chống xung đột) các mã băm mật khẩu/authProof còn sót sang study4_auth
+          const adminPhNow = (session && session.ph) || "";
+          if (adminPhNow) {
+            const legacyTargets = Object.keys(users).filter(k =>
+              users[k] && typeof users[k] === "object" && (users[k].passwordHash || Object.prototype.hasOwnProperty.call(users[k], "authProof"))
+            );
+            if (legacyTargets.length) {
+              (async () => {
+                for (const k of legacyTargets) {
+                  const rec = users[k];
+                  const legacyPh = typeof rec.passwordHash === "string" ? rec.passwordHash : "";
+                  try {
+                    if (legacyPh) {
+                      let safeToScrub = false;
+                      try {
+                        await db(`study4_auth/${k}/check/${legacyPh}`);
+                        safeToScrub = true;
+                      } catch (eCheck) {
+                        if (isAuthDeniedErr(eCheck)) {
+                          // Chỉ tạo mới trên study4_auth nếu chưa tồn tại (tránh ghi đè hash mới hơn)
+                          const rk = await deriveReadKey(k, legacyPh);
+                          await db(`study4_auth/${k}`, "PUT", {
+                            passwordHash: legacyPh,
+                            readKey: rk,
+                            prevPh: "__MIGRATE_NEW_ONLY__",
+                            updatedAt: Date.now()
+                          });
+                          safeToScrub = true;
+                        }
+                      }
+                      if (safeToScrub) {
+                        await dbSecureWrite("admin", `study4_users/${k}`, {}, adminPhNow);
+                        delete rec.passwordHash;
+                        delete rec.authProof;
+                      }
+                    } else {
+                      await dbSecureWrite("admin", `study4_users/${k}`, {}, adminPhNow);
+                      delete rec.authProof;
+                    }
+                  } catch (eMig) {}
+                }
+              })();
             }
-          });
+          }
         }
         msg = "";
         authErr = "";
@@ -3164,7 +3172,7 @@
 
     function settingsHtml() {
       return `
-        ${legacyFirebaseRulesActive ? `<div class="s4-err" style="line-height:1.5;">🔒 <b>Cảnh báo bảo mật Firebase Rules:</b> Hệ thống phát hiện Firebase Console vẫn đang dùng bộ Rules cũ (còn lưu <code>authProof</code> trên nhánh đọc công khai). Hãy dán tệp <code>firebase-database.rules.json</code> vào <b>Firebase Console ➔ Realtime Database ➔ Rules</b> rồi đổi mật khẩu Admin mới ngay bên dưới để khóa triệt để.</div>` : `<div class="s4-info" style="line-height:1.5;">🛡️ Chế độ ghi nguyên tử chống lộ <code>authProof</code> đã bật. Nhớ cập nhật tệp <code>firebase-database.rules.json</code> lên Firebase Console để bảo vệ tối đa QR Donate &amp; dữ liệu riêng tư.</div>`}
+        <div class="s4-info" style="line-height:1.5;">🛡️ Chế độ ghi nguyên tử chống lộ <code>authProof</code> đã bật bắt buộc (không gửi mã băm vào nhánh công khai). Nhớ dán tệp <code>firebase-database.rules.json</code> mới nhất lên Firebase Console để bảo vệ tối đa tài khoản &amp; QR Donate.</div>
         <div style="font-weight:800;font-size:14.5px;color:#2563eb;margin-bottom:8px;">Cấu hình Thông tin QR Ủng hộ (Donate):</div>
         <div style="margin-bottom:8px;">
           <label style="font-size:12px;font-weight:700;">Thông điệp thiện nguyện (Hiển thị nổi bật trong popup Donate):</label>
@@ -3332,9 +3340,8 @@
           const adminProof = (session && session.ph) || ph;
           const prevMerged = await collectAllUserProgressForAdmin(v).catch(() => null);
           const migrated = await syncAuthSecret(v, ph, adminProof);
-          if (!migrated) {
-            await db("study4_users/" + v, "PATCH", { passwordHash: ph, authProof: adminProof });
-          } else if (prevMerged && prevMerged.data) {
+          if (!migrated) throw new Error("Không thể cập nhật mật khẩu trên nhánh bảo mật study4_auth.");
+          if (prevMerged && prevMerged.data) {
             await writeMergedProgressToReadKeyForAdmin(v, prevMerged, ph, adminProof).catch(() => {});
           }
           await dbSecureWrite("admin", "study4_reset_requests/" + v, null, adminProof, { delete: true }).catch(() => {});
@@ -3405,9 +3412,7 @@
               ? await readRemoteProgress("admin", oldAdminProof).catch(() => null)
               : null;
             const migrated = await syncAuthSecret("admin", ph, oldAdminProof || ph);
-            if (!migrated) {
-              await db("study4_users/admin", "PATCH", { passwordHash: ph, authProof: oldAdminProof || ph });
-            }
+            if (!migrated) throw new Error("Không thể cập nhật mật khẩu Admin trên nhánh bảo mật study4_auth.");
             session.ph = ph;
             saveSession();
             if (cache.admin) { cache.admin.passwordHash = ph; saveCache(); }

@@ -1,0 +1,128 @@
+{
+  "id": "tl_p2_11",
+  "order": 49,
+  "level": 2,
+  "part": "part2",
+  "partLabel": "Part 2 • Hỏi–Đáp",
+  "title": "Part 2 • Bài 11: Câu hỏi Đuôi (Tag Questions) & Phủ định (Negative Questions)",
+  "subtitle": "Phản xạ câu hỏi đuôi (..., isn't it? / ..., didn't you?) và câu hỏi phủ định (Hasn't...? / Aren't...?) trộn 3 giọng Mỹ–Anh–Úc.",
+  "accent": "en-GB",
+  "defaultRate": 1,
+  "tips": "Với câu hỏi đuôi và câu hỏi phủ định, đừng dịch xuôi Yes/No theo tiếng Việt! Hãy nghe ý chính trước phần đuôi và ưu tiên câu trả lời xác nhận thực tế hoặc đính chính bằng 'Actually...'.",
+  "items": [
+    {
+      "num": 1,
+      "qType": "Tag Question",
+      "accent": "en-US",
+      "question": "The client reception is still scheduled for Thursday evening, isn't it?",
+      "questionVi": "Buổi tiệc đón tiếp khách hàng vẫn được lên lịch vào tối thứ Năm, đúng không?",
+      "options": [
+        "Yes, she received the parcel yesterday.",
+        "Actually, they moved it to Friday night.",
+        "At the downtown convention hall."
+      ],
+      "optionsVi": [
+        "Vâng, cô ấy đã nhận bưu kiện hôm qua.",
+        "Thực ra họ đã dời sang tối thứ Sáu rồi.",
+        "Tại trung tâm hội nghị trung tâm thành phố."
+      ],
+      "ans": 1,
+      "exp": "Câu hỏi đuôi kiểm tra lịch sự kiện → chọn (B) dùng 'Actually' để đính chính giờ mới sang tối thứ Sáu. Loại (A) bẫy gần âm 'reception / received', (C) trả lời nơi chốn (Where)."
+    },
+    {
+      "num": 2,
+      "qType": "Negative Question",
+      "accent": "en-GB",
+      "question": "Hasn't the purchasing department ordered the new ergonomic chairs yet?",
+      "questionVi": "Bộ phận thu mua vẫn chưa đặt số ghế công thái học mới sao?",
+      "options": [
+        "They were waiting for the director's signature.",
+        "Yes, I chaired the committee last month.",
+        "About two hundred dollars each."
+      ],
+      "optionsVi": [
+        "Họ đang chờ chữ ký phê duyệt của giám đốc.",
+        "Vâng, tôi đã làm chủ tọa ủy ban tháng trước.",
+        "Khoảng hai trăm đô la mỗi chiếc."
+      ],
+      "ans": 0,
+      "exp": "Câu hỏi phủ định 'Hasn't... yet?' → chọn (A) giải thích gián tiếp lý do chưa đặt hàng (đang chờ giám đốc ký duyệt). Loại (B) bẫy đa nghĩa 'chairs (ghế) / chaired (chủ tọa)', (C) trả lời giá tiền (How much)."
+    },
+    {
+      "num": 3,
+      "qType": "Tag Question",
+      "accent": "en-AU",
+      "question": "You remembered to lock the warehouse side door before leaving, didn't you?",
+      "questionVi": "Bạn đã nhớ khóa cửa hông nhà kho trước khi về rồi phải không?",
+      "options": [
+        "In the locker near the stairs.",
+        "The warehouse opens at seven.",
+        "Yes, I double-checked the latch myself."
+      ],
+      "optionsVi": [
+        "Trong tủ đồ gần cầu thang.",
+        "Nhà kho mở cửa lúc bảy giờ.",
+        "Vâng, chính tôi đã kiểm tra lại chốt cửa hai lần."
+      ],
+      "ans": 2,
+      "exp": "Đáp án (C) xác nhận đã khóa bằng chi tiết cụ thể ('double-checked the latch'). Loại (A) bẫy gần âm 'lock / locker', (B) bẫy lặp từ 'warehouse' trả lời giờ mở cửa."
+    },
+    {
+      "num": 4,
+      "qType": "Negative Question",
+      "accent": "en-US",
+      "question": "Aren't we supposed to submit our travel receipts by the end of the month?",
+      "questionVi": "Chẳng phải chúng ta phải nộp hóa đơn công tác trước cuối tháng sao?",
+      "options": [
+        "No, the train arrives at platform four.",
+        "No, accounting extended the cutoff to Monday.",
+        "She enjoyed her trip to Osaka."
+      ],
+      "optionsVi": [
+        "Không, tàu đến ở sân ga số bốn.",
+        "Không, phòng kế toán đã gia hạn chót sang thứ Hai rồi.",
+        "Cô ấy rất thích chuyến đi Osaka."
+      ],
+      "ans": 1,
+      "exp": "Đáp án (B) phủ định đúng thực tế (không phải cuối tháng mà đã được gia hạn đến thứ Hai). Loại (A) lạc đề sân ga, (C) bẫy liên tưởng 'travel / trip'."
+    },
+    {
+      "num": 5,
+      "qType": "Tag Question",
+      "accent": "en-GB",
+      "question": "Mr. Sato can cover the afternoon training session, can't he?",
+      "questionVi": "Ông Sato có thể phụ trách thay buổi tập huấn buổi chiều, đúng không?",
+      "options": [
+        "He's flying to Singapore right after lunch.",
+        "Yes, the book cover looks very sharp.",
+        "In training room number three."
+      ],
+      "optionsVi": [
+        "Ngay sau bữa trưa ông ấy sẽ bay đi Singapore rồi.",
+        "Vâng, bìa cuốn sách trông rất sắc nét.",
+        "Ở phòng tập huấn số ba."
+      ],
+      "ans": 0,
+      "exp": "Đáp án (A) trả lời gián tiếp là không thể vì chiều ông ấy bay đi Singapore. Loại (B) bẫy đa nghĩa 'cover (làm thay) / book cover (bìa sách)', (C) trả lời Where + lặp từ 'training'."
+    },
+    {
+      "num": 6,
+      "qType": "Negative Question",
+      "accent": "en-AU",
+      "question": "Wouldn't it be wiser to test the software update on one computer first?",
+      "questionVi": "Chẳng phải sẽ khôn ngoan hơn nếu thử bản cập nhật phần mềm trên một máy tính trước sao?",
+      "options": [
+        "My desktop monitor was replaced last week.",
+        "Yes, I bought a softer pillow yesterday.",
+        "Good idea—let's run a pilot test in IT."
+      ],
+      "optionsVi": [
+        "Màn hình máy bàn của tôi đã được thay tuần trước.",
+        "Vâng, hôm qua tôi mua một chiếc gối mềm hơn.",
+        "Ý hay đấy—hãy chạy thử nghiệm thí điểm ở phòng CNTT đi."
+      ],
+      "ans": 2,
+      "exp": "Câu hỏi phủ định mang tính đề xuất ('Wouldn't it be wiser...?') → chọn (C) đồng tình và triển khai ngay ('Good idea—let's run a pilot test'). Loại (A) liên tưởng 'computer / monitor', (B) bẫy gần âm 'software / softer'."
+    }
+  ]
+}

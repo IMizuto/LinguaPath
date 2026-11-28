@@ -1,0 +1,128 @@
+{
+  "id": "tl_p2_12",
+  "order": 50,
+  "level": 2,
+  "part": "part2",
+  "partLabel": "Part 2 • Hỏi–Đáp",
+  "title": "Part 2 • Bài 12: Câu Trần thuật (Statements) & Đáp lại Tự nhiên",
+  "subtitle": "Nhận diện hàm ý đằng sau câu nhận xét, thông báo sự cố và phản hồi đề xuất giải pháp hoặc nối tiếp tự nhiên.",
+  "accent": "en-US",
+  "defaultRate": 1,
+  "tips": "Khi nghe một câu trần thuật không có dấu hỏi, hãy xác định ngay cảm xúc hoặc vấn đề của người nói (xe hỏng, thiếu ghế, tin vui thăng chức) rồi chọn câu đưa giải pháp hoặc phản hồi đồng cảm. Tránh các câu bắt đầu bằng Yes/No nếu không hợp ngữ cảnh!",
+  "items": [
+    {
+      "num": 1,
+      "qType": "Statement • Problem",
+      "accent": "en-AU",
+      "question": "The delivery truck for our downtown bakery just broke down on Oak Street.",
+      "questionVi": "Xe tải giao hàng cho tiệm bánh trung tâm của chúng ta vừa bị hỏng trên phố Oak.",
+      "options": [
+        "Fresh loaves are baked every morning.",
+        "Yes, I took the delivery route map.",
+        "I'll call a courier service to pick up the trays."
+      ],
+      "optionsVi": [
+        "Những ổ bánh mới được nướng mỗi sáng.",
+        "Vâng, tôi đã cầm bản đồ tuyến giao hàng.",
+        "Tôi sẽ gọi dịch vụ chuyển phát tới lấy các khay bánh."
+      ],
+      "ans": 2,
+      "exp": "Người nói báo sự cố xe giao hàng hỏng → chọn (C) đưa ra phương án xử lý ngay ('call a courier service'). Loại (A) bẫy liên tưởng 'bakery / loaves', (B) sai dạng Yes + lặp 'delivery'."
+    },
+    {
+      "num": 2,
+      "qType": "Statement • Shortage",
+      "accent": "en-GB",
+      "question": "There aren't enough folding chairs set up for the guest lecture.",
+      "questionVi": "Không có đủ ghế xếp được kê sẵn cho buổi diễn thuyết của khách mời.",
+      "options": [
+        "Let's grab another stack from the storage closet.",
+        "The lecturer arrived ten minutes early.",
+        "No, I prefer sitting near the aisle."
+      ],
+      "optionsVi": [
+        "Để chúng ta lấy thêm một chồng từ tủ kho ra nhé.",
+        "Diễn giả đã đến sớm mười phút.",
+        "Không, tôi thích ngồi gần lối đi hơn."
+      ],
+      "ans": 0,
+      "exp": "Thông báo thiếu ghế → chọn (A) đề nghị đi lấy thêm ghế trong tủ kho. Loại (B) lặp 'lecture / lecturer', (C) sai dạng No không trả lời vấn đề."
+    },
+    {
+      "num": 3,
+      "qType": "Statement • Good News",
+      "accent": "en-US",
+      "question": "Ms. Ortega was just promoted to regional operations director.",
+      "questionVi": "Cô Ortega vừa được thăng chức lên giám đốc vận hành khu vực.",
+      "options": [
+        "Turn left at the next intersection.",
+        "That's well deserved—she led three major launches.",
+        "Yes, the operating hours changed last spring."
+      ],
+      "optionsVi": [
+        "Rẽ trái ở ngã tư tiếp theo.",
+        "Thật hoàn toàn xứng đáng—cô ấy đã dẫn dắt ba đợt ra mắt lớn.",
+        "Vâng, giờ hoạt động đã đổi từ mùa xuân trước."
+      ],
+      "ans": 1,
+      "exp": "Tin vui về việc thăng chức → chọn (B) khen ngợi tự nhiên ('That's well deserved'). Loại (A) bẫy gần âm 'director / directions', (C) bẫy cùng gốc 'operations / operating'."
+    },
+    {
+      "num": 4,
+      "qType": "Statement • Concern",
+      "accent": "en-AU",
+      "question": "I'm worried our presentation slides contain too much small text.",
+      "questionVi": "Tôi lo là các trang chiếu thuyết trình của chúng ta chứa quá nhiều chữ nhỏ.",
+      "options": [
+        "Next Tuesday at three o'clock.",
+        "Yes, I texted you the slide deck.",
+        "Why don't we replace two bullet lists with charts?"
+      ],
+      "optionsVi": [
+        "Thứ Ba tuần tới lúc ba giờ.",
+        "Vâng, tôi đã nhắn gửi bạn bộ trang chiếu rồi.",
+        "Sao ta không thay hai danh sách gạch đầu dòng bằng biểu đồ nhỉ?"
+      ],
+      "ans": 2,
+      "exp": "Lo ngại slide quá nhiều chữ → chọn (C) gợi ý cách chỉnh sửa trực quan bằng biểu đồ. Loại (A) trả lời When, (B) bẫy đa nghĩa 'text (văn bản) / texted (nhắn tin)'."
+    },
+    {
+      "num": 5,
+      "qType": "Statement • Schedule",
+      "accent": "en-GB",
+      "question": "The client from Zurich asked to push our video call back by an hour.",
+      "questionVi": "Khách hàng từ Zurich xin dời cuộc gọi video của chúng ta lùi lại một tiếng.",
+      "options": [
+        "That actually gives me time to finish the cost sheet.",
+        "I left the camera on the back table.",
+        "For about forty-five minutes."
+      ],
+      "optionsVi": [
+        "Điều đó thực ra giúp tôi có thêm thời gian làm xong bảng chi phí.",
+        "Tôi đã để chiếc máy ảnh trên bàn phía sau.",
+        "Trong khoảng bốn mươi lăm phút."
+      ],
+      "ans": 0,
+      "exp": "Thông báo lùi lịch họp 1 tiếng → chọn (A) phản hồi tự nhiên về lợi ích của khoảng thời gian trống thêm. Loại (B) lặp từ 'back', (C) trả lời thời lượng (How long)."
+    },
+    {
+      "num": 6,
+      "qType": "Statement • Observation",
+      "accent": "en-US",
+      "question": "The hallway outside the lab smells strongly of fresh paint.",
+      "questionVi": "Hành lang bên ngoài phòng thí nghiệm nồng nặc mùi sơn mới.",
+      "options": [
+        "I'll hang that painting in the lobby.",
+        "The maintenance crew finished repainting the doors this morning.",
+        "Down the hall on your right."
+      ],
+      "optionsVi": [
+        "Tôi sẽ treo bức tranh đó ở sảnh chính.",
+        "Đội bảo trì vừa sơn lại các cánh cửa sáng nay.",
+        "Cuối hành lang bên tay phải bạn."
+      ],
+      "ans": 1,
+      "exp": "Nhận xét mùi sơn mới → chọn (B) giải thích nguyên nhân đội bảo trì vừa sơn cửa sáng nay. Loại (A) bẫy cùng gốc 'paint / painting', (C) bẫy lặp 'hallway / hall'."
+    }
+  ]
+}

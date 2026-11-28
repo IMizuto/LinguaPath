@@ -1,0 +1,508 @@
+{
+  "id": "tsw_s_full_01",
+  "skill": "speaking",
+  "taskType": "sp_full",
+  "code": "Full 11Q",
+  "level": 4,
+  "targetBand": "160–200",
+  "title": "Full Speaking Test #1 — Đề thi chuẩn ETS (11 câu • 20 phút)",
+  "topic": "Đề thi thật trọn bộ 11 câu ETS (5 phần Q1–Q11)",
+  "estMinutes": 20,
+  "guideVi": "Đề thi TOEIC Speaking hoàn chỉnh chuẩn ETS gồm đủ 11 câu hỏi trong 20 phút: Q1–Q2 Đọc to (45s/45s), Q3–Q4 Miêu tả tranh (45s/30s), Q5–Q7 Trả lời câu hỏi tình huống (3s/15s–30s), Q8–Q10 Trả lời dựa trên lịch trình (có chế độ tự động đọc 2 lần chuẩn ETS cho Q10) và Q11 Trình bày quan điểm (45s/60s).",
+  "rubric": [
+    {
+      "id": "r1",
+      "label": "Hoàn thành trọn vẹn 11 câu hỏi thuộc đủ 5 phần chuẩn ETS (Q1–Q11)",
+      "weight": 35
+    },
+    {
+      "id": "r2",
+      "label": "Nội dung chính xác: bám sát tranh, số liệu lịch trình, đính chính Q9 và tổng hợp đủ ý Q10",
+      "weight": 35
+    },
+    {
+      "id": "r3",
+      "label": "Phát âm rõ âm cuối, ngữ điệu tự nhiên, từ vựng học thuật và quản trị tốt thời gian",
+      "weight": 30
+    }
+  ],
+  "items": [
+    {
+      "itemId": "tsw_s_full_01_1",
+      "itemType": "sp_q12",
+      "shortCode": "Q1",
+      "label": "Q1 • Thông báo khai trương phòng trưng bày Bảo tàng Hàng hải",
+      "prepSec": 45,
+      "respSec": 45,
+      "accent": "US",
+      "text": "Welcome, visitors, to the Harborfront Maritime Museum's newly renovated East Wing. Beginning this Friday evening, our special exhibition on historic wooden trading vessels, antique navigation instruments, and coastal lighthouses will remain open until eight-thirty. Guided audio headsets are available free of charge at the information desk near the main entrance. Please remember that flash photography is not permitted inside the conservation galleries, and backpacks larger than a standard handbag should be stored in the ground-floor lockers.",
+      "intonationGuide": "**Welcome**, visitors↗, / to the **Harborfront** Maritime Museum's / newly renovated **East Wing**↘. Beginning this **Friday evening**↗, / our **special exhibition** / on historic wooden **trading vessels**↗, / antique **navigation instruments**↗, / and coastal **lighthouses**↘ / will remain **open** until **eight-thirty**↘. Guided **audio headsets** / are available **free of charge** / at the **information desk** / near the **main entrance**↘. Please **remember** / that **flash photography** is not permitted / inside the **conservation galleries**↗, / and **backpacks** larger than a standard handbag / should be stored in the **ground-floor lockers**↘.",
+      "targetWpm": [
+        110,
+        155
+      ],
+      "tipVi": "Tách nhịp rõ ba chủ đề trưng bày theo quy tắc lên–lên–xuống ('trading vessels ↗, navigation instruments ↗, and coastal lighthouses ↘') và bật rõ phụ âm cuối ở 'visitors', 'headsets', 'galleries', 'backpacks', 'lockers'.",
+      "keyPhrases": [
+        {
+          "en": "newly renovated East Wing",
+          "vi": "khu cánh Đông mới được cải tạo"
+        },
+        {
+          "en": "antique navigation instruments",
+          "vi": "các thiết bị hàng hải cổ"
+        },
+        {
+          "en": "available free of charge",
+          "vi": "được cung cấp miễn phí"
+        },
+        {
+          "en": "conservation galleries",
+          "vi": "các phòng trưng bày bảo tồn"
+        },
+        {
+          "en": "ground-floor lockers",
+          "vi": "tủ khóa ở tầng trệt"
+        }
+      ],
+      "sample": "Welcome, visitors, to the Harborfront Maritime Museum's newly renovated East Wing. Beginning this Friday evening, our special exhibition on historic wooden trading vessels, antique navigation instruments, and coastal lighthouses will remain open until eight-thirty. Guided audio headsets are available free of charge at the information desk near the main entrance. Please remember that flash photography is not permitted inside the conservation galleries, and backpacks larger than a standard handbag should be stored in the ground-floor lockers.",
+      "sampleVi": "Chào mừng quý khách tham quan đến với khu Cánh Đông mới được cải tạo của Bảo tàng Hàng hải Harborfront. Bắt đầu từ tối thứ Sáu này, triển lãm đặc biệt về các tàu buôn gỗ lịch sử, thiết bị hàng hải cổ và những ngọn hải đăng ven biển sẽ mở cửa đến tám giờ ba mươi tối. Tai nghe thuyết minh tự động được cung cấp miễn phí tại quầy thông tin gần lối vào chính. Xin lưu ý không được chụp ảnh có đèn flash bên trong các phòng trưng bày bảo tồn, và ba lô lớn hơn túi xách tiêu chuẩn cần được gửi tại tủ khóa tầng trệt."
+    },
+    {
+      "itemId": "tsw_s_full_01_2",
+      "itemType": "sp_q12",
+      "shortCode": "Q2",
+      "label": "Q2 • Thư thoại xác nhận lịch bảo dưỡng ô tô định kỳ",
+      "prepSec": 45,
+      "respSec": 45,
+      "accent": "UK",
+      "text": "Good morning, Mr. Harrison. This is Claire Bennett calling from Oakridge Automotive Service Centre regarding your scheduled maintenance appointment tomorrow at nine-thirty. Our mechanics have received the replacement brake pads, cabin air filter, and rear wiper blades required for your silver hatchback. Because the diagnostic inspection may take roughly two hours, we can provide a complimentary courtesy car or arrange a local shuttle ride to your office. Please call our reception desk before five o'clock today to confirm your preference.",
+      "intonationGuide": "Good **morning**, Mr. Harrison↘. This is **Claire Bennett** / calling from **Oakridge Automotive** Service Centre / regarding your scheduled **maintenance appointment** / tomorrow at **nine-thirty**↘. Our **mechanics** have received / the replacement **brake pads**↗, / **cabin air filter**↗, / and **rear wiper blades**↘ / required for your **silver hatchback**↘. Because the **diagnostic inspection** / may take roughly **two hours**↗, / we can provide a **complimentary courtesy car**↗ / or arrange a **local shuttle ride** to your office↘. Please call our **reception desk** / before **five o'clock** today / to confirm your **preference**↘.",
+      "targetWpm": [
+        110,
+        155
+      ],
+      "tipVi": "Đọc mượt các cụm danh từ kỹ thuật ghép ('replacement brake pads', 'cabin air filter', 'diagnostic inspection') và lên giọng nhẹ ở lựa chọn đầu trước từ 'or' ('courtesy car ↗ or arrange a local shuttle ride ↘').",
+      "keyPhrases": [
+        {
+          "en": "scheduled maintenance appointment",
+          "vi": "lịch hẹn bảo dưỡng định kỳ"
+        },
+        {
+          "en": "replacement brake pads",
+          "vi": "má phanh thay thế"
+        },
+        {
+          "en": "diagnostic inspection",
+          "vi": "quy trình kiểm tra chẩn đoán kỹ thuật"
+        },
+        {
+          "en": "complimentary courtesy car",
+          "vi": "xe thay thế miễn phí cho khách chờ sửa"
+        },
+        {
+          "en": "confirm your preference",
+          "vi": "xác nhận phương án bạn lựa chọn"
+        }
+      ],
+      "sample": "Good morning, Mr. Harrison. This is Claire Bennett calling from Oakridge Automotive Service Centre regarding your scheduled maintenance appointment tomorrow at nine-thirty. Our mechanics have received the replacement brake pads, cabin air filter, and rear wiper blades required for your silver hatchback. Because the diagnostic inspection may take roughly two hours, we can provide a complimentary courtesy car or arrange a local shuttle ride to your office. Please call our reception desk before five o'clock today to confirm your preference.",
+      "sampleVi": "Chào buổi sáng ông Harrison. Tôi là Claire Bennett gọi từ Trung tâm Dịch vụ Ô tô Oakridge về lịch hẹn bảo dưỡng định kỳ của ông vào chín giờ ba mươi sáng mai. Đội ngũ kỹ thuật viên đã nhận đủ má phanh thay thế, lọc gió khoang lái và cần gạt mưa sau cho chiếc xe hatchback màu bạc của ông. Vì quá trình kiểm tra chẩn đoán có thể mất khoảng hai giờ, chúng tôi có thể cung cấp xe thay thế miễn phí hoặc sắp xếp xe trung chuyển đưa ông tới văn phòng. Vui lòng gọi quầy lễ tân trước năm giờ chiều nay để xác nhận lựa chọn của ông."
+    },
+    {
+      "itemId": "tsw_s_full_01_3",
+      "itemType": "sp_q34",
+      "shortCode": "Q3",
+      "label": "Q3 • Làm thủ tục nhận phòng tại quầy lễ tân khách sạn",
+      "prepSec": 45,
+      "respSec": 30,
+      "accent": "AU",
+      "image": "../mock/media/m_p1_08.svg",
+      "imageAlt": "Quầy lễ tân khách sạn tông màu kem ấm có hai đèn thả màu vàng và bảng hiệu khung tối trên tường; nhân viên mặc áo vest xanh hải quân đứng sau quầy gỗ trao thẻ khóa màu xanh dương cho vị khách mặc áo xanh ngọc đứng bên phải cạnh vali kéo xanh dương và xe đẩy hành lý khung vàng đế đỏ.",
+      "outlineSteps": [
+        "Bối cảnh chung: Sảnh lễ tân khách sạn sáng sủa, ấm cúng (a bright hotel reception lobby) với hai chiếc đèn thả màu vàng trên trần.",
+        "Nhân vật bên trái: Nhân viên lễ tân tóc sẫm mặc đồng phục xanh hải quân đứng sau quầy gỗ lớn, vươn tay trao một chiếc thẻ khóa phòng màu xanh dương qua mặt quầy.",
+        "Nhân vật bên phải: Vị khách mặc áo màu xanh ngọc và quần tối màu đứng phía trước quầy, đưa tay ra nhận thẻ khóa; ngay bên cạnh là chiếc vali kéo màu xanh dương dựng tay cầm.",
+        "Hậu cảnh & góc phải: Tấm biển hiệu khung sẫm có vạch chữ vàng treo trên tường phía sau quầy, và một chiếc xe đẩy hành lý khung màu vàng đồng đế đỏ đặt ở mép phải."
+      ],
+      "targetKeywords": [
+        "hotel",
+        "lobby",
+        "receptionist",
+        "counter",
+        "key card",
+        "guest",
+        "suitcase",
+        "trolley"
+      ],
+      "tipVi": "Khi miêu tả cảnh tương tác 2 người ở Q3, nói rõ vị trí tương đối ('behind the wooden reception desk' và 'standing across from the desk') kèm hành động trao nhận ('handing over a blue key card') rồi chốt bằng các vật thể đặc trưng như 'rolling suitcase' và 'brass luggage trolley'.",
+      "keyPhrases": [
+        {
+          "en": "hotel reception lobby",
+          "vi": "sảnh lễ tân khách sạn"
+        },
+        {
+          "en": "handing over a blue key card",
+          "vi": "đang trao một chiếc thẻ khóa phòng màu xanh"
+        },
+        {
+          "en": "standing behind a wooden counter",
+          "vi": "đứng phía sau quầy gỗ"
+        },
+        {
+          "en": "blue rolling suitcase",
+          "vi": "chiếc vali kéo màu xanh dương"
+        },
+        {
+          "en": "gold-framed luggage trolley",
+          "vi": "xe đẩy hành lý khung màu vàng đồng"
+        }
+      ],
+      "sample": "This picture shows a check-in scene inside a warm, brightly lit hotel reception lobby. On the left, a receptionist with dark hair wearing a navy-blue uniform is standing behind a wide wooden counter and reaching forward to hand a light-blue key card across the desk. Standing on the right side of the counter, a guest in a teal jacket is extending an arm to accept the card. Beside the guest sits a blue rolling suitcase with its handle raised, and a gold-framed luggage trolley with a red base is parked on the far right. Overhead, two yellow pendant lamps hang from the ceiling, and a dark hotel sign is mounted on the wall behind the desk.",
+      "sampleVi": "Bức tranh cho thấy khung cảnh làm thủ tục nhận phòng bên trong sảnh lễ tân khách sạn sáng sủa và ấm cúng. Ở bên trái, một nhân viên lễ tân tóc sẫm mặc đồng phục xanh hải quân đang đứng sau quầy gỗ rộng và vươn người trao một tấm thẻ khóa màu xanh nhạt qua mặt quầy. Đứng phía bên phải quầy là một vị khách mặc áo khoác xanh ngọc đang đưa tay nhận thẻ. Cạnh vị khách có một chiếc vali kéo màu xanh dương đã kéo tay cầm lên, và một chiếc xe đẩy hành lý khung vàng đồng đế đỏ đậu ở mép phải. Phía trên trần treo hai chiếc đèn thả màu vàng và một biển hiệu tối màu gắn trên tường sau quầy lễ tân."
+    },
+    {
+      "itemId": "tsw_s_full_01_4",
+      "itemType": "sp_q34",
+      "shortCode": "Q4",
+      "label": "Q4 • Đầu bếp sơ chế rau củ trong gian bếp chuyên nghiệp",
+      "prepSec": 45,
+      "respSec": 30,
+      "accent": "US",
+      "image": "../listening/media/p1_02_3.svg",
+      "imageAlt": "Một đầu bếp mặc áo trắng cài khuy và đội mũ đầu bếp cao màu trắng đứng sau bàn bếp inox màu xám, dùng dao thái hai quả cà chua đỏ và rau xanh trên thớt gỗ; bên phải bàn có bát trộn màu trắng và trên tường góc trái treo giá đựng ba dụng cụ nồi chảo kim loại.",
+      "outlineSteps": [
+        "Bối cảnh chung: Một gian bếp thương mại gọn gàng, sạch sẽ (a clean commercial kitchen) với tường sáng màu và bàn chế biến inox màu xám dài.",
+        "Nhân vật trung tâm: Một đầu bếp mặc áo khoác đầu bếp trắng có hàng nút tối màu và đội chiếc mũ đầu bếp cao màu trắng đứng ngay sau bàn chế biến.",
+        "Hành động & chi tiết trên bàn: Đầu bếp đặt hai tay lên mặt bàn để thái hai quả cà chua đỏ và rau xanh bằng con dao cán đen trên chiếc thớt gỗ màu nâu vàng; bên phải mặt bàn đặt một chiếc bát trộn màu trắng.",
+        "Hậu cảnh bên trái: Một thanh giá treo kim loại gắn trên tường phía trên bên trái, treo gọn gàng ba chiếc nồi chảo và dụng cụ làm bếp."
+      ],
+      "targetKeywords": [
+        "kitchen",
+        "chef",
+        "uniform",
+        "hat",
+        "cutting board",
+        "vegetables",
+        "knife",
+        "counter"
+      ],
+      "tipVi": "Gọi đúng các danh từ nhà bếp giúp ghi điểm từ vựng cao ở Q4: 'chef's coat', 'tall white chef's hat', 'wooden cutting board', 'stainless-steel counter', 'mixing bowl', 'wall-mounted rack'.",
+      "keyPhrases": [
+        {
+          "en": "clean commercial kitchen",
+          "vi": "gian bếp thương mại sạch sẽ"
+        },
+        {
+          "en": "white chef's coat and tall hat",
+          "vi": "áo đầu bếp trắng và chiếc mũ cao"
+        },
+        {
+          "en": "chopping fresh vegetables",
+          "vi": "đang thái rau củ tươi"
+        },
+        {
+          "en": "wooden cutting board",
+          "vi": "tấm thớt gỗ"
+        },
+        {
+          "en": "hanging cookware rack",
+          "vi": "giá treo dụng cụ nấu ăn trên tường"
+        }
+      ],
+      "sample": "This picture shows a chef preparing fresh ingredients in a bright, tidy commercial kitchen. Standing behind a long grey stainless-steel counter, the chef is wearing a double-breasted white coat with dark buttons and a tall white chef's hat. In front of the chef on the counter is a wooden cutting board holding two red tomatoes, leafy green vegetables, and a kitchen knife with a black handle. To the right of the cutting board rests a large white mixing bowl ready for the chopped ingredients. In the upper-left background, three metal pans and utensils are neatly suspended from a wall-mounted rack.",
+      "sampleVi": "Bức tranh cho thấy một đầu bếp đang sơ chế nguyên liệu tươi trong gian bếp thương mại sáng sủa và ngăn nắp. Đứng phía sau chiếc bàn bếp inox dài màu xám, người đầu bếp mặc chiếc áo trắng hai hàng nút tối màu và đội chiếc mũ đầu bếp cao màu trắng. Trước mặt đầu bếp trên bàn là một tấm thớt gỗ đặt hai quả cà chua đỏ, rau xanh cùng một con dao bếp cán đen. Bên phải tấm thớt có một chiếc bát trộn lớn màu trắng sẵn sàng đựng nguyên liệu đã cắt. Ở phía trên bên trái hậu cảnh, ba chiếc nồi chảo và dụng cụ kim loại được treo gọn gàng trên giá gắn tường."
+    },
+    {
+      "itemId": "tsw_s_full_01_5",
+      "itemType": "sp_q57",
+      "shortCode": "Q5–7",
+      "label": "Q5–7 • Khảo sát Công viên Thành phố & Không gian Xanh Đô thị",
+      "prepSec": 3,
+      "respSec": 30,
+      "accent": "US",
+      "scenarioEn": "Imagine that your city's Parks and Recreation Department is conducting a telephone survey about neighborhood parks and outdoor community activities. You have agreed to answer three questions.",
+      "scenarioVi": "Hãy tưởng tượng Sở Công viên và Giải trí thành phố đang thực hiện khảo sát qua điện thoại về công viên khu dân cư và các hoạt động cộng đồng ngoài trời. Bạn đồng ý trả lời ba câu hỏi sau.",
+      "targetKeywords": [
+        "park",
+        "walking",
+        "shade",
+        "lighting",
+        "weekend",
+        "community",
+        "outdoor"
+      ],
+      "subQuestions": [
+        {
+          "qNum": 5,
+          "questionEn": "How often do you visit a park near your home, and what do you usually do when you go there?",
+          "questionVi": "Bạn ghé thăm công viên gần nhà thường xuyên thế nào và bạn thường làm gì khi đến đó?",
+          "prepSec": 3,
+          "respSec": 15,
+          "sample": "I visit my neighborhood park about three times a week, usually in the early evening. I typically jog along the paved walking trail for thirty minutes and then relax on a bench to unwind after work.",
+          "sampleVi": "Tôi ghé công viên gần nhà khoảng ba lần mỗi tuần, thường vào đầu buổi tối. Tôi hay chạy bộ dọc lối đi lát gạch khoảng ba mươi phút rồi ngồi nghỉ trên ghế đá thư giãn sau giờ làm.",
+          "keywords": [
+            "three times a week",
+            "jog",
+            "walking trail",
+            "relax"
+          ]
+        },
+        {
+          "qNum": 6,
+          "questionEn": "What facility or feature do you think is most important for a neighborhood park to have?",
+          "questionVi": "Bạn cho rằng tiện ích hoặc đặc điểm nào là quan trọng nhất đối với một công viên khu dân cư?",
+          "prepSec": 3,
+          "respSec": 15,
+          "sample": "I think well-lit walking paths and plenty of shaded seating are the most important features. Good lighting makes evening exercise safe for working adults, while shaded benches welcome families and seniors during hot afternoons.",
+          "sampleVi": "Tôi nghĩ lối đi bộ đủ ánh sáng và nhiều ghế ngồi râm mát là những yếu tố quan trọng nhất. Đèn chiếu sáng tốt giúp người đi làm tập thể dục buổi tối an toàn, còn ghế có bóng râm phù hợp với gia đình và người lớn tuổi vào buổi chiều nắng.",
+          "keywords": [
+            "walking paths",
+            "lighting",
+            "shaded seating",
+            "safe"
+          ]
+        },
+        {
+          "qNum": 7,
+          "questionEn": "If your city received funding to organize a free weekend event in local parks, what kind of activity would you recommend, and why?",
+          "questionVi": "Nếu thành phố có kinh phí tổ chức một sự kiện cuối tuần miễn phí tại các công viên địa phương, bạn sẽ đề xuất hoạt động nào và tại sao?",
+          "prepSec": 3,
+          "respSec": 30,
+          "sample": "I would recommend hosting a monthly outdoor farmers' market paired with live acoustic music on Sunday mornings. First, inviting local growers and bakeries gives residents an enjoyable way to buy fresh produce while directly supporting neighborhood small businesses. Second, adding casual acoustic performances encourages families, students, and older neighbors to spend quality time together outdoors rather than staying indoors on screens. For example, a neighboring district launched a similar park market last autumn, and park attendance rose noticeably while local vendors saw stronger weekend sales.",
+          "sampleVi": "Tôi sẽ đề xuất tổ chức phiên chợ nông sản ngoài trời hằng tháng kết hợp biểu diễn nhạc acoustic trực tiếp vào sáng Chủ nhật. Thứ nhất, mời nông dân và tiệm bánh địa phương giúp cư dân mua thực phẩm tươi ngon đồng thời hỗ trợ trực tiếp hộ kinh doanh nhỏ. Thứ hai, thêm chương trình nhạc nhẹ khuyến khích gia đình, sinh viên và người lớn tuổi tận hưởng thời gian ngoài trời thay vì ngồi trong nhà xem màn hình. Chẳng hạn, một quận lân cận đã mở phiên chợ công viên tương tự mùa thu vừa rồi, giúp lượng khách đến công viên tăng rõ rệt và doanh số tiểu thương cuối tuần khởi sắc hơn.",
+          "keywords": [
+            "farmers' market",
+            "acoustic music",
+            "fresh produce",
+            "small businesses",
+            "community"
+          ]
+        }
+      ],
+      "tipVi": "Với Q5 và Q6 (chỉ có 15 giây), trả lời thẳng câu hỏi ngay câu đầu tiên rồi bổ sung 1 chi tiết thực tế. Sang Q7 (30 giây), trình bày rõ 2 lợi ích (First..., Second...) kèm 1 ví dụ ngắn gọn.",
+      "keyPhrases": [
+        {
+          "en": "paved walking trail",
+          "vi": "đường đi bộ lát gạch phẳng"
+        },
+        {
+          "en": "well-lit walking paths",
+          "vi": "lối đi bộ được chiếu sáng tốt"
+        },
+        {
+          "en": "shaded seating areas",
+          "vi": "khu vực ghế ngồi có bóng râm"
+        },
+        {
+          "en": "outdoor farmers' market",
+          "vi": "phiên chợ nông sản ngoài trời"
+        },
+        {
+          "en": "support local small businesses",
+          "vi": "ủng hộ các hộ kinh doanh nhỏ địa phương"
+        }
+      ],
+      "sample": "Q5: I visit my local park about three times a week to jog along the walking trail and unwind after work.\n\nQ6: Well-lit paths and shaded seating are most important so residents of all ages can exercise safely and rest comfortably.\n\nQ7: I recommend a monthly outdoor farmers' market with live acoustic music because it supports local growers and brings neighbors of all generations together outdoors.",
+      "sampleVi": "Q5: Tôi ghé công viên gần nhà khoảng ba lần mỗi tuần để chạy bộ dọc lối đi và thư giãn sau giờ làm.\n\nQ6: Lối đi đủ ánh sáng và ghế ngồi có bóng râm là quan trọng nhất để cư dân mọi lứa tuổi vận động an toàn và nghỉ ngơi thoải mái.\n\nQ7: Tôi đề xuất phiên chợ nông sản ngoài trời hằng tháng kết hợp nhạc acoustic vì vừa hỗ trợ người trồng địa phương vừa gắn kết cư dân nhiều thế hệ."
+    },
+    {
+      "itemId": "tsw_s_full_01_6",
+      "itemType": "sp_q810",
+      "shortCode": "Q8–10",
+      "label": "Q8–10 • Lịch trình Ngày hội Tuyển dụng & Công nghệ Westbay",
+      "prepSec": 45,
+      "respSec": 30,
+      "accent": "UK",
+      "docTitle": "Westbay Regional Career & Tech Fair — Saturday, November 14 (Civic Exhibition Hall)",
+      "docNote": "Schedule Updates: Entry is free with online pre-registration or $8 at the door. The 1:30 PM One-on-One Resume Review Clinic has been moved from Room 102 to the Mezzanine Lounge, and the 3:00 PM Global Finance Panel has been canceled due to a speaker travel delay.",
+      "tableHeaders": [
+        "Time",
+        "Program / Session",
+        "Host / Recruiter",
+        "Hall / Fee"
+      ],
+      "tableRows": [
+        [
+          "9:00 AM – 10:00 AM",
+          "Employer Booths Open & Check-in",
+          "Fair Coordinators",
+          "Main Atrium • Free / $8"
+        ],
+        [
+          "10:15 AM – 11:15 AM",
+          "Workshop: Writing a Modern Resume",
+          "Ms. Elena Novak",
+          "Hall B"
+        ],
+        [
+          "11:45 AM – 12:45 PM",
+          "Panel: Careers in Clean Energy",
+          "Mr. David Okafor",
+          "Grand Theater"
+        ],
+        [
+          "1:30 PM – 2:30 PM",
+          "One-on-One Resume Review Clinic",
+          "Ms. Elena Novak",
+          "Mezzanine Lounge (Moved from Room 102)"
+        ],
+        [
+          "3:00 PM – 4:00 PM",
+          "Global Finance Panel (Canceled)",
+          "Dr. Claire Wu",
+          "Hall B • Canceled"
+        ]
+      ],
+      "targetKeywords": [
+        "$8",
+        "9:00 AM",
+        "Main Atrium",
+        "Mezzanine Lounge",
+        "canceled",
+        "Elena Novak",
+        "10:15 AM",
+        "Hall B"
+      ],
+      "subQuestions": [
+        {
+          "qNum": 8,
+          "questionEn": "Hello, I didn't register online for the Westbay Career Fair. How much is admission at the door, and what time do the employer booths open?",
+          "questionVi": "Xin chào, tôi chưa đăng ký trực tuyến cho Ngày hội Tuyển dụng Westbay. Vé vào cửa trực tiếp giá bao nhiêu và gian hàng nhà tuyển dụng mở cửa lúc mấy giờ?",
+          "prepSec": 3,
+          "respSec": 15,
+          "isCorrection": false,
+          "sample": "Admission at the door is eight dollars if you have not pre-registered online. The employer booths open for check-in at 9:00 AM in the Main Atrium.",
+          "sampleVi": "Vé mua trực tiếp tại cửa là tám đô la nếu bạn chưa đăng ký trước trên mạng. Các gian hàng nhà tuyển dụng mở cửa đón khách và làm thủ tục lúc 9 giờ sáng tại Sảnh Chính.",
+          "keywords": [
+            "eight dollars",
+            "$8",
+            "9:00 AM",
+            "Main Atrium"
+          ]
+        },
+        {
+          "qNum": 9,
+          "questionEn": "I plan to visit the Resume Review Clinic in Room 102 at 1:30 PM and stay for the Global Finance Panel at 3:00 PM. Are those plans still accurate?",
+          "questionVi": "Tôi dự định ghé phiên Chỉnh sửa Hồ sơ tại Phòng 102 lúc 1 giờ 30 chiều rồi ở lại dự Tọa đàm Tài chính Toàn cầu lúc 3 giờ chiều. Kế hoạch đó có còn đúng lịch không?",
+          "prepSec": 3,
+          "respSec": 15,
+          "isCorrection": true,
+          "sample": "Actually, there have been two updates to the afternoon schedule. The 1:30 PM One-on-One Resume Review Clinic has been moved from Room 102 to the Mezzanine Lounge, and the 3:00 PM Global Finance Panel has been canceled due to a speaker travel delay.",
+          "sampleVi": "Thực ra lịch buổi chiều vừa có hai cập nhật mới. Phiên Chỉnh sửa Hồ sơ 1-1 lúc 1 giờ 30 chiều đã chuyển từ Phòng 102 sang Khu Lounge Tầng lửng, còn Tọa đàm Tài chính Toàn cầu lúc 3 giờ chiều đã bị hủy do diễn giả gặp sự cố chậm chuyến đi.",
+          "keywords": [
+            "moved",
+            "Mezzanine Lounge",
+            "canceled",
+            "travel delay"
+          ]
+        },
+        {
+          "qNum": 10,
+          "questionEn": "A colleague recommended Ms. Elena Novak's career sessions. Could you tell me all the details about every session she is hosting this Saturday?",
+          "questionVi": "Một đồng nghiệp giới thiệu các buổi hướng dẫn của cô Elena Novak. Bạn có thể cung cấp đầy đủ thông tin về tất cả các phiên cô ấy phụ trách vào thứ Bảy này không?",
+          "prepSec": 3,
+          "respSec": 30,
+          "isCorrection": false,
+          "repeatAudio": 2,
+          "sample": "Certainly. Ms. Elena Novak is hosting two sessions on Saturday. First, she is leading the workshop titled Writing a Modern Resume in the morning from 10:15 AM to 11:15 AM in Hall B. Second, she will host the One-on-One Resume Review Clinic in the afternoon from 1:30 PM to 2:30 PM. Please note that this afternoon clinic has been relocated from Room 102 to the Mezzanine Lounge.",
+          "sampleVi": "Chắc chắn rồi. Cô Elena Novak phụ trách hai phiên vào thứ Bảy. Thứ nhất, cô hướng dẫn hội thảo Viết Hồ sơ Hiện đại vào buổi sáng từ 10 giờ 15 đến 11 giờ 15 tại Hội trường B. Thứ hai, cô chủ trì phiên Chỉnh sửa Hồ sơ 1-1 vào buổi chiều từ 1 giờ 30 đến 2 giờ 30. Xin lưu ý phiên chiều này đã chuyển từ Phòng 102 sang Khu Lounge Tầng lửng.",
+          "keywords": [
+            "two sessions",
+            "10:15 AM",
+            "Writing a Modern Resume",
+            "Hall B",
+            "1:30 PM",
+            "Mezzanine Lounge"
+          ]
+        }
+      ],
+      "tipVi": "Đúng chuẩn thi thật ETS, câu Q10 luôn được đọc tự động 2 lần liên tiếp để bạn nghe kỹ tên nhân vật và quét đủ mọi dòng liên quan trong bảng. Đừng quên nhắc lại địa điểm mới (Mezzanine Lounge) ở phiên chiều của cô Elena Novak!",
+      "keyPhrases": [
+        {
+          "en": "admission at the door",
+          "vi": "phí vào cửa mua trực tiếp"
+        },
+        {
+          "en": "two updates to the schedule",
+          "vi": "hai cập nhật mới trong lịch trình"
+        },
+        {
+          "en": "relocated to the Mezzanine Lounge",
+          "vi": "được chuyển sang Khu Lounge Tầng lửng"
+        },
+        {
+          "en": "speaker travel delay",
+          "vi": "sự cố chậm chuyến của diễn giả"
+        },
+        {
+          "en": "hosting two sessions",
+          "vi": "phụ trách hai phiên làm việc"
+        }
+      ],
+      "sample": "Q8: Admission at the door is $8, and the employer booths open at 9:00 AM in the Main Atrium.\n\nQ9: Actually, the 1:30 PM Resume Review Clinic moved from Room 102 to the Mezzanine Lounge, and the 3:00 PM Global Finance Panel is canceled due to a speaker travel delay.\n\nQ10: Ms. Elena Novak hosts two sessions: Writing a Modern Resume (10:15–11:15 AM, Hall B) and the One-on-One Resume Review Clinic (1:30–2:30 PM, relocated to the Mezzanine Lounge).",
+      "sampleVi": "Q8: Vé mua tại cửa là 8 đô la, và các gian hàng tuyển dụng mở lúc 9:00 sáng tại Sảnh Chính.\n\nQ9: Thực ra phiên Chỉnh sửa Hồ sơ lúc 1:30 chiều đã chuyển từ Phòng 102 sang Khu Lounge Tầng lửng, còn Tọa đàm Tài chính Toàn cầu lúc 3:00 chiều bị hủy vì diễn giả trễ chuyến.\n\nQ10: Cô Elena Novak phụ trách hai phiên: Viết Hồ sơ Hiện đại (10:15–11:15 sáng, Hội trường B) và Chỉnh sửa Hồ sơ 1-1 (1:30–2:30 chiều, chuyển sang Khu Lounge Tầng lửng)."
+    },
+    {
+      "itemId": "tsw_s_full_01_7",
+      "itemType": "sp_q11",
+      "shortCode": "Q11",
+      "label": "Q11 • Có nên phân công người hướng dẫn (mentor) cho mọi nhân viên mới?",
+      "prepSec": 45,
+      "respSec": 60,
+      "accent": "UK",
+      "promptEn": "Do you agree or disagree that companies should assign every newly hired employee an experienced mentor during their first six months on the job? Support your opinion with specific reasons and examples.",
+      "promptVi": "Bạn đồng ý hay không đồng ý rằng doanh nghiệp nên phân công một người hướng dẫn giàu kinh nghiệm cho mọi nhân viên mới trong sáu tháng đầu làm việc? Hãy chứng minh quan điểm bằng lý do và ví dụ cụ thể.",
+      "outline": [
+        {
+          "step": "1. Point (Lập trường — 8s)",
+          "cue": "I strongly agree that assigning an experienced mentor during the first six months benefits both new hires and companies."
+        },
+        {
+          "step": "2. Reason 1 + Example (Lý do 1 — 22s)",
+          "cue": "Rút ngắn thời gian làm quen quy trình và giảm sai sót ban đầu (VD: nhân viên kỹ thuật có buổi họp ngắn hằng tuần với mentor hoàn thành dự án đầu tiên sớm hơn 2 tuần)."
+        },
+        {
+          "step": "3. Reason 2 + Example (Lý do 2 — 20s)",
+          "cue": "Tạo cảm giác gắn kết, giảm tỷ lệ nghỉ việc sớm trong năm đầu tiên và tăng lòng trung thành với tổ chức."
+        },
+        {
+          "step": "4. Point Restated (Chốt lại — 10s)",
+          "cue": "Khẳng định chương trình cố vấn là khoản đầu tư thiết thực giúp tăng năng suất và giữ chân nhân tài."
+        }
+      ],
+      "targetKeywords": [
+        "mentor",
+        "newly hired",
+        "learning curve",
+        "guidance",
+        "retention",
+        "productivity",
+        "belonging"
+      ],
+      "tipVi": "Dùng khung PREP 4 bước gọn gàng và canh tốc độ khoảng 130–145 từ/phút để trọn vẹn 60 giây mà không bị ngắt câu giữa chừng khi chuông hết giờ vang lên.",
+      "keyPhrases": [
+        {
+          "en": "shorten the learning curve",
+          "vi": "rút ngắn thời gian học việc ban đầu"
+        },
+        {
+          "en": "reduce costly beginner mistakes",
+          "vi": "giảm thiểu những sai sót tốn kém của người mới"
+        },
+        {
+          "en": "practical guidance on workflows",
+          "vi": "hướng dẫn thực tế về quy trình làm việc"
+        },
+        {
+          "en": "genuine sense of belonging",
+          "vi": "cảm giác gắn kết chân thực với tập thể"
+        },
+        {
+          "en": "improve employee retention",
+          "vi": "cải thiện tỷ lệ giữ chân nhân viên"
+        }
+      ],
+      "sample": "I strongly agree that companies should assign every newly hired employee an experienced mentor during their first six months. First, a dedicated mentor significantly shortens the learning curve and reduces costly beginner mistakes. Instead of spending hours guessing internal procedures or hesitating to ask basic questions, a new hire receives practical guidance on daily workflows and team expectations right away. For example, when my sister joined an engineering firm last year, weekly check-ins with her mentor helped her complete her first client project two weeks ahead of schedule. Second, mentoring builds a genuine sense of belonging, which dramatically improves employee retention. Feeling personally supported encourages newcomers to stay committed rather than leaving within their first year. Overall, pairing new staff with experienced mentors is a practical investment that raises productivity and strengthens company loyalty.",
+      "sampleVi": "Tôi hoàn toàn đồng ý rằng doanh nghiệp nên phân công một người cố vấn giàu kinh nghiệm cho mọi nhân viên mới trong sáu tháng đầu. Thứ nhất, một người hướng dẫn tận tâm giúp rút ngắn rõ rệt thời gian làm quen và giảm thiểu các sai sót tốn kém ban đầu. Thay vì mất hàng giờ tự đoán quy trình nội bộ hoặc ngại đặt câu hỏi cơ bản, nhân viên mới nhận được chỉ dẫn thực tế ngay lập tức về công việc hằng ngày và kỳ vọng của nhóm. Chẳng hạn, khi chị gái tôi gia nhập một công ty kỹ thuật năm ngoái, những buổi trao đổi ngắn hằng tuần với người hướng dẫn đã giúp chị hoàn thành dự án khách hàng đầu tiên sớm hai tuần so với tiến độ. Thứ hai, hoạt động cố vấn xây dựng cảm giác gắn kết chân thành, giúp tăng mạnh tỷ lệ giữ chân nhân sự. Cảm giác được hỗ trợ sát sao khuyến khích người mới gắn bó lâu dài thay vì nghỉ việc ngay trong năm đầu tiên. Nhìn chung, ghép cặp nhân viên mới với người hướng dẫn giàu kinh nghiệm là khoản đầu tư thiết thực giúp nâng cao năng suất và củng cố lòng trung thành với công ty."
+    }
+  ]
+}

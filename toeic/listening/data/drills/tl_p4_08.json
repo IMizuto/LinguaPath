@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "Who is the intended audience for this talk?",
+          "qVi": "Đối tượng thính giả hướng tới của bài nói này là ai?",
           "opts": [
             "Factory assembly supervisors",
             "Showroom sales staff",
             "Appliance repair technicians",
             "Wholesale shipping coordinators"
+          ],
+          "optsVi": [
+            "Giám sát dây chuyền lắp ráp nhà máy",
+            "Nhân viên bán hàng tại phòng trưng bày",
+            "Kỹ thuật viên sửa chữa thiết bị gia dụng",
+            "Điều phối viên vận chuyển bán buôn"
           ],
           "ans": 1,
           "exp": "Người nói mở đầu 'retail training session' và nói 'our showrooms launch the AeroPure 500' → nhân viên bán hàng tại phòng trưng bày ('Showroom sales staff'). Chọn (B)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "What does the trainer imply when he says, \"customers don't want to read a forty-page manual just to change a filter\"?",
+          "qVi": "Giảng viên ngụ ý gì khi nói, \"khách hàng không muốn phải đọc cuốn sách hướng dẫn bốn mươi trang chỉ để thay màng lọc đâu\"?",
           "opts": [
             "The printed manual will be discontinued.",
             "Staff should summarize the manual during checkout.",
             "Customers rarely remember to replace filters.",
             "Filter replacement on the new model is very simple."
+          ],
+          "optsVi": [
+            "Sách hướng dẫn bản in sẽ bị ngừng phát hành.",
+            "Nhân viên nên tóm tắt sách hướng dẫn khi thanh toán.",
+            "Khách hàng hiếm khi nhớ thay màng lọc.",
+            "Việc thay màng lọc trên mẫu mới rất đơn giản."
           ],
           "ans": 3,
           "exp": "Ông nói hãng thiết kế nắp chốt nam châm mới rồi nói câu đó, sau đó cho nhân viên tập tháo lắp dưới 10 giây → ngụ ý việc thay màng lọc ở mẫu mới cực kỳ đơn giản. Chọn (D)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "What will the listeners do next?",
+          "qVi": "Người nghe sẽ làm gì tiếp theo?",
           "opts": [
             "Practice replacing a filter cartridge",
             "Measure the machine's noise level",
             "Watch a promotional commercial",
             "Complete an online product quiz"
+          ],
+          "optsVi": [
+            "Thực hành thay lõi lọc",
+            "Đo độ ồn của máy",
+            "Xem một đoạn quảng cáo tiếp thị",
+            "Làm bài trắc nghiệm trực tuyến về sản phẩm"
           ],
           "ans": 0,
           "exp": "Câu cuối hướng dẫn: 'pair up at the demo tables so each of you can practice snapping the filter cartridge in and out' → thực hành tháo lắp lõi lọc. Chọn (A)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "Where can employees find the error-code reference chart?",
+          "qVi": "Nhân viên có thể tìm thấy bảng tra cứu mã lỗi ở đâu?",
           "opts": [
             "Inside the staff handbook",
             "On the company intranet homepage",
             "Posted next to the copier lid",
             "Inside the break room supply closet"
+          ],
+          "optsVi": [
+            "Bên trong sổ tay nhân viên",
+            "Trên trang chủ mạng nội bộ công ty",
+            "Được dán cạnh nắp máy photocopy",
+            "Bên trong tủ vật tư phòng nghỉ"
           ],
           "ans": 2,
           "exp": "Chuyên viên CNTT nói: 'we taped a quick-reference chart right beside the lid' → dán ngay cạnh nắp máy in. Chọn (C)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. For which error code must staff NOT open the machine panels?",
+          "qVi": "Nhìn vào bảng biểu. Đối với mã lỗi nào nhân viên KHÔNG được mở các nắp máy?",
           "opts": [
             "E-12",
             "E-45",
             "E-38",
             "E-24"
+          ],
+          "optsVi": [
+            "Mã E-12",
+            "Mã E-45",
+            "Mã E-38",
+            "Mã E-24"
           ],
           "ans": 1,
           "exp": "Cô cảnh báo không mở nắp máy khi gặp 'the code indicating an overheating fuser' (bộ sấy quá nhiệt). Tra bảng: 'Fuser Overheat' là mã 'E-45'. Chọn (B)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "Where are extra toner cartridges stored?",
+          "qVi": "Hộp mực dự phòng được cất giữ ở đâu?",
           "opts": [
             "At the IT helpdesk",
             "Underneath each printer stand",
             "In the fifth-floor mailroom",
             "In the supply closet near the break room"
+          ],
+          "optsVi": [
+            "Tại quầy hỗ trợ CNTT",
+            "Bên dưới mỗi chân đế máy in",
+            "Trong phòng văn thư tầng năm",
+            "Trong tủ vật tư gần phòng nghỉ"
           ],
           "ans": 3,
           "exp": "Câu cuối nêu: 'stocked in the supply closet next to the break room' → trong tủ vật tư cạnh phòng nghỉ. Chọn (D)."

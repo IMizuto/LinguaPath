@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "What is the purpose of Eleanor Shaw's message?",
+          "qVi": "Mục đích tin nhắn của Eleanor Shaw là gì?",
           "opts": [
             "To notify Dr. Lindholm that his patent was approved",
             "To request supplementary documents before a strict deadline",
             "To bill Dr. Lindholm for legal filing fees",
             "To schedule a meeting with European regulators"
+          ],
+          "optsVi": [
+            "Thông báo cho Tiến sĩ Lindholm rằng bằng sáng chế của ông đã được duyệt",
+            "Yêu cầu bổ sung tài liệu trước một hạn chót nghiêm ngặt",
+            "Tính phí nộp hồ sơ pháp lý cho Tiến sĩ Lindholm",
+            "Đặt lịch họp với các cơ quan quản lý châu Âu"
           ],
           "ans": 1,
           "exp": "Luật sư gọi báo cơ quan sáng chế yêu cầu nộp bổ sung 2 sơ đồ làm rõ và bản cam kết có chữ ký trước 5 giờ chiều thứ Sáu → yêu cầu bổ sung tài liệu trước hạn chót nghiêm ngặt. Chọn (B)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "What does Eleanor Shaw imply when she says, \"the patent office rarely grants a second extension\"?",
+          "qVi": "Eleanor Shaw ngụ ý gì khi nói, \"cơ quan sáng chế hiếm khi cấp gia hạn lần thứ hai lắm\"?",
           "opts": [
             "The firm should apply for a patent in another region.",
             "The examiners are unusually busy this quarter.",
             "The April extension was filed incorrectly.",
             "Missing Friday's deadline could jeopardize the application."
+          ],
+          "optsVi": [
+            "Công ty nên nộp đơn xin bằng sáng chế ở khu vực khác.",
+            "Các thẩm định viên bận bất thường trong quý này.",
+            "Đơn xin gia hạn tháng Tư đã bị nộp sai quy cách.",
+            "Trễ hạn thứ Sáu có thể gây nguy hại cho hồ sơ đăng ký."
           ],
           "ans": 3,
           "exp": "Vì đã xin gia hạn 1 lần hồi tháng Tư và hiếm khi được gia hạn lần hai, câu nói ngụ ý không thể trễ hạn thứ Sáu nếu không muốn ảnh hưởng/hỏng hồ sơ ('jeopardize the application'). Chọn (D)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "When does the attorney ask for the revised drawings to be uploaded?",
+          "qVi": "Luật sư yêu cầu tải các bản vẽ chỉnh sửa lên vào lúc nào?",
           "opts": [
             "By Wednesday evening",
             "By Tuesday afternoon",
             "By Thursday morning",
             "By Friday at 5:00 PM"
+          ],
+          "optsVi": [
+            "Trước tối thứ Tư",
+            "Trước chiều thứ Ba",
+            "Trước sáng thứ Năm",
+            "Trước 5:00 chiều thứ Sáu"
           ],
           "ans": 0,
           "exp": "Câu cuối nêu rõ mốc cho nhóm kỹ sư: 'upload the revised drawings to our encrypted client portal by Wednesday evening' (trước tối thứ Tư; thứ Năm trợ lý luật sư sẽ xử lý để kịp hạn thứ Sáu). Chọn (A)."
@@ -157,11 +178,18 @@
         {
           "num": 4,
           "q": "Look at the graphic. Which panel was relocated because of high demand?",
+          "qVi": "Nhìn vào bảng biểu. Phiên thảo luận nào đã được chuyển địa điểm do nhu cầu cao?",
           "opts": [
             "Cross-Border Payments",
             "Open Banking Rules",
             "AI Fraud Detection",
             "Green Bonds Outlook"
+          ],
+          "optsVi": [
+            "Thanh toán Xuyên biên giới (Cross-Border Payments)",
+            "Quy tắc Ngân hàng Mở (Open Banking Rules)",
+            "Phát hiện Gian lận AI (AI Fraud Detection)",
+            "Triển vọng Trái phiếu Xanh (Green Bonds Outlook)"
           ],
           "ans": 2,
           "exp": "Giám đốc hội nghị thông báo phiên 11:15 AM được chuyển sang khán phòng lớn nhất do lượng đăng ký quá đông. Tra bảng: phiên 11:15 AM (Moved to Thames Hall) là 'AI Fraud Detection'. Chọn (C)."
@@ -169,11 +197,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Why was the Open Banking Rules panel canceled?",
+          "qVi": "Nhìn vào bảng biểu. Tại sao phiên Quy tắc Ngân hàng Mở lại bị hủy?",
           "opts": [
             "Audio equipment in Windsor Suite malfunctioned.",
             "Key speakers had to attend an urgent government hearing.",
             "Too few delegates signed up for the afternoon slot.",
             "A transit strike prevented speakers from reaching Docklands."
+          ],
+          "optsVi": [
+            "Thiết bị âm thanh tại Windsor Suite gặp sự cố.",
+            "Các diễn giả chủ chốt phải dự phiên điều trần khẩn cấp của chính phủ.",
+            "Quá ít đại biểu đăng ký cho khung giờ chiều.",
+            "Một cuộc đình công giao thông khiến diễn giả không tới được Docklands."
           ],
           "ans": 1,
           "exp": "Tra bảng: phiên bị hủy (Canceled) lúc 2:00 PM là 'Open Banking Rules'. Bài nói giải thích nguyên nhân: 'two regulatory panelists were called into an emergency parliamentary hearing' → diễn giả phải dự phiên điều trần khẩn cấp của quốc hội. Chọn (B)."
@@ -181,11 +216,18 @@
         {
           "num": 6,
           "q": "What is offered to attendees affected by the cancellation?",
+          "qVi": "Những đại biểu bị ảnh hưởng bởi việc hủy phiên được đề xuất quyền lợi gì?",
           "opts": [
             "A partial refund of their summit pass",
             "Priority seating at the 3:30 PM panel",
             "Exclusive access to recorded panel videos",
             "A free pass to the networking lunch"
+          ],
+          "optsVi": [
+            "Hoàn lại một phần tiền vé hội nghị",
+            "Ưu tiên chỗ ngồi tại phiên lúc 3:30 chiều",
+            "Quyền truy cập độc quyền video ghi hình phiên họp",
+            "Một phiếu miễn phí dự tiệc trưa kết nối"
           ],
           "ans": 3,
           "exp": "Câu cuối thông báo: 'may redeem a complimentary networking lunch pass at the concierge desk' → phiếu ăn trưa kết nối miễn phí. Chọn (D)."

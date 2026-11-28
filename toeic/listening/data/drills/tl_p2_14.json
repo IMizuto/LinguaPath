@@ -1,0 +1,128 @@
+{
+  "id": "tl_p2_14",
+  "order": 52,
+  "level": 4,
+  "part": "part2",
+  "partLabel": "Chặng 4 • Bẫy Part 2 (850+)",
+  "title": "Part 2 • Bài 14: Trả lời Gián tiếp Nâng cao 800–990 (Indirect & Pragmatic Answers)",
+  "subtitle": "Luyện tốc độ 1.15x với câu trả lời điều kiện, né tránh thực tế, chuyển đầu mối và hỏi ngược chuẩn đề 800–990.",
+  "accent": "en-US",
+  "defaultRate": 1.15,
+  "tips": "Ở ngưỡng 800–990, đáp án đúng thường không có từ khóa trùng với câu hỏi: có thể là điều kiện ('Only if...'), tra nguồn khác ('Let me check the intranet'), hoặc câu hỏi ngược ('Didn't Sarah...?'). Đừng loại trừ vội!",
+  "items": [
+    {
+      "num": 1,
+      "qType": "Indirect • Why",
+      "accent": "en-US",
+      "question": "Why hasn't the new lighting system been installed in Warehouse B yet?",
+      "questionVi": "Tại sao hệ thống chiếu sáng mới vẫn chưa được lắp đặt ở Nhà kho B?",
+      "options": [
+        "Yes, the warehouse ceiling is very high.",
+        "The electrical contractor pushed our appointment back twice.",
+        "Turn off the lights before you lock the gate."
+      ],
+      "optionsVi": [
+        "Vâng, trần nhà kho rất cao.",
+        "Nhà thầu điện đã hoãn lịch hẹn của chúng ta tới hai lần rồi.",
+        "Hãy tắt đèn trước khi khóa cổng."
+      ],
+      "ans": 1,
+      "exp": "Đáp án (B) không cần 'Because' nhưng nêu đúng nguyên nhân chưa lắp xong (nhà thầu điện hoãn lịch 2 lần). Loại (A) trả lời Yes cho Why + lặp 'warehouse', (C) liên tưởng 'lighting / lights'."
+    },
+    {
+      "num": 2,
+      "qType": "Indirect • Conditional",
+      "accent": "en-GB",
+      "question": "Can the graphics team finish the exhibition banner before five today?",
+      "questionVi": "Nhóm thiết kế đồ họa có thể làm xong biểu ngữ triển lãm trước năm giờ hôm nay không?",
+      "options": [
+        "Only if marketing approves the final copy within the hour.",
+        "The exhibition runs through next Sunday.",
+        "No, there are five banners in the box."
+      ],
+      "optionsVi": [
+        "Chỉ khi bộ phận tiếp thị duyệt xong nội dung cuối trong vòng một giờ tới.",
+        "Triển lãm kéo dài hết Chủ nhật tuần tới.",
+        "Không, có năm biểu ngữ trong hộp."
+      ],
+      "ans": 0,
+      "exp": "Đáp án (A) dùng cấu trúc điều kiện 'Only if...' cực phổ biến ở band 850+. Loại (B) lặp 'exhibition', (C) lặp 'five' và 'banners' nhưng sai nghĩa."
+    },
+    {
+      "num": 3,
+      "qType": "Indirect • Where",
+      "accent": "en-AU",
+      "question": "Where can I pick up a replacement employee badge before Monday?",
+      "questionVi": "Tôi có thể nhận thẻ nhân viên thay thế ở đâu trước thứ Hai?",
+      "options": [
+        "Every full-time employee wears one.",
+        "At nine o'clock sharp on Monday morning.",
+        "Security handles all badge requests on the ground floor."
+      ],
+      "optionsVi": [
+        "Mỗi nhân viên toàn thời gian đều đeo một cái.",
+        "Đúng chín giờ sáng thứ Hai.",
+        "Bộ phận an ninh xử lý mọi yêu cầu cấp thẻ ở tầng trệt."
+      ],
+      "ans": 2,
+      "exp": "Đáp án (C) chỉ đúng bộ phận phụ trách và vị trí tầng trệt ('Security... on the ground floor'). Loại (A) lặp 'employee', (B) trả lời When."
+    },
+    {
+      "num": 4,
+      "qType": "Indirect • When",
+      "accent": "en-GB",
+      "question": "When are the quarterly performance reviews supposed to wrap up?",
+      "questionVi": "Khi nào các buổi đánh giá hiệu suất hàng quý dự kiến hoàn tất?",
+      "options": [
+        "They reviewed the contract thoroughly.",
+        "Let me check the HR calendar on the intranet.",
+        "In the third-floor boardroom."
+      ],
+      "optionsVi": [
+        "Họ đã rà soát hợp đồng rất kỹ lưỡng.",
+        "Để tôi xem lại lịch của phòng nhân sự trên mạng nội bộ đã.",
+        "Trong phòng họp hội đồng tầng ba."
+      ],
+      "ans": 1,
+      "exp": "Đáp án (B) hẹn kiểm tra lịch nhân sự trên mạng nội bộ — cách trả lời gián tiếp chuẩn ETS khi chưa nhớ ngày chính xác. Loại (A) lặp 'review', (C) trả lời Where."
+    },
+    {
+      "num": 5,
+      "qType": "Indirect • How",
+      "accent": "en-US",
+      "question": "How are we going to transport forty demo monitors to the convention center?",
+      "questionVi": "Chúng ta sẽ vận chuyển bốn mươi màn hình trình diễn tới trung tâm hội nghị bằng cách nào?",
+      "options": [
+        "Logistics already reserved a padded cargo van.",
+        "Forty dollars per ticket seems reasonable.",
+        "Yes, the monitor resolution is very sharp."
+      ],
+      "optionsVi": [
+        "Bộ phận hậu cần đã đặt sẵn một xe tải có đệm chống sốc rồi.",
+        "Bốn mươi đô la mỗi vé nghe có vẻ hợp lý.",
+        "Vâng, độ phân giải màn hình rất sắc nét."
+      ],
+      "ans": 0,
+      "exp": "Câu hỏi 'How' về phương án vận chuyển → chọn (A) nêu rõ bộ phận hậu cần đã đặt xe tải chuyên dụng. Loại (B) lặp số 'forty', (C) sai Yes/No + lặp 'monitor'."
+    },
+    {
+      "num": 6,
+      "qType": "Indirect • Question-Back",
+      "accent": "en-AU",
+      "question": "Should we invite the regional sales reps to tomorrow's product briefing?",
+      "questionVi": "Chúng ta có nên mời các đại diện kinh doanh khu vực tới buổi giới thiệu sản phẩm ngày mai không?",
+      "options": [
+        "The briefing lasted nearly two hours.",
+        "Our regional sales grew twelve percent.",
+        "Didn't Sarah already send them the video link?"
+      ],
+      "optionsVi": [
+        "Buổi giới thiệu kéo dài gần hai tiếng.",
+        "Doanh số khu vực của chúng ta tăng mười hai phần trăm.",
+        "Chẳng phải Sarah đã gửi liên kết họp trực tuyến cho họ rồi sao?"
+      ],
+      "ans": 2,
+      "exp": "Đáp án (C) hỏi ngược lại để báo rằng thực ra Sarah đã mời họ qua liên kết họp trực tuyến rồi. Loại (A) lặp 'briefing' sai thì quá khứ, (B) lặp 'regional sales'."
+    }
+  ]
+}

@@ -21,6 +21,11 @@
         "To minimize disruption across Apex Tower, our HVAC chiller replacement and elevator control upgrade will be executed in three phased zones:",
         "• Phase 1 (May 12–13) — Low-Rise Zone (Floors 2–10): Air conditioning shut off 08:00–17:00; Low-Rise Elevator Bank A closed.\n• Phase 2 (May 15–16) — Mid-Rise Zone (Floors 11–20): Air conditioning shut off 08:00–17:00; Mid-Rise Elevator Bank B closed (the Freight Elevator remains operational for essential escorted access).\n• Phase 3 (May 19–20) — High-Rise Zone (Floors 21–30): Air conditioning shut off 08:00–17:00; Express Bank C closed.",
         "Complimentary Meeting Space: Tenants whose floors are affected may reserve temporary conference rooms in the Ground Floor Business Center through the Tenant Portal at least 72 hours in advance."
+      ],
+      "paragraphsVi": [
+        "Để hạn chế tối đa sự xáo trộn tại Apex Tower, công tác thay thế máy làm lạnh điều hòa HVAC và nâng cấp hệ thống điều khiển thang máy sẽ được triển khai theo ba phân khu:",
+        "• Giai đoạn 1 (12–13 tháng 5) — Khu Thấp tầng (Tầng 2–10): Ngắt điều hòa từ 08:00–17:00; đóng Cụm Thang máy Thấp tầng A.\n• Giai đoạn 2 (15–16 tháng 5) — Khu Trung tầng (Tầng 11–20): Ngắt điều hòa từ 08:00–17:00; đóng Cụm Thang máy Trung tầng B (Thang máy Chở hàng vẫn hoạt động cho nhu cầu di chuyển thiết yếu có nhân viên đi kèm).\n• Giai đoạn 3 (19–20 tháng 5) — Khu Cao tầng (Tầng 21–30): Ngắt điều hòa từ 08:00–17:00; đóng Cụm Thang tốc hành C.",
+        "Phòng họp miễn phí: Khách thuê ở các tầng bị ảnh hưởng có thể đặt trước phòng họp tạm thời tại Trung tâm Thương mại Tầng trệt qua Cổng Khách thuê tối thiểu trước 72 giờ."
       ]
     },
     {
@@ -33,6 +38,9 @@
       },
       "paragraphs": [
         "Main reception security desk is located in the Ground Floor Atrium. After-hours badge access remains active throughout May."
+      ],
+      "paragraphsVi": [
+        "Quầy lễ tân an ninh chính đặt tại Sảnh trung tâm Tầng trệt. Quyền ra vào bằng thẻ ngoài giờ vẫn duy trì hoạt động xuyên suốt tháng Năm."
       ],
       "table": {
         "headers": [
@@ -85,6 +93,13 @@
         "For the two litigation teams hosting scheduled in-person depositions on the first day of our zone's shutdown, Operations has already reserved two complimentary conference rooms in the Ground Floor Business Center—well ahead of the building's booking requirement.",
         "Finally, any IT staff member who must enter Floor 15 during the shutdown to retrieve physical archive drives should coordinate with lobby security to ride the operational alternative elevator.",
         "Best regards,\nElena Martinez\nDirector of Office Operations, Sterling & Partners LLP"
+      ],
+      "paragraphsVi": [
+        "Thân gửi các đồng nghiệp,",
+        "Theo thông báo từ Ban Quản lý Tòa nhà Apex Tower, chương trình nâng cấp hệ thống điều hòa và thang máy theo từng giai đoạn sẽ bắt đầu vào tuần tới. Vì việc làm việc thiếu điều hòa và thang máy chở khách tiêu chuẩn trên cả ba tầng văn phòng sẽ gây trở ngại cho các buổi tiếp khách, ban lãnh đạo đã phê duyệt chế độ làm việc từ xa bắt buộc trong cả hai ngày phân khu của chúng ta ngừng hoạt động.",
+        "Đối với hai nhóm luật sư tranh tụng đã có lịch lấy lời khai trực tiếp vào ngày đầu tiên của đợt bảo trì phân khu, Phòng Vận hành đã đặt sẵn hai phòng họp miễn phí tại Trung tâm Thương mại Tầng trệt — sớm hơn rất nhiều so với quy định đặt trước của tòa nhà.",
+        "Cuối cùng, bất kỳ nhân sự CNTT nào buộc phải lên Tầng 15 trong thời gian ngắt hệ thống để lấy ổ cứng lưu trữ vật lý cần phối hợp với bảo vệ sảnh để đi thang máy thay thế còn hoạt động.",
+        "Trân trọng,\nElena Martinez\nGiám đốc Vận hành Văn phòng, Sterling & Partners LLP"
       ]
     }
   ],
@@ -93,11 +108,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the notice, how far in advance must tenants reserve complimentary Ground Floor conference rooms?",
+      "qVi": "Theo thông báo, khách thuê phải đặt trước phòng họp miễn phí ở Tầng trệt sớm ít nhất bao lâu?",
       "opts": [
         "At least 24 hours",
         "At least 48 hours",
         "At least 72 hours",
         "At least 7 days"
+      ],
+      "optsVi": [
+        "Ít nhất 24 giờ",
+        "Ít nhất 48 giờ",
+        "Ít nhất 72 giờ",
+        "Ít nhất 7 ngày"
       ],
       "ans": 2,
       "exp": "Văn bản 1 (đoạn 3) nêu rõ: 'may reserve temporary conference rooms in the Ground Floor Business Center through the Tenant Portal at least 72 hours in advance.' → Ít nhất 72 giờ trước."
@@ -106,11 +128,18 @@
       "num": 2,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the email, the word \"authorized\" in paragraph 2 is closest in meaning to",
+      "qVi": "Trong email, từ \"authorized\" ở đoạn 2 gần nghĩa nhất với",
       "opts": [
         "postponed",
         "approved",
         "restricted",
         "outsourced"
+      ],
+      "optsVi": [
+        "trì hoãn",
+        "phê duyệt / cho phép",
+        "hạn chế",
+        "thuê ngoài"
       ],
       "ans": 1,
       "exp": "Trong câu 'leadership has authorized mandatory remote work' (ban lãnh đạo đã phê duyệt chế độ làm việc từ xa bắt buộc), 'authorized' đồng nghĩa với 'approved' (chấp thuận/phê duyệt)."
@@ -119,10 +148,17 @@
       "num": 3,
       "tag": "Suy luận / NOT",
       "q": "Which other corporate tenant listed in the directory will experience maintenance during the SAME phase as Sterling & Partners LLP?",
+      "qVi": "Doanh nghiệp thuê văn phòng nào khác trong danh bạ sẽ chịu bảo trì trong CÙNG giai đoạn với Sterling & Partners LLP?",
       "opts": [
         "Vanguard Media Group",
         "Cobalt Capital Advisors",
         "Both Vanguard Media Group and Cobalt Capital Advisors",
+        "Northgate Cloud Labs"
+      ],
+      "optsVi": [
+        "Vanguard Media Group",
+        "Cobalt Capital Advisors",
+        "Cả Vanguard Media Group và Cobalt Capital Advisors",
         "Northgate Cloud Labs"
       ],
       "ans": 3,
@@ -132,11 +168,18 @@
       "num": 4,
       "tag": "Nối chéo 3 đoạn",
       "q": "On which dates will attorneys and paralegals at Sterling & Partners LLP work remotely?",
+      "qVi": "Các luật sư và trợ lý pháp lý tại Sterling & Partners LLP sẽ làm việc từ xa vào những ngày nào?",
       "opts": [
         "May 15 and May 16",
         "May 12 and May 13",
         "May 19 and May 20",
         "May 6 and May 7"
+      ],
+      "optsVi": [
+        "Ngày 15 tháng 5 và ngày 16 tháng 5",
+        "Ngày 12 tháng 5 và ngày 13 tháng 5",
+        "Ngày 19 tháng 5 và ngày 20 tháng 5",
+        "Ngày 6 tháng 5 và ngày 7 tháng 5"
       ],
       "ans": 0,
       "exp": "Nối chéo cả 3 văn bản: (1) Văn bản 3 cho biết nhân viên Sterling & Partners làm việc từ xa cả 2 ngày khu vực tầng của công ty bị đóng bảo trì. (2) Văn bản 2 cho biết công ty đặt tại Floors 14–16. (3) Văn bản 1 quy định Floors 11–20 bảo trì trong Phase 2 vào ngày 15–16/5."
@@ -145,11 +188,18 @@
       "num": 5,
       "tag": "Nối chéo 3 đoạn",
       "q": "Which elevator will Sterling & Partners IT personnel use if they must retrieve archive drives from Floor 15 during the shutdown?",
+      "qVi": "Nhân sự CNTT của Sterling & Partners sẽ dùng thang máy nào nếu phải lên Tầng 15 lấy ổ lưu trữ trong đợt bảo trì?",
       "opts": [
         "Low-Rise Elevator Bank A",
         "Mid-Rise Elevator Bank B",
         "The Freight Elevator",
         "Express Bank C"
+      ],
+      "optsVi": [
+        "Cụm Thang máy Thấp tầng A",
+        "Cụm Thang máy Trung tầng B",
+        "Thang máy Chở hàng (Freight Elevator)",
+        "Cụm Thang tốc hành C"
       ],
       "ans": 2,
       "exp": "Nối chéo cả 3 văn bản: Văn bản 3 dặn nhân viên IT lên tầng 15 cần phối hợp bảo vệ đi 'the operational alternative elevator'. Đối chiếu Văn bản 1 (Phase 2 — tầng 11–20), cụm thang khách Mid-Rise Bank B đóng cửa, chỉ còn 'the Freight Elevator remains operational for essential escorted access' → Thang máy chở hàng (Freight Elevator)."

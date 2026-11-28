@@ -1,4 +1,4 @@
-const CACHE_NAME = "linguapath-cache-v140";
+const CACHE_NAME = "linguapath-cache-v142";
 const OFFLINE_CACHE = "linguapath-offline-packs-v1";
 const WHISPER_CACHE = "lp-whisper-runtime-v1";
 const CORE_ASSETS = [
@@ -30,7 +30,11 @@ const CORE_ASSETS = [
   "./ielts/foundation/index.html",
   "./ielts/foundation/foundation_data.js",
   "./ielts/vocab/index.html",
+  "./ielts/vocab/vocab_collocations.js",
+  "./ielts/vocab/vocab_expansion_v2.js",
   "./ielts/grammar/index.html",
+  "./ielts/grammar/grammar_explanations.js",
+  "./ielts/grammar/grammar_framework_v2.js",
   "./ielts/listening/index.html",
   "./ielts/reading/index.html",
   "./ielts/writing/index.html",
@@ -53,6 +57,7 @@ const CORE_ASSETS = [
   "./hsk/writing/radicals_214_data.js",
   "./ielts/reading/data/reading_practice_catalog.js",
   "./hsk/vocab/index.html",
+  "./hsk/vocab/vocab_hsk3_modern.js",
   "./hsk/vocab/hsk-shooter.js",
   "./hsk/grammar/index.html",
   "./hsk/writing/index.html",
@@ -66,6 +71,7 @@ const CORE_ASSETS = [
   "./toeic/roadmap/roadmap.js",
   "./toeic/vocab/index.html",
   "./toeic/vocab/data/vocab_manifest.js",
+  "./toeic/vocab/data/confusables_data.js",
   "./toeic/grammar/index.html",
   "./toeic/listening/index.html",
   "./toeic/listening/data/listening_manifest.js",
@@ -85,12 +91,14 @@ const OFFLINE_PACKS = {
     "./ielts/listening/listening_tactics_data.js",
     "./ielts/reading/reading_tactics_data.js",
     "./ielts/vocab/vocab_collocations.js",
+    "./ielts/vocab/vocab_expansion_v2.js",
     "./ielts/grammar/grammar_explanations.js",
+    "./ielts/grammar/grammar_framework_v2.js",
     "./ielts/writing/data/writing_toolkit_data.js"
   ],
   hsk: [
     "./hsk/lessons/index.html", "./hsk/lessons/lessons_data.js", "./hsk/lessons/lessons-slides-workbook.js",
-    "./hsk/vocab/vocab_examples_vi.js",
+    "./hsk/vocab/vocab_examples_vi.js", "./hsk/vocab/vocab_hsk3_modern.js",
     "./hsk/speaking/index.html", "./hsk/speaking/speaking_data.js", "./hsk/hsk-tts.js",
     "./hsk/mock/index.html", "./hsk/mock/mock_data.js",
     "./hsk/mock/mock_full_13.js", "./hsk/mock/mock_full_13_p2.js",
@@ -106,8 +114,12 @@ const OFFLINE_PACKS = {
     "./toeic/index.html",
     "./toeic/roadmap/index.html", "./toeic/roadmap/roadmap_data.js", "./toeic/roadmap/roadmap.js",
     "./toeic/vocab/index.html", "./toeic/vocab/data/vocab_manifest.js",
+    "./toeic/vocab/data/confusables_data.js",
     "./toeic/vocab/data/vocab_u_1.js", "./toeic/vocab/data/vocab_u_2.js",
     "./toeic/vocab/data/vocab_u_3.js", "./toeic/vocab/data/vocab_u_4.js",
+    "./toeic/vocab/media/u2_entertainment.svg", "./toeic/vocab/media/u2_health.svg",
+    "./toeic/vocab/media/u3_business_comm.svg", "./toeic/vocab/media/u3_confusables.svg",
+    "./toeic/vocab/media/u4_finance_law.svg", "./toeic/vocab/media/u4_sw_academic.svg",
     "./toeic/grammar/index.html", "./toeic/grammar/data/grammar_part1.js",
     "./toeic/grammar/data/grammar_part2.js", "./toeic/grammar/data/grammar_cheatsheets.js",
     "./toeic/listening/index.html", "./toeic/listening/data/listening_manifest.js",

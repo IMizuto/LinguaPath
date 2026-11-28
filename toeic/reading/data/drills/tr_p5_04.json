@@ -14,11 +14,18 @@
       "num": 1,
       "tag": "Giới từ vs Liên từ",
       "q": "_____ the heavy snowfall overnight, all morning flights departed on schedule from Terminal 2.",
+      "qVi": "_____ trận tuyết rơi dày qua đêm, tất cả các chuyến bay buổi sáng đều khởi hành đúng giờ từ Nhà ga số 2.",
       "opts": [
         "Although",
         "Despite",
         "Even though",
         "Whereas"
+      ],
+      "optsVi": [
+        "Mặc dù (+ mệnh đề)",
+        "Bất chấp / Mặc dù (+ danh từ / cụm danh từ)",
+        "Cho dù / Mặc dù (+ mệnh đề)",
+        "Trong khi (+ mệnh đề tương phản)"
       ],
       "ans": 1,
       "exp": "Phía sau chỗ trống là cụm danh từ \"the heavy snowfall overnight\" (không có động từ chia thì), nên cần một GIỚI TỪ mang nghĩa nhượng bộ. Chọn \"Despite\" (B - mặc dù). Loại (A), (C), (D) đều là liên từ phải đi kèm mệnh đề S + V."
@@ -27,11 +34,18 @@
       "num": 2,
       "tag": "Giới từ thời gian",
       "q": "Reimbursement requests must be submitted _____ thirty days of the return flight date.",
+      "qVi": "Yêu cầu hoàn công tác phí phải được nộp _____ ba mươi ngày kể từ ngày bay trở về.",
       "opts": [
         "within",
         "until",
         "among",
         "between"
+      ],
+      "optsVi": [
+        "trong vòng",
+        "cho đến khi",
+        "trong số (từ 3 đối tượng trở lên)",
+        "ở giữa (2 đối tượng)"
       ],
       "ans": 0,
       "exp": "Cụm \"within + khoảng thời gian\" nghĩa là \"trong vòng (30 ngày)\". Chọn \"within\" (A). Loại (B) \"until\" đi với mốc thời gian và hành động kéo dài liên tục, (C) \"among\" và (D) \"between\" là giới từ chỉ vị trí/phân bổ."
@@ -40,11 +54,18 @@
       "num": 3,
       "tag": "Giới từ vs Liên từ",
       "q": "Visitors are asked to silence their mobile phones _____ the keynote speaker is presenting.",
+      "qVi": "Khách tham quan được yêu cầu tắt chuông điện thoại di động _____ diễn giả chính đang thuyết trình.",
       "opts": [
         "during",
         "throughout",
         "while",
         "because of"
+      ],
+      "optsVi": [
+        "trong suốt (+ cụm danh từ)",
+        "xuyên suốt (+ cụm danh từ)",
+        "trong khi (+ mệnh đề)",
+        "bởi vì (+ cụm danh từ)"
       ],
       "ans": 2,
       "exp": "Phía sau chỗ trống là một mệnh đề hoàn chỉnh (\"the keynote speaker is presenting\" — có S + V), nên cần liên từ chỉ thời gian. Chọn \"while\" (C - trong khi). Loại (A), (B), (D) đều là giới từ chỉ đi với danh từ."
@@ -53,11 +74,18 @@
       "num": 4,
       "tag": "Liên từ điều kiện",
       "q": "The construction crew cannot pour the concrete foundation _____ the municipal inspector approves the site plan.",
+      "qVi": "Đội thi công không thể đổ móng bê tông _____ thanh tra đô thị phê duyệt bản vẽ mặt bằng.",
       "opts": [
         "without",
         "except",
         "despite",
         "unless"
+      ],
+      "optsVi": [
+        "không có (+ danh từ / V-ing)",
+        "ngoại trừ (+ danh từ)",
+        "mặc dù (+ danh từ)",
+        "trừ khi (+ mệnh đề)"
       ],
       "ans": 3,
       "exp": "Sau chỗ trống là mệnh đề đầy đủ (\"the municipal inspector approves the site plan\"), xét nghĩa \"không thể đổ móng TRỪ KHI thanh tra phê duyệt bản vẽ\". Chọn liên từ \"unless\" (D - trừ khi). Loại (A), (B), (C) đều là giới từ."
@@ -66,11 +94,18 @@
       "num": 5,
       "tag": "Giới từ thời gian",
       "q": "Please return the signed nondisclosure agreement to Human Resources _____ 5:00 P.M. on Thursday.",
+      "qVi": "Vui lòng gửi lại thỏa thuận bảo mật đã ký cho Phòng Nhân sự _____ 5:00 chiều Thứ Năm.",
       "opts": [
         "during",
         "by",
         "since",
         "for"
+      ],
+      "optsVi": [
+        "trong suốt",
+        "chậm nhất là / trước",
+        "kể từ khi",
+        "trong khoảng (thời gian)"
       ],
       "ans": 1,
       "exp": "Động từ \"return\" (nộp lại/trả lại) là hành động hoàn tất tại một thời điểm trước hạn chót, nên đi với giới từ \"by\" (B - trước/chậm nhất là 5 giờ chiều). Loại (A) \"during\" + khoảng thời gian/sự kiện, (C) \"since\" dùng với hiện tại hoàn thành, (D) \"for\" + khoảng thời gian."
@@ -79,11 +114,18 @@
       "num": 6,
       "tag": "Giới từ vs Liên từ",
       "q": "_____ the supplier lowered unit prices by ten percent, our total procurement cost remained within budget.",
+      "qVi": "_____ nhà cung cấp đã giảm đơn giá mười phần trăm, tổng chi phí mua sắm của chúng tôi vẫn nằm trong ngân sách.",
       "opts": [
         "Because of",
         "Due to",
         "Because",
         "Owing to"
+      ],
+      "optsVi": [
+        "Bởi vì (+ cụm danh từ)",
+        "Do (+ cụm danh từ)",
+        "Bởi vì (+ mệnh đề)",
+        "Do / Nhờ (+ cụm danh từ)"
       ],
       "ans": 2,
       "exp": "Phía sau chỗ trống có mệnh đề hoàn chỉnh S + V (\"the supplier lowered unit prices...\"), nên bắt buộc dùng liên từ chỉ nguyên nhân \"Because\" (C). Loại (A), (B), (D) đều là cụm giới từ chỉ đứng trước cụm danh từ."
@@ -92,11 +134,18 @@
       "num": 7,
       "tag": "Giới từ cố định",
       "q": "_____ expanding into retail banking, Sterling Group also launched a mobile investment platform.",
+      "qVi": "_____ việc mở rộng sang ngân hàng bán lẻ, Sterling Group cũng ra mắt nền tảng đầu tư trên di động.",
       "opts": [
         "In addition to",
         "Moreover",
         "Besides that",
         "Furthermore"
+      ],
+      "optsVi": [
+        "Bên cạnh / Ngoài (+ danh từ / V-ing)",
+        "Hơn nữa (trạng từ nối đứng trước dấu phẩy)",
+        "Ngoài điều đó ra (trạng từ nối)",
+        "Thêm vào đó (trạng từ nối)"
       ],
       "ans": 0,
       "exp": "Phía sau chỗ trống là danh động từ V-ing (\"expanding...\"), nên cần cụm giới từ mang nghĩa \"bên cạnh việc...\". Chọn \"In addition to\" (A). Loại (B), (C), (D) đều là trạng từ liên kết phải đứng độc lập (có dấu phẩy ngay sau) và đi với mệnh đề chính."
@@ -105,11 +154,18 @@
       "num": 8,
       "tag": "Giới từ thời gian",
       "q": "All conference attendees must pick up their security badges _____ entering the main auditorium.",
+      "qVi": "Tất cả người tham dự hội nghị phải nhận thẻ an ninh _____ bước vào hội trường chính.",
       "opts": [
         "until",
         "ago",
         "since",
         "prior to"
+      ],
+      "optsVi": [
+        "cho đến khi",
+        "cách đây",
+        "kể từ khi",
+        "trước khi (+ danh từ / V-ing)"
       ],
       "ans": 3,
       "exp": "Trước V-ing \"entering\" và mang nghĩa \"trước khi vào hội trường chính\", ta dùng cụm giới từ \"prior to\" (D = before). Loại (A) \"until\" (cho đến khi - sai nghĩa), (B) \"ago\" đứng sau khoảng thời gian quá khứ, (C) \"since\" (kể từ khi - sai nghĩa)."

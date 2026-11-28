@@ -14,11 +14,18 @@
       "num": 1,
       "tag": "Mệnh đề quan hệ",
       "q": "We are looking for a senior architect _____ portfolio includes sustainable commercial buildings.",
+      "qVi": "Chúng tôi đang tìm kiếm một kiến trúc sư cao cấp _____ hồ sơ công trình bao gồm các tòa nhà thương mại bền vững.",
       "opts": [
         "who",
         "whose",
         "whom",
         "which"
+      ],
+      "optsVi": [
+        "người mà (chủ ngữ)",
+        "người có ... (đại từ quan hệ sở hữu + danh từ)",
+        "người mà (tân ngữ)",
+        "cái mà (chỉ vật)"
       ],
       "ans": 1,
       "exp": "Giữa danh từ chỉ người \"a senior architect\" và danh từ \"portfolio\" (hồ sơ năng lực CỦA kiến trúc sư đó) cần đại từ quan hệ sở hữu. Chọn \"whose\" (B). Loại (A) \"who\" đứng trước động từ, (C) \"whom\" đứng trước S + V, (D) \"which\" chỉ vật."
@@ -27,11 +34,18 @@
       "num": 2,
       "tag": "Bẫy To-V / V-ing",
       "q": "The organizing committee looks forward to _____ delegates from twenty-five countries at the summit.",
+      "qVi": "Ban tổ chức rất mong chờ được _____ các đại biểu đến từ hai mươi lăm quốc gia tại hội nghị thượng đỉnh.",
       "opts": [
         "welcome",
         "welcomed",
         "welcoming",
         "welcomes"
+      ],
+      "optsVi": [
+        "chào đón (nguyên mẫu)",
+        "đã chào đón (quá khứ / phân từ II)",
+        "chào đón (danh động từ V-ing sau giới từ to)",
+        "chào đón (ngôi thứ 3 số ít)"
       ],
       "ans": 2,
       "exp": "Bẫy kinh điển TOEIC: Trong cụm \"look forward to\" (mong đợi điều gì), \"to\" là GIỚI TỪ chứ không phải \"to-V\", nên phía sau bắt buộc cộng V-ing. Chọn \"welcoming\" (C). Loại (A), (B), (D)."
@@ -40,11 +54,18 @@
       "num": 3,
       "tag": "Cặp từ dễ nhầm",
       "q": "Switching to LED lighting proved to be an _____ choice that cut annual electricity bills by thirty percent.",
+      "qVi": "Chuyển sang đèn LED tỏ ra là một lựa chọn _____ giúp cắt giảm ba mươi phần trăm hóa đơn tiền điện hằng năm.",
       "opts": [
         "economical",
         "economic",
         "economy",
         "economist"
+      ],
+      "optsVi": [
+        "tiết kiệm / kinh tế (tính từ)",
+        "thuộc về kinh tế (tính từ)",
+        "nền kinh tế (danh từ)",
+        "nhà kinh tế học (danh từ)"
       ],
       "ans": 0,
       "exp": "Phân biệt cặp bẫy: \"economical\" = tiết kiệm, ít tốn kém; \"economic\" = thuộc về nền kinh tế. Đèn LED giúp giảm 30% hóa đơn điện là lựa chọn \"tiết kiệm\" → chọn \"economical\" (A). Loại (B) sai sắc thái nghĩa, (C) danh từ nền kinh tế, (D) nhà kinh tế học."
@@ -53,11 +74,18 @@
       "num": 4,
       "tag": "Liên từ tương quan",
       "q": "The revised warranty covers not only defective hardware components _____ accidental screen damage.",
+      "qVi": "Chế độ bảo hành sửa đổi không chỉ chi trả cho linh kiện phần cứng lỗi _____ thiệt hại màn hình do tai nạn.",
       "opts": [
         "or",
         "nor",
         "and also",
         "but also"
+      ],
+      "optsVi": [
+        "hoặc",
+        "cũng không",
+        "và cũng",
+        "mà còn (cặp not only ... but also)"
       ],
       "ans": 3,
       "exp": "Cặp liên từ tương quan chuẩn là \"not only ... but also ...\" (không những ... mà còn ...). Chọn \"but also\" (D). Loại (A) đi với either, (B) đi với neither, (C) sai cấu trúc cặp."
@@ -66,11 +94,18 @@
       "num": 5,
       "tag": "Động từ dễ nhầm",
       "q": "Please _____ all department heads immediately if the shipment from Rotterdam is delayed.",
+      "qVi": "Vui lòng _____ ngay cho tất cả các trưởng bộ phận nếu lô hàng từ Rotterdam bị chậm trễ.",
       "opts": [
         "notify",
         "announce",
         "explain",
         "speak"
+      ],
+      "optsVi": [
+        "thông báo cho (notify + tân ngữ chỉ người)",
+        "công bố (announce + sự việc, không đi trực tiếp với người)",
+        "giải thích (explain + sự việc + to + người)",
+        "nói chuyện (nội động từ, cần giới từ to/with)"
       ],
       "ans": 0,
       "exp": "Sau chỗ trống là tân ngữ CHỈ NGƯỜI trực tiếp (\"all department heads\"). Chỉ \"notify + người\" (thông báo cho ai) đi trực tiếp không cần giới từ \"to\". Chọn \"notify\" (A). Loại (B) announce + sự việc, (C) explain + sự việc (+ to sb), (D) speak + to sb."
@@ -79,11 +114,18 @@
       "num": 6,
       "tag": "Giả định cách",
       "q": "The external auditor recommended that every branch _____ its petty cash receipts monthly.",
+      "qVi": "Kiểm toán viên độc lập khuyến nghị rằng mỗi chi nhánh _____ các biên lai quỹ tiền mặt nhỏ hằng tháng.",
       "opts": [
         "verifies",
         "verify",
         "verified",
         "verifying"
+      ],
+      "optsVi": [
+        "xác minh (chia ngôi thứ 3 số ít)",
+        "xác minh (nguyên mẫu trong cấu trúc giả định cách)",
+        "đã xác minh (quá khứ đơn)",
+        "đang xác minh (V-ing)"
       ],
       "ans": 1,
       "exp": "Cấu trúc giả định (Subjunctive): \"recommend/suggest/insist + that + S + (should) + V nguyên mẫu không chia\". Dù chủ ngữ \"every branch\" là số ít, động từ vẫn giữ nguyên mẫu \"verify\" (B). Loại (A), (C), (D)."
@@ -92,11 +134,18 @@
       "num": 7,
       "tag": "Cặp từ dễ nhầm",
       "q": "Thank you for your _____ feedback regarding the layout of our newly launched online catalog.",
+      "qVi": "Cảm ơn bạn vì những phản hồi _____ liên quan đến bố cục của danh mục trực tuyến mới ra mắt của chúng tôi.",
       "opts": [
         "construct",
         "construction",
         "constructive",
         "constructing"
+      ],
+      "optsVi": [
+        "xây dựng (động từ)",
+        "công trình / sự xây dựng (danh từ)",
+        "mang tính xây dựng (tính từ)",
+        "đang xây dựng (V-ing)"
       ],
       "ans": 2,
       "exp": "Trước danh từ \"feedback\" (phản hồi) cần một tính từ. \"Constructive feedback\" là collocation cực chuẩn nghĩa là \"phản hồi mang tính xây dựng\". Chọn (C). Loại (A) động từ, (B) danh từ sự xây dựng, (D) phân từ hiện tại (đang xây dựng)."
@@ -105,11 +154,18 @@
       "num": 8,
       "tag": "To-V / V-ing",
       "q": "Management advised staff members _____ their passwords before leaving for the holiday break.",
+      "qVi": "Ban quản lý đã khuyên các nhân viên _____ mật khẩu của họ trước khi nghỉ lễ.",
       "opts": [
         "updating",
         "update",
         "updated",
         "to update"
+      ],
+      "optsVi": [
+        "cập nhật (V-ing)",
+        "cập nhật (nguyên mẫu không to)",
+        "đã cập nhật (quá khứ / phân từ II)",
+        "cập nhật (to-V trong cấu trúc advise + người + to-V)"
       ],
       "ans": 3,
       "exp": "Cấu trúc \"advise + someone + to V\" (khuyên ai đó làm gì). Phía sau có tân ngữ \"staff members\" nên dùng \"to update\" (D). Lưu ý: chỉ dùng \"advise + V-ing\" khi KHÔNG có tân ngữ chỉ người phía sau. Loại (A), (B), (C)."

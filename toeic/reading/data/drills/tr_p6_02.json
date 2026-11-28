@@ -23,6 +23,11 @@
         "Starting June 1, Northwind Solutions is streamlining its travel [1] procedure to speed up payments to staff. Instead of mailing physical receipts, employees must upload digital photos of all hotel, meal, and transit receipts to the ExpenseTrack app.",
         "Finance cannot approve any claim exceeding $50 [2] an itemized receipt is attached. [3] Standard claims submitted on time will be deposited directly into your bank account within seven business days.",
         "Please verify that every entry is coded [4] to your department project number before clicking submit."
+      ],
+      "paragraphsVi": [
+        "Từ ngày 1 tháng 6, Northwind Solutions sẽ tinh gọn quy trình [1] công tác phí nhằm đẩy nhanh tiến độ thanh toán cho nhân viên. Thay vì gửi biên lai giấy qua đường bưu điện, nhân viên phải tải ảnh chụp điện tử của toàn bộ hóa đơn khách sạn, ăn uống và đi lại lên ứng dụng ExpenseTrack.",
+        "Phòng Tài chính không thể phê duyệt bất kỳ yêu cầu nào vượt quá 50 đô la [2] hóa đơn chi tiết theo từng khoản được đính kèm. [3] Các yêu cầu hợp lệ nộp đúng hạn sẽ được chuyển khoản trực tiếp vào tài khoản ngân hàng của bạn trong vòng bảy ngày làm việc.",
+        "Vui lòng kiểm tra kỹ để bảo đảm mọi khoản mục đều được gắn mã [4] theo mã dự án của phòng ban trước khi nhấn gửi."
       ]
     },
     {
@@ -37,6 +42,11 @@
         "Are you a freelancer, startup founder, or remote team seeking an inspiring place to work? Harborview Coworking Hub offers [5] membership plans tailored to your schedule, from single-day passes to private glass-walled offices.",
         "Every workstation includes ultra-fast fiber Internet, ergonomic seating, and complimentary specialty coffee. [6]",
         "Our lounges and soundproof phone booths are available to members [7] the week, including weekends. To claim a free two-day trial pass, simply [8] on our website before May 31."
+      ],
+      "paragraphsVi": [
+        "Bạn là người làm nghề tự do, nhà sáng lập khởi nghiệp hay nhóm làm việc từ xa đang tìm kiếm không gian làm việc truyền cảm hứng? Harborview Coworking Hub cung cấp các gói hội viên [5] được thiết kế theo lịch trình của bạn, từ thẻ theo ngày đến văn phòng vách kính riêng tư.",
+        "Mỗi bàn làm việc đều đi kèm đường truyền cáp quang siêu tốc, ghế công thái học và cà phê đặc sản miễn phí. [6]",
+        "Khu vực sảnh nghỉ và buồng điện thoại cách âm luôn sẵn sàng phục vụ hội viên [7] cả tuần, bao gồm cả cuối tuần. Để nhận thẻ trải nghiệm miễn phí hai ngày, bạn chỉ cần [8] trên trang web của chúng tôi trước ngày 31 tháng 5."
       ]
     }
   ],
@@ -46,11 +56,18 @@
       "passageId": "p1",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [1]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [1] trong đoạn văn.",
       "opts": [
         "reimburse",
         "reimbursement",
         "reimbursed",
         "reimbursing"
+      ],
+      "optsVi": [
+        "hoàn trả (động từ)",
+        "việc hoàn trả công tác phí (danh từ)",
+        "đã được hoàn trả (phân từ II)",
+        "đang hoàn trả (V-ing)"
       ],
       "ans": 1,
       "exp": "Cụm danh từ ghép \"travel _____ procedure\" (quy trình hoàn trả công tác phí) cần một danh từ đứng giữa làm định ngữ. Chọn \"reimbursement\" (B). Loại (A) động từ nguyên mẫu, (C) và (D) dạng phân từ."
@@ -60,11 +77,18 @@
       "passageId": "p1",
       "tag": "Liên từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [2]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [2] trong đoạn văn.",
       "opts": [
         "unless",
         "despite",
         "because of",
         "whereas"
+      ],
+      "optsVi": [
+        "trừ khi (+ mệnh đề)",
+        "bất chấp (+ cụm danh từ)",
+        "bởi vì (+ cụm danh từ)",
+        "trong khi (+ mệnh đề)"
       ],
       "ans": 0,
       "exp": "Phía sau là mệnh đề \"an itemized receipt is attached\", và ngữ nghĩa là \"Phòng Tài chính không thể duyệt khoản yêu cầu trên 50 USD TRỪ KHI có đính kèm hóa đơn chi tiết\". Chọn \"unless\" (A). Loại (B), (C) giới từ; (D) chỉ tương phản sai nghĩa."
@@ -74,11 +98,18 @@
       "passageId": "p1",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [3]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [3].",
       "opts": [
         "Managers should also reserve conference rooms two weeks in advance.",
         "International flights are currently experiencing delays across northern Europe.",
         "Incomplete submissions will be returned to the employee for correction.",
         "Our accounting software was originally developed in 2012."
+      ],
+      "optsVi": [
+        "Các quản lý cũng nên đặt trước phòng họp hai tuần.",
+        "Các chuyến bay quốc tế hiện đang bị chậm trên khắp Bắc Âu.",
+        "Những hồ sơ nộp chưa đầy đủ sẽ được trả lại cho nhân viên để chỉnh sửa.",
+        "Phần mềm kế toán của chúng tôi ban đầu được phát triển vào năm 2012."
       ],
       "ans": 2,
       "exp": "Câu trước nói sẽ không duyệt hồ sơ trên 50 USD nếu thiếu hóa đơn chi tiết; câu sau nói hồ sơ đạt chuẩn nộp đúng hạn sẽ được chuyển khoản trong 7 ngày làm việc. Câu (C) kết nối trực tiếp hai ý: \"Các hồ sơ chưa đầy đủ sẽ được trả lại cho nhân viên để bổ sung\". Loại (A), (B), (D) lạc mạch."
@@ -88,11 +119,18 @@
       "passageId": "p1",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [4]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [4] trong đoạn văn.",
       "opts": [
         "accurate",
         "accuracy",
         "accuracies",
         "accurately"
+      ],
+      "optsVi": [
+        "chính xác (tính từ)",
+        "độ chính xác (danh từ không đếm được)",
+        "các độ chính xác (danh từ số nhiều)",
+        "một cách chính xác (trạng từ)"
       ],
       "ans": 3,
       "exp": "Bổ nghĩa cho động từ bị động \"is coded\" (được gắn mã) cần một trạng từ. Chọn \"accurately\" (D - một cách chính xác). Loại (A) tính từ, (B) danh từ số ít, (C) danh từ số nhiều."
@@ -102,11 +140,18 @@
       "passageId": "p2",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [5]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [5] trong đoạn văn.",
       "opts": [
         "rigid",
         "flexible",
         "expired",
         "crowded"
+      ],
+      "optsVi": [
+        "cứng nhắc",
+        "linh hoạt",
+        "đã hết hạn",
+        "đông đúc"
       ],
       "ans": 1,
       "exp": "Phía sau mô tả \"tailored to your schedule, from single-day passes to private offices\" (thiết kế theo lịch trình từ vé ngày tới văn phòng riêng) → thể hiện sự \"linh hoạt\". Chọn \"flexible\" (B). Loại (A) cứng nhắc, (C) hết hạn, (D) đông đúc."
@@ -116,11 +161,18 @@
       "passageId": "p2",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [6]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [6].",
       "opts": [
         "In addition, members receive four complimentary hours of meeting room access each month.",
         "Please submit your resignation letter to the human resources director.",
         "Construction on the downtown subway line will begin next winter.",
         "Unfortunately, all membership packages have been discontinued permanently."
+      ],
+      "optsVi": [
+        "Ngoài ra, hội viên còn nhận được bốn giờ sử dụng phòng họp miễn phí mỗi tháng.",
+        "Vui lòng nộp đơn xin nghỉ việc của bạn cho giám đốc nhân sự.",
+        "Việc xây dựng tuyến tàu điện ngầm trung tâm sẽ bắt đầu vào mùa đông tới.",
+        "Rất tiếc, tất cả các gói hội viên đã ngừng cung cấp vĩnh viễn."
       ],
       "ans": 0,
       "exp": "Đoạn 2 đang liệt kê các tiện ích đi kèm gói hội viên (Internet cáp quang, ghế công thái học, cà phê miễn phí). Câu (A) dùng \"In addition\" để bổ sung thêm quyền lợi phòng họp miễn phí cực kỳ ăn khớp. Loại (B), (C) lạc đề; (D) mâu thuẫn với lời mời dùng thử ở đoạn 3."
@@ -130,11 +182,18 @@
       "passageId": "p2",
       "tag": "Giới từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [7]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [7] trong đoạn văn.",
       "opts": [
         "between",
         "among",
         "throughout",
         "until"
+      ],
+      "optsVi": [
+        "giữa (hai mốc)",
+        "trong số",
+        "xuyên suốt",
+        "cho đến khi"
       ],
       "ans": 2,
       "exp": "Cụm \"throughout the week\" mang nghĩa \"xuyên suốt cả tuần\" (khớp với cụm \"including weekends\"). Chọn \"throughout\" (C). Loại (A) \"between\" cần 2 đối tượng, (B) \"among\" cho nhiều vật/người, (D) \"until\" không đi với \"the week\" theo nghĩa mở cả tuần."
@@ -144,11 +203,18 @@
       "passageId": "p2",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [8]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [8] trong đoạn văn.",
       "opts": [
         "manufacture",
         "depart",
         "resign",
         "register"
+      ],
+      "optsVi": [
+        "sản xuất",
+        "khởi hành",
+        "từ chức",
+        "đăng ký"
       ],
       "ans": 3,
       "exp": "Câu kêu gọi hành động để nhận vé dùng thử 2 ngày miễn phí trên trang web: \"simply register on our website\" (chỉ cần đăng ký trên website). Chọn \"register\" (D). Loại (A) sản xuất, (B) khởi hành, (C) từ chức."

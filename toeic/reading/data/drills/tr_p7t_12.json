@@ -20,6 +20,10 @@
       "paragraphs": [
         "Singapore-headquartered Helios Energy completed its acquisition of Australian battery-storage developer SunPeak Storage in late March, instantly strengthening Helios's commercial presence across Oceania. Energy analysts report that while Helios's legacy solar-panel manufacturing margins in East Asia have narrowed sharply amid fierce price competition, demand for utility-scale grid storage across Southeast Asia and Oceania has accelerated ahead of national renewable-energy mandates.",
         "Investors are closely watching whether Helios's high-margin storage business can offset slowing panel growth. The executive board is scheduled to present full second-quarter financial results and updated third-quarter investment guidance at its annual shareholders' briefing on August 18."
+      ],
+      "paragraphsVi": [
+        "Tập đoàn Helios Energy có trụ sở tại Singapore đã hoàn tất thương vụ mua lại nhà phát triển pin lưu trữ của Úc là SunPeak Storage vào cuối tháng Ba, lập tức củng cố hiện diện thương mại của Helios khắp châu Đại Dương. Các nhà phân tích năng lượng cho biết trong khi biên lợi nhuận mảng sản xuất tấm pin mặt trời truyền thống của Helios tại Đông Á bị thu hẹp mạnh giữa cạnh tranh giá khốc liệt, nhu cầu lưu trữ lưới điện quy mô lớn tại Đông Nam Á và châu Đại Dương lại tăng tốc trước các quy định năng lượng tái tạo cấp quốc gia.",
+        "Giới đầu tư đang theo dõi sát xem liệu mảng lưu trữ biên lợi nhuận cao của Helios có thể bù đắp cho đà chậm lại ở mảng tấm pin hay không. Hội đồng điều hành dự kiến công bố kết quả tài chính Quý 2 đầy đủ cùng định hướng đầu tư Quý 3 cập nhật tại cuộc họp cổ đông thường niên vào ngày 18 tháng 8."
       ]
     },
     {
@@ -32,6 +36,9 @@
       },
       "paragraphs": [
         "Corporate Capital Rule: Regions must achieve a Q2 Operating Margin of at least 20.0% to qualify for priority Q3 manufacturing and R&D capital reallocation."
+      ],
+      "paragraphsVi": [
+        "Quy tắc phân bổ vốn tập đoàn: Các khu vực phải đạt Biên lợi nhuận hoạt động Quý 2 tối thiểu 20,0% mới đủ điều kiện nhận tái phân bổ vốn sản xuất và R&D ưu tiên trong Quý 3."
       ],
       "table": {
         "headers": [
@@ -89,6 +96,13 @@
         "By contrast, the market strengthened by our late-March acquisition delivered both our highest year-over-year revenue expansion and our strongest operating profitability. Accordingly, Finance proposes reallocating $18 million in Q3 manufacturing and R&D capital away from East Asia into the two regions that exceeded our 20% margin benchmark.",
         "Please submit any requested revisions to the investor slide deck by Tuesday, August 12, so Communications can lock the final presentation.",
         "Sincerely,\nRachel Tan\nChief Financial Officer"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Quý Thành viên Hội đồng Quản trị,",
+        "Đính kèm là số liệu khu vực Quý 2 đã chốt trước buổi họp cổ đông ngày 18 tháng 8. Như dự đoán, Đông Á vẫn là thị trường mang về doanh thu lớn nhất của chúng ta, nhưng biên lợi nhuận hoạt động lại rơi xuống thấp hơn nhiều so với chuẩn ưu tiên vốn 20% — xác nhận nhận định của giới phân tích về áp lực giá gay gắt ở mảng tấm pin mặt trời truyền thống.",
+        "Trái lại, thị trường được tiếp sức nhờ thương vụ mua lại cuối tháng Ba đã mang lại cả mức tăng trưởng doanh thu cùng kỳ cao nhất lẫn khả năng sinh lời hoạt động mạnh nhất. Theo đó, Phòng Tài chính đề xuất tái phân bổ 18 triệu đô la vốn sản xuất và R&D Quý 3 từ Đông Á sang hai khu vực đã vượt ngưỡng biên lợi nhuận 20%.",
+        "Xin vui lòng gửi mọi yêu cầu chỉnh sửa cho bộ slide nhà đầu tư trước Thứ Ba, ngày 12 tháng 8 để Phòng Truyền thông chốt bản trình bày cuối cùng.",
+        "Trân trọng,\nRachel Tan\nGiám đốc Tài chính (CFO)"
       ]
     }
   ],
@@ -97,11 +111,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "When will Helios Energy present its full Q2 financial results to shareholders?",
+      "qVi": "Khi nào Helios Energy sẽ trình bày kết quả tài chính Quý 2 đầy đủ cho cổ đông?",
       "opts": [
         "July 28",
         "August 4",
         "August 12",
         "August 18"
+      ],
+      "optsVi": [
+        "Ngày 28 tháng 7",
+        "Ngày 4 tháng 8",
+        "Ngày 12 tháng 8",
+        "Ngày 18 tháng 8"
       ],
       "ans": 3,
       "exp": "Cả Văn bản 1 ('at its annual shareholders' briefing on August 18') và Văn bản 3 ('August 18 shareholders' briefing') đều khẳng định lịch báo cáo cổ đông là ngày 18/8."
@@ -110,11 +131,18 @@
       "num": 2,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the article, the word \"narrowed\" in paragraph 1 is closest in meaning to",
+      "qVi": "Trong bài báo, từ \"narrowed\" ở đoạn 1 gần nghĩa nhất với",
       "opts": [
         "shrunk",
         "doubled",
         "stabilized",
         "recovered"
+      ],
+      "optsVi": [
+        "bị thu hẹp / giảm xuống",
+        "tăng gấp đôi",
+        "ổn định lại",
+        "phục hồi"
       ],
       "ans": 0,
       "exp": "Trong cụm 'solar-panel manufacturing margins in East Asia have narrowed sharply' (biên lợi nhuận sản xuất tấm pin mặt trời tại Đông Á đã bị thu hẹp mạnh), 'narrowed' đồng nghĩa với 'shrunk' (co lại/giảm sút)."
@@ -123,11 +151,18 @@
       "num": 3,
       "tag": "Suy luận / NOT",
       "q": "According to the table and CFO's email, which region achieved double-digit YoY growth yet will NOT receive a share of the $18 million Q3 capital reallocation?",
+      "qVi": "Theo bảng số liệu và email của CFO, khu vực nào đạt tăng trưởng hai chữ số so với cùng kỳ nhưng sẽ KHÔNG nhận phần tái phân bổ vốn 18 triệu đô la Quý 3?",
       "opts": [
         "East Asia",
         "Southeast Asia",
         "South Asia",
         "Oceania"
+      ],
+      "optsVi": [
+        "Đông Á (East Asia)",
+        "Đông Nam Á (Southeast Asia)",
+        "Nam Á (South Asia)",
+        "Châu Đại Dương (Oceania)"
       ],
       "ans": 2,
       "exp": "Nối chéo Văn bản 2 & 3: Văn bản 2 & 3 quy định chỉ các khu vực có biên lợi nhuận hoạt động (Operating Margin) đạt tối thiểu 20.0% mới được nhận khoản tái phân bổ vốn $18M (gồm Southeast Asia 22.4% và Oceania 26.8%). South Asia tuy tăng trưởng hai chữ số (+14.0%) nhưng biên lợi nhuận chỉ đạt 19.0% (< 20%) nên KHÔNG được nhận!"
@@ -136,11 +171,18 @@
       "num": 4,
       "tag": "Nối chéo 3 đoạn",
       "q": "Which region's +41.2% year-over-year revenue surge was directly boosted by the SunPeak Storage acquisition?",
+      "qVi": "Mức tăng vọt doanh thu +41,2% so với cùng kỳ của khu vực nào được thúc đẩy trực tiếp nhờ thương vụ mua lại SunPeak Storage?",
       "opts": [
         "Southeast Asia",
         "Oceania",
         "East Asia",
         "South Asia"
+      ],
+      "optsVi": [
+        "Đông Nam Á (Southeast Asia)",
+        "Châu Đại Dương (Oceania)",
+        "Đông Á (East Asia)",
+        "Nam Á (South Asia)"
       ],
       "ans": 1,
       "exp": "Nối chéo cả 3 văn bản: (1) Văn bản 1 cho biết thương vụ mua lại SunPeak Storage (Úc) cuối tháng 3 giúp củng cố ngay lập tức thị trường Oceania. (2) Văn bản 2 cho thấy Oceania đạt mức tăng trưởng cao nhất +41.2% và biên lợi nhuận cao nhất 26.8%. (3) Văn bản 3 xác nhận thị trường được củng cố từ thương vụ tháng 3 đạt cả tốc độ tăng trưởng lẫn biên lợi nhuận cao nhất."
@@ -149,11 +191,18 @@
       "num": 5,
       "tag": "Nối chéo 3 đoạn",
       "q": "What accounts for East Asia's low 11.5% operating margin despite generating $96.0M in Q2 revenue?",
+      "qVi": "Nguyên nhân nào giải thích biên lợi nhuận hoạt động thấp ở mức 11,5% của Đông Á dù đạt doanh thu 96,0 triệu đô la trong Quý 2?",
       "opts": [
         "Unexpected construction delays on commercial microgrids",
         "One-time acquisition costs from purchasing SunPeak Storage",
         "Fierce price competition in legacy solar-panel manufacturing",
         "A sudden decline in national renewable-energy mandates"
+      ],
+      "optsVi": [
+        "Sự chậm trễ thi công ngoài dự kiến tại các lưới điện siêu nhỏ thương mại",
+        "Chi phí sáp nhập một lần từ thương vụ mua lại SunPeak Storage",
+        "Cạnh tranh giá khốc liệt trong mảng sản xuất tấm pin mặt trời truyền thống",
+        "Sự sụt giảm đột ngột của các quy định năng lượng tái tạo quốc gia"
       ],
       "ans": 2,
       "exp": "Nối chéo cả 3 văn bản: (1) Văn bản 2 cho thấy East Asia có doanh thu lớn nhất ($96.0M) ở mảng Solar Panel Manufacturing nhưng biên lợi nhuận chỉ 11.5%. (2) Văn bản 3 khẳng định mức biên thấp này xác nhận nhận định của giới phân tích về áp lực giá ở mảng tấm pin truyền thống. (3) Văn bản 1 nêu rõ nguyên nhân là 'fierce price competition' (cạnh tranh giá gay gắt)."

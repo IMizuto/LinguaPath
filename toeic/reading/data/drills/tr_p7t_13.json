@@ -1,0 +1,240 @@
+{
+  "id": "tr_p7t_13",
+  "order": 46,
+  "level": 4,
+  "part": "part7t",
+  "partLabel": "Part 7 • Đoạn ba",
+  "title": "Part 7 Ba • Bộ 13: Bài báo, Email Khách hàng & Biên lai Đặt hàng (Suy luận 850–990)",
+  "subtitle": "Tổng hợp nối chéo 3 văn bản thương mại chuyên sâu: Bài báo ra mắt loa kiểm âm, Email khiếu nại hoàn tiền và Biên lai điện tử.",
+  "timeLimitMin": 13,
+  "tips": "Ở mức 850–990, đừng chỉ tìm từ giống hệt giữa Bài báo và Biên lai: hãy đối chiếu điều kiện ưu đãi ở VB1 (không cộng dồn mã giảm giá, phụ kiện tặng kèm cho khách nâng cấp tại Mỹ) với khiếu nại ở VB2 và từng dòng mã SKU + số tiền ở VB3!",
+  "passages": [
+    {
+      "pid": "p1",
+      "label": "Văn bản 1 • Bài báo",
+      "genre": "article",
+      "meta": {
+        "title": "Kestrel Audio Unveils Studio-Grade Desk Monitors & Trade-In Program",
+        "subtitle": "TechSound Monthly • August 6 • By Hannah Lind"
+      },
+      "paragraphs": [
+        "PORTLAND — Independent acoustic manufacturer Kestrel Audio released its flagship Aria-7 desktop studio monitors last month to enthusiastic reviews from podcast producers and audio engineers. Built from sustainably harvested walnut enclosures, the Aria-7 speakers deliver studio-flat frequency response while consuming 40 percent less standby power than comparable models.",
+        "To encourage early adoption among small creative studios, Kestrel Audio introduced a limited-time Loyalty Upgrade Program running through September 30. Registered owners of any previous Kestrel speaker model receive a $120 trade-in credit when purchasing an Aria-7 pair directly from kestrel-audio.com, along with complimentary acoustic isolation stands (valued at $65) on orders shipped within the continental United States. Note that promo codes for percentage discounts cannot be stacked with the $120 trade-in credit."
+      ],
+      "paragraphsVi": [
+        "PORTLAND — Hãng sản xuất thiết bị âm thanh độc lập Kestrel Audio tháng trước đã ra mắt dòng loa kiểm âm để bàn chủ lực Aria-7 và nhận được nhiều đánh giá tích cực từ các nhà sản xuất podcast cùng kỹ sư âm thanh. Chế tác từ thùng gỗ óc chó khai thác bền vững, cặp loa Aria-7 mang lại dải tần phẳng chuẩn phòng thu đồng thời tiêu thụ điện ở chế độ chờ ít hơn 40 phần trăm so với các mẫu tương đương.",
+        "Nhằm khuyến khích các phòng thu sáng tạo nhỏ sớm nâng cấp, Kestrel Audio đã triển khai Chương trình Nâng cấp Khách hàng Thân thiết có thời hạn đến hết ngày 30 tháng 9. Chủ sở hữu đã đăng ký của bất kỳ mẫu loa Kestrel đời trước nào sẽ nhận khoản tín dụng thu cũ đổi mới trị giá 120 đô la khi mua cặp Aria-7 trực tiếp tại kestrel-audio.com, kèm chân đế cách ly âm học miễn phí (trị giá 65 đô la) cho các đơn giao trong lục địa Hoa Kỳ. Lưu ý rằng mã khuyến mãi giảm giá theo phần trăm không thể cộng dồn cùng khoản tín dụng thu cũ 120 đô la."
+      ]
+    },
+    {
+      "pid": "p2",
+      "label": "Văn bản 2 • Email Khách hàng",
+      "genre": "email",
+      "meta": {
+        "to": "billing@kestrel-audio.com",
+        "from": "Trevor Morales <t.morales@blueharbormedia.com>",
+        "date": "September 14",
+        "subject": "Order #KA-9142 — Missing Discount & Billing Adjustment"
+      },
+      "paragraphs": [
+        "Dear Kestrel Audio Customer Care,",
+        "After reading last month's feature in TechSound Monthly, our podcast studio in Seattle ordered a pair of Aria-7 speakers along with desk accessories on September 4 under Order #KA-9142. As a registered owner of your older Kestrel Pulse-4 monitors (Serial #KP4-88210), I mailed in my old units last week and received email confirmation that they passed inspection for the Loyalty Upgrade Program.",
+        "However, when our parcel arrived yesterday, I spotted two billing errors on the enclosed receipt. First, instead of receiving the complimentary isolation stands promised to U.S. Loyalty Upgrade buyers, my receipt billed me full price for them. Second, although the $120 trade-in credit was correctly deducted, I was charged $35 for expedited shipping even though your website waives standard ground shipping on orders over $700—and I did not select expedited delivery during checkout.",
+        "Could you please refund both overcharged amounts to our studio's Visa card? We are thrilled with the sound clarity of the Aria-7 monitors and plan to outfit our second editing suite next quarter.",
+        "Best regards,\nTrevor Morales\nLead Audio Producer, Blue Harbor Media"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Bộ phận Chăm sóc Khách hàng Kestrel Audio,",
+        "Sau khi đọc bài giới thiệu tháng trước trên tạp chí TechSound Monthly, phòng thu podcast của chúng tôi tại Seattle đã đặt mua một cặp loa Aria-7 cùng các phụ kiện bàn thu âm vào ngày 4 tháng 9 theo Đơn hàng #KA-9142. Là chủ sở hữu đã đăng ký cặp loa kiểm âm đời cũ Kestrel Pulse-4 của quý hãng (Số sê-ri #KP4-88210), tuần trước tôi đã gửi trả bộ loa cũ và nhận email xác nhận thiết bị đạt kiểm định cho Chương trình Nâng cấp Khách hàng Thân thiết.",
+        "Tuy nhiên, khi kiện hàng tới nơi hôm qua, tôi phát hiện hai lỗi tính phí trên biên lai kèm theo. Thứ nhất, thay vì được tặng miễn phí cặp chân đế cách ly như đã hứa cho khách hàng Nâng cấp Thân thiết tại Mỹ, biên lai lại tính đủ giá cho món đó. Thứ hai, dù khoản tín dụng thu cũ 120 đô la đã được khấu trừ đúng, tôi vẫn bị thu 35 đô la phí giao hàng hỏa tốc trong khi trang web của quý hãng miễn phí vận chuyển đường bộ tiêu chuẩn cho đơn hàng trên 700 đô la — và tôi không hề chọn giao hỏa tốc lúc thanh toán.",
+        "Quý hãng vui lòng hoàn lại cả hai khoản thu thừa này vào thẻ Visa của phòng thu chúng tôi nhé? Chúng tôi vô cùng hài lòng với độ trong trẻo của cặp loa Aria-7 và dự định trang bị thêm cho phòng dựng thứ hai vào quý tới.",
+        "Trân trọng,\nTrevor Morales\nNhà sản xuất Âm thanh Trưởng, Blue Harbor Media"
+      ]
+    },
+    {
+      "pid": "p3",
+      "label": "Văn bản 3 • Biên lai Đặt hàng",
+      "genre": "table",
+      "meta": {
+        "title": "KESTREL AUDIO — ORDER RECEIPT #KA-9142",
+        "subtitle": "Order Date: September 4 • Ship To: Blue Harbor Media, Seattle, WA"
+      },
+      "paragraphs": [
+        "Payment Method: Corporate Visa ending in 4018 | Promo Code Applied: None | Loyalty Trade-In Credit (#KP4-88210): -$120.00",
+        "Shipping Method Billed: 2-Day Expedited Air ($35.00) | Merchandise Subtotal: $895.00 | Net Total Charged: $810.00"
+      ],
+      "paragraphsVi": [
+        "Phương thức thanh toán: Thẻ Visa Doanh nghiệp đuôi 4018 | Mã khuyến mãi áp dụng: Không | Tín dụng Thu cũ Đổi mới (#KP4-88210): -120,00 đô la",
+        "Phương thức vận chuyển bị tính phí: Chuyển phát Nhanh Đường hàng không 2 ngày (35,00 đô la) | Tạm tính tiền hàng: 895,00 đô la | Tổng tiền thực thu: 810,00 đô la"
+      ],
+      "table": {
+        "headers": [
+          "SKU",
+          "Item Description",
+          "Qty",
+          "Unit Price",
+          "Line Total"
+        ],
+        "rows": [
+          [
+            "KA-A7W",
+            "Aria-7 Desktop Studio Monitors (Walnut Pair)",
+            "1",
+            "$740.00",
+            "$740.00"
+          ],
+          [
+            "KA-ISO",
+            "Acoustic Isolation Desk Stands (Pair)",
+            "1",
+            "$65.00",
+            "$65.00"
+          ],
+          [
+            "KA-XLR",
+            "Braided Balanced XLR Studio Cable (3m)",
+            "2",
+            "$30.00",
+            "$60.00"
+          ],
+          [
+            "KA-POP",
+            "Dual-Mesh Broadcast Pop Filter",
+            "1",
+            "$30.00",
+            "$30.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "num": 1,
+      "tag": "Từ vựng ngữ cảnh",
+      "q": "In the article, the word \"stacked\" in paragraph 2 is closest in meaning to",
+      "qVi": "Trong bài báo, từ \"stacked\" ở đoạn 2 gần nghĩa nhất với",
+      "opts": [
+        "combined",
+        "delivered",
+        "returned",
+        "manufactured"
+      ],
+      "optsVi": [
+        "được kết hợp / cộng dồn",
+        "được giao hàng",
+        "được gửi trả",
+        "được sản xuất"
+      ],
+      "ans": 0,
+      "exp": "Trong câu \"promo codes for percentage discounts cannot be stacked with the $120 trade-in credit\" (mã giảm giá phần trăm không thể cộng dồn cùng tín dụng thu cũ 120 đô la), \"stacked\" mang nghĩa \"combined\" (kết hợp/cộng dồn). Chọn (A)."
+    },
+    {
+      "num": 2,
+      "tag": "NOT / Ngoại trừ",
+      "q": "According to the three documents, which of the following is NOT true about Order #KA-9142?",
+      "qVi": "Theo ba văn bản, điều nào sau đây KHÔNG đúng về Đơn hàng #KA-9142?",
+      "opts": [
+        "It was paid for using a corporate Visa card.",
+        "It included a percentage promotional code discount.",
+        "It was placed before the Loyalty Upgrade Program deadline.",
+        "It was shipped to a studio in the continental United States."
+      ],
+      "optsVi": [
+        "Đơn hàng được thanh toán bằng thẻ Visa doanh nghiệp.",
+        "Đơn hàng có áp dụng một mã khuyến mãi giảm giá theo phần trăm.",
+        "Đơn hàng được đặt trước hạn chót của Chương trình Nâng cấp Khách hàng Thân thiết.",
+        "Đơn hàng được giao tới một phòng thu trong lục địa Hoa Kỳ."
+      ],
+      "ans": 1,
+      "exp": "Nối chéo VB1 & VB3: VB1 nêu rõ không được cộng dồn mã giảm phần trăm với tín dụng thu cũ, và VB3 xác nhận \"Promo Code Applied: None\" (không áp dụng mã khuyến mãi). Các nhận định (A) Corporate Visa 4018, (C) đặt ngày 4/9 trước hạn 30/9, (D) giao tới Seattle, WA đều ĐÚNG. Chọn (B)."
+    },
+    {
+      "num": 3,
+      "tag": "Suy luận",
+      "q": "What can be inferred about the Kestrel Pulse-4 monitors mentioned in Mr. Morales's email?",
+      "qVi": "Có thể suy ra điều gì về cặp loa Kestrel Pulse-4 được nhắc tới trong email của ông Morales?",
+      "opts": [
+        "They failed Kestrel Audio's trade-in inspection last week.",
+        "They consume 40 percent less standby power than the Aria-7 model.",
+        "They were an earlier Kestrel Audio speaker model that qualified Blue Harbor Media for the upgrade credit.",
+        "They are currently installed in Blue Harbor Media's second editing suite."
+      ],
+      "optsVi": [
+        "Chúng đã không vượt qua đợt kiểm định thu cũ của Kestrel Audio tuần trước.",
+        "Chúng tiêu thụ điện ở chế độ chờ ít hơn 40 phần trăm so với mẫu Aria-7.",
+        "Chúng là một mẫu loa đời trước của Kestrel Audio giúp Blue Harbor Media đủ điều kiện nhận tín dụng nâng cấp.",
+        "Chúng hiện đang được lắp đặt tại phòng dựng thứ hai của Blue Harbor Media."
+      ],
+      "ans": 2,
+      "exp": "Nối chéo VB1, VB2 & VB3: VB1 quy định chủ sở hữu đã đăng ký mẫu loa Kestrel đời trước được nhận $120 trade-in credit. VB2 nêu ông Morales đã gửi trả cặp Pulse-4 cũ (#KP4-88210) và nhận xác nhận đạt kiểm định, và VB3 đã khấu trừ -$120.00 theo đúng số sê-ri đó. Loại (A) đã đạt kiểm định, (B) ngược với Aria-7 tiết kiệm 40%, (D) loa đã gửi trả đi rồi. Chọn (C)."
+    },
+    {
+      "num": 4,
+      "tag": "Nối chéo 3 đoạn",
+      "q": "What total refund amount is Mr. Morales requesting for Order #KA-9142?",
+      "qVi": "Tổng số tiền hoàn lại mà ông Morales đang yêu cầu cho Đơn hàng #KA-9142 là bao nhiêu?",
+      "opts": [
+        "$65.00",
+        "$100.00",
+        "$120.00",
+        "$155.00"
+      ],
+      "optsVi": [
+        "65,00 đô la",
+        "100,00 đô la",
+        "120,00 đô la",
+        "155,00 đô la"
+      ],
+      "ans": 1,
+      "exp": "Nối chéo VB1, VB2 & VB3: Ông Morales yêu cầu hoàn 2 khoản thu thừa: (1) cặp chân đế cách ly lẽ ra miễn phí (KA-ISO = $65.00 trên VB1 & VB3), và (2) phí chuyển phát nhanh bị tính nhầm ($35.00 trên VB2 & VB3; tổng còn lại $710 vẫn vượt ngưỡng $700 miễn ship chuẩn). Tổng cần hoàn: $65.00 + $35.00 = $100.00. Chọn (B)."
+    },
+    {
+      "num": 5,
+      "tag": "Nối chéo 3 đoạn",
+      "q": "Which SKU listed on Receipt #KA-9142 should have been provided at no charge under the Loyalty Upgrade Program?",
+      "qVi": "Mã hàng SKU nào trên Biên lai #KA-9142 lẽ ra phải được tặng miễn phí theo Chương trình Nâng cấp Khách hàng Thân thiết?",
+      "opts": [
+        "KA-A7W",
+        "KA-XLR",
+        "KA-POP",
+        "KA-ISO"
+      ],
+      "optsVi": [
+        "Mã hàng KA-A7W",
+        "Mã hàng KA-XLR",
+        "Mã hàng KA-POP",
+        "Mã hàng KA-ISO"
+      ],
+      "ans": 3,
+      "exp": "Nối chéo cả 3 văn bản: VB1 hứa tặng \"complimentary acoustic isolation stands (valued at $65)\" cho đơn hàng Nâng cấp Thân thiết giao trong lục địa Hoa Kỳ; VB2 xác nhận Blue Harbor Media (Seattle, WA) đủ điều kiện nhưng vẫn bị tính tiền; VB3 cho thấy \"Acoustic Isolation Desk Stands (Pair)\" giá $65.00 mang mã SKU là KA-ISO. Chọn (D)."
+    }
+  ],
+  "paraphrases": [
+    {
+      "text": "cannot be stacked with the $120 trade-in credit",
+      "answer": "cannot be combined / Promo Code Applied: None",
+      "vi": "không thể cộng dồn cùng tín dụng thu cũ ↔ không áp dụng mã giảm phần trăm"
+    },
+    {
+      "text": "complimentary acoustic isolation stands (valued at $65)",
+      "answer": "SKU KA-ISO provided at no charge",
+      "vi": "tặng miễn phí chân đế cách ly trị giá 65 đô la ↔ mã KA-ISO miễn phí"
+    },
+    {
+      "text": "refund both overcharged amounts",
+      "answer": "$100.00 ($65.00 stands + $35.00 expedited shipping)",
+      "vi": "hoàn cả hai khoản thu thừa ↔ 100,00 đô la"
+    },
+    {
+      "text": "orders shipped within the continental United States",
+      "answer": "Ship To: Blue Harbor Media, Seattle, WA",
+      "vi": "đơn giao trong lục địa Hoa Kỳ ↔ giao tới Seattle, bang Washington"
+    },
+    {
+      "text": "older Kestrel Pulse-4 monitors passed inspection",
+      "answer": "previous model qualified for the $120 upgrade credit",
+      "vi": "loa Pulse-4 đời cũ đạt kiểm định ↔ đủ điều kiện nhận tín dụng nâng cấp 120 đô la"
+    }
+  ]
+}

@@ -25,6 +25,13 @@
         "Our setup crew will arrive at the Grand Ballroom at 7:00 A.M. to arrange serving tables and coffee urns before registration opens. [3]",
         "Please notify me no later than April 29 [4] you need to adjust the guest count or add special dietary requests.",
         "Best regards,\nMarco Rossi"
+      ],
+      "paragraphsVi": [
+        "Kính gửi bà Patel,",
+        "Chúng tôi hân hạnh xác nhận rằng Savory Table Catering đã [1] toàn bộ công tác chuẩn bị ẩm thực và đồ uống cho Diễn đàn Đổi mới Thường niên vào ngày 3 tháng 5. Dựa trên số lượng mới nhất là 140 khách tham dự, các đầu bếp của chúng tôi đã chuẩn bị hai quầy buffet với các món chính nóng, salad tươi và các [2] thuần thực vật.",
+        "Đội ngũ bày trí của chúng tôi sẽ có mặt tại Đại sảnh Grand Ballroom lúc 7:00 sáng để sắp xếp bàn tiệc và bình cà phê trước khi mở quầy đón khách. [3]",
+        "Xin vui lòng thông báo cho tôi chậm nhất vào ngày 29 tháng 4 [4] quý vị cần điều chỉnh số lượng khách hoặc bổ sung yêu cầu thực đơn đặc biệt.",
+        "Trân trọng,\nMarco Rossi"
       ]
     },
     {
@@ -39,6 +46,11 @@
         "Unexpected hardware failures or accidental deletions can bring a growing business to a standstill. CloudVault Business provides continuous encrypted [5] for every workstation and server in your office.",
         "With a single click, administrators can [6] lost documents, spreadsheets, or previous file versions from any date in the past ninety days. [7]",
         "Plans start at just $19 per month with no long-term contract required. Contact [8] sales specialists today to schedule a free live demonstration."
+      ],
+      "paragraphsVi": [
+        "Sự cố phần cứng bất ngờ hay thao tác xóa nhầm tệp có thể khiến một doanh nghiệp đang tăng trưởng bị đình trệ hoàn toàn. CloudVault Business cung cấp [5] mã hóa liên tục cho mọi máy trạm và máy chủ trong văn phòng của bạn.",
+        "Chỉ với một cú nhấp chuột, quản trị viên có thể [6] tài liệu, bảng tính bị mất hoặc các phiên bản tệp trước đó từ bất kỳ ngày nào trong chín mươi ngày qua. [7]",
+        "Các gói dịch vụ chỉ từ 19 đô la mỗi tháng và không yêu cầu hợp đồng dài hạn. Hãy liên hệ với các chuyên viên kinh doanh của [8] ngay hôm nay để đặt lịch trải nghiệm trực tiếp miễn phí."
       ]
     }
   ],
@@ -48,11 +60,18 @@
       "passageId": "p1",
       "tag": "Thì & Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [1]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [1] trong đoạn văn.",
       "opts": [
         "finalized",
         "finalizing",
         "final",
         "finally"
+      ],
+      "optsVi": [
+        "đã chốt / hoàn tất (phân từ II)",
+        "đang hoàn tất (V-ing)",
+        "cuối cùng (tính từ)",
+        "cuối cùng (trạng từ)"
       ],
       "ans": 0,
       "exp": "Sau trợ động từ \"has\" (thì Hiện tại hoàn thành) cần phân từ quá khứ V3. Chọn \"finalized\" (A - đã hoàn tất/chốt xong). Loại (B) V-ing thiếu \"been\", (C) tính từ, (D) trạng từ."
@@ -62,11 +81,18 @@
       "passageId": "p1",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [2]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [2] trong đoạn văn.",
       "opts": [
         "select",
         "selective",
         "selections",
         "selectively"
+      ],
+      "optsVi": [
+        "lựa chọn (động từ)",
+        "có chọn lọc (tính từ)",
+        "các món lựa chọn (danh từ số nhiều)",
+        "một cách chọn lọc (trạng từ)"
       ],
       "ans": 2,
       "exp": "Cấu trúc song song liệt kê danh từ số nhiều: \"hot entrées, fresh salads, and plant-based _____\". Sau tính từ ghép \"plant-based\" cần danh từ số nhiều \"selections\" (C - các lựa chọn món chay/thực vật). Loại (A) động từ, (B) tính từ, (D) trạng từ."
@@ -76,11 +102,18 @@
       "passageId": "p1",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [3]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [3].",
       "opts": [
         "All reusable plates, glassware, and linen napkins are included in the quoted package.",
         "The hotel swimming pool will remain closed for winter repairs.",
         "We regret that our restaurant does not offer catering outside December.",
         "Attendees are expected to bring their own cooking utensils to the hall."
+      ],
+      "optsVi": [
+        "Tất cả đĩa tái sử dụng, ly thủy tinh và khăn ăn vải lanh đều đã bao gồm trong gói báo giá.",
+        "Hồ bơi của khách sạn sẽ đóng cửa để sửa chữa mùa đông.",
+        "Chúng tôi rất tiếc nhà hàng không cung cấp dịch vụ đặt tiệc ngoài tháng Mười Hai.",
+        "Người tham dự phải tự mang theo dụng cụ nấu ăn riêng tới hội trường."
       ],
       "ans": 0,
       "exp": "Đoạn 2 nói về khâu chuẩn bị bàn tiệc và bình cà phê trước giờ đón khách. Câu (A) bổ sung chi tiết thiết thực về dụng cụ ăn uống và khăn trải bàn đã bao gồm trong gói báo giá. Loại (B) lạc đề, (C) mâu thuẫn với sự kiện tháng 5, (D) phi thực tế."
@@ -90,11 +123,18 @@
       "passageId": "p1",
       "tag": "Liên từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [4]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [4] trong đoạn văn.",
       "opts": [
         "despite",
         "during",
         "because of",
         "if"
+      ],
+      "optsVi": [
+        "bất chấp",
+        "trong suốt",
+        "bởi vì (+ cụm danh từ)",
+        "nếu (+ mệnh đề)"
       ],
       "ans": 3,
       "exp": "Phía sau là mệnh đề điều kiện \"you need to adjust the guest count...\" (nếu bạn cần điều chỉnh số lượng khách). Chọn liên từ \"if\" (D). Loại (A), (B), (C) đều là giới từ không đi với mệnh đề."
@@ -104,11 +144,18 @@
       "passageId": "p2",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [5]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [5] trong đoạn văn.",
       "opts": [
         "protect",
         "protection",
         "protective",
         "protectively"
+      ],
+      "optsVi": [
+        "bảo vệ (động từ)",
+        "sự bảo vệ (danh từ)",
+        "mang tính bảo vệ (tính từ)",
+        "một cách bảo vệ (trạng từ)"
       ],
       "ans": 1,
       "exp": "Sau hai tính từ \"continuous encrypted\" (liên tục, được mã hóa) cần một danh từ làm tân ngữ của \"provides\". Chọn \"protection\" (B - sự bảo vệ). Loại (A) động từ, (C) tính từ, (D) trạng từ."
@@ -118,11 +165,18 @@
       "passageId": "p2",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [6]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [6] trong đoạn văn.",
       "opts": [
         "abandon",
         "damage",
         "restore",
         "reject"
+      ],
+      "optsVi": [
+        "từ bỏ",
+        "làm hư hại",
+        "khôi phục",
+        "từ chối"
       ],
       "ans": 2,
       "exp": "Ngữ cảnh dịch vụ sao lưu đám mây: quản trị viên có thể \"khôi phục\" (restore) tài liệu đã mất chỉ với một cú nhấp chuột. Chọn \"restore\" (C). Loại (A) từ bỏ, (B) làm hư hại, (D) từ chối."
@@ -132,11 +186,18 @@
       "passageId": "p2",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [7]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [7].",
       "opts": [
         "Our company also manufactures office chairs and steel filing cabinets.",
         "Backups run silently in the background so employee productivity is never interrupted.",
         "Please ship your damaged laptop directly to our Zurich factory.",
         "Last quarter’s electricity bills rose faster than expected."
+      ],
+      "optsVi": [
+        "Công ty chúng tôi cũng sản xuất ghế văn phòng và tủ hồ sơ bằng thép.",
+        "Quá trình sao lưu chạy âm thầm ở chế độ nền nên năng suất của nhân viên không bao giờ bị gián đoạn.",
+        "Vui lòng gửi máy tính xách tay bị hỏng trực tiếp tới nhà máy Zurich của chúng tôi.",
+        "Hóa đơn tiền điện quý trước đã tăng nhanh hơn dự kiến."
       ],
       "ans": 1,
       "exp": "Đoạn 2 đang nhấn mạnh sự tiện lợi và hiệu quả của tính năng sao lưu CloudVault. Câu (B) nêu thêm ưu điểm sao lưu chạy ngầm không làm gián đoạn năng suất nhân viên, cực kỳ khớp giọng văn quảng cáo phần mềm. Loại (A), (C), (D) lạc đề."
@@ -146,11 +207,18 @@
       "passageId": "p2",
       "tag": "Đại từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [8]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [8] trong đoạn văn.",
       "opts": [
         "us",
         "ours",
         "ourselves",
         "our"
+      ],
+      "optsVi": [
+        "chúng tôi (đại từ tân ngữ)",
+        "cái của chúng tôi (đại từ sở hữu)",
+        "chính chúng tôi (đại từ phản thân)",
+        "của chúng tôi (tính từ sở hữu)"
       ],
       "ans": 3,
       "exp": "Trước cụm danh từ \"sales specialists\" cần tính từ sở hữu chỉ công ty quảng cáo (\"các chuyên viên kinh doanh của chúng tôi\"). Chọn \"our\" (D). Loại (A) tân ngữ, (B) đại từ sở hữu không đi trước danh từ, (C) đại từ phản thân."

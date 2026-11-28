@@ -21,6 +21,11 @@
         "Designed for university laboratories and biotech research facilities, BioLab Gold Institutional Membership delivers tiered pricing and priority logistics:",
         "• 12% discount on all laboratory consumables and glassware\n• 5% discount on precision instruments (centrifuges, microscopes, and incubators)\n• Complimentary cold-chain freight on any single order exceeding $2,500 before discounts (otherwise $95 flat fee)",
         "Warranty Protection: Any precision instrument found defective upon arrival and reported within 14 calendar days of delivery qualifies for an immediate no-cost replacement, including prepaid return courier pickup."
+      ],
+      "paragraphsVi": [
+        "Được thiết kế dành cho các phòng thí nghiệm đại học và cơ sở nghiên cứu công nghệ sinh học, gói Hội viên Tổ chức Vàng BioLab mang lại chính sách giá phân bậc và dịch vụ vận chuyển ưu tiên:",
+        "• Giảm 12% cho tất cả vật tư tiêu hao phòng thí nghiệm và dụng cụ thủy tinh\n• Giảm 5% cho thiết bị chính xác (máy ly tâm, kính hiển vi và tủ ấm)\n• Miễn phí vận chuyển chuỗi lạnh cho mọi đơn hàng đơn lẻ vượt quá 2.500 đô la trước chiết khấu (dưới mức này tính phí cố định 95 đô la)",
+        "Bảo vệ bảo hành: Bất kỳ thiết bị chính xác nào bị phát hiện lỗi khi giao tới và được báo cáo trong vòng 14 ngày theo lịch kể từ ngày nhận hàng sẽ đủ điều kiện đổi mới miễn phí ngay lập tức, bao gồm cả dịch vụ nhận hàng trả lại trả trước."
       ]
     },
     {
@@ -33,6 +38,9 @@
       },
       "paragraphs": [
         "Gross Subtotal: $2,900.00 | Applied Member Discount (5% flat): -$145.00 | Cold-Chain Freight: $95.00 | Net Total Billed: $2,850.00"
+      ],
+      "paragraphsVi": [
+        "Tổng tiền hàng trước giảm: 2.900,00 đô la | Chiết khấu hội viên áp dụng (đồng mức 5%): -145,00 đô la | Vận chuyển chuỗi lạnh: 95,00 đô la | Tổng thanh toán ròng: 2.850,00 đô la"
       ],
       "table": {
         "headers": [
@@ -87,6 +95,13 @@
         "First, although our Gold Membership ID is listed on the invoice, your system applied a flat 5% discount across the entire order rather than giving the higher member rate on our consumables and glassware. Second, because our pre-discount subtotal exceeds $2,500, the $95 cold-chain freight charge should be waived.",
         "Finally, the Benchtop Micro-Centrifuge displayed a rotor-calibration error during initial power-up and cannot be operated safely. Please arrange a replacement unit and send a corrected invoice at your earliest convenience.",
         "Sincerely,\nLin Chen\nLab Procurement Officer, Oakridge Biotech Institute"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Đội ngũ Thanh toán & Hỗ trợ BioLab,",
+        "Lô hàng của chúng tôi theo Hóa đơn #BL-7740 đã được giao đến Viện Công nghệ Sinh học Oakridge vào Thứ Hai, ngày 9 tháng 6. Khi đối chiếu hóa đơn và mở kiện thiết bị, tôi phát hiện ba vấn đề cần điều chỉnh.",
+        "Thứ nhất, dù Mã Hội viên Vàng của chúng tôi được ghi trên hóa đơn, hệ thống của quý vị lại áp dụng mức giảm đồng loạt 5% cho toàn bộ đơn hàng thay vì mức chiết khấu hội viên cao hơn cho vật tư tiêu hao và dụng cụ thủy tinh. Thứ hai, vì tổng tiền hàng trước chiết khấu vượt mức 2.500 đô la, khoản phí vận chuyển chuỗi lạnh 95 đô la cần được miễn.",
+        "Cuối cùng, chiếc Máy ly tâm để bàn Micro-Centrifuge báo lỗi hiệu chỉnh rô-to ngay khi bật nguồn lần đầu và không thể vận hành an toàn. Vui lòng sắp xếp máy thay thế và gửi hóa đơn đã chỉnh sửa sớm nhất có thể.",
+        "Trân trọng,\nLin Chen\nChuyên viên Mua sắm Phòng Lab, Viện Công nghệ Sinh học Oakridge"
       ]
     }
   ],
@@ -95,11 +110,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the membership policy, within how many days of delivery must a defective instrument be reported to qualify for a free replacement?",
+      "qVi": "Theo chính sách hội viên, thiết bị lỗi phải được báo cáo trong vòng bao nhiêu ngày kể từ khi giao hàng để đủ điều kiện đổi mới miễn phí?",
       "opts": [
         "7 days",
         "14 days",
         "30 days",
         "45 days"
+      ],
+      "optsVi": [
+        "7 ngày",
+        "14 ngày",
+        "30 ngày",
+        "45 ngày"
       ],
       "ans": 1,
       "exp": "Văn bản 1 (đoạn 3) nêu rõ: 'reported within 14 calendar days of delivery qualifies for an immediate no-cost replacement' → Trong vòng 14 ngày kể từ khi nhận hàng."
@@ -108,11 +130,18 @@
       "num": 2,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the email, the word \"waived\" in paragraph 3 is closest in meaning to",
+      "qVi": "Trong email, từ \"waived\" ở đoạn 3 gần nghĩa nhất với",
       "opts": [
         "doubled",
         "postponed",
         "verified",
         "removed"
+      ],
+      "optsVi": [
+        "nhân đôi",
+        "trì hoãn",
+        "xác minh",
+        "miễn bỏ / loại bỏ"
       ],
       "ans": 3,
       "exp": "Trong câu 'the $95 cold-chain freight charge should be waived' (khoản phí vận chuyển lạnh $95 cần được miễn/bỏ đi), 'waived' đồng nghĩa với 'removed' (gỡ bỏ không tính phí)."
@@ -121,11 +150,18 @@
       "num": 3,
       "tag": "Suy luận / NOT",
       "q": "What can be inferred about returning the defective Benchtop Micro-Centrifuge?",
+      "qVi": "Có thể suy ra điều gì về việc gửi trả chiếc Máy ly tâm để bàn bị lỗi?",
       "opts": [
         "BioLab Direct Supply will pay for the return courier pickup.",
         "Oakridge Biotech Institute missed the warranty reporting deadline.",
         "The institute will receive store credit instead of a replacement unit.",
         "Ms. Chen must deliver the broken centrifuge to a local warehouse."
+      ],
+      "optsVi": [
+        "BioLab Direct Supply sẽ thanh toán chi phí chuyển phát thu hồi hàng trả lại.",
+        "Viện Công nghệ Sinh học Oakridge đã quá hạn báo cáo bảo hành.",
+        "Viện sẽ nhận phiếu mua hàng thay vì thiết bị thay thế.",
+        "Bà Chen phải tự mang máy ly tâm hỏng đến một nhà kho địa phương."
       ],
       "ans": 0,
       "exp": "Nối chéo Văn bản 1 & 3: Văn bản 1 cam kết 'immediate no-cost replacement, including prepaid return courier pickup' nếu báo lỗi trong vòng 14 ngày. Văn bản 3 cho thấy hàng tới ngày 9/6 và cô Chen báo lỗi ngày 11/6 (mới 2 ngày) → BioLab sẽ chịu chi phí chuyển phát thu hồi máy lỗi."
@@ -134,11 +170,18 @@
       "num": 4,
       "tag": "Nối chéo 3 đoạn",
       "q": "Which product on Invoice #BL-7740 received the correct membership discount rate?",
+      "qVi": "Sản phẩm nào trên Hóa đơn #BL-7740 đã được áp đúng tỷ lệ chiết khấu hội viên?",
       "opts": [
         "Item CG-102 only",
         "Item CP-310 only",
         "Item PI-880 only",
         "Both CG-102 and CP-310"
+      ],
+      "optsVi": [
+        "Chỉ mã hàng CG-102",
+        "Chỉ mã hàng CP-310",
+        "Chỉ mã hàng PI-880",
+        "Cả mã CG-102 và CP-310"
       ],
       "ans": 2,
       "exp": "Nối chéo cả 3 văn bản: Văn bản 1 quy định Gold Member được giảm 12% cho Glassware/Consumables và 5% cho Precision Instruments. Văn bản 2 áp dụng đồng loạt 5% cho cả đơn, và Văn bản 3 phàn nàn phần Consumables/Glassware bị thiếu ưu đãi → Chỉ riêng mã PI-880 (Precision Instrument — hưởng đúng 5%) là được tính đúng tỷ lệ chiết khấu!"
@@ -147,11 +190,18 @@
       "num": 5,
       "tag": "Nối chéo 3 đoạn",
       "q": "What is the correct total member discount that should appear on the revised invoice?",
+      "qVi": "Tổng số tiền chiết khấu hội viên chính xác cần thể hiện trên hóa đơn sửa đổi là bao nhiêu?",
       "opts": [
         "$145.00",
         "$264.00",
         "$348.00",
         "$204.00"
+      ],
+      "optsVi": [
+        "145,00 đô la",
+        "264,00 đô la",
+        "348,00 đô la",
+        "204,00 đô la"
       ],
       "ans": 1,
       "exp": "Nối chéo cả 3 văn bản: Từ Văn bản 1 & 2, nhóm Glassware + Consumables (CG-102 $800 + CP-310 $900 = $1,700) được giảm 12% = $204.00; nhóm Precision Instrument (PI-880 $1,200) được giảm 5% = $60.00. Tổng mức chiết khấu hội viên đúng phải là $204.00 + $60.00 = $264.00."

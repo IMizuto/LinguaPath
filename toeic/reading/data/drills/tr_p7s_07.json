@@ -1,0 +1,278 @@
+{
+  "id": "tr_p7s_07",
+  "order": 43,
+  "level": 2,
+  "part": "part7s",
+  "partLabel": "Part 7 • Đoạn đơn",
+  "title": "Part 7 Đơn • Bộ 07: Chuỗi Tin nhắn Chat nhóm 3 người & Suy luận Ngụ ý",
+  "subtitle": "Luyện chuỗi tin nhắn nhóm 3 người nói (7 tin nhắn) kèm câu hỏi ý định trong ngoặc kép, suy luận và phiếu dịch vụ thiết bị.",
+  "timeLimitMin": 9,
+  "tips": "Với chuỗi tin nhắn 3 người nói, hãy theo dõi vai trò từng người (ai đang có mặt tại địa điểm, ai đang trên đường tới, ai quản lý đối tác). Với câu hỏi trích dẫn trong ngoặc kép, đọc kỹ tin nhắn ngay TRƯỚC câu trích dẫn để bắt chính xác ẩn ý!",
+  "passages": [
+    {
+      "pid": "p1",
+      "label": "Văn bản 1 • Tin nhắn Chat nhóm",
+      "genre": "chat",
+      "meta": {
+        "title": "Mercer Street Pop-Up Launch",
+        "subtitle": "Team Messaging App • October 18"
+      },
+      "paragraphs": [],
+      "messages": [
+        {
+          "sender": "Owen Brooks",
+          "time": "10:04 A.M.",
+          "text": "Hi team, I'm here at the Mercer Street pop-up space. The display lighting is up, and our thirty sample jackets just arrived from the studio.",
+          "textVi": "Chào cả nhóm, mình đã có mặt tại cửa hàng tạm thời trên phố Mercer rồi. Đèn trưng bày đã lắp xong, và ba mươi chiếc áo khoác mẫu cũng vừa từ xưởng gửi tới."
+        },
+        {
+          "sender": "Priya Desai",
+          "time": "10:06 A.M.",
+          "text": "Great! Did the signage vendor drop off the hanging acrylic logo board yet? The press preview starts at 2:00 P.M.",
+          "textVi": "Tuyệt vời! Bên làm biển hiệu đã giao bảng logo mica treo chưa? Buổi xem trước dành cho báo chí bắt đầu lúc 2:00 chiều đấy."
+        },
+        {
+          "sender": "Owen Brooks",
+          "time": "10:08 A.M.",
+          "text": "Not yet. I called their dispatcher five minutes ago, and he said the van is stuck behind a water-main repair on Pine Avenue—probably another forty minutes.",
+          "textVi": "Vẫn chưa. Mình vừa gọi điều phối viên của họ cách đây năm phút, anh ấy bảo xe tải đang kẹt sau công trường sửa đường ống nước chính trên Đại lộ Pine — chắc mất thêm khoảng bốn mươi phút nữa."
+        },
+        {
+          "sender": "Hana Sato",
+          "time": "10:10 A.M.",
+          "text": "That cuts it close. Do we still have time to mount it before the photographer arrives at 12:30?",
+          "textVi": "Thế thì sát giờ quá. Chúng ta có còn kịp treo nó lên trước khi nhiếp ảnh gia tới lúc 12:30 không?"
+        },
+        {
+          "sender": "Owen Brooks",
+          "time": "10:12 A.M.",
+          "text": "If the van gets here by 11:00, our contractor needs only thirty minutes to hang it. Otherwise we can display our backup fabric banner behind the register.",
+          "textVi": "Nếu xe tới nơi trước 11:00 thì nhà thầu của chúng ta chỉ cần ba mươi phút để treo lên thôi. Còn nếu không, ta có thể treo biểu ngữ vải dự phòng phía sau quầy thu ngân."
+        },
+        {
+          "sender": "Priya Desai",
+          "time": "10:14 A.M.",
+          "text": "Let's steam the fabric banner right now just in case. Also, Hana, did the bakery confirm the coffee and pastry tray?",
+          "textVi": "Cứ là phẳng biểu ngữ vải ngay bây giờ để phòng hờ nhé. À Hana ơi, tiệm bánh đã xác nhận khay cà phê và bánh ngọt chưa?"
+        },
+        {
+          "sender": "Hana Sato",
+          "time": "10:16 A.M.",
+          "text": "Yes, I just paid their invoice online. They're delivering at 1:15 P.M. I'm heading over now with the tablet checkout stands.",
+          "textVi": "Rồi, mình vừa thanh toán hóa đơn trực tuyến cho họ xong. Họ sẽ giao tới lúc 1:15 chiều. Giờ mình đang mang các chân đế máy tính bảng thanh toán qua đó đây."
+        }
+      ]
+    },
+    {
+      "pid": "p2",
+      "label": "Văn bản 2 • Phiếu dịch vụ",
+      "genre": "table",
+      "meta": {
+        "title": "NORTHGATE AUDIO-VISUAL — SERVICE ORDER #AV-2094",
+        "subtitle": "Client: Harborview Medical Association • Event Date: November 14"
+      },
+      "paragraphs": [
+        "Delivery Window: 07:30 – 08:30 at Westside Civic Hall | Equipment Pickup: 18:00 same day.",
+        "Payment & Policy Terms: Total Equipment & Service Fee: $620.00. Invoices settled at least 7 business days before the event qualify for a $50.00 early-settlement credit. Equipment returned after 19:00 incurs a 25% late-return surcharge on affected items. Cancellations made fewer than 48 hours before delivery forfeit the 30% booking deposit."
+      ],
+      "paragraphsVi": [
+        "Khung giờ giao thiết bị: 07:30 – 08:30 tại Hội trường Westside Civic Hall | Thu hồi thiết bị: 18:00 cùng ngày.",
+        "Điều khoản thanh toán & chính sách: Tổng phí thiết bị & dịch vụ: 620,00 đô la. Hóa đơn thanh toán trước ngày tổ chức ít nhất 7 ngày làm việc được hưởng khoản giảm trừ thanh toán sớm 50,00 đô la. Thiết bị trả sau 19:00 chịu phụ phí trả muộn 25% trên các hạng mục bị trễ. Hủy đơn dưới 48 giờ trước khi giao sẽ mất khoản đặt cọc giữ chỗ 30%."
+      ],
+      "table": {
+        "headers": [
+          "Item Code",
+          "Equipment / Service",
+          "Daily Rate",
+          "Qty",
+          "Subtotal"
+        ],
+        "rows": [
+          [
+            "PA-120",
+            "Portable PA Speaker Pair with Stands",
+            "$85.00",
+            "2",
+            "$170.00"
+          ],
+          [
+            "WM-045",
+            "Wireless Handheld Microphone Kit",
+            "$35.00",
+            "4",
+            "$140.00"
+          ],
+          [
+            "PR-310",
+            "4K Laser Projector & 10-Foot Screen",
+            "$190.00",
+            "1",
+            "$190.00"
+          ],
+          [
+            "TC-001",
+            "On-Site Setup & Sound Check Technician",
+            "$120.00",
+            "1",
+            "$120.00"
+          ]
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "num": 1,
+      "passageId": "p1",
+      "tag": "Ý định người viết",
+      "q": "At 10:10 A.M., what does Ms. Sato mean when she writes, \"That cuts it close.\"?",
+      "qVi": "Lúc 10:10 sáng, cô Sato có ý gì khi viết \"That cuts it close.\"?",
+      "opts": [
+        "She thinks the pop-up shop is located near Pine Avenue.",
+        "She is concerned there may not be enough time to install the logo board before the photo shoot.",
+        "She wants to cancel the order with the signage vendor immediately.",
+        "She believes the jackets need additional tailoring before the preview."
+      ],
+      "optsVi": [
+        "Cô nghĩ cửa hàng tạm thời nằm rất gần Đại lộ Pine.",
+        "Cô lo ngại có thể không còn đủ thời gian để lắp bảng logo trước buổi chụp ảnh.",
+        "Cô muốn hủy đơn hàng với nhà cung cấp biển hiệu ngay lập tức.",
+        "Cô tin rằng những chiếc áo khoác cần chỉnh sửa thêm trước buổi xem trước."
+      ],
+      "ans": 1,
+      "exp": "Ngay trước lúc 10:10 A.M., Owen báo xe chở bảng logo bị kẹt thêm khoảng 40 phút. Hana đáp \"That cuts it close\" và hỏi ngay sau đó liệu có kịp treo bảng trước khi nhiếp ảnh gia tới lúc 12:30 không → cô lo ngại thời gian quá sát để lắp xong bảng hiệu. Chọn (B)."
+    },
+    {
+      "num": 2,
+      "passageId": "p1",
+      "tag": "Suy luận",
+      "q": "Why does Ms. Desai suggest steaming the fabric banner?",
+      "qVi": "Tại sao cô Desai đề nghị là hơi chiếc biểu ngữ vải ngay lúc đó?",
+      "opts": [
+        "The press photographer specifically requested a fabric background.",
+        "The acrylic logo board was damaged during transport from the studio.",
+        "She wants a backup display ready in case the acrylic sign arrives too late.",
+        "The bakery staff need a clean cloth to cover the pastry table."
+      ],
+      "optsVi": [
+        "Nhiếp ảnh gia báo chí đặc biệt yêu cầu phông nền bằng vải.",
+        "Bảng logo mica đã bị hư hại trong quá trình vận chuyển từ xưởng.",
+        "Cô muốn chuẩn bị sẵn vật phẩm trưng bày dự phòng đề phòng biển mica tới quá muộn.",
+        "Nhân viên tiệm bánh cần tấm vải sạch để phủ bàn đặt bánh ngọt."
+      ],
+      "ans": 2,
+      "exp": "Lúc 10:12 A.M., Owen nói nếu xe không kịp tới trước 11:00 thì có thể dùng biểu ngữ vải dự phòng (backup fabric banner). Priya đáp \"Let's steam the fabric banner right now just in case\" (cứ là phẳng ngay phòng hờ) → chuẩn bị phương án dự phòng nếu biển mica đến trễ. Chọn (C)."
+    },
+    {
+      "num": 3,
+      "passageId": "p1",
+      "tag": "Suy luận",
+      "q": "What is Ms. Sato bringing with her to the Mercer Street space?",
+      "qVi": "Cô Sato đang mang theo thứ gì tới cửa hàng trên phố Mercer?",
+      "opts": [
+        "Equipment needed to process customer purchases",
+        "Thirty sample jackets from the design studio",
+        "Coffee and pastry trays from a local bakery",
+        "Replacement display lights for the showroom"
+      ],
+      "optsVi": [
+        "Thiết bị cần thiết để xử lý thanh toán cho khách hàng",
+        "Ba mươi chiếc áo khoác mẫu từ xưởng thiết kế",
+        "Các khay cà phê và bánh ngọt từ tiệm bánh địa phương",
+        "Đèn trưng bày thay thế cho phòng giới thiệu sản phẩm"
+      ],
+      "ans": 0,
+      "exp": "Lúc 10:16 A.M., Hana viết: \"I'm heading over now with the tablet checkout stands\" (Mình đang qua đó cùng các chân đế máy tính bảng thanh toán). \"tablet checkout stands\" được paraphrase thành \"Equipment needed to process customer purchases\". Chọn (A)."
+    },
+    {
+      "num": 4,
+      "passageId": "p2",
+      "tag": "Chi tiết",
+      "q": "When is Northgate Audio-Visual scheduled to collect the rented equipment?",
+      "qVi": "Northgate Audio-Visual dự kiến thu hồi thiết bị cho thuê vào thời điểm nào?",
+      "opts": [
+        "At 07:30 on November 14",
+        "At 08:30 on November 14",
+        "At 19:00 on November 14",
+        "At 18:00 on November 14"
+      ],
+      "optsVi": [
+        "Lúc 07:30 ngày 14 tháng 11",
+        "Lúc 08:30 ngày 14 tháng 11",
+        "Lúc 19:00 ngày 14 tháng 11",
+        "Lúc 18:00 ngày 14 tháng 11"
+      ],
+      "ans": 3,
+      "exp": "Dòng đầu tiên của phiếu dịch vụ ghi rõ: \"Event Date: November 14 ... Equipment Pickup: 18:00 same day.\" Mốc 19:00 chỉ là ngưỡng bắt đầu tính phụ phí trả muộn. Chọn (D)."
+    },
+    {
+      "num": 5,
+      "passageId": "p2",
+      "tag": "Suy luận",
+      "q": "How much will Harborview Medical Association pay if it settles the invoice ten business days before November 14 and returns all equipment on time?",
+      "qVi": "Hiệp hội Y tế Harborview sẽ phải trả bao nhiêu nếu thanh toán hóa đơn trước ngày 14 tháng 11 mười ngày làm việc và trả toàn bộ thiết bị đúng hạn?",
+      "opts": [
+        "$620.00",
+        "$570.00",
+        "$535.00",
+        "$434.00"
+      ],
+      "optsVi": [
+        "620,00 đô la",
+        "570,00 đô la",
+        "535,00 đô la",
+        "434,00 đô la"
+      ],
+      "ans": 1,
+      "exp": "Tổng phí ban đầu là $620.00. Vì thanh toán trước 10 ngày làm việc (vượt mốc yêu cầu tối thiểu 7 ngày làm việc), khách hàng được giảm $50.00 (early-settlement credit) và không bị phụ phí trả muộn: $620.00 - $50.00 = $570.00. Chọn (B)."
+    },
+    {
+      "num": 6,
+      "passageId": "p2",
+      "tag": "NOT / Ngoại trừ",
+      "q": "Which of the following is NOT included on Service Order #AV-2094?",
+      "qVi": "Hạng mục nào sau đây KHÔNG có trong Phiếu dịch vụ #AV-2094?",
+      "opts": [
+        "Four wireless handheld microphone kits",
+        "A technician to handle setup and sound checks",
+        "A live video streaming camera operator",
+        "A 4K laser projector with a ten-foot screen"
+      ],
+      "optsVi": [
+        "Bốn bộ micro cầm tay không dây",
+        "Một kỹ thuật viên phụ trách lắp đặt và kiểm tra âm thanh",
+        "Một nhân viên quay phim phát sóng trực tuyến",
+        "Một máy chiếu laser 4K kèm màn chiếu 10 feet"
+      ],
+      "ans": 2,
+      "exp": "Đối chiếu bảng mục thiết bị: có 4 bộ micro không dây (WM-045), kỹ thuật viên lắp đặt và thử âm thanh (TC-001), và máy chiếu laser 4K kèm màn 10 feet (PR-310). Nhân viên quay phim livestream (C) không được liệt kê. Chọn (C)."
+    }
+  ],
+  "paraphrases": [
+    {
+      "text": "That cuts it close",
+      "answer": "concerned there may not be enough time",
+      "vi": "sát giờ quá ↔ lo ngại không đủ thời gian"
+    },
+    {
+      "text": "steam the fabric banner right now just in case",
+      "answer": "have a backup display ready in case the sign arrives too late",
+      "vi": "là phẳng biểu ngữ vải phòng hờ ↔ chuẩn bị sẵn vật trưng bày dự phòng"
+    },
+    {
+      "text": "tablet checkout stands",
+      "answer": "equipment needed to process customer purchases",
+      "vi": "chân đế máy tính bảng thanh toán ↔ thiết bị xử lý giao dịch mua hàng"
+    },
+    {
+      "text": "Equipment Pickup: 18:00 same day",
+      "answer": "collect the rented equipment at 18:00",
+      "vi": "thu hồi thiết bị lúc 18:00 cùng ngày"
+    },
+    {
+      "text": "settled at least 7 business days before the event",
+      "answer": "ten business days before November 14 ($50 credit)",
+      "vi": "thanh toán trước tối thiểu 7 ngày làm việc ↔ đủ điều kiện giảm 50 đô la"
+    }
+  ]
+}

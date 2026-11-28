@@ -56,11 +56,18 @@
         {
           "num": 1,
           "q": "Why hasn't the heating system been repaired yet?",
+          "qVi": "Tại sao hệ thống sưởi vẫn chưa được sửa chữa?",
           "opts": [
             "No technician was available this morning.",
             "A required component has not been delivered.",
             "Management has not approved the repair quote.",
             "The fourth floor is locked for an audit."
+          ],
+          "optsVi": [
+            "Sáng nay không có kỹ thuật viên nào rảnh.",
+            "Một linh kiện cần thiết vẫn chưa được giao tới.",
+            "Ban quản lý chưa duyệt báo giá sửa chữa.",
+            "Tầng bốn đang bị khóa để phục vụ kiểm toán."
           ],
           "ans": 1,
           "exp": "Tessa giải thích: 'the replacement part won't arrive until tomorrow afternoon' (linh kiện thay thế chiều mai mới đến) → linh kiện cần thiết chưa được giao. Chọn (B)."
@@ -68,11 +75,18 @@
         {
           "num": 2,
           "q": "What does the woman mean when she says, \"You might want to bring a sweater if you're working in the east wing\"?",
+          "qVi": "Người phụ nữ có ý gì khi nói, \"Bạn nên mang theo áo len nếu làm việc ở cánh Đông đấy\"?",
           "opts": [
             "The office dress code has become more casual.",
             "She left a jacket at the man's workstation.",
             "The man should meet clients outdoors.",
             "The temperature in that area will remain cold."
+          ],
+          "optsVi": [
+            "Quy định trang phục công sở đã trở nên thoải mái hơn.",
+            "Cô ấy đã để quên một chiếc áo khoác tại chỗ làm việc của anh.",
+            "Người đàn ông nên gặp khách hàng ở ngoài trời.",
+            "Nhiệt độ tại khu vực đó sẽ vẫn tiếp tục lạnh."
           ],
           "ans": 3,
           "exp": "Do hệ thống sưởi hỏng van chưa sửa xong trong hôm nay, lời khuyên mang áo len ngụ ý khu cánh Đông vẫn sẽ tiếp tục lạnh ('remain cold'). Chọn (D)."
@@ -80,11 +94,18 @@
         {
           "num": 3,
           "q": "What does the man decide to do after lunch?",
+          "qVi": "Người đàn ông quyết định làm gì sau bữa trưa?",
           "opts": [
             "Move to a workspace on the second floor",
             "Call the HVAC technician for an update",
             "Work from home for the afternoon",
             "Postpone the quarterly audit until tomorrow"
+          ],
+          "optsVi": [
+            "Chuyển sang một chỗ làm việc ở tầng hai",
+            "Gọi kỹ thuật viên điều hòa để hỏi cập nhật",
+            "Làm việc từ xa ở nhà trong buổi chiều",
+            "Hoãn đợt kiểm toán quý sang ngày mai"
           ],
           "ans": 0,
           "exp": "Sau khi Tessa nhắc tới phòng trống ở tầng hai ('second floor'), người đàn ông đáp: 'I'll grab my laptop and move downstairs right after lunch' → chuyển xuống tầng hai làm việc. Chọn (A)."
@@ -159,11 +180,18 @@
         {
           "num": 4,
           "q": "What event are the speakers organizing?",
+          "qVi": "Hai người nói đang tổ chức sự kiện gì?",
           "opts": [
             "A rooftop lighting demonstration",
             "A contractor safety briefing",
             "An evening reception for clients",
             "A staff parking reallocation"
+          ],
+          "optsVi": [
+            "Buổi trình diễn hệ thống chiếu sáng trên sân thượng",
+            "Buổi phổ biến an toàn cho nhà thầu",
+            "Tiệc đón tiếp khách hàng vào buổi tối",
+            "Việc sắp xếp lại chỗ đỗ xe cho nhân viên"
           ],
           "ans": 2,
           "exp": "Họ nhắc đến 'our client reception' và 'Our evening reception is on May 18' → buổi tiệc đón tiếp khách hàng buổi tối. Chọn (C)."
@@ -171,11 +199,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. What maintenance work conflicts with the speakers' event?",
+          "qVi": "Nhìn vào bảng biểu. Hạng mục bảo dưỡng nào trùng lịch với sự kiện của hai người nói?",
           "opts": [
             "Floor Polishing",
             "Lighting Upgrade",
             "Line Repainting",
             "Cable Inspection"
+          ],
+          "optsVi": [
+            "Đánh bóng sàn (Floor Polishing)",
+            "Nâng cấp chiếu sáng (Lighting Upgrade)",
+            "Sơn lại vạch kẻ (Line Repainting)",
+            "Kiểm tra dây cáp (Cable Inspection)"
           ],
           "ans": 1,
           "exp": "Sự kiện diễn ra ngày May 18 tại sân thượng ('terrace'). Đối chiếu bảng: ngày May 18 ở Rooftop Terrace là 'Lighting Upgrade'. Chọn (B)."
@@ -183,11 +218,18 @@
         {
           "num": 6,
           "q": "What backup plan does the man mention?",
+          "qVi": "Người đàn ông nhắc tới phương án dự phòng nào?",
           "opts": [
             "Hiring an external generator",
             "Canceling the catering order",
             "Shortening the reception to two hours",
             "Hosting the event in the Atrium Lounge"
+          ],
+          "optsVi": [
+            "Thuê một máy phát điện bên ngoài",
+            "Hủy đơn đặt dịch vụ ăn uống",
+            "Rút ngắn buổi tiệc xuống còn hai tiếng",
+            "Tổ chức sự kiện tại Sảnh Atrium"
           ],
           "ans": 3,
           "exp": "Câu cuối Graham nói: 'otherwise, we can move the reception into the Atrium Lounge' → phương án dự phòng là tổ chức ở Atrium Lounge. Chọn (D)."

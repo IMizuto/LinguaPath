@@ -1,17 +1,17 @@
 /**
- * LinguaPath IELTS Speaking Formula Toolkit (v1.0)
+ * LinguaPath IELTS Speaking Formula Toolkit (v2.1)
  * 100% nội dung học thuật gốc:
- * - Bộ Discourse Markers & Cấu trúc nâng Band 7.0–8.5
+ * - Bộ Discourse Markers, Nuanced Opinion & Academic Power Phrases nâng Band 7.5–8.5+
  * - 12 Công thức trả lời nhanh Part 1
- * - 7 Khung chuyện lõi tái sử dụng Cue Card Part 2
- * - 8 Khung trả lời Part 3 & Tư duy Phản biện (Critical Thinking)
- * - Mini-drill 25 từ tiếng Anh người Việt hay phát âm sai nhất (kèm IPA & TTS)
+ * - 8 Khung chuyện lõi tái sử dụng Cue Card Part 2
+ * - 11 Khung trả lời Part 3, Topic Collocations & Tư duy Phản biện
+ * - Mini-drill 30 từ học thuật người Việt hay phát âm sai nhất (kèm IPA & TTS)
  */
 (function (global) {
   'use strict';
 
   var LP_SPEAKING_TOOLKIT = {
-    version: '2.0',
+    version: '2.1',
 
     // =========================================================================
     // 1. BỘ DISCOURSE MARKERS & CẤU TRÚC NÂNG BAND (FC + LR + GRA)
@@ -31,24 +31,26 @@
       },
       {
         id: 'nuanced_opinion',
-        title: '2. Nêu quan điểm tinh tế (Nuanced Opinion)',
-        target: 'Part 3 · Band 7.5–8.5',
+        title: '2. Nêu quan điểm tinh tế & Rào đón (Nuanced Opinion & Hedging)',
+        target: 'Part 3 · Band 7.5–8.5+',
         items: [
           { phrase: 'From my perspective, it’s largely a matter of...', vi: 'Theo góc nhìn của mình, phần lớn đây là vấn đề về...' },
           { phrase: 'I’m inclined to believe that..., though it’s not entirely black and white.', vi: 'Mình nghiêng về quan điểm..., dù mọi thứ không hoàn toàn trắng đen.' },
-          { phrase: 'To a certain extent, yes — however, ...', vi: 'Ở một mức độ nào đó thì đúng — tuy nhiên...' },
-          { phrase: 'I wouldn’t go so far as to say that..., but...', vi: 'Mình không đi xa đến mức nói rằng..., nhưng...' },
-          { phrase: 'It really hinges on the context / individual.', vi: 'Điều đó thực sự phụ thuộc vào bối cảnh / từng cá nhân.' }
+          { phrase: 'To a certain extent, yes — though it’s by no means universal.', vi: 'Ở một chừng mực nhất định thì đúng — nhưng hoàn toàn không phổ quát với mọi trường hợp.' },
+          { phrase: 'It would be overly simplistic to assume that..., as it really hinges on the context.', vi: 'Sẽ là quá đơn giản hóa nếu mặc định rằng..., vì nó thực sự phụ thuộc vào bối cảnh.' },
+          { phrase: 'It’s far from being a panacea, so we should treat that claim with caution.', vi: 'Nó hoàn toàn không phải liều thuốc vạn năng, nên cần tiếp nhận nhận định đó một cách thận trọng.' },
+          { phrase: 'That remains a matter of contention, and the benefits may well be overstated.', vi: 'Điều đó vẫn còn nhiều tranh cãi, và lợi ích có thể đã bị thổi phồng.' }
         ]
       },
       {
         id: 'contrast_concession',
-        title: '3. Nhượng bộ & Đối lập (Concession & Contrast)',
+        title: '3. Nhượng bộ, Đối lập & Đánh đổi (Concession & Trade-offs)',
         target: 'Part 1, 2 & 3 · GRA + CC',
         items: [
           { phrase: 'Admittedly, [A] has its drawbacks; having said that, [B]...', vi: 'Phải thừa nhận A có hạn chế; nói vậy nhưng B...' },
-          { phrase: 'While I appreciate that..., I still lean towards...', vi: 'Dù mình hiểu rằng..., mình vẫn nghiêng về...' },
-          { phrase: 'On the flip side, ...', vi: 'Ở mặt trái / khía cạnh ngược lại thì...' },
+          { phrase: 'Notwithstanding the benefits, there are inherent trade-offs we can’t ignore.', vi: 'Dù không phủ nhận lợi ích, vẫn tồn tại những sự đánh đổi tất yếu không thể bỏ qua.' },
+          { phrase: 'Be that as it may, we still need to strike a delicate balance between...', vi: 'Dẫu vậy đi chăng nữa, chúng ta vẫn cần tìm sự cân bằng tinh tế giữa...' },
+          { phrase: 'By the same token, ... / On the flip side, ...', vi: 'Theo cùng logic đó thì... / Ở khía cạnh ngược lại thì...' },
           { phrase: 'In stark contrast to [the past], nowadays...', vi: 'Trái ngược hoàn toàn với trước đây, ngày nay...' },
           { phrase: 'Much as I enjoy [X], I rarely have time for it.', vi: 'Dù mình rất thích X, mình hiếm khi có thời gian.' }
         ]
@@ -56,25 +58,25 @@
       {
         id: 'speculation',
         title: '4. Giả định & Dự đoán tương lai (Speculating)',
-        target: 'Part 3 · Grammatical Range Band 8.0',
+        target: 'Part 3 · Grammatical Range Band 8.0+',
         items: [
-          { phrase: 'In the foreseeable future, it’s highly likely that...', vi: 'Trong tương lai gần, rất có khả năng là...' },
+          { phrase: 'In all likelihood, it’s going to trigger a chain reaction in...', vi: 'Nhiều khả năng nhất là điều này sẽ châm ngòi cho chuỗi phản ứng dây chuyền ở...' },
           { phrase: 'If current trends continue, we might well see...', vi: 'Nếu xu hướng hiện tại tiếp diễn, chúng ta có thể sẽ thấy...' },
+          { phrase: 'Whether it succeeds is heavily contingent upon...', vi: 'Nó có thành công hay không phụ thuộc rất lớn vào điều kiện tiên quyết là...' },
           { phrase: 'Had I not [done X], I probably wouldn’t have [Y].', vi: 'Nếu mình không làm X, có lẽ mình đã chẳng có Y (đảo ngữ điều kiện loại 3).' },
-          { phrase: 'It’s hard to predict with certainty, yet I’d hazard a guess that...', vi: 'Khó đoán chắc chắn, nhưng mình đoán rằng...' },
           { phrase: 'Were governments to invest more in..., the outcome would be...', vi: 'Nếu chính phủ đầu tư nhiều hơn vào..., kết quả sẽ là...' }
         ]
       },
       {
         id: 'extending',
-        title: '5. Mở rộng & Minh họa (Extending & Exemplifying)',
-        target: 'Part 2 & Part 3 · Fluency',
+        title: '5. Mở rộng, Toàn cảnh & Minh họa (Extending & Perspective)',
+        target: 'Part 2 & Part 3 · Fluency + LR',
         items: [
-          { phrase: 'To give you a concrete example, just last month...', vi: 'Để đưa ra một ví dụ cụ thể, ngay tháng trước...' },
-          { phrase: 'What really stands out to me is...', vi: 'Điều thực sự nổi bật với mình là...' },
-          { phrase: 'Not only does it [A], but it also [B].', vi: 'Nó không chỉ A mà còn B (đảo ngữ ghi điểm GRA).' },
-          { phrase: 'On top of that, ... / Another factor worth mentioning is...', vi: 'Hơn nữa / Một yếu tố nữa đáng nhắc đến là...' },
-          { phrase: 'That basically explains why...', vi: 'Điều đó về cơ bản giải thích lý do tại sao...' }
+          { phrase: 'To put it in perspective, just look at how...', vi: 'Đặt vào bức tranh toàn cảnh mà nói, hãy nhìn cách mà...' },
+          { phrase: 'What really sheds light on this is...', vi: 'Điều thực sự làm sáng tỏ vấn đề này là...' },
+          { phrase: 'Not only does it [A], but it also serves as a testament to [B].', vi: 'Nó không chỉ A mà còn là minh chứng rõ nét cho B (đảo ngữ ghi điểm GRA).' },
+          { phrase: 'On top of that, ... / Another factor worth serious consideration is...', vi: 'Hơn nữa / Một yếu tố nữa đáng được cân nhắc nghiêm túc là...' },
+          { phrase: 'That’s inextricably linked to why...', vi: 'Điều đó gắn bó mật thiết không thể tách rời với lý do vì sao...' }
         ]
       },
       {
@@ -86,6 +88,19 @@
           { phrase: 'Sorry, let me rephrase that more clearly...', vi: 'Xin lỗi, để mình diễn đạt lại rõ hơn...' },
           { phrase: 'To be more precise, ...', vi: 'Chính xác hơn thì...' },
           { phrase: 'What’s the word I’m looking for... right, [Word]!', vi: 'Từ mình đang tìm là gì nhỉ... à đúng rồi, [Từ]!' }
+        ]
+      },
+      {
+        id: 'academic_cause_tradeoff',
+        title: '7. Cụm Học thuật Nguyên nhân & Tác động (Academic Power Phrases 7.5+)',
+        target: 'Part 2 & Part 3 · Lexical Resource Band 8.0+',
+        items: [
+          { phrase: 'This largely stems from... / is directly attributable to...', vi: 'Điều này phần lớn bắt nguồn từ... / có thể lý giải trực tiếp là do...' },
+          { phrase: 'It acts as a catalyst for..., paving the way for long-term reform.', vi: 'Nó đóng vai trò chất xúc tác cho..., mở đường cho cải cách dài hạn.' },
+          { phrase: 'Without safeguards, it can compound the underlying problem.', vi: 'Nếu thiếu rào chắn bảo vệ, nó có thể làm trầm trọng thêm vấn đề cốt lõi.' },
+          { phrase: 'Rapid progress often comes at the expense of social cohesion.', vi: 'Tiến bộ quá nhanh thường phải trả giá bằng sự gắn kết xã hội.' },
+          { phrase: 'Legislation has to work in tandem with public awareness.', vi: 'Pháp luật cần vận hành song hành đồng bộ với nhận thức cộng đồng.' },
+          { phrase: 'In the wake of rapid automation, workers have to continually upskill.', vi: 'Ngay sau làn sóng tự động hóa, người lao động phải liên tục nâng cấp kỹ năng.' }
         ]
       }
     ],
@@ -205,7 +220,7 @@
     ],
 
     // =========================================================================
-    // 3. 7 KHUNG CHUYỆN LÕI TÁI SỬ DỤNG CHO CUE CARD PART 2 (2 PHÚT)
+    // 3. 8 KHUNG CHUYỆN LÕI TÁI SỬ DỤNG CHO CUE CARD PART 2 (2 PHÚT)
     // =========================================================================
     part2CoreStories: [
       {
@@ -219,7 +234,7 @@
           'Core Anecdote (45s): Kể 1 kỷ niệm cụ thể khi bạn bế tắc và họ kiên nhẫn chỉ dẫn bằng phương pháp thông minh.',
           'Reflection (30s): Bài học bạn rút ra đến tận hôm nay và lý do bạn vẫn giữ liên lạc/biết ơn.'
         ],
-        vocab: ['down-to-earth (giản dị)', 'wealth of wisdom (kho tàng trí tuệ)', 'lead by example (làm gương)', 'patient mentor', 'lasting impression']
+        vocab: ['down-to-earth (giản dị)', 'wealth of wisdom (kho tàng trí tuệ)', 'lead by example (làm gương)', 'emotional intelligence (trí tuệ cảm xúc)', 'quiet perseverance (sự kiên trì bền bỉ)', 'mentorship (sự dẫn dắt)']
       },
       {
         id: 'story_place',
@@ -232,7 +247,7 @@
           'Activities (40s): Bạn thường làm gì ở đó (đọc sách, lên kế hoạch tuần, trò chuyện sâu cùng bạn thân).',
           'Reflection (30s): Ý nghĩa tinh thần của nơi đó — "sanctuary" giúp bạn tạm rời nhịp sống đô thị ồn ào.'
         ],
-        vocab: ['hidden gem (viên ngọc ẩn giấu)', 'tranquil atmosphere (không khí yên bình)', 'tucked away in...', 'recharge my batteries', 'architectural charm']
+        vocab: ['hidden gem (viên ngọc ẩn giấu)', 'tranquil atmosphere (không khí yên bình)', 'tucked away in...', 'urban walkability (thân thiện người đi bộ)', 'heritage preservation (bảo tồn di sản)', 'recharge my batteries']
       },
       {
         id: 'story_event',
@@ -245,7 +260,7 @@
           'Resolution (40s): Cách cả nhóm bình tĩnh xoay xở và nhận được sự hiếu khách ấm áp từ người dân địa phương.',
           'Reflection (30s): Điều đáng nhớ nhất không phải lịch trình hoàn hảo mà là sự gắn kết và khả năng ứng biến.'
         ],
-        vocab: ['took an unexpected turn', 'blessing in disguise (trong cái rủi có cái may)', 'hospitality (lòng hiếu khách)', 'think on our feet (ứng biến nhanh)', 'vivid memory']
+        vocab: ['took an unexpected turn', 'blessing in disguise (trong cái rủi có cái may)', 'hospitality (lòng hiếu khách)', 'think on our feet (ứng biến nhanh)', 'social solidarity (tinh thần đoàn kết)', 'engender a sense of belonging']
       },
       {
         id: 'story_object',
@@ -258,12 +273,12 @@
           'Daily Impact (45s): Nó đã thay đổi thói quen hằng ngày của bạn ra sao (ví dụ: đọc 20 phút mỗi tối thay vì lướt mạng).',
           'Reflection (30s): Vì sao bạn vẫn giữ gìn nó dù có nhiều mẫu mới hơn.'
         ],
-        vocab: ['game-changer (bước ngoặt)', 'sleek and portable', 'worth every penny (đáng từng đồng)', 'cut down on screen fatigue', 'sentimental value']
+        vocab: ['game-changer (bước ngoặt)', 'sleek and portable', 'ergonomic design (thiết kế công thái học)', 'boost productivity (tăng năng suất)', 'cut down on screen fatigue', 'sentimental value']
       },
       {
         id: 'story_media',
         category: '5. Sách / Phim / Podcast lõi (Core Media)',
-        archetype: 'Cuốn sách "Atomic Habits" hoặc Bộ phim tài liệu thiên nhiên / Phim truyền cảm hứng',
+        archetype: 'Cuốn sách "Atomic Habits" hoặc Bộ phim tài liệu tâm lý / Phim truyền cảm hứng',
         adaptsTo: 'Cuốn sách hay • Bộ phim ấn tượng • Chương trình học được điều mới • Bài báo/Podcast thú vị • Câu chuyện thay đổi suy nghĩ',
         structure: [
           'Hook (15s): Tên tác phẩm, tác giả/đạo diễn và dịp bạn biết tới nó.',
@@ -271,7 +286,7 @@
           'Personal Application (40s): Một ý tưởng bạn áp dụng ngay vào đời sống và thấy kết quả thực tế.',
           'Reflection (30s): Lý do bạn hay giới thiệu tác phẩm này cho bạn bè.'
         ],
-        vocab: ['eye-opening (mở mang tầm mắt)', 'thought-provoking (gợi suy ngẫm)', 'actionable takeaways', 'struck a chord with me (chạm đến cảm xúc)', 'shifted my perspective']
+        vocab: ['eye-opening (mở mang tầm mắt)', 'thought-provoking (gợi suy ngẫm)', 'shed light on (làm sáng tỏ)', 'cognitive dissonance (bất hòa nhận thức)', 'deferred gratification (trì hoãn hưởng thụ)', 'shifted my perspective']
       },
       {
         id: 'story_skill',
@@ -284,7 +299,7 @@
           'Breakthrough (40s): Cách bạn chia nhỏ mục tiêu, luyện đều đặn 15–20 phút mỗi ngày và thấy tiến bộ rõ rệt.',
           'Reflection (30s): Sự tự tin lan tỏa sang các khía cạnh khác của cuộc sống.'
         ],
-        vocab: ['steep learning curve (đường cong học tập dốc)', 'consistency over intensity', 'step out of my comfort zone', 'sense of accomplishment', 'paid off']
+        vocab: ['steep learning curve (đường cong học tập dốc)', 'intrinsic motivation (động lực nội tại)', 'build resilience (xây dựng sức bật tâm lý)', 'continually upskill (liên tục nâng kỹ năng)', 'sense of accomplishment']
       },
       {
         id: 'story_achievement',
@@ -297,22 +312,35 @@
           'Action (40s): Cách bạn lắng nghe, phân chia đầu việc rõ ràng và giải quyết điểm nghẽn.',
           'Reflection (30s): Kết quả đạt được và bài học quý giá về quản trị thời gian & giao tiếp.'
         ],
-        vocab: ['tight deadline (hạn chót gấp)', 'pull together as a team', 'iron out differences (hóa giải bất đồng)', 'against all odds', 'defining moment']
+        vocab: ['tight deadline (hạn chót gấp)', 'collaborate across teams', 'iron out differences (hóa giải bất đồng)', 'mitigate setbacks (giảm thiểu trục trặc)', 'defining moment']
+      },
+      {
+        id: 'story_mindset',
+        category: '8. Công việc, Thói quen & Tâm lý lõi (Core Routine & Mindset)',
+        archetype: 'Thiết lập thói quen làm việc sâu & giữ cân bằng tinh thần giữa lịch trình bận rộn',
+        adaptsTo: 'Công việc mơ ước • Giai đoạn bận rộn • Thói quen buổi sáng • Cách vượt qua căng thẳng/trì hoãn • Quyết định thay đổi lối sống',
+        structure: [
+          'Hook (15s): Bối cảnh khi bạn từng bị quá tải, trì hoãn (procrastination) hoặc kiệt sức nhẹ.',
+          'Turning Point (35s): Nhận ra thói quen cũ phản tác dụng và quyết định tái cấu trúc lịch trình.',
+          'Daily Practice (40s): Áp dụng chánh niệm, đi bộ/tàu điện thay vì kẹt xe, tách rạch ròi giờ làm và giờ nghỉ.',
+          'Reflection (30s): Cảm giác viên mãn trong công việc và sự bình tĩnh lâu dài.'
+        ],
+        vocab: ['work-life balance (cân bằng công việc-cuộc sống)', 'overcome procrastination (vượt qua trì hoãn)', 'practise mindfulness (thực hành chánh niệm)', 'career fulfilment (viên mãn nghề nghiệp)', 'daily commute (chặng đi làm hằng ngày)']
       }
     ],
 
     // =========================================================================
-    // 3B. 8 KHUNG TRẢ LỜI PART 3 & TƯ DUY PHẢN BIỆN (BAND 7.5–9.0)
+    // 3B. 11 KHUNG TRẢ LỜI PART 3 & TOPIC COLLOCATIONS (BAND 7.5–8.5+)
     // =========================================================================
     part3Formulas: [
       {
         id: 'p3_two_sided_stance',
         name: '1. Cân bằng 2 chiều & Lập trường tinh tế (Nuanced Concession)',
         when: 'Câu hỏi "Do you agree...?", "Is X a positive or negative trend?" hoặc đánh giá hiện tượng xã hội có 2 mặt.',
-        skeleton: 'Mở khung khái quát ("Well, it’s not entirely black and white...") -> Nhượng bộ vế đối lập ("Admittedly, ...") -> Bẻ lái khẳng định quan điểm chính ("Having said that, I’m inclined to believe...") -> Ví dụ vĩ mô.',
+        skeleton: 'Mở khung khái quát ("Well, it’s not entirely black and white...") -> Nhượng bộ ("Notwithstanding the benefits, ...") -> Bẻ lái khẳng định quan điểm ("Be that as it may, I’m inclined to believe...") -> Ví dụ vĩ mô.',
         sampleQ: 'Do you think technology has made people more isolated today?',
-        sampleA: 'Well, it’s not entirely black and white. Admittedly, people spend hours glued to their screens instead of mingling face-to-face. Having said that, digital platforms play an indispensable part in bridging geographical gaps, especially for families living apart.',
-        highlights: ['not entirely black and white', 'Admittedly, ...', 'Having said that, ...', 'play an indispensable part']
+        sampleA: 'Well, it’s not entirely black and white. Notwithstanding the benefits of instant messaging, compulsive screen habits can create a sense of social alienation. Be that as it may, digital platforms still bridge the divide between families living continents apart.',
+        highlights: ['not entirely black and white', 'Notwithstanding the benefits', 'social alienation', 'bridge the divide']
       },
       {
         id: 'p3_past_present',
@@ -327,60 +355,87 @@
         id: 'p3_root_causes_effects',
         name: '3. Chuỗi Nguyên nhân gốc -> Hệ quả dây chuyền (Causal Chain)',
         when: 'Câu hỏi "Why do many people...?" hoặc "What are the effects of...?" — cần độ sâu phân tích thay vì liệt kê rời rạc.',
-        skeleton: 'Nguyên nhân cốt lõi 1 ("The primary catalyst behind this is...") -> Hệ quả kéo theo ("As a direct consequence, ...") -> Nhân tố thứ 2 ("On top of that, ...") -> Chốt tác động dài hạn.',
+        skeleton: 'Nguyên nhân cốt lõi ("This largely stems from..." / "The primary driver is...") -> Hệ quả kéo theo ("which triggers a chain reaction...") -> Chốt tác động dài hạn ("have far-reaching ramifications").',
         sampleQ: 'Why do so many young graduates want to move to major cities?',
-        sampleA: 'The primary catalyst behind this migration is the sheer concentration of career prospects and competitive salaries in urban hubs. On top of that, metropolises offer vibrant cultural amenities, which is of paramount importance to young professionals seeking to broaden their horizons.',
-        highlights: ['The primary catalyst', 'On top of that', 'of paramount importance', 'broaden their horizons']
+        sampleA: 'This migration largely stems from the concentration of career prospects and competitive remuneration in urban hubs. On top of that, metropolises offer vibrant cultural amenities, though rapid influx can compound housing shortages and gridlock.',
+        highlights: ['largely stems from', 'competitive remuneration', 'compound housing shortages', 'urban hubs']
       },
       {
         id: 'p3_societal_split',
         name: '4. Phân tầng Đối tượng / Thế hệ (Demographic Contrast)',
         when: 'Khi một câu hỏi chung chung ("Do people in your country prefer X?") thực tế phụ thuộc vào tuổi tác, thu nhập hay vùng miền.',
-        skeleton: 'Tách nhóm khéo léo ("It really hinges on which demographic you look at...") -> Nhóm A ("For the older generation, ...") -> Nhóm B ("Conversely, younger people tend to...")',
+        skeleton: 'Tách nhóm khéo léo ("It really hinges on which demographic you look at...") -> Nhóm A ("For the older generation, ...") -> Nhóm B ("Conversely, younger people tend to gravitate towards...")',
         sampleQ: 'Do people in your country prefer reading printed books or e-books?',
-        sampleA: 'It really hinges on the age bracket. Older readers are quite big on the tactile feel of paperbacks and consider reading a way to unwind away from screens. Conversely, commuters and university students lean towards e-readers because they are portable and budget-friendly.',
-        highlights: ['It really hinges on...', 'quite big on (rất mê)', 'Conversely', 'budget-friendly']
+        sampleA: 'It really hinges on the age bracket. Older readers are quite big on the tactile feel of paperbacks and consider reading a way to unwind away from screens. Conversely, commuters and university students tend to gravitate towards e-readers because they are portable and budget-friendly.',
+        highlights: ['It really hinges on...', 'quite big on (rất mê)', 'tend to gravitate towards', 'budget-friendly']
       },
       {
         id: 'p3_speculation_future',
         name: '5. Giả định & Dự đoán Tương lai (Speculative Conditional)',
         when: 'Câu hỏi "How will X change in 20 years?", "What would happen if...?" — cơ hội vàng ghi điểm GRA câu điều kiện & modal.',
-        skeleton: 'Mức độ chắc chắn ("In the foreseeable future, it’s highly likely that...") -> Kịch bản tích cực -> Rào đón điều kiện ("Unless governments intervene, ... could prove detrimental to...")',
+        skeleton: 'Mức độ chắc chắn ("In all likelihood, ...") -> Kịch bản tích cực -> Rào đón điều kiện ("Whether this succeeds is contingent upon..." / "could prove detrimental unless...")',
         sampleQ: 'How might AI change the job market in the coming decades?',
-        sampleA: 'In the foreseeable future, automation is bound to replace repetitive clerical roles, which could be detrimental to low-skilled workers unless retraining programmes are rolled out. Having said that, roles demanding empathy and creative leadership will still thrive.',
-        highlights: ['In the foreseeable future', 'is bound to', 'detrimental to', 'unless + Present Simple']
+        sampleA: 'In all likelihood, automation will render routine clerical skills obsolete, which could compound inequality unless workers continually upskill. Having said that, roles demanding empathy and emotional intelligence will still thrive.',
+        highlights: ['In all likelihood', 'render skills obsolete', 'continually upskill', 'emotional intelligence']
       },
       {
         id: 'p3_policy_solutions',
         name: '6. Giải pháp Đa tầng: Nhà nước vs. Cá nhân (Multi-Level Policy)',
         when: 'Câu hỏi "What should be done to solve X?", "Who is responsible for Y?" (môi trường, giao thông, sức khỏe, giáo dục).',
-        skeleton: 'Khẳng định trách nhiệm kép ("Tackling this issue calls for a coordinated effort...") -> Vai trò Chính phủ (luật, hạ tầng, thuế) -> Vai trò Cá nhân/Doanh nghiệp (nhận thức, thói quen).',
+        skeleton: 'Khẳng định trách nhiệm kép ("Far from being a panacea, any single rule needs...") -> Chính phủ (luật, hạ tầng, trợ cấp) -> Cá nhân/Doanh nghiệp ("in tandem with...").',
         sampleQ: 'Who should take responsibility for reducing plastic waste?',
-        sampleA: 'Tackling plastic pollution calls for a joint effort. At the macro level, authorities should enforce stricter regulations and subsidise eco-friendly packaging. On an individual level, citizens can make a difference simply by ditching single-use plastics in their daily routines.',
-        highlights: ['calls for a joint effort', 'At the macro level', 'subsidise', 'On an individual level']
+        sampleA: 'Regulations alone are far from being a panacea; tackling plastic waste requires policy to work in tandem with public habits. At the macro level, authorities should enforce stricter compliance and subsidise eco-friendly packaging, while citizens can ditch single-use items.',
+        highlights: ['far from being a panacea', 'work in tandem with', 'enforce stricter compliance', 'subsidise']
       },
       {
         id: 'p3_short_vs_long_term',
         name: '7. Cân đo Ngắn hạn vs. Dài hạn (Cost–Benefit Horizon)',
         when: 'Câu hỏi về đầu tư công (vũ trụ, nghệ thuật, thể thao, bảo tồn di sản) hoặc lựa chọn nghề nghiệp/học tập.',
-        skeleton: 'Thừa nhận chi phí trước mắt ("In the short run, it may seem pricey or prohibitive...") -> Giá trị bền vững ("Yet in the long haul, it does wonders for...") -> Kết luận cân bằng.',
+        skeleton: 'Thừa nhận chi phí trước mắt ("In the short run, it carries inherent trade-offs...") -> Giá trị bền vững ("Yet in the long haul, it serves as a testament to... / offsets the drawbacks") -> Kết luận cân bằng.',
         sampleQ: 'Should governments spend money on preserving historic buildings rather than modern housing?',
-        sampleA: 'In the short run, restoring heritage sites can be financially prohibitive when cities face housing shortages. Yet in the long haul, preserving cultural landmarks strengthens national identity and generates sustainable tourism revenue that benefits the wider economy.',
-        highlights: ['In the short run', 'prohibitive (đắt đỏ quá mức)', 'in the long haul', 'does wonders for']
+        sampleA: 'In the short run, heritage preservation carries inherent trade-offs when cities face housing deficits. Yet in the long haul, protecting historic landmarks prevents cultural erosion and generates sustainable tourism revenue that more than offsets the initial cost.',
+        highlights: ['heritage preservation', 'inherent trade-offs', 'cultural erosion', 'offsets the initial cost']
       },
       {
         id: 'p3_sacred_upgrades',
         name: '8. Sacred Structures — Bộ Mẫu Câu Tự Nhiên Đắt Giá',
         when: 'Bỏ túi các cụm từ vựng tự nhiên giúp câu trả lời Part 1–3 thoát khỏi lối nói sách giáo khoa khô cứng.',
-        skeleton: 'Yêu/Không thích: "quite big on / not my cup of tea" • Lợi/Hại: "does wonders for / detrimental to" • Quan trọng: "of paramount importance / indispensable part" • Đắt/Rẻ: "prohibitive / reasonably priced" • Bận: "up to my ears in / hectic schedule".',
+        skeleton: 'Yêu/Không thích: "quite big on / not my cup of tea" • Lợi/Hại: "does wonders for / detrimental to" • Quan trọng: "of paramount importance / underscore the importance of" • Đắt/Rẻ: "prohibitive / reasonably priced" • Bận: "up to my ears in / hectic schedule".',
         sampleQ: 'Why do many people still travel abroad despite rising costs?',
-        sampleA: 'Even though airfares can be quite steep or even prohibitive during peak seasons, travelling does wonders for mental health and lets us blow off some steam. More importantly, immersing ourselves in unfamiliar cultures helps broaden our horizons in ways no textbook can match.',
-        highlights: ['does wonders for', 'blow off some steam', 'broaden our horizons', 'of paramount importance']
+        sampleA: 'Even though airfares can be quite steep or even prohibitive during peak seasons, travelling does wonders for mental resilience and lets us blow off some steam. More importantly, cross-cultural exposure sheds light on how diverse societies live.',
+        highlights: ['does wonders for', 'mental resilience', 'sheds light on', 'of paramount importance']
+      },
+      {
+        id: 'p3_psychology_behaviour',
+        name: '9. Chủ đề Tâm lý, Cảm xúc & Hành vi (Topic 25)',
+        when: 'Câu hỏi về áp lực xã hội, thói quen tiêu dùng, động lực làm việc, mạng xã hội và sức khỏe tinh thần.',
+        skeleton: 'Nêu cơ chế tâm lý ("Much of this behaviour is driven by...") -> Phân biệt động lực nội tại vs bên ngoài ("intrinsic motivation vs peer pressure") -> Đề xuất cơ chế đối phó lành mạnh.',
+        sampleQ: 'Why do people often follow trends even when they do not really need the product?',
+        sampleA: 'A great deal of impulse consumption stems from herd mentality and subtle peer pressure rather than genuine need. On top of that, social media fuels digital narcissism, so people sometimes buy status symbols as a coping mechanism to feel accepted.',
+        highlights: ['herd mentality', 'peer pressure', 'digital narcissism', 'coping mechanism']
+      },
+      {
+        id: 'p3_policy_mobility',
+        name: '10. Chủ đề Chính sách Công & Giao thông Đô thị (Topics 21 & 23)',
+        when: 'Câu hỏi về ngân sách nhà nước, thuế, minh bạch công, ùn tắc giao thông và quy hoạch thành phố.',
+        skeleton: 'Xác định bài toán phân bổ ("Policymakers have to strike a delicate balance when allocating public funds...") -> Đề xuất hạ tầng bền vững ("mass transit / walkability / decarbonize") -> Lưu ý tính công bằng.',
+        sampleQ: 'Should governments invest more in roads or public transport to solve traffic congestion?',
+        sampleA: 'Expanding highways often yields diminishing returns because more lanes simply attract more private motorists. Instead, allocating public funds to reliable mass transit and urban walkability is far more effective—provided fares remain affordable irrespective of income.',
+        highlights: ['yields diminishing returns', 'allocating public funds', 'mass transit', 'urban walkability']
+      },
+      {
+        id: 'p3_work_culture',
+        name: '11. Chủ đề Việc làm, Văn hóa & Hội nhập (Topics 22 & 24)',
+        when: 'Câu hỏi về cân bằng công việc–cuộc sống, nền kinh tế gig, bản sắc văn hóa và bình đẳng cơ hội.',
+        skeleton: 'Đặt vào bối cảnh thay đổi ("In the wake of globalisation / remote work, ...") -> Phân tích cơ hội & rủi ro ("autonomy vs burnout" hoặc "cultural pluralism vs homogenization") -> Chốt giải pháp.',
+        sampleQ: 'Is the rise of freelance and gig work mostly positive for young workers?',
+        sampleA: 'It’s a double-edged sword. On the plus side, freelance arrangements offer workplace autonomy and flexible schedules. Having said that, gig workers often lack a social safety net and struggle to separate rest from work, which can eventually lead to burnout.',
+        highlights: ['workplace autonomy', 'gig workers', 'social safety net', 'burnout']
       }
     ],
 
     // =========================================================================
-    // 4. MINI-DRILL 25 TỪ TIẾNG ANH NGƯỜI VIỆT HAY PHÁT ÂM SAI NHẤT
+    // 4. MINI-DRILL 30 TỪ HỌC THUẬT NGƯỜI VIỆT HAY PHÁT ÂM SAI NHẤT
     // =========================================================================
     pronunciationDrill: [
       { word: 'comfortable', ipa: '/ˈkʌm.fə.tə.bəl/', mistake: 'Đọc 4 âm tiết "com-for-ta-ble"', tip: 'Nuốt âm "or", chỉ còn 3 nhịp nhẹ: KUMF-tə-bəl.', example: 'I feel genuinely comfortable speaking in small groups.' },
@@ -407,7 +462,12 @@
       { word: 'debt', ipa: '/det/', mistake: 'Đọc lộ âm /b/', tip: 'Chữ "b" câm, chỉ còn 1 âm sắc gọn: DET.', example: 'High tuition fees can leave students burdened with debt.' },
       { word: 'variety', ipa: '/vəˈraɪ.ə.ti/', mistake: 'Đọc "va-ri-e-ty" nhấn âm 1', tip: 'Nhấn âm 2 /raɪ/: və-RAI-ə-tee.', example: 'A wide variety of street food is available right around the corner.' },
       { word: 'hierarchy', ipa: '/ˈhaɪə.rɑː.ki/', mistake: 'Đọc "hi-e-ra-chi"', tip: 'Âm đầu /haɪə/, đuôi "-chy" đọc /ki/: HI-ə-rar-kee.', example: 'Startups tend to have a flatter hierarchy than large corporations.' },
-      { word: 'phenomenon', ipa: '/fəˈnɒm.ɪ.nən/', mistake: 'Nhấn sai âm 1 hoặc 3', tip: 'Nhấn mạnh âm 2 "NOM": fə-NOM-i-nən (số nhiều: phenomena).', example: 'Remote work has become a global phenomenon since 2020.' }
+      { word: 'phenomenon', ipa: '/fəˈnɒm.ɪ.nən/', mistake: 'Nhấn sai âm 1 hoặc 3', tip: 'Nhấn mạnh âm 2 "NOM": fə-NOM-i-nən (số nhiều: phenomena).', example: 'Remote work has become a global phenomenon since 2020.' },
+      { word: 'bureaucracy', ipa: '/bjʊəˈrɒk.rə.si/', mistake: 'Đọc theo mặt chữ "bu-rô-cra-cy"', tip: 'Âm đầu /bjʊə/ (byoor), nhấn âm 2 "ROK": byoor-OK-rə-see.', example: 'Digital public services have cut through excessive bureaucracy.' },
+      { word: 'psychology', ipa: '/saɪˈkɒl.ə.dʒi/', mistake: 'Đọc lộ âm /p/ ở đầu "pờ-sai..."', tip: 'Chữ "p" hoàn toàn câm, nhấn âm 2 "KOL": sai-KOL-ə-jee.', example: 'Understanding consumer psychology explains why people impulse-buy.' },
+      { word: 'resilience', ipa: '/rɪˈzɪl.i.əns/', mistake: 'Đọc sai âm /s/ hoặc nhấn sai trọng âm', tip: 'Chữ "s" đọc /z/, nhấn âm 2 "ZIL": ri-ZIL-i-əns.', example: 'Practising mindfulness builds emotional resilience under pressure.' },
+      { word: 'consensus', ipa: '/kənˈsen.səs/', mistake: 'Đọc "con-sen-sut" hoặc nhầm âm đầu', tip: 'Âm đầu lướt nhẹ /kən/, nhấn âm 2 "SEN": kən-SEN-səs.', example: 'Long-term infrastructure plans require bipartisan consensus.' },
+      { word: 'indigenous', ipa: '/ɪnˈdɪdʒ.ɪ.nəs/', mistake: 'Đọc "in-di-gi-nớt" hoặc sai âm /dʒ/', tip: 'Nhấn âm 2 "DIJ", đọc mượt: in-DIJ-i-nəs.', example: 'Schools should help preserve indigenous languages and folklore.' }
     ]
   };
 

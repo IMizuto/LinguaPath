@@ -1,9 +1,9 @@
 /**
- * LinguaPath IELTS Writing Practice Zone Toolkit (v1.1)
+ * LinguaPath IELTS Writing Practice Zone Toolkit (v1.2)
  * 100% nội dung học thuật gốc:
- * - Ngân hàng Ý tưởng Task 2 (18 chủ đề lớn: 2 chiều For/Against + Ví dụ + Collocations)
- * - Cẩm nang Paraphrase & Cấu trúc Task 1 (Line/Bar/Pie/Table, Map, Process, Mixed)
- * - Khung dàn ý 5 dạng câu hỏi Task 2
+ * - Ngân hàng Ý tưởng Task 2 (19 chủ đề lớn: 2 chiều For/Against + Ví dụ + Collocations)
+ * - Cẩm nang Paraphrase & Cấu trúc Task 1 (Line/Bar/Pie/Table, Map, Process, Mixed + Academic Power Phrases)
+ * - Khung dàn ý 5 dạng câu hỏi Task 2 (kèm Hedging, Cause-Effect & Discourse Band 7.5+)
  * - Checklist soát lỗi 4 tiêu chí TR/TA, CC, LR, GRA
  * - 16 Bẫy mất điểm kinh điển trong IELTS Writing (Từ vựng, Ngữ pháp & Dấu câu)
  */
@@ -11,7 +11,7 @@
   'use strict';
 
   var LP_WRITING_TOOLKIT = {
-    version: '1.1',
+    version: '1.2',
 
     // =========================================================================
     // 1. CẨM NANG PARAPHRASE & CẤU TRÚC TASK 1 THEO ĐÚNG DẠNG
@@ -28,21 +28,23 @@
           'tracks changes in ... over a [X]-year period from ... to ... (theo dõi sự thay đổi ... trong giai đoạn X năm)'
         ],
         overviewFrames: [
-          'Overall, it is immediately apparent that [A] experienced an upward trajectory, whereas [B] followed the opposite pattern.',
-          'Looking from an overall perspective, [Category X] consistently accounted for the lion’s share of [Metric], while [Category Y] remained the least significant.',
-          'In general, the most striking feature is the widening/narrowing gap between [Group A] and [Group B] over the surveyed period.'
+          'Overall, it is immediately apparent that [A] followed an upward trajectory, whereas [B] exhibited a downward trend over the period.',
+          'Looking from an overall perspective, [Category X] consistently accounted for the lion’s share of [Metric], while [Category Y] constituted a negligible proportion.',
+          'In general, there was a marked discrepancy between [Group A] and [Group B] initially, though both figures gradually converged at a similar level by [Year].',
+          'Broadly speaking, [Category A] predominated over the other categories throughout, while [Group B] mirrored a similar trend at a lower level.'
         ],
         bodyPhrases: [
-          'Tăng mạnh: surged dramatically / climbed steeply / witnessed a pronounced upswing / rose twofold (gấp đôi)',
-          'Giảm dần / Rơi sâu: declined steadily / plummeted sharply / suffered a marked contraction / bottomed out at...',
-          'Ổn định / Dao động: plateaued at / remained relatively static / fluctuated moderately around...',
-          'So sánh & Tỷ trọng: outnumbered ... by a wide margin / stood at roughly a third (33%) / eclipsed ... / was marginally higher than...',
-          'Mốc thời gian: By [Year], ... had overtaken ... / Following a brief dip in [Year], figures rebounded to...'
+          'Tăng mạnh & Hồi phục: surged dramatically / experienced exponential growth (tăng cấp số nhân) / followed a steep upward trajectory / witnessed a sharp resurgence (tăng trở lại mạnh)',
+          'Giảm sâu & Chạm đáy: declined steadily / suffered a steep decline (giảm mạnh) / exhibited a downward trend / experienced a marked contraction / bottomed out at...',
+          'Bình ổn & Dao động nhẹ: reached a plateau at... (chạm ngưỡng bình ổn) / remained relatively static / showed only marginal fluctuations around... (biến động không đáng kể)',
+          'So sánh & Tỷ trọng: outstripped rivals by a wide margin / accounted for the lion’s share / represented a negligible proportion / predominated over / narrowed the gap between...',
+          'Tương đồng & Mốc thời gian: mirrored a similar trend / By [Year], ... had overtaken ... / Following a brief dip in [Year], figures rebounded to...'
         ],
         band8Structures: [
-          'There was a [adj] [noun] in [X], rising from [A] to [B] before levelling off at [C].',
-          '[X] saw/experienced a [adj] [noun], with figures climbing by [Y]% over the decade.',
-          'While [A] recorded the highest figure at [X], [B] trailed far behind at merely [Y].',
+          'There was a [adj] [noun] in [X], rising from [A] to [B] before reaching a plateau at [C].',
+          'Having experienced exponential growth until [Year], [X] eventually exhibited a downward trend, dropping by [Y]%.',
+          '[A] outstripped [B] by a wide margin at [X]%, whereas [C] constituted merely a negligible proportion at [Y]%.',
+          'Mirroring a similar trend, [B] showed only marginal fluctuations while [A] and [C] converged at a similar level in [Year].',
           'Respectively: [A] and [B] accounted for 42% and 28% of total spending, respectively.'
         ],
         commonTraps: [
@@ -127,17 +129,17 @@
           'The two visuals compare [Metric A] alongside [Metric B] during [Period/Context]'
         ],
         overviewFrames: [
-          'Overall, [Main Trend of Chart 1], whereas [Main Trend of Chart 2]. Notably, there appears to be a direct/inverse correlation between the two datasets.',
-          'In general, while [Chart 1] highlights a steady increase in [X], [Chart 2] reveals that [Y] constituted the primary driver behind this shift.'
+          'Overall, [Main Trend of Chart 1], whereas [Main Trend of Chart 2]. Notably, [Factor A] appears to operate in tandem with [Factor B].',
+          'In general, while [Chart 1] highlights a marked discrepancy in [X], [Chart 2] reveals that [Y] was arguably the primary driver behind this shift.'
         ],
         bodyPhrases: [
           'Mở Body 1: Turning first to the [first visual], ... / With regard to [Chart 1], ...',
-          'Mở Body 2: Shifting focus to the [second visual], ... / As for the accompanying [table/pie chart], ...',
-          'Liên kết 2 biểu đồ: This pattern closely mirrors ... / Correspondingly, ... / In stark contrast to the first chart, ...'
+          'Mở Body 2: Shifting focus to the [second visual], ... / To put these figures in perspective, the accompanying table shows...',
+          'Liên kết 2 biểu đồ: This pattern closely mirrors a similar trend in... / Correspondingly, ... / In stark contrast to the first chart, ...'
         ],
         band8Structures: [
           'Dedicated 1 body paragraph per chart to maintain crystal-clear Cohesion & Coherence (CC).',
-          'Link both visuals in the Overview or a brief closing comparison if they share a common subject or country.'
+          'Link both visuals in the Overview or a brief closing comparison if they share a common subject or country (e.g., "In light of the second chart...").'
         ],
         commonTraps: [
           'Không cố nhồi nhét tất cả số liệu của cả 2 biểu đồ; chọn lọc 3–4 con số tiêu biểu nhất mỗi biểu đồ.',
@@ -157,13 +159,15 @@
         blueprint: [
           'Introduction (2 câu): Paraphrase bối cảnh đề bài + Nêu rõ lập trường dứt khoát (strongly agree / largely disagree / partially agree with clear conditions).',
           'Body 1 (1 luận điểm trụ cột): Topic sentence nêu lý do 1 → Giải thích cơ chế (Why/How) → Ví dụ cụ thể → Chốt liên hệ lại đề.',
-          'Body 2 (Luận điểm 2 hoặc Nhượng bộ + Phản biện): Nếu nghiêng hẳn 1 phía: nêu lý do 2 sâu hơn. Nếu cân bằng: "Admittedly, [ý đối lập]... Nevertheless, [phản biện sắc bén]".',
-          'Conclusion (2 câu): Khẳng định lại lập trường bằng từ ngữ mới + Tóm gọn 2 lý do chính (không thêm ý mới).'
+          'Body 2 (Luận điểm 2 hoặc Nhượng bộ + Phản biện): Nếu nghiêng hẳn 1 phía: nêu lý do 2 sâu hơn. Nếu cân bằng: "Notwithstanding the benefits, ... / Be that as it may, ...".',
+          'Conclusion (2 câu): Khẳng định lại lập trường bằng từ ngữ mới + Tóm gọn 2 lý do chính (không thêm ý mới).',
+          'Cụm 7.5+ (Hedging & Đánh giá): "is arguably the primary driver", "far from being a panacea", "it would be overly simplistic to assume", "carry inherent trade-offs", "strike a delicate balance".'
         ],
         signposts: [
           'I firmly contend that ... / While I acknowledge that ..., I remain convinced that ...',
-          'A compelling justification for this stance is that ...',
-          'Granted, critics may point out that ...; however, this overlooks the fact that ...',
+          'It would be overly simplistic to assume that ..., as such policies carry inherent trade-offs.',
+          'Notwithstanding the benefits of ..., this approach is far from being a panacea for ...',
+          'Be that as it may, authorities must strike a delicate balance between ... and ...',
           'In conclusion, for the reasons outlined above, the benefits/drawbacks clearly outweigh...'
         ]
       },
@@ -175,12 +179,14 @@
           'Introduction (2 câu): Paraphrase 2 luồng quan điểm đối lập + Khẳng định bài viết sẽ phân tích cả hai và nêu rõ nghiêng về phía nào.',
           'Body 1 (Quan điểm bạn KHÔNG/ÍT ủng hộ hơn): Phân tích công bằng, khách quan lý do người ta tin vào phía A (dùng "Proponents of the former view argue that...").',
           'Body 2 (Quan điểm bạn ỦNG HỘ): Dùng cấu trúc chuyển mạnh ("Despite these arguments, I side with those who maintain that...") + 2 lý lẽ thuyết phục kèm ví dụ.',
-          'Conclusion (2 câu): Tóm tắt giá trị của cả 2 phía và tái khẳng định quan điểm cá nhân.'
+          'Conclusion (2 câu): Tóm tắt giá trị của cả 2 phía và tái khẳng định quan điểm cá nhân.',
+          'Cụm 7.5+ (Chuyển ý & Phản biện): "remains a matter of contention", "by the same token", "it is plausible that", "may well be overstated", "there is compelling evidence to suggest".'
         ],
         signposts: [
-          'Advocates of [View A] often cite ... as a primary rationale.',
-          'On the other hand, I am more inclined to support the view that ...',
-          'Although [View A] holds merit in certain contexts, [View B] offers a more sustainable long-term outcome.'
+          'Whether [X] outweighs [Y] remains a matter of contention; however, there is compelling evidence to suggest that ...',
+          'Advocates of [View A] often cite ... as a primary rationale, though such claims may well be overstated.',
+          'By the same token, I am more inclined to support the view that ...',
+          'Although [View A] is plausible to a certain extent, [View B] offers a more sustainable long-term outcome.'
         ]
       },
       adv_disadv: {
@@ -191,11 +197,13 @@
           'Introduction: Paraphrase xu hướng + Trả lời thẳng câu hỏi "outweigh" (nếu có) ngay từ mở bài.',
           'Body 1 (Phía yếu thế hơn): Phân tích 1–2 lợi ích hoặc hạn chế đáng chú ý nhưng có tính cục bộ/ngắn hạn.',
           'Body 2 (Phía chiếm ưu thế): Phân tích 2 yếu tố cốt lõi có tác động sâu rộng/dài hạn hơn để chứng minh vì sao chúng vượt trội.',
-          'Conclusion: Cân đối lại và khẳng định phía nào lớn hơn.'
+          'Conclusion: Cân đối lại và khẳng định phía nào lớn hơn.',
+          'Cụm 7.5+ (Cân đo lợi–hại): "offset the drawbacks", "yield diminishing returns", "at the expense of", "tip the scales in favour of", "have far-reaching ramifications".'
         ],
         signposts: [
-          'Admittedly, this trend brings about several tangible drawbacks/benefits, foremost among which is...',
-          'Nevertheless, these concerns are eclipsed by the far-reaching advantages of...',
+          'Admittedly, this trend brings about several tangible drawbacks, foremost among which is...',
+          'Left unchecked, however, such expansion may yield diminishing returns at the expense of social equity.',
+          'Nevertheless, these concerns are offset by the far-reaching advantages that decisively tip the scales in favour of...',
           'Weighing both sides, the long-term gains demonstrably surpass the initial setbacks.'
         ]
       },
@@ -207,13 +215,14 @@
           'Introduction: Paraphrase thực trạng đáng lo ngại + Nêu ngắn gọn bài viết sẽ mổ xẻ nguyên nhân/hệ quả và đề xuất giải pháp khả thi.',
           'Body 1 (Causes hoặc Problems — 2 ý sắc nét): Tránh liệt kê lan man 4–5 ý; chọn 2 nguyên nhân/hệ quả gốc rễ và đào sâu cơ chế.',
           'Body 2 (Solutions — tương ứng trực tiếp với Body 1): Gắn rõ chủ thể hành động (Chính phủ: luật/thuế/hạ tầng; Cá nhân/Doanh nghiệp: nhận thức/thói quen).',
-          'Conclusion: Nhấn mạnh cần sự phối hợp đồng bộ giữa các bên để giải quyết tận gốc.'
+          'Conclusion: Nhấn mạnh cần sự phối hợp đồng bộ giữa các bên để giải quyết tận gốc.',
+          'Cụm 7.5+ (Nhân–Quả & Chính sách): "stem from", "give rise to", "trigger a chain reaction", "compound the underlying problem", "mitigate the adverse effects", "is contingent upon", "in tandem with".'
         ],
         signposts: [
-          'This alarming phenomenon stems primarily from two interconnected factors: ...',
-          'To mitigate these repercussions, a multi-pronged approach is required.',
-          'First and foremost, policymakers should enact stringent regulations / subsidise ...',
-          'Complementing state intervention, public awareness campaigns can encourage citizens to...'
+          'This alarming phenomenon stems primarily from two interconnected factors and may precipitate a wider crisis if left unaddressed.',
+          'Unchecked, this trend could trigger a chain reaction and further compound the underlying problem.',
+          'To mitigate these adverse effects, policymakers should enact stringent regulations working in tandem with public education.',
+          'Ultimately, long-term success is heavily contingent upon sustained enforcement and merit serious consideration.'
         ]
       },
       two_part: {
@@ -224,17 +233,19 @@
           'Introduction: Paraphrase bối cảnh + Trả lời sơ lược CẢ HAI câu hỏi trong Thesis Statement.',
           'Body 1: Trả lời trọn vẹn Câu hỏi 1 (2 ý rõ ràng + giải thích + ví dụ).',
           'Body 2: Trả lời trọn vẹn Câu hỏi 2 (đảm bảo cân xứng dung lượng với Body 1).',
-          'Conclusion: Tóm tắt câu trả lời cho cả hai vế hỏi.'
+          'Conclusion: Tóm tắt câu trả lời cho cả hai vế hỏi.',
+          'Cụm 7.5+ (Phân tích đa chiều): "be inextricably linked to", "exert a profound influence on", "shed light on", "in the wake of", "by virtue of", "warrant further scrutiny".'
         ],
         signposts: [
-          'Regarding the first question, the underlying catalyst for this shift is...',
-          'Turning to the second issue, this development carries profound implications for...'
+          'Regarding the first question, this shift is inextricably linked to ... and warrants further scrutiny.',
+          'Turning to the second issue, in the wake of rapid change, this development exerts a profound influence on ...',
+          'In light of recent evidence, these dynamics shed light on why ... merits serious consideration.'
         ]
       }
     },
 
     // =========================================================================
-    // 3. NGÂN HÀNG Ý TƯỞNG TASK 2 (18 CHỦ ĐỀ LỚN — 2 CHIỀU + VÍ DỤ + COLLOCATIONS)
+    // 3. NGÂN HÀNG Ý TƯỞNG TASK 2 (19 CHỦ ĐỀ LỚN — 2 CHIỀU + VÍ DỤ + COLLOCATIONS)
     // =========================================================================
     task2Ideas: [
       {
@@ -352,81 +363,97 @@
       {
         id: 'work',
         label: 'Work, Careers & Economy (Công việc & Kinh tế)',
-        keywords: ['work', 'job', 'career', 'employ', 'unemploy', 'salary', 'wage', 'income', 'company', 'business', 'retire', 'remote', 'work-life', 'economy', 'economic', 'money', 'wealth'],
+        keywords: ['work', 'job', 'career', 'employ', 'unemploy', 'salary', 'wage', 'income', 'company', 'business', 'retire', 'remote', 'work-life', 'economy', 'economic', 'money', 'wealth', 'burnout', 'gig economy', 'telecommut', 'upskill', 'meritocracy', 'pay gap', 'turnover', 'apprenticeship', 'freelance', 'entrepreneur'],
         forArgs: [
-          'Làm việc linh hoạt (hybrid/remote) cắt giảm thời gian di chuyển, nâng cao cân bằng công việc–cuộc sống và mở rộng nguồn nhân lực toàn cầu.',
-          'Chuyển đổi nghề nghiệp hoặc khởi nghiệp giúp người lao động thích nghi với biến động thị trường và phát huy đam mê.',
-          'Mức lương công bằng và phúc lợi tốt giúp tăng lòng trung thành nhân viên, giảm tỷ lệ nghỉ việc và nâng cao năng suất doanh nghiệp.'
+          'Làm việc linh hoạt (telecommuting/hybrid) cắt giảm thời gian di chuyển, tăng quyền tự chủ (workplace autonomy) và nâng cao cân bằng công việc–cuộc sống.',
+          'Đào tạo nghề (apprenticeship) và liên tục nâng cấp kỹ năng (upskilling) giúp người lao động thích nghi trước tự động hóa và biến động thị trường.',
+          'Xây dựng môi trường trọng dụng nhân tài (meritocracy) với chế độ đãi ngộ tương xứng (commensurate compensation) giúp giữ chân nhân sự và nâng cao năng suất.',
+          'Nền kinh tế việc làm tự do (gig economy) tạo cơ hội thu nhập bổ sung và lộ trình khởi nghiệp linh hoạt.'
         ],
         againstArgs: [
-          'Làm việc từ xa kéo dài làm mờ ranh giới giờ nghỉ, giảm sự gắn kết văn hóa đội nhóm và gây khó khăn cho nhân sự mới cần kèm cặp.',
-          'Theo đuổi mức lương cao bằng mọi giá dễ dẫn đến kiệt sức nghề nghiệp (burnout) và đánh đổi thời gian cho gia đình.',
-          'Tăng lương tối thiểu đột ngột không đi kèm tăng năng suất có thể khiến doanh nghiệp nhỏ thu hẹp tuyển dụng.'
+          'Làm việc từ xa kéo dài làm mờ ranh giới giờ nghỉ, giảm tinh thần tập thể (staff morale) và gây khó khăn cho nhân sự mới cần kèm cặp (mentorship).',
+          'Việc làm gig ngắn hạn thường thiếu mạng lưới an sinh xã hội, lương hưu và dễ dẫn đến bất ổn kế sinh nhai (livelihood).',
+          'Chạy theo hiệu suất quá mức, rào cản vô hình (glass ceiling) và chênh lệch thu nhập (pay gap) làm gia tăng tỷ lệ nghỉ việc (staff turnover) và kiệt sức nghề nghiệp (burnout).'
         ],
         examples: [
-          'Thử nghiệm tuần làm việc 4 ngày tại Anh cho thấy phần lớn doanh nghiệp tham gia duy trì doanh thu ổn định trong khi tỷ lệ nhân viên căng thẳng giảm mạnh.',
-          'Nhiều tập đoàn công nghệ áp dụng mô hình hybrid (3 ngày văn phòng, 2 ngày tại nhà) để cân bằng hiệu suất hợp tác và sự linh hoạt.'
+          'Thử nghiệm tuần làm việc 4 ngày tại Anh cho thấy phần lớn doanh nghiệp tham gia duy trì năng suất ổn định trong khi tình trạng vắng mặt và căng thẳng giảm mạnh.',
+          'Nhiều tập đoàn công nghệ áp dụng mô hình hybrid (3 ngày văn phòng, 2 ngày tại nhà) để cân bằng hiệu suất cộng tác và quyền tự chủ.',
+          'Chương trình SkillsFuture tại Singapore trợ cấp học phí nâng cấp kỹ năng (upskilling) cho công dân trưởng thành nhằm phòng ngừa thất nghiệp công nghệ.'
         ],
         collocations: [
-          { en: 'work-life equilibrium', vi: 'cân bằng công việc và cuộc sống' },
+          { en: 'work-life balance', vi: 'cân bằng công việc và cuộc sống' },
           { en: 'occupational burnout', vi: 'kiệt sức nghề nghiệp' },
-          { en: 'job satisfaction', vi: 'sự hài lòng trong công việc' },
-          { en: 'remote working arrangements', vi: 'hình thức làm việc từ xa' },
+          { en: 'workplace autonomy', vi: 'quyền tự chủ trong công việc' },
           { en: 'competitive remuneration', vi: 'chế độ đãi ngộ cạnh tranh' },
-          { en: 'career progression', vi: 'thăng tiến sự nghiệp' },
-          { en: 'labour market volatility', vi: 'biến động thị trường lao động' }
+          { en: 'upskill the workforce', vi: 'nâng cấp kỹ năng lực lượng lao động' },
+          { en: 'employee retention', vi: 'khả năng giữ chân nhân viên' },
+          { en: 'break the glass ceiling', vi: 'phá vỡ rào cản thăng tiến vô hình' },
+          { en: 'close the gender pay gap', vi: 'thu hẹp khoảng cách thu nhập giới' },
+          { en: 'gig economy workers', vi: 'lao động kinh tế việc làm tự do' },
+          { en: 'staff turnover rate', vi: 'tỷ lệ biến động nghỉ việc nhân sự' }
         ]
       },
       {
         id: 'government',
         label: 'Government & Public Spending (Chính phủ & Ngân sách công)',
-        keywords: ['government', 'tax', 'public spending', 'fund', 'subsid', 'budget', 'state', 'policy', 'authority', 'welfare', 'charity', 'aid', 'foreign aid'],
+        keywords: ['government', 'tax', 'public spending', 'fund', 'subsid', 'budget', 'state', 'policy', 'authority', 'welfare', 'charity', 'aid', 'foreign aid', 'legislation', 'regulation', 'austerity', 'fiscal', 'transparency', 'accountability', 'deficit', 'bailout', 'levy', 'bureaucracy'],
         forArgs: [
-          'Ưu tiên ngân sách cho hạ tầng thiết yếu (y tế, giáo dục, giao thông công cộng) mang lại lợi ích trực tiếp và công bằng nhất cho toàn dân.',
-          'Đầu tư công vào nghiên cứu khoa học cơ bản và nghệ thuật nuôi dưỡng bản sắc văn hóa và tạo đột phá mà khu vực tư nhân ngại mạo hiểm.',
-          'Viện trợ quốc tế giúp ổn định khu vực, kiểm soát dịch bệnh xuyên biên giới và xây dựng quan hệ ngoại giao bền vững.'
+          'Ưu tiên ngân sách cho hạ tầng thiết yếu (y tế, giáo dục, giao thông công cộng) và mạng lưới an sinh xã hội mang lại công bằng xã hội (social equity) bền vững.',
+          'Đầu tư công vào nghiên cứu khoa học và nghệ thuật nuôi dưỡng bản sắc văn hóa và tạo đột phá mà khu vực tư nhân ngại mạo hiểm.',
+          'Thuế lũy tiến (progressive taxation) và thuế môi trường (carbon levy) giúp vừa tạo nguồn thu giảm thâm hụt ngân sách vừa điều tiết hành vi có hại.',
+          'Tăng cường minh bạch tài chính (financial transparency), kiểm toán độc lập và trách nhiệm giải trình (public accountability) giúp chống tham nhũng hiệu quả.'
         ],
         againstArgs: [
-          'Ngân sách nhà nước hữu hạn; chi tiêu dàn trải cho các dự án biểu tượng làm giảm nguồn lực cho an sinh xã hội cấp bách.',
-          'Tăng thuế quá cao để mở rộng chi tiêu công có thể làm giảm động lực đầu tư tư nhân và gây chảy máu vốn.',
-          'Trợ cấp thiếu giám sát dễ phát sinh lãng phí, quan liêu và tâm lý ỷ lại.'
+          'Ngân sách nhà nước hữu hạn; chi tiêu dàn trải hoặc các gói cứu trợ doanh nghiệp lớn (bailouts) bằng tiền thuế có thể làm phình to thâm hụt tài khóa (fiscal deficit).',
+          'Chính sách thắt lưng buộc bụng (austerity measures) kéo dài thường cắt giảm phúc lợi và đẩy nhóm yếu thế vào cảnh bấp bênh.',
+          'Bộ máy quan liêu rườm rà (excessive bureaucracy) và quy định chồng chéo làm tăng chi phí tuân thủ pháp lý của doanh nghiệp nhỏ.'
         ],
         examples: [
           'Singapore đầu tư mạnh ngân sách công vào nhà ở xã hội (HDB) và hệ thống tàu điện MRT, giúp đa số người dân có chỗ ở ổn định.',
-          'Việc chính phủ Mỹ tài trợ nghiên cứu nền tảng từ thập niên 1960–1980 đã đặt nền móng cho Internet và GPS ngày nay.'
+          'Chính phủ Estonia số hóa 99% dịch vụ công giúp cắt giảm thủ tục quan liêu, tăng tính minh bạch và tiết kiệm hàng trăm triệu giờ làm việc mỗi năm.',
+          'Cơ chế ngân sách mở (participatory budgeting) tại nhiều thành phố châu Âu cho phép cử tri trực tiếp giám sát và đề xuất phân bổ ngân sách địa phương.'
         ],
         collocations: [
           { en: 'allocate public funds', vi: 'phân bổ ngân sách công' },
-          { en: 'fiscal responsibility', vi: 'trách nhiệm tài khóa' },
-          { en: 'essential public infrastructure', vi: 'hạ tầng công cộng thiết yếu' },
-          { en: 'taxpayers’ money', vi: 'tiền thuế của người dân' },
+          { en: 'public accountability', vi: 'trách nhiệm giải trình công' },
+          { en: 'fiscal deficit / responsibility', vi: 'thâm hụt / trách nhiệm tài khóa' },
+          { en: 'progressive taxation', vi: 'thuế lũy tiến' },
+          { en: 'austerity measures', vi: 'biện pháp thắt lưng buộc bụng' },
+          { en: 'excessive bureaucracy', vi: 'bộ máy quan liêu rườm rà' },
+          { en: 'regulatory compliance', vi: 'sự tuân thủ quy định pháp lý' },
           { en: 'social safety net', vi: 'mạng lưới an sinh xã hội' },
+          { en: 'financial transparency', vi: 'tính minh bạch tài chính' },
           { en: 'public-private partnership', vi: 'hợp tác công - tư' }
         ]
       },
       {
         id: 'transport',
         label: 'Transport & Urbanisation (Giao thông & Đô thị hóa)',
-        keywords: ['traffic', 'transport', 'car', 'vehicle', 'road', 'congestion', 'public transport', 'city', 'urban', 'rural', 'commut', 'bicycle', 'train', 'flight', 'aviation'],
+        keywords: ['traffic', 'transport', 'car', 'vehicle', 'road', 'congestion', 'public transport', 'city', 'urban', 'rural', 'commut', 'bicycle', 'train', 'flight', 'aviation', 'pedestrian', 'walkability', 'metro', 'freight', 'high-speed rail', 'electrification', 'carpool', 'mobility', 'gridlock', 'decarbonize'],
         forArgs: [
-          'Mở rộng tàu điện, xe buýt nhanh và làn xe đạp giúp giảm ùn tắc giao thông, cắt giảm bụi mịn và tiết kiệm thời gian đi lại.',
-          'Thu phí tắc nghẽn (congestion charge) ở khu trung tâm vừa hạn chế xe cá nhân vừa tạo nguồn thu tái đầu tư vào giao thông công cộng.',
-          'Đô thị hóa tập trung thúc đẩy tăng trưởng kinh tế, cung cấp dịch vụ y tế–giáo dục chất lượng cao và cơ hội việc làm đa dạng.'
+          'Đầu tư giao thông công cộng sức chở lớn (mass transit), đường sắt tốc độ cao và điện khí hóa đường sắt giúp giảm ùn tắc và phi carbon hóa vận tải.',
+          'Phát triển đô thị thân thiện với người đi bộ (urban walkability), phố đi bộ (pedestrianized zones) và đi chung xe (carpooling) cải thiện sức khỏe và an toàn cộng đồng.',
+          'Thu phí tắc nghẽn ở khu trung tâm tạo nguồn thu ổn định tái đầu tư bảo trì hạ tầng và kết nối đa phương thức (multimodal connectivity).'
         ],
         againstArgs: [
-          'Tăng giá nhiên liệu hoặc cấm xe cá nhân khi hạ tầng công cộng chưa phủ kín gây bất tiện lớn cho người dân vùng ngoại ô.',
-          'Đô thị hóa quá nhanh tạo áp lực nặng nề lên giá nhà ở, nguồn nước sạch, không gian xanh và rác thải đô thị.',
-          'Phát triển vùng nông thôn và thành phố vệ tinh là giải pháp bền vững hơn so với chỉ mở rộng đường trong nội đô.'
+          'Hạn chế xe cá nhân khi kết nối công cộng vùng ngoại ô còn thưa thớt gây bất tiện nghiêm trọng cho người đi làm xa (suburban commuters).',
+          'Đô thị hóa quá nhanh gây quá tải hạ tầng, tắc nghẽn tê liệt (total gridlock), điểm nghẽn vận tải hàng hóa (freight bottlenecks) và giá nhà tăng cao.',
+          'Mở rộng thêm làn đường cao tốc đơn thuần thường tạo hiệu ứng cầu cảm ứng, khiến xe cá nhân tăng theo và nhanh chóng tắc nghẽn trở lại.'
         ],
         examples: [
           'London áp dụng phí tắc nghẽn trung tâm (Congestion Charge) giúp giảm rõ rệt lưu lượng xe cá nhân và tăng nguồn ngân sách cho mạng lưới xe buýt.',
-          'Hà Lan xây dựng hệ thống đường xe đạp tách biệt an toàn khiến xe đạp trở thành phương tiện đi làm hằng ngày phổ biến nhất.'
+          'Barcelona triển khai mô hình "Siêu khối phố" (Superblocks) ưu tiên người đi bộ và xe đạp, giúp giảm tiếng ồn, bụi mịn và tăng không gian sinh hoạt cộng đồng.',
+          'Hệ thống tàu cao tốc Shinkansen của Nhật Bản và mạng lưới TGV tại Pháp giúp thay thế hiệu quả nhiều chặng bay nội địa ngắn vốn phát thải cao.'
         ],
         collocations: [
           { en: 'alleviate traffic congestion', vi: 'giảm thiểu ùn tắc giao thông' },
-          { en: 'public transit network', vi: 'mạng lưới giao thông công cộng' },
-          { en: 'rapid urbanisation', vi: 'đô thị hóa nhanh chóng' },
-          { en: 'rural-to-urban migration', vi: 'di cư từ nông thôn ra thành thị' },
+          { en: 'mass transit system', vi: 'hệ thống giao thông công cộng sức chở lớn' },
+          { en: 'urban walkability', vi: 'mức độ thân thiện cho người đi bộ' },
+          { en: 'decarbonize transport', vi: 'phi carbon hóa ngành giao thông' },
+          { en: 'high-speed rail corridor', vi: 'hành lang đường sắt tốc độ cao' },
+          { en: 'multimodal connectivity', vi: 'kết nối giao thông đa phương thức' },
+          { en: 'pedestrianize city centres', vi: 'chuyển trung tâm thành phố thành phố đi bộ' },
+          { en: 'total gridlock', vi: 'tắc nghẽn giao thông tê liệt hoàn toàn' },
           { en: 'sustainable urban planning', vi: 'quy hoạch đô thị bền vững' },
           { en: 'commuting bottlenecks', vi: 'điểm nghẽn giao thông giờ cao điểm' }
         ]
@@ -515,54 +542,62 @@
       {
         id: 'culture',
         label: 'Culture, Art, Language & Heritage (Văn hóa, Nghệ thuật & Ngôn ngữ)',
-        keywords: ['cultur', 'art', 'artist', 'museum', 'music', 'heritage', 'tradition', 'historic', 'history', 'language', 'die out', 'custom', 'festival', 'film', 'book', 'literature'],
+        keywords: ['cultur', 'art', 'artist', 'museum', 'music', 'heritage', 'tradition', 'historic', 'history', 'language', 'die out', 'custom', 'festival', 'film', 'book', 'literature', 'pluralism', 'assimilation', 'homogenis', 'homogeniz', 'indigenous', 'stereotype', 'folklore', 'acculturation', 'vernacular', 'revitaliz'],
         forArgs: [
-          'Bảo tồn di sản, bảo tàng và ngôn ngữ thiểu số gìn giữ ký ức lịch sử, bản sắc cộng đồng và kho tàng tri thức bản địa độc đáo.',
-          'Nghệ thuật và âm nhạc nuôi dưỡng trí tưởng tượng, sức khỏe cảm xúc và tạo động lực cho ngành công nghiệp sáng tạo (du lịch văn hóa).',
-          'Ngôn ngữ chung toàn cầu (như tiếng Anh) giúp tăng tốc hợp tác khoa học, thương mại và hiểu biết xuyên biên giới.'
+          'Bảo tồn di sản, văn hóa dân gian (folklore) và tiếng nói bản địa (local vernacular) gìn giữ ký ức lịch sử, tri thức bản địa và sức sống cộng đồng.',
+          'Chủ nghĩa đa nguyên văn hóa (cultural pluralism) thúc đẩy sự chung sống hòa bình (peaceful coexistence), tôn trọng khác biệt và làm giàu đời sống tinh thần.',
+          'Nghệ thuật và các ngành công nghiệp sáng tạo nuôi dưỡng trí tưởng tượng, đồng thời tạo động lực kinh tế cho du lịch văn hóa bền vững.',
+          'Ngôn ngữ chung toàn cầu giúp tăng tốc hợp tác khoa học, thương mại và đối thoại liên thế hệ.'
         ],
         againstArgs: [
-          'Trong bối cảnh ngân sách eo hẹp, trợ cấp quá lớn cho nghệ thuật hàn lâm có thể bị xem là kém cấp thiết hơn y tế và giáo dục cơ bản.',
-          'Sự thống trị của một vài ngôn ngữ lớn và văn hóa đại chúng toàn cầu có nguy cơ gây đồng hóa văn hóa (cultural homogenisation).',
-          'Bảo tồn công trình cổ bằng mọi giá đôi khi cản trở việc xây dựng nhà ở hiện đại và nâng cấp hạ tầng đô thị.'
+          'Sự thống trị của văn hóa đại chúng toàn cầu có nguy cơ gây xói mòn văn hóa (cultural erosion) và đồng nhất hóa bản sắc (cultural homogenization).',
+          'Ép buộc đồng hóa (assimilation) hoặc chiếm dụng văn hóa (cultural appropriation) dễ tạo tâm lý xa lánh và làm suy giảm đa dạng văn hóa.',
+          'Chủ nghĩa truyền thống cực đoan đôi khi duy trì định kiến rập khuôn (stereotypes) hoặc cản trở quá trình hiện đại hóa hạ tầng đô thị.'
         ],
         examples: [
           'Bảo tàng Anh (British Museum) mở cửa miễn phí giúp hàng triệu người dân và du khách tiếp cận di sản nhân loại mà không rào cản tài chính.',
-          'Nỗ lực phục hồi tiếng Wales qua hệ thống trường song ngữ đã giúp ngôn ngữ này thoát khỏi nguy cơ mai một.'
+          'Nỗ lực phục hồi tiếng Wales qua hệ thống trường song ngữ đã giúp ngôn ngữ này thoát khỏi nguy cơ mai một.',
+          'New Zealand đưa ngôn ngữ và tri thức bản địa Māori vào chương trình giáo dục quốc gia và nghi lễ công cộng nhằm hồi sinh bản sắc truyền thống.'
         ],
         collocations: [
           { en: 'cultural heritage preservation', vi: 'bảo tồn di sản văn hóa' },
+          { en: 'cultural erosion & homogenization', vi: 'xói mòn và đồng nhất hóa văn hóa' },
+          { en: 'cultural pluralism', vi: 'chủ nghĩa đa nguyên văn hóa' },
+          { en: 'revitalize ancestral traditions', vi: 'hồi sinh các truyền thống tổ tiên' },
+          { en: 'indigenous knowledge & folklore', vi: 'tri thức bản địa và văn hóa dân gian' },
+          { en: 'local vernacular', vi: 'ngôn ngữ/tiếng nói bản địa' },
+          { en: 'peaceful coexistence', vi: 'sự chung sống hòa bình' },
+          { en: 'cultural appropriation', vi: 'sự chiếm dụng văn hóa' },
           { en: 'linguistic diversity', vi: 'đa dạng ngôn ngữ' },
-          { en: 'cultural homogenisation', vi: 'sự đồng hóa văn hóa' },
-          { en: 'sense of collective identity', vi: 'ý thức bản sắc cộng đồng' },
-          { en: 'creative industries', vi: 'các ngành công nghiệp sáng tạo' },
-          { en: 'indigenous traditions', vi: 'truyền thống bản địa' }
+          { en: 'creative industries', vi: 'các ngành công nghiệp sáng tạo' }
         ]
       },
       {
         id: 'society',
         label: 'Society, Inequality & Community (Xã hội & Cộng đồng)',
-        keywords: ['society', 'social', 'community', 'gap', 'inequal', 'poverty', 'rich', 'poor', 'volunteer', 'community service', 'shopping', 'consumer', 'fashion', 'gender', 'equal'],
+        keywords: ['society', 'social', 'community', 'gap', 'inequal', 'poverty', 'rich', 'poor', 'volunteer', 'community service', 'shopping', 'consumer', 'fashion', 'gender', 'equal', 'stigma', 'marginaliz', 'segregation', 'gentrification', 'altruism', 'solidarity', 'inclusion', 'disparity', 'deprivation', 'philanthropy'],
         forArgs: [
-          'Hoạt động tình nguyện và phục vụ cộng đồng rèn luyện lòng trắc ẩn, tinh thần công dân và gắn kết các nhóm xã hội.',
-          'Thu hẹp bất bình đẳng qua thuế lũy tiến và giáo dục công giúp ổn định xã hội và kích thích tiêu dùng bền vững.',
-          'Bình đẳng giới trong lãnh đạo và lao động khai thác trọn vẹn tiềm năng nhân lực của quốc gia.'
+          'Thúc đẩy hòa nhập xã hội (social inclusion), tinh thần đoàn kết (solidarity) và lòng vị tha (altruism) giúp bảo vệ các nhóm yếu thế khỏi bị đẩy ra bên lề.',
+          'Thu hẹp bất bình đẳng qua thuế lũy tiến, nhà ở hợp túi tiền và giáo dục công thúc đẩy dịch chuyển xã hội đi lên (upward social mobility).',
+          'Bình đẳng giới và loại bỏ kỳ thị xã hội (social stigma) giúp khai thác trọn vẹn tiềm năng nhân lực của quốc gia.'
         ],
         againstArgs: [
-          'Chủ nghĩa cá nhân cực đoan và văn hóa mua sắm nhanh làm xói mòn tình làng nghĩa xóm và tạo gánh nặng rác thải.',
-          'Ép buộc hoạt động cộng đồng không trả lương đôi khi mang tính hình thức nếu người tham gia thiếu động lực thực sự.',
-          'Khoảng cách giàu nghèo kéo dài dễ dẫn tới bất ổn xã hội và gia tăng tỷ lệ tội phạm.'
+          'Chỉnh trang đô thị quá nhanh (rapid gentrification) và phân tách khu dân cư (residential segregation) đẩy người thu nhập thấp ra ngoại ô xa dịch vụ thiết yếu.',
+          'Chủ nghĩa cá nhân cực đoan và áp lực tuân theo số đông (social conformity) làm xói mòn tình làng nghĩa xóm hoặc gây cảm giác bị cô lập (alienation).',
+          'Khoảng cách giàu nghèo kéo dài (socio-economic disparity) làm trầm trọng thêm tình trạng thiếu thốn và bất ổn xã hội.'
         ],
         examples: [
           'Các chương trình học bổng và hỗ trợ bữa ăn học đường tại nhiều quốc gia giúp trẻ em gia đình thu nhập thấp duy trì tỷ lệ đến trường.',
           'Trào lưu thời trang bền vững và cửa hàng đồ cũ đang góp phần giảm lãng phí tiêu dùng ở giới trẻ thành thị.'
         ],
         collocations: [
-          { en: 'social cohesion', vi: 'sự gắn kết xã hội' },
+          { en: 'social cohesion & solidarity', vi: 'sự gắn kết và đoàn kết xã hội' },
           { en: 'socio-economic disparity', vi: 'chênh lệch kinh tế - xã hội' },
+          { en: 'social inclusion', vi: 'sự hòa nhập xã hội' },
+          { en: 'marginalized and vulnerable groups', vi: 'các nhóm yếu thế bị đẩy ra bên lề' },
+          { en: 'combat social stigma', vi: 'xóa bỏ kỳ thị xã hội' },
+          { en: 'rapid gentrification', vi: 'chỉnh trang đô thị đẩy giá sinh hoạt' },
           { en: 'civic engagement', vi: 'sự tham gia đóng góp cộng đồng' },
-          { en: 'grassroots initiatives', vi: 'sáng kiến từ cơ sở cộng đồng' },
-          { en: 'materialistic mindset', vi: 'tư duy nặng vật chất' },
           { en: 'equal opportunities', vi: 'cơ hội bình đẳng' }
         ]
       },
@@ -723,6 +758,39 @@
           { en: 'orbital space debris', vi: 'rác thải không gian trên quỹ đạo' },
           { en: 'inspire STEM careers', vi: 'truyền cảm hứng theo đuổi ngành STEM' }
         ]
+      },
+      {
+        id: 'psychology',
+        label: 'Psychology, Emotions & Human Behaviour (Tâm lý, Cảm xúc & Hành vi)',
+        keywords: ['psycholog', 'emotion', 'behav', 'mind', 'habit', 'motivation', 'intrinsic', 'resilience', 'procrastinat', 'peer pressure', 'cognitive', 'bias', 'empathy', 'happiness', 'well-being', 'wellbeing', 'trauma', 'mindfulness', 'attitude', 'personality', 'decision', 'consumer behaviour', 'conformity', 'herd mentality', 'narcissis'],
+        forArgs: [
+          'Nuôi dưỡng trí tuệ cảm xúc (emotional intelligence), sự thấu cảm và sức bật phục hồi tâm lý (emotional resilience) giúp cá nhân thích ứng vững vàng trước áp lực và nghịch cảnh.',
+          'Hiểu rõ các thiên kiến nhận thức (confirmation bias, cognitive dissonance) và tâm lý bầy đàn (herd mentality) giúp công dân ra quyết định tiêu dùng, tài chính và thông tin lý trí hơn.',
+          'Khuyến khích động lực nội tại (intrinsic motivation) và năng lực trì hoãn hưởng thụ tức thời (deferred gratification) tạo nền tảng cho thành công học thuật và hạnh phúc bền vững.',
+          'Phổ cập chánh niệm (mindfulness) và cơ chế đối phó lành mạnh giúp giảm dồn nén cảm xúc, cải thiện năng suất làm việc và giảm gánh nặng y tế.'
+        ],
+        againstArgs: [
+          'Thuật toán mạng xã hội khai thác tâm lý kích thích nhanh dễ dẫn đến hành vi cưỡng bức (compulsive habits), ái kỷ số (digital narcissism) và suy nghĩ quẩn quanh (overthinking).',
+          'Áp lực đồng trang lứa (peer pressure) và chủ nghĩa hoàn hảo cực đoan dễ gây hội chứng kẻ mạo danh (impostor syndrome), trì hoãn mạn tính và kiệt sức tinh thần.',
+          'Lạm dụng trào lưu tự lực (self-help) hời hợt có thể khiến người gặp sang chấn tâm lý (trauma) hoặc cơ chế kém thích nghi (maladaptive coping) chậm tìm tới hỗ trợ chuyên môn.'
+        ],
+        examples: [
+          'Nhiều trường học tại Anh và Australia đã đưa chương trình rèn luyện trí tuệ cảm xúc và chánh niệm vào giờ sinh hoạt, giúp giảm rõ rệt hành vi bắt nạt và lo âu học đường.',
+          'Nghiên cứu kinh điển "Marshmallow Experiment" tại Stanford cho thấy khả năng trì hoãn hưởng thụ tức thời (deferred gratification) ở trẻ liên hệ mật thiết với thành tựu dài hạn.',
+          'Các chiến dịch sức khỏe tâm thần tại nơi làm việc ở Bắc Âu khuyến khích nhân viên trao đổi cởi mở về áp lực thay vì dồn nén cảm xúc (emotional repression).'
+        ],
+        collocations: [
+          { en: 'emotional resilience', vi: 'sức bật phục hồi tâm lý' },
+          { en: 'intrinsic motivation', vi: 'động lực nội tại' },
+          { en: 'cognitive dissonance', vi: 'sự bất hòa nhận thức' },
+          { en: 'confirmation bias', vi: 'thiên kiến xác nhận' },
+          { en: 'deferred gratification', vi: 'trì hoãn hưởng thụ tức thời' },
+          { en: 'herd mentality', vi: 'tâm lý bầy đàn' },
+          { en: 'healthy coping mechanisms', vi: 'cơ chế đối phó căng thẳng lành mạnh' },
+          { en: 'succumb to peer pressure', vi: 'nhượng bộ trước áp lực đồng trang lứa' },
+          { en: 'emotional intelligence', vi: 'trí tuệ cảm xúc' },
+          { en: 'chronic procrastination', vi: 'sự trì hoãn mạn tính' }
+        ]
       }
     ],
 
@@ -744,7 +812,7 @@
         ]},
         { code: 'LR', title: 'Lexical Resource', items: [
           'Đã paraphrase đề bài ở Introduction, không chép nguyên văn câu đề.',
-          'Đa dạng động từ/danh từ mô tả xu hướng & tỷ trọng (surged, accounted for, outstripped...).',
+          'Đa dạng động từ/danh từ mô tả xu hướng & tỷ trọng (surged, accounted for, outstripped, reached a plateau...).',
           'Không sai chính tả từ khóa trọng tâm và đơn vị đo lường.'
         ]},
         { code: 'GRA', title: 'Grammatical Range & Accuracy', items: [
@@ -762,12 +830,12 @@
         ]},
         { code: 'CC', title: 'Coherence & Cohesion', items: [
           'Bố cục chuẩn 4 đoạn (Intro – Body 1 – Body 2 – Conclusion), mỗi Body tập trung 1 trục ý rõ ràng.',
-          'Sử dụng phép quy chiếu tự nhiên (this trend, such measures, the former/the latter) để câu liền mạch.',
+          'Sử dụng phép quy chiếu & chuyển ý học thuật tự nhiên (this trend, notwithstanding the benefits, be that as it may, by the same token).',
           'Tránh nhồi máy móc "Firstly, Secondly, Moreover, Furthermore" ở đầu mọi câu.'
         ]},
         { code: 'LR', title: 'Lexical Resource', items: [
-          'Dùng collocations đúng ngữ cảnh chủ đề, ưu tiên chính xác hơn từ hoa mỹ gượng ép.',
-          'Giữ văn phong học thuật trang trọng (tránh viết tắt don’t/can’t, tránh từ lóng kids/stuff/a lot of).',
+          'Dùng collocations đúng ngữ cảnh chủ đề & cụm nguyên nhân–hệ quả Band 7.5+ (stem from, mitigate the adverse effects, in tandem with, contingent upon).',
+          'Giữ văn phong học thuật trang trọng và biết rào đón (hedging: far from being a panacea, may well be overstated, to a certain extent).',
           'Paraphrase linh hoạt từ khóa chủ đề xuyên suốt bài để tránh lặp từ.'
         ]},
         { code: 'GRA', title: 'Grammatical Range & Accuracy', items: [

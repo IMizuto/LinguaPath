@@ -1,0 +1,128 @@
+{
+  "id": "tl_p2_13",
+  "order": 51,
+  "level": 4,
+  "part": "part2",
+  "partLabel": "Chặng 4 • Bẫy Part 2 (850+)",
+  "title": "Part 2 • Bài 13: Bẫy Đồng âm & Nhại từ Kinh điển (Homophones & Sound-Alikes)",
+  "subtitle": "Phản xạ tốc độ 1.15x tránh bẫy đồng âm kinh điển ETS (wait/weighs, stationery/stationary, suite/sweet, brake/break, hire/higher, role/roll).",
+  "accent": "en-GB",
+  "defaultRate": 1.15,
+  "tips": "Trong đề 800+, các câu bẫy đồng âm nghe gần như giống hệt từ khóa ở tốc độ cao (1.15x). Hãy bám sát NGỮ CẢNH câu hỏi thay vì bắt từ vựng đơn lẻ!",
+  "items": [
+    {
+      "num": 1,
+      "qType": "Trap • Homophone",
+      "accent": "en-GB",
+      "question": "How long is the wait for an available table on the patio?",
+      "questionVi": "Phải chờ bao lâu để có bàn trống ngoài sân hiên?",
+      "options": [
+        "About fifteen minutes if you don't mind sitting near the fountain.",
+        "Each luggage bag weighs under twenty kilos.",
+        "No, the waiter already brought our menus."
+      ],
+      "optionsVi": [
+        "Khoảng mười lăm phút nếu bạn không ngại ngồi gần đài phun nước.",
+        "Mỗi kiện hành lý nặng dưới hai mươi ki-lô-gam.",
+        "Không, người phục vụ đã mang thực đơn ra rồi."
+      ],
+      "ans": 0,
+      "exp": "Đáp án (A) trả lời đúng thời gian chờ cho câu hỏi 'How long'. Loại (B) bẫy đồng âm 'wait / weighs', (C) bẫy họ từ 'wait / waiter' + sai dạng No."
+    },
+    {
+      "num": 2,
+      "qType": "Trap • Homophone",
+      "accent": "en-US",
+      "question": "Where do we keep the company letterhead stationery for official letters?",
+      "questionVi": "Chúng ta cất giấy tiêu đề công ty dùng cho thư chính thức ở đâu?",
+      "options": [
+        "The exercise bike stays stationary on the mat.",
+        "Just two blocks from the central train station.",
+        "Ask Nadia—she locks the executive supply cabinet."
+      ],
+      "optionsVi": [
+        "Xe đạp tập đứng yên cố định trên thảm.",
+        "Chỉ cách ga tàu trung tâm hai dãy nhà.",
+        "Hỏi Nadia xem—cô ấy giữ khóa tủ vật tư ban giám đốc."
+      ],
+      "ans": 2,
+      "exp": "Đáp án (C) chỉ đúng nguồn thông tin cho vị trí cất văn phòng phẩm. Loại (A) bẫy đồng âm 'stationery (văn phòng phẩm) / stationary (đứng yên)', (B) bẫy gần âm 'stationery / station'."
+    },
+    {
+      "num": 3,
+      "qType": "Trap • Homophone",
+      "accent": "en-AU",
+      "question": "Did the visiting executives enjoy their hospitality suite at the Grand Hotel?",
+      "questionVi": "Các giám đốc khách mời có hài lòng với phòng suite tiếp khách tại Khách sạn Grand không?",
+      "options": [
+        "These pastries are a little too sweet for me.",
+        "Yes, they mentioned the harbor view was spectacular.",
+        "My navy suit is still at the dry cleaner's."
+      ],
+      "optionsVi": [
+        "Mấy chiếc bánh ngọt này hơi quá ngọt với tôi.",
+        "Có, họ khen tầm nhìn ra bến cảng thật ngoạn mục.",
+        "Bộ com-lê xanh hải quân của tôi vẫn ở tiệm giặt khô."
+      ],
+      "ans": 1,
+      "exp": "Đáp án (B) xác nhận sự hài lòng về phòng khách sạn. Loại (A) bẫy đồng âm 'suite / sweet', (C) bẫy gần âm 'suite / suit'."
+    },
+    {
+      "num": 4,
+      "qType": "Trap • Homophone",
+      "accent": "en-GB",
+      "question": "When did the mechanic inspect the brakes on the delivery van?",
+      "questionVi": "Thợ máy đã kiểm tra phanh xe tải giao hàng từ lúc nào?",
+      "options": [
+        "Right before our morning route started at seven.",
+        "We usually take a fifteen-minute coffee break at ten.",
+        "Make sure nothing fragile breaks during transit."
+      ],
+      "optionsVi": [
+        "Ngay trước khi tuyến giao hàng buổi sáng bắt đầu lúc bảy giờ.",
+        "Chúng tôi thường nghỉ giải lao uống cà phê mười lăm phút lúc mười giờ.",
+        "Hãy đảm bảo không món đồ dễ vỡ nào bị hỏng khi vận chuyển."
+      ],
+      "ans": 0,
+      "exp": "Câu hỏi 'When' về thời điểm kiểm tra xe → chọn (A) 'Right before... at seven'. Loại (B) 'break' và (C) 'breaks' đều là bẫy đồng âm của 'brakes' (phanh xe)."
+    },
+    {
+      "num": 5,
+      "qType": "Trap • Homophone",
+      "accent": "en-US",
+      "question": "Who did the regional manager hire to lead the data analytics team?",
+      "questionVi": "Quản lý khu vực đã tuyển ai để dẫn dắt nhóm phân tích dữ liệu?",
+      "options": [
+        "Higher shipping fees lowered our quarterly profit.",
+        "The regional office is on a higher floor now.",
+        "Someone who previously worked at a fintech startup."
+      ],
+      "optionsVi": [
+        "Phí vận chuyển cao hơn đã làm giảm lợi nhuận quý của ta.",
+        "Văn phòng khu vực giờ ở tầng cao hơn rồi.",
+        "Một người trước đây từng làm ở công ty khởi nghiệp công nghệ tài chính."
+      ],
+      "ans": 2,
+      "exp": "Câu hỏi 'Who' hỏi người được tuyển → chọn (C) mô tả hồ sơ ứng viên. Loại (A) và (B) đều gài bẫy đồng âm 'hire / higher'."
+    },
+    {
+      "num": 6,
+      "qType": "Trap • Homophone",
+      "accent": "en-AU",
+      "question": "What role will Helena play during next week's product launch?",
+      "questionVi": "Helena sẽ đảm nhận vai trò gì trong buổi ra mắt sản phẩm tuần tới?",
+      "options": [
+        "Please roll the spare carpet into the corner.",
+        "She's moderating the live customer Q&A session.",
+        "Yes, the payroll software runs automatically."
+      ],
+      "optionsVi": [
+        "Vui lòng cuộn tấm thảm dự phòng vào góc phòng.",
+        "Cô ấy sẽ điều phối phiên hỏi đáp trực tiếp cùng khách hàng.",
+        "Vâng, phần mềm bảng lương chạy tự động."
+      ],
+      "ans": 1,
+      "exp": "Đáp án (B) nêu rõ nhiệm vụ của Helena (điều phối phần hỏi đáp). Loại (A) bẫy đồng âm 'role / roll', (C) bẫy gần âm 'role / payroll' + sai dạng Yes."
+    }
+  ]
+}

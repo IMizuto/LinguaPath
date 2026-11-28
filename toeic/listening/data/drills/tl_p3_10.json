@@ -56,11 +56,18 @@
         {
           "num": 1,
           "q": "Why does Man 2 say, \"Not labor—our primary supplier just raised prices by twelve percent\"?",
+          "qVi": "Tại sao Người đàn ông 2 nói, \"Không phải nhân công đâu—nhà cung cấp chính của ta vừa tăng giá mười hai phần trăm\"?",
           "opts": [
             "To praise the packaging plant's efficiency",
             "To correct an assumption about why costs rose",
             "To recommend hiring more factory workers",
             "To argue against renewing a warehouse lease"
+          ],
+          "optsVi": [
+            "Để khen ngợi hiệu suất của nhà máy đóng gói",
+            "Để đính chính một giả định về nguyên nhân chi phí tăng",
+            "Để đề xuất tuyển thêm công nhân nhà máy",
+            "Để phản đối việc gia hạn hợp đồng thuê kho"
           ],
           "ans": 1,
           "exp": "Man 1 đoán chi phí tăng do tiền làm thêm giờ ('overtime labor'), Man 2 phản bác bằng câu nói trên → nhằm đính chính giả định sai về nguyên nhân chi phí tăng ('correct an assumption'). Chọn (B)."
@@ -68,11 +75,18 @@
         {
           "num": 2,
           "q": "What does the woman want to avoid doing right now?",
+          "qVi": "Người phụ nữ muốn tránh làm điều gì ngay lúc này?",
           "opts": [
             "Contacting overseas vendors",
             "Auditing the Q3 accounting ledger",
             "Reducing output at the packaging plant",
             "Raising prices for retail customers"
+          ],
+          "optsVi": [
+            "Liên hệ với các nhà cung cấp nước ngoài",
+            "Kiểm toán sổ kế toán quý 3",
+            "Giảm sản lượng tại nhà máy đóng gói",
+            "Tăng giá bán đối với khách hàng bán lẻ"
           ],
           "ans": 3,
           "exp": "Cô nói: 'Before we pass any increase on to retail buyers, we should request bids...' → tránh đẩy phần tăng giá sang khách mua lẻ ngay lúc này. Chọn (D)."
@@ -80,11 +94,18 @@
         {
           "num": 3,
           "q": "What will Man 1 send to Pacific Metals today?",
+          "qVi": "Hôm nay Người đàn ông 1 sẽ gửi gì cho Pacific Metals?",
           "opts": [
             "Product specifications for a price quote",
             "A revised purchase contract",
             "A complaint about shipping delays",
             "Quarterly sales projections"
+          ],
+          "optsVi": [
+            "Thông số sản phẩm để xin báo giá",
+            "Một hợp đồng mua hàng đã chỉnh sửa",
+            "Một thư khiếu nại về việc giao hàng chậm",
+            "Dự báo doanh số hàng quý"
           ],
           "ans": 0,
           "exp": "Lượt cuối Man 1 nói: 'I'll email them our technical specs today and ask for sample quotes' → gửi thông số kỹ thuật để xin báo giá. Chọn (A)."
@@ -159,11 +180,18 @@
         {
           "num": 4,
           "q": "Look at the graphic. Which branch was affected by street construction in August?",
+          "qVi": "Nhìn vào bảng biểu. Chi nhánh nào bị ảnh hưởng bởi việc thi công đường phố trong tháng Tám?",
           "opts": [
             "Sydney",
             "Brisbane",
             "Melbourne",
             "Perth"
+          ],
+          "optsVi": [
+            "Chi nhánh Sydney",
+            "Chi nhánh Brisbane",
+            "Chi nhánh Melbourne",
+            "Chi nhánh Perth"
           ],
           "ans": 2,
           "exp": "Man 1 nói chi nhánh bị ảnh hưởng bởi thi công đường là 'The only branch that fell short' (chi nhánh duy nhất không đạt chỉ tiêu). Tra bảng: Melbourne có Target $450K nhưng Actual chỉ đạt $395K (thấp hơn mục tiêu). Chọn (C)."
@@ -171,11 +199,18 @@
         {
           "num": 5,
           "q": "What happened yesterday?",
+          "qVi": "Chuyện gì đã xảy ra vào ngày hôm qua?",
           "opts": [
             "The Sydney branch hired a new sales team.",
             "Sidewalk repaving work was completed.",
             "Q4 sales targets were lowered.",
             "A local radio commercial aired."
+          ],
+          "optsVi": [
+            "Chi nhánh Sydney đã tuyển một đội bán hàng mới.",
+            "Công việc lát lại vỉa hè đã hoàn tất.",
+            "Chỉ tiêu doanh số quý 4 đã được hạ xuống.",
+            "Một quảng cáo phát thanh địa phương đã lên sóng."
           ],
           "ans": 1,
           "exp": "Man 2 báo: 'the city finished repaving the sidewalk yesterday' → công việc lát lại vỉa hè đã hoàn thành hôm qua. Chọn (B)."
@@ -183,11 +218,18 @@
         {
           "num": 6,
           "q": "What does the woman propose for October?",
+          "qVi": "Người phụ nữ đề xuất điều gì cho tháng Mười?",
           "opts": [
             "Relocating the underperforming storefront",
             "Extending weekend operating hours",
             "Transferring staff from Brisbane",
             "Running a local radio advertising campaign"
+          ],
+          "optsVi": [
+            "Di dời cửa hàng có doanh số kém",
+            "Kéo dài giờ mở cửa cuối tuần",
+            "Điều chuyển nhân sự từ Brisbane",
+            "Chạy một chiến dịch quảng cáo phát thanh địa phương"
           ],
           "ans": 3,
           "exp": "Câu cuối người phụ nữ đề xuất: 'approve a targeted local radio promotion for that branch in October' → chạy chiến dịch quảng cáo phát thanh địa phương. Chọn (D)."

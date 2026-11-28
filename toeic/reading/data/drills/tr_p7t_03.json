@@ -20,6 +20,10 @@
       "paragraphs": [
         "All four finalists for the Senior Data Analytics Manager position will complete their final interviews on Thursday, November 13, in Conference Room 12B. Each 75-minute block is divided into two consecutive parts: a 45-minute technical case presentation evaluated by Dr. Sofia Lind (Director of Analytics), followed immediately by a 30-minute leadership conversation with Martin Brooks (VP of Operations).",
         "Travel Reimbursement Policy: Finalists traveling from outside Massachusetts are reimbursed for round-trip economy airfare and airport transit. To receive payment, out-of-state candidates must email copies of their boarding passes and receipts to hr-travel@kestrelfin.com within five business days of their interview."
+      ],
+      "paragraphsVi": [
+        "Tất cả bốn ứng viên vòng chung kết cho vị trí Quản lý Phân tích Dữ liệu Cao cấp sẽ hoàn thành buổi phỏng vấn cuối vào Thứ Năm, ngày 13 tháng 11 tại Phòng họp 12B. Mỗi khung giờ 75 phút được chia làm hai phần liên tiếp: phần trình bày tình huống kỹ thuật dài 45 phút do Tiến sĩ Sofia Lind (Giám đốc Phân tích) đánh giá, tiếp nối ngay sau đó là 30 phút trao đổi năng lực lãnh đạo cùng Martin Brooks (Phó Chủ tịch Vận hành).",
+        "Chính sách hoàn chi phí đi lại: Các ứng viên vòng cuối di chuyển từ ngoài bang Massachusetts được hoàn trả vé máy bay khứ hồi hạng phổ thông và phương tiện di chuyển sân bay. Để nhận thanh toán, ứng viên ngoại bang phải gửi email bản sao thẻ lên máy bay và hóa đơn tới hr-travel@kestrelfin.com trong vòng năm ngày làm việc sau buổi phỏng vấn."
       ]
     },
     {
@@ -32,6 +36,9 @@
       },
       "paragraphs": [
         "Scheduling Note: Dr. Sofia Lind is unavailable after 16:30 due to an executive board briefing. Mr. Brooks has an open buffer from 16:00 to 17:00 if minor overtime occurs."
+      ],
+      "paragraphsVi": [
+        "Ghi chú xếp lịch: Tiến sĩ Sofia Lind bận sau 16:30 do có cuộc họp giao ban hội đồng điều hành. Ông Brooks có khoảng thời gian dự phòng từ 16:00 đến 17:00 nếu có phát sinh kéo dài nhẹ."
       ],
       "table": {
         "headers": [
@@ -83,6 +90,12 @@
         "Our finalist flying in from Chicago just called to report that her early-morning flight was canceled because of freezing fog at O'Hare. The airline rebooked her onto a flight arriving at Boston Logan at 13:45, meaning she will reach our downtown office around 14:35.",
         "Fortunately, our Cambridge finalist kindly agreed to move her session earlier into the vacant late-morning slot, and our Chicago finalist will take the final afternoon block instead. This swap allows Dr. Lind to complete all four case presentations well before her 16:30 board briefing. Please note that both Daniel Cho's opening session and the Atlanta finalist's early-afternoon slot remain completely unchanged.",
         "Thanks for your flexibility,\nTessa Ward\nTalent Acquisition Lead"
+      ],
+      "paragraphsVi": [
+        "Chào buổi sáng Sofia và Martin,",
+        "Ứng viên vòng cuối bay từ Chicago vừa gọi báo chuyến bay sáng sớm của cô ấy đã bị hủy do sương mù đóng băng tại sân bay O'Hare. Hãng hàng không đã chuyển cô sang chuyến bay hạ cánh xuống sân bay Boston Logan lúc 13:45, nghĩa là cô sẽ tới văn phòng trung tâm của chúng ta vào khoảng 14:35.",
+        "May mắn là ứng viên tại Cambridge đã vui lòng đồng ý đẩy phiên của cô ấy sớm lên khung giờ trống cuối buổi sáng, còn ứng viên Chicago sẽ nhận khung giờ cuối buổi chiều. Sự hoán đổi này cho phép Tiến sĩ Lind hoàn thành cả bốn phần trình bày tình huống từ trước cuộc họp hội đồng lúc 16:30. Xin lưu ý rằng cả phiên mở màn của Daniel Cho lẫn khung giờ đầu chiều của ứng viên Atlanta đều giữ nguyên hoàn toàn.",
+        "Cảm ơn sự linh hoạt của hai bạn,\nTessa Ward\nTrưởng nhóm Thu hút Nhân tài"
       ]
     }
   ],
@@ -91,11 +104,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the guidelines, how long is the technical case presentation portion of each interview?",
+      "qVi": "Theo hướng dẫn, phần trình bày tình huống kỹ thuật của mỗi buổi phỏng vấn kéo dài bao lâu?",
       "opts": [
         "30 minutes",
         "75 minutes",
         "45 minutes",
         "60 minutes"
+      ],
+      "optsVi": [
+        "30 phút",
+        "75 phút",
+        "45 phút",
+        "60 phút"
       ],
       "ans": 2,
       "exp": "Văn bản 1 (đoạn 1) ghi rõ: 'a 45-minute technical case presentation evaluated by Dr. Sofia Lind' → Phần thuyết trình tình huống kỹ thuật kéo dài 45 phút."
@@ -104,11 +124,18 @@
       "num": 2,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the email, the word \"vacant\" in paragraph 3 is closest in meaning to",
+      "qVi": "Trong email, từ \"vacant\" ở đoạn 3 gần nghĩa nhất với",
       "opts": [
         "open",
         "canceled",
         "extended",
         "crowded"
+      ],
+      "optsVi": [
+        "còn trống",
+        "bị hủy",
+        "được kéo dài",
+        "đông đúc"
       ],
       "ans": 0,
       "exp": "Cụm 'into the vacant late-morning slot' (vào khung giờ cuối buổi sáng đang bị trống) có 'vacant' đồng nghĩa với 'open' (còn trống/chưa có ai)."
@@ -117,11 +144,18 @@
       "num": 3,
       "tag": "Suy luận / NOT",
       "q": "Which statement is NOT true according to the three documents?",
+      "qVi": "Nhận định nào sau đây KHÔNG đúng theo ba văn bản?",
       "opts": [
         "Dr. Lind has a board briefing beginning at 16:30.",
         "Daniel Cho's interview will still start at 09:00.",
         "Fatima Al-Mansoor's original flight from Chicago was canceled.",
         "Liam O'Connor's interview was moved to the final afternoon slot."
+      ],
+      "optsVi": [
+        "Tiến sĩ Lind có cuộc họp hội đồng bắt đầu lúc 16:30.",
+        "Buổi phỏng vấn của Daniel Cho vẫn bắt đầu lúc 09:00.",
+        "Chuyến bay ban đầu từ Chicago của Fatima Al-Mansoor đã bị hủy.",
+        "Buổi phỏng vấn của Liam O'Connor đã được dời sang khung giờ cuối buổi chiều."
       ],
       "ans": 3,
       "exp": "Nối chéo Văn bản 2 & 3: Văn bản 2 cho thấy Liam O'Connor đến từ Atlanta (13:15–14:30). Văn bản 3 khẳng định 'the Atlanta finalist's early-afternoon slot remain completely unchanged' → Phương án D nói lịch của Liam bị dời sang cuối chiều là SAI."
@@ -130,7 +164,14 @@
       "num": 4,
       "tag": "Nối chéo 3 đoạn",
       "q": "At what time will Hannah Reyes now present her technical case to Dr. Lind and meet with Mr. Brooks?",
+      "qVi": "Hannah Reyes nay sẽ trình bày tình huống kỹ thuật với Tiến sĩ Lind và gặp ông Brooks vào khung giờ nào?",
       "opts": [
+        "09:00 – 10:15",
+        "10:30 – 11:45",
+        "13:15 – 14:30",
+        "14:45 – 16:00"
+      ],
+      "optsVi": [
         "09:00 – 10:15",
         "10:30 – 11:45",
         "13:15 – 14:30",
@@ -143,11 +184,18 @@
       "num": 5,
       "tag": "Nối chéo 3 đoạn",
       "q": "What should Fatima Al-Mansoor do within five business days after her interview?",
+      "qVi": "Fatima Al-Mansoor nên làm gì trong vòng năm ngày làm việc sau buổi phỏng vấn?",
       "opts": [
         "Email her boarding passes and travel receipts to hr-travel@kestrelfin.com",
         "Attend an executive board briefing with Dr. Sofia Lind",
         "Reschedule her leadership conversation with Martin Brooks",
         "Submit a written case study summary to Tessa Ward"
+      ],
+      "optsVi": [
+        "Gửi email thẻ lên máy bay và biên lai đi lại đến hr-travel@kestrelfin.com",
+        "Tham dự cuộc họp giao ban hội đồng điều hành cùng Tiến sĩ Sofia Lind",
+        "Đặt lại lịch trao đổi năng lực lãnh đạo với Martin Brooks",
+        "Nộp bản tóm tắt tình huống bằng văn bản cho Tessa Ward"
       ],
       "ans": 0,
       "exp": "Nối chéo cả 3 văn bản: (1) Văn bản 2 & 3 xác nhận Fatima Al-Mansoor bay từ bang ngoài (Chicago, IL) tới Boston (MA). (2) Văn bản 1 (đoạn 2) quy định ứng viên ngoài bang Massachusetts phải gửi bản sao thẻ lên máy bay và hóa đơn về hr-travel@kestrelfin.com trong vòng 5 ngày làm việc để được hoàn tiền."

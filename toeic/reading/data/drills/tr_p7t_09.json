@@ -22,6 +22,12 @@
         "We cordially invite your organization to sponsor the 14th Annual International AgriFuture Expo, taking place April 24–26 at the Iowa Trade Center in Des Moines. This year's exhibition is projected to draw 6,500 commercial growers, equipment distributors, and venture investors from 18 countries.",
         "Sponsors who submit written tier confirmations on or before February 15 receive a 10% early-bird discount on their base sponsorship fee along with priority floor placement near the Main Entrance. All booth signage artwork and high-resolution corporate logos must be uploaded to production@agrifutureexpo.org no later than March 20.",
         "Sincerely,\nDr. Eleanor Vance\nChair, International AgriFuture Expo"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Quý đối tác Công nghệ Nông nghiệp,",
+        "Chúng tôi trân trọng kính mời quý tổ chức tài trợ cho Triển lãm Quốc tế AgriFuture Thường niên lần thứ 14, diễn ra từ ngày 24 đến 26 tháng 4 tại Trung tâm Thương mại Iowa ở Des Moines. Triển lãm năm nay dự kiến thu hút 6.500 nhà sản xuất nông nghiệp thương mại, nhà phân phối thiết bị và nhà đầu tư mạo hiểm từ 18 quốc gia.",
+        "Các nhà tài trợ gửi văn bản xác nhận hạng gói vào hoặc trước ngày 15 tháng 2 sẽ được hưởng mức chiết khấu đăng ký sớm 10% trên phí tài trợ cơ bản cùng vị trí gian hàng ưu tiên gần Cổng Chính. Toàn bộ thiết kế bảng hiệu gian hàng và logo doanh nghiệp độ phân giải cao phải được tải lên production@agrifutureexpo.org chậm nhất ngày 20 tháng 3.",
+        "Trân trọng,\nTiến sĩ Eleanor Vance\nChủ tịch, Triển lãm Quốc tế AgriFuture"
       ]
     },
     {
@@ -34,6 +40,9 @@
       },
       "paragraphs": [
         "Add-Ons & Venue Rules: Additional VIP Passes may be purchased by any sponsor at $180 per pass (no early-bird discount applies to add-on passes). Custom overhead hanging banners are permitted EXCLUSIVELY for Island Booths (20' × 20') and Prime Pavilions (20' × 30')."
+      ],
+      "paragraphsVi": [
+        "Tùy chọn mua thêm & Quy định địa điểm: Bất kỳ nhà tài trợ nào cũng có thể mua thêm Thẻ VIP với giá 180 đô la mỗi thẻ (không áp dụng chiết khấu đăng ký sớm cho thẻ mua thêm). Băng-rôn treo trên cao thiết kế riêng CHỈ được phép áp dụng cho Gian hàng Đảo (20' × 20') và Khu trưng bày Cao cấp (20' × 30')."
       ],
       "table": {
         "headers": [
@@ -91,6 +100,13 @@
         "In addition to the passes bundled with our tier, please add two extra VIP passes for our visiting agricultural distributors arriving from Osaka. Could you also forward the ceiling rigging specifications for our custom overhead hanging banner so our design vendor can finalize files before the March artwork cutoff?",
         "Our accounting department is ready to wire the discounted base sponsorship fee plus the extra pass cost tomorrow, February 11.",
         "Best regards,\nTakashi Nakamura\nVP of Marketing, TerraDrone Robotics"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Đội ngũ Tài trợ AgriFuture,",
+        "TerraDrone Robotics hân hạnh xác nhận tham gia tài trợ cho triển lãm tháng Tư sắp tới tại Des Moines. Vì chúng tôi sẽ ra mắt mẫu máy bay không người lái phun thuốc nông nghiệp tự hành mới cần khoảng không mở cả bốn mặt — và vì CEO của chúng tôi rất mong muốn tham gia phiên tọa đàm chính — chúng tôi xin đăng ký hạng tài trợ 14.000 đô la.",
+        "Ngoài số thẻ đã đi kèm trong gói tài trợ, vui lòng bổ sung thêm hai thẻ VIP cho các nhà phân phối nông nghiệp của chúng tôi từ Osaka tới tham dự. Quý ban cũng vui lòng gửi thông số kỹ thuật treo trần cho băng-rôn trên cao thiết kế riêng để đơn vị thiết kế của chúng tôi hoàn thiện tệp in trước hạn nộp tháng Ba?",
+        "Phòng kế toán của chúng tôi sẵn sàng chuyển khoản phí tài trợ cơ bản sau chiết khấu cộng với chi phí thẻ mua thêm vào ngày mai, 11 tháng 2.",
+        "Trân trọng,\nTakashi Nakamura\nPhó Chủ tịch Tiếp thị, TerraDrone Robotics"
       ]
     }
   ],
@@ -99,11 +115,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the invitation letter, what is the deadline for uploading booth signage artwork and corporate logos?",
+      "qVi": "Theo thư mời, hạn chót tải lên thiết kế bảng hiệu gian hàng và logo doanh nghiệp là ngày nào?",
       "opts": [
         "March 20",
         "February 11",
         "February 15",
         "April 24"
+      ],
+      "optsVi": [
+        "Ngày 20 tháng 3",
+        "Ngày 11 tháng 2",
+        "Ngày 15 tháng 2",
+        "Ngày 24 tháng 4"
       ],
       "ans": 0,
       "exp": "Văn bản 1 (đoạn 3) nêu rõ: 'All booth signage artwork and high-resolution corporate logos must be uploaded to production@agrifutureexpo.org no later than March 20.' → Hạn chót là ngày 20/3."
@@ -112,11 +135,18 @@
       "num": 2,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the email, the word \"clearance\" in paragraph 2 is closest in meaning to",
+      "qVi": "Trong email, từ \"clearance\" ở đoạn 2 gần nghĩa nhất với",
       "opts": [
         "approval",
         "open space",
         "inventory",
         "security"
+      ],
+      "optsVi": [
+        "sự chấp thuận",
+        "khoảng không gian mở",
+        "hàng tồn kho",
+        "an ninh"
       ],
       "ans": 1,
       "exp": "Trong ngữ cảnh trưng bày thiết bị bay không người lái cần 'open clearance on all four sides' (khoảng không thông thoáng ở cả bốn mặt — tương ứng với 20' × 20' Island Booth), 'clearance' đồng nghĩa với 'open space' (khoảng trống)."
@@ -125,11 +155,18 @@
       "num": 3,
       "tag": "Suy luận / NOT",
       "q": "What is true regarding TerraDrone Robotics's request to hang an overhead banner?",
+      "qVi": "Điều nào đúng về yêu cầu treo băng-rôn trên cao của TerraDrone Robotics?",
       "opts": [
         "It will be denied unless TerraDrone upgrades to the Platinum tier.",
         "It requires paying an additional $180 rigging surcharge.",
         "It is allowed only if they cancel their keynote panel seat.",
         "It is permitted because their chosen tier provides a 20' × 20' Island Booth."
+      ],
+      "optsVi": [
+        "Yêu cầu sẽ bị từ chối trừ khi TerraDrone nâng cấp lên hạng Bạch kim.",
+        "Yêu cầu phải trả thêm phụ phí treo trần 180 đô la.",
+        "Yêu cầu chỉ được chấp thuận nếu họ hủy suất tham gia phiên tọa đàm chính.",
+        "Yêu cầu được phép vì hạng gói họ chọn cung cấp Gian hàng Đảo 20' × 20'."
       ],
       "ans": 3,
       "exp": "Nối chéo Văn bản 2 & 3: Văn bản 3 ông Nakamura đăng ký gói $14,000 (hạng Gold) và xin thông số treo băng-rôn trên trần. Tra Văn bản 2, hạng Gold có gian hàng '20' × 20' Island Booth', và quy định nêu băng-rôn treo trần ĐƯỢC PHÉP riêng cho 'Island Booths (20' × 20') and Prime Pavilions (20' × 30')' → Hoàn toàn hợp lệ."
@@ -138,11 +175,18 @@
       "num": 4,
       "tag": "Nối chéo 3 đoạn",
       "q": "How many VIP passes in total will TerraDrone Robotics receive for the expo?",
+      "qVi": "Tổng cộng TerraDrone Robotics sẽ nhận được bao nhiêu thẻ VIP cho triển lãm?",
       "opts": [
         "7",
         "10",
         "12",
         "20"
+      ],
+      "optsVi": [
+        "7 thẻ",
+        "10 thẻ",
+        "12 thẻ",
+        "20 thẻ"
       ],
       "ans": 2,
       "exp": "Nối chéo cả 3 văn bản: Văn bản 3 ông Nakamura chọn gói $14,000 và mua thêm 2 vé VIP ('add two extra VIP passes'). Tra bảng Văn bản 2, gói $14,000 (Gold) đã bao gồm 10 vé VIP → Tổng số vé VIP nhận được là 10 + 2 = 12 vé."
@@ -151,11 +195,18 @@
       "num": 5,
       "tag": "Nối chéo 3 đoạn",
       "q": "How much will TerraDrone Robotics pay for its base sponsorship tier after applying the early-bird discount (excluding extra passes)?",
+      "qVi": "TerraDrone Robotics sẽ thanh toán bao nhiêu cho gói tài trợ cơ bản sau khi áp dụng ưu đãi đăng ký sớm (không tính thẻ mua thêm)?",
       "opts": [
         "$12,600",
         "$12,960",
         "$14,000",
         "$13,640"
+      ],
+      "optsVi": [
+        "12.600 đô la",
+        "12.960 đô la",
+        "14.000 đô la",
+        "13.640 đô la"
       ],
       "ans": 0,
       "exp": "Nối chéo cả 3 văn bản: (1) Văn bản 1 giảm 10% phí gói tài trợ cơ bản cho đơn vị xác nhận trước hoặc trong ngày 15/2. (2) Văn bản 3 xác nhận ngày 10/2 (đủ điều kiện giảm 10%) và chọn gói $14,000 (Văn bản 2). (3) Mức phí gói cơ bản sau giảm (chưa tính 2 vé mua thêm $360) = $14,000 × 90% = $12,600."

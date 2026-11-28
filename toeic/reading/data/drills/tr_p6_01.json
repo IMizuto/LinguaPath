@@ -24,6 +24,12 @@
         "The open enrollment period for next year’s corporate health and dental plans begins on Monday, March 18. All eligible employees must review their current coverage and submit any changes through the HR portal [1] Friday, March 29. [2] Please note that paper forms will no longer be accepted this year.",
         "During the first week of enrollment, benefits specialists will host two drop-in information sessions in Conference Room B to explain the expanded vision coverage. We appreciate your [3] attention to this deadline so that our payroll team can [4] all policy updates without delay.",
         "Sincerely,\nHuman Resources Department"
+      ],
+      "paragraphsVi": [
+        "Thân gửi các đồng nghiệp,",
+        "Giai đoạn đăng ký mở cho các gói bảo hiểm y tế và nha khoa doanh nghiệp của năm tới sẽ bắt đầu vào Thứ Hai, ngày 18 tháng 3. Tất cả nhân viên đủ điều kiện phải xem xét lại gói bảo hiểm hiện tại và gửi mọi thay đổi qua cổng thông tin Nhân sự [1] Thứ Sáu, ngày 29 tháng 3. [2] Xin lưu ý rằng biểu mẫu giấy sẽ không còn được chấp nhận trong năm nay.",
+        "Trong tuần đầu tiên của đợt đăng ký, các chuyên viên phúc lợi sẽ tổ chức hai buổi giải đáp tự do tại Phòng họp B để trình bày về gói bảo hiểm thị lực mở rộng. Chúng tôi rất trân trọng sự quan tâm [3] của bạn đối với hạn chót này để đội ngũ tính lương có thể [4] toàn bộ cập nhật hợp đồng không chậm trễ.",
+        "Trân trọng,\nPhòng Nhân sự"
       ]
     },
     {
@@ -38,6 +44,11 @@
         "To improve ride safety and energy efficiency, Harbor Plaza will upgrade the control systems in Elevators 1 and 2 next week. Both units [5] from 8:00 A.M. on Tuesday, April 2, until 6:00 P.M. on Friday, April 5.",
         "[6], tenants and visitors traveling to floors 4 through 12 should use Elevators 3 and 4 located in the East Wing. Wait times may be slightly longer during peak morning and lunch hours.",
         "Building management apologizes for any [7] caused by this scheduled maintenance. [8]"
+      ],
+      "paragraphsVi": [
+        "Nhằm nâng cao độ an toàn vận hành và hiệu quả sử dụng năng lượng, Harbor Plaza sẽ nâng cấp hệ thống điều khiển tại Thang máy số 1 và số 2 vào tuần tới. Cả hai thang máy [5] từ 8:00 sáng Thứ Ba, ngày 2 tháng 4, cho đến 6:00 chiều Thứ Sáu, ngày 5 tháng 4.",
+        "[6], khách thuê và khách tham quan di chuyển đến các tầng từ tầng 4 đến tầng 12 vui lòng sử dụng Thang máy số 3 và số 4 nằm ở Cánh Đông. Thời gian chờ có thể lâu hơn đôi chút vào khung giờ cao điểm buổi sáng và giờ nghỉ trưa.",
+        "Ban quản lý tòa nhà xin lỗi vì bất kỳ [7] nào phát sinh từ đợt bảo trì định kỳ này. [8]"
       ]
     }
   ],
@@ -47,11 +58,18 @@
       "passageId": "p1",
       "tag": "Giới từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [1]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [1] trong đoạn văn.",
       "opts": [
         "by",
         "until",
         "during",
         "among"
+      ],
+      "optsVi": [
+        "chậm nhất là / trước",
+        "cho đến khi",
+        "trong suốt",
+        "trong số"
       ],
       "ans": 0,
       "exp": "Động từ \"submit\" (nộp) là hành động hoàn tất trước hạn chót \"Friday, March 29\" nên dùng giới từ \"by\" (A - chậm nhất là). Loại (B) \"until\" dùng cho hành động kéo dài liên tục, (C) \"during\" + khoảng thời gian/sự kiện, (D) \"among\" chỉ không gian/nhóm."
@@ -61,11 +79,18 @@
       "passageId": "p1",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [2]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [2].",
       "opts": [
         "The office cafeteria will also introduce a new vegetarian menu next month.",
         "Employees who do not make changes will automatically remain in their existing plan.",
         "Previous participants must visit the clinic in person to pick up printed receipts.",
         "Our department recently relocated to the fourth floor of the annex building."
+      ],
+      "optsVi": [
+        "Căn-tin văn phòng cũng sẽ giới thiệu thực đơn chay mới vào tháng tới.",
+        "Những nhân viên không thực hiện thay đổi sẽ tự động giữ nguyên gói bảo hiểm hiện tại.",
+        "Người tham gia trước đây phải trực tiếp đến phòng khám để nhận biên lai in giấy.",
+        "Phòng ban của chúng tôi gần đây đã chuyển lên tầng bốn của tòa nhà phụ."
       ],
       "ans": 1,
       "exp": "Câu trước yêu cầu nhân viên xem lại gói bảo hiểm và nộp thay đổi qua cổng HR trước ngày 29/3; câu sau lưu ý không nhận bản giấy. Câu (B) nối mạch hoàn hảo: \"Nhân viên không thay đổi sẽ tự động giữ nguyên gói hiện tại\". Loại (A), (D) lạc đề; (C) mâu thuẫn với câu sau vì đề cập bản in."
@@ -75,11 +100,18 @@
       "passageId": "p1",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [3]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [3] trong đoạn văn.",
       "opts": [
         "promptly",
         "promptness",
         "prompt",
         "prompted"
+      ],
+      "optsVi": [
+        "một cách kịp thời (trạng từ)",
+        "sự kịp thời (danh từ)",
+        "kịp thời / nhanh chóng (tính từ)",
+        "đã thúc đẩy (động từ / phân từ)"
       ],
       "ans": 2,
       "exp": "Giữa tính từ sở hữu \"your\" và danh từ \"attention\" cần một tính từ bổ nghĩa. Chọn \"prompt\" (C - kịp thời, nhanh chóng). Loại (A) trạng từ, (B) danh từ, (D) động từ quá khứ/phân từ mang nghĩa bị thúc đẩy."
@@ -89,11 +121,18 @@
       "passageId": "p1",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [4]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [4] trong đoạn văn.",
       "opts": [
         "cancel",
         "delay",
         "reserve",
         "process"
+      ],
+      "optsVi": [
+        "hủy bỏ",
+        "trì hoãn",
+        "đặt trước",
+        "xử lý"
       ],
       "ans": 3,
       "exp": "Nhóm tính lương (payroll team) cần \"xử lý\" (process) tất cả cập nhật hợp đồng bảo hiểm không chậm trễ. Chọn \"process\" (D). Loại (A) hủy, (B) trì hoãn, (C) đặt trước."
@@ -103,11 +142,18 @@
       "passageId": "p2",
       "tag": "Bị động & Thì",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [5]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [5] trong đoạn văn.",
       "opts": [
         "were closed",
         "will be closed",
         "are closing",
         "have closed"
+      ],
+      "optsVi": [
+        "đã bị đóng cửa (quá khứ bị động)",
+        "sẽ bị đóng cửa (tương lai bị động)",
+        "đang đóng cửa (chủ động)",
+        "đã đóng cửa (hiện tại hoàn thành chủ động)"
       ],
       "ans": 1,
       "exp": "Mốc thời gian \"next week / April 2–5\" ở tương lai và chủ ngữ \"Both units\" (cả 2 thang máy) chịu tác động bị động (sẽ bị đóng cửa). Chọn \"will be closed\" (B). Loại (A) quá khứ, (C) và (D) thể chủ động."
@@ -117,11 +163,18 @@
       "passageId": "p2",
       "tag": "Từ nối",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [6]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [6] trong đoạn văn.",
       "opts": [
         "However",
         "Instead",
         "Consequently",
         "Nevertheless"
+      ],
+      "optsVi": [
+        "Tuy nhiên",
+        "Thay vào đó",
+        "Do đó / Vì vậy",
+        "Tuy thế"
       ],
       "ans": 2,
       "exp": "Đoạn 1 nói thang máy 1 và 2 đóng cửa → ĐOẠN 2 nêu hệ quả: khách thuê phải dùng thang máy 3 và 4 ở cánh Đông. Chọn trạng từ chỉ kết quả \"Consequently\" (C - Do đó). Loại (A), (D) chỉ tương phản; (B) \"Instead\" (thay vào đó) không phù hợp bằng quan hệ nhân–quả trực tiếp."
@@ -131,11 +184,18 @@
       "passageId": "p2",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [7]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [7] trong đoạn văn.",
       "opts": [
         "inconvenience",
         "inconvenient",
         "inconveniently",
         "inconvenienced"
+      ],
+      "optsVi": [
+        "sự bất tiện (danh từ)",
+        "bất tiện (tính từ)",
+        "một cách bất tiện (trạng từ)",
+        "bị gây bất tiện (động từ / phân từ)"
       ],
       "ans": 0,
       "exp": "Sau \"any\" cần một danh từ (\"apologizes for any inconvenience\" = xin lỗi vì bất kỳ sự bất tiện nào). Chọn \"inconvenience\" (A). Loại (B) tính từ, (C) trạng từ, (D) động từ/phân từ."
@@ -145,11 +205,18 @@
       "passageId": "p2",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [8]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [8].",
       "opts": [
         "The parking garage on Level B2 has permanently lowered its hourly rates.",
         "Please remember to submit your annual lease renewal by December 1.",
         "All freight deliveries were canceled last Monday due to icy roads.",
         "If you require accessibility assistance during this period, please call the security desk at extension 104."
+      ],
+      "optsVi": [
+        "Bãi đỗ xe tại tầng hầm B2 đã giảm giá giữ xe theo giờ vĩnh viễn.",
+        "Vui lòng nhớ nộp hồ sơ gia hạn hợp đồng thuê hằng năm trước ngày 1 tháng 12.",
+        "Toàn bộ chuyến giao hàng hóa đã bị hủy vào Thứ Hai tuần trước do đường đóng băng.",
+        "Nếu bạn cần hỗ trợ di chuyển dành cho người gặp khó khăn trong thời gian này, vui lòng gọi bàn an ninh theo số máy lẻ 104."
       ],
       "ans": 3,
       "exp": "Câu kết của thông báo bảo trì thang máy thường cung cấp kênh liên hệ hỗ trợ cho người gặp khó khăn di chuyển trong thời gian đó (\"during this period\"). Chọn (D). Loại (A), (B) lạc đề; (C) dùng thì quá khứ không khớp lịch bảo trì tuần tới."

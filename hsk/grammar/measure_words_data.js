@@ -1,4 +1,4 @@
-/* LinguaPath — HSK 1–6 Measure Words Data (168 Unique Measure Words + 90 Quiz Questions) */
+/* LinguaPath — HSK 1–6 Measure Words Data (176 Unique Measure Words + 98 Quiz Questions) */
 window.LP_HSK_MEASURE_WORDS = [
   {
     "id": "mw_001",
@@ -3527,6 +3527,174 @@ window.LP_HSK_MEASURE_WORDS = [
       "vi": "Tốc độ tàu cao tốc hiện nay nhanh hơn tàu hỏa kiểu cũ trước đây gấp mấy lần."
     },
     "note": "Phân biệt công thức tăng thêm với 倍 trong HSK 4–5: A 是 B 的两倍 = A gấp 2 lần B; A 比 B 多了一倍 = A nhiều hơn B 100%, tức cũng bằng gấp 2 lần B!"
+  },
+  {
+    "id": "mw_169",
+    "mw": "元",
+    "pinyin": "yuán",
+    "hv": "Nguyên",
+    "level": 1,
+    "category": "Tập hợp & Trừu tượng",
+    "meaning": "Đồng (đơn vị tiền tệ chuẩn Nhân dân tệ trong văn viết, hóa đơn, hợp đồng và đề thi)",
+    "nouns": [
+      "一元钱 (yì yuán qián — 1 đồng)",
+      "五十元人民币 (wǔshí yuán Rénmínbì — 50 tệ)",
+      "两百元学费 (liǎngbǎi yuán xuéfèi — 200 tệ học phí)",
+      "零元购 (líng yuán gòu — mua giá 0 đồng)"
+    ],
+    "ex": {
+      "zh": "这张高铁票的价格是三百二十元。",
+      "py": "Zhè zhāng gāotiěpiào de jiàgé shì sānbǎi èrshí yuán.",
+      "vi": "Giá vé tàu cao tốc này là 320 tệ."
+    },
+    "note": "元 và 块 đều chỉ đơn vị 'đồng/tệ': 块 (kuài) dùng trong giao tiếp nói hàng ngày (nhất là 块钱), còn 元 dùng trang trọng trên bảng giá, biên lai, văn bản và bài đọc HSK."
+  },
+  {
+    "id": "mw_170",
+    "mw": "厘米",
+    "pinyin": "límǐ",
+    "hv": "Li mễ",
+    "level": 4,
+    "category": "Địa điểm & Phương tiện",
+    "meaning": "Xăng-ti-mét (cm — đơn vị đo chiều dài nhỏ trong toán học, đời sống, kích thước đồ vật)",
+    "nouns": [
+      "十厘米长 (shí límǐ cháng — dài 10 cm)",
+      "两厘米厚 (liǎng límǐ hòu — dày 2 cm)",
+      "一米七十五厘米 (yì mǐ qīshíwǔ límǐ — cao 1m75)",
+      "几厘米的距离 (jǐ límǐ de jùlí — khoảng cách vài cm)"
+    ],
+    "ex": {
+      "zh": "到了第五年春天，毛竹每天能长高约三十厘米。",
+      "py": "Dào le dì wǔ nián chūntiān, máozhú měitiān néng zhǎnggāo yuē sānshí límǐ.",
+      "vi": "Đến mùa xuân năm thứ năm, cây trúc mỗi ngày có thể mọc cao khoảng 30 xăng-ti-mét."
+    },
+    "note": "Trong khẩu ngữ Đài Loan thường gọi 公分 (gōngfēn), còn tại Trung Quốc đại lục và đề thi HSK dùng chuẩn 厘米 (límǐ)."
+  },
+  {
+    "id": "mw_171",
+    "mw": "毫升",
+    "pinyin": "háoshēng",
+    "hv": "Hào thăng",
+    "level": 5,
+    "category": "Đồ ăn & Đồ uống",
+    "meaning": "Mi-li-lít (ml — đơn vị đo dung tích chất lỏng, đồ uống, thuốc nước, mỹ phẩm)",
+    "nouns": [
+      "五百毫升水 (wǔbǎi háoshēng shuǐ — 500 ml nước)",
+      "二百五十毫升牛奶 (èrbǎi wǔshí háoshēng niúnǎi — 250 ml sữa)",
+      "五十毫升香水 (wǔshí háoshēng xiāngshuǐ — 50 ml nước hoa)",
+      "十毫升药水 (shí háoshēng yàoshuǐ — 10 ml dung dịch thuốc)"
+    ],
+    "ex": {
+      "zh": "乘飞机时随身携带的液体每瓶不得超过一百毫升。",
+      "py": "Chéng fēijī shí suíshēn xiédài de yètǐ měi píng bùdé chāoguò yìbǎi háoshēng.",
+      "vi": "Khi đi máy bay, chất lỏng mang theo người mỗi chai không được vượt quá 100 ml."
+    },
+    "note": "1 升 (lít) = 1,000 毫升 (ml). Đây là từ vựng thực tế hay xuất hiện trong hướng dẫn y tế, quy định sân bay và nhãn mác HSK 5–6."
+  },
+  {
+    "id": "mw_172",
+    "mw": "章",
+    "pinyin": "zhāng",
+    "hv": "Chương",
+    "level": 4,
+    "category": "Đồ vật & Hình dáng",
+    "meaning": "Chương (phần lớn trong sách, tiểu thuyết, giáo trình, hiến pháp hoặc quy chế)",
+    "nouns": [
+      "第一章 (dì yī zhāng — chương 1)",
+      "最后一章 (zuìhòu yì zhāng — chương cuối cùng)",
+      "这一章的内容 (zhè yì zhāng de nèiróng — nội dung chương này)",
+      "三章小说 (sān zhāng xiǎoshuō — 3 chương tiểu thuyết)"
+    ],
+    "ex": {
+      "zh": "这本教材一共有十二章，每章都有练习题。",
+      "py": "Zhè běn jiàocái yígòng yǒu shí'èr zhāng, měi zhāng dōu yǒu liànxítí.",
+      "vi": "Cuốn giáo trình này có tổng cộng 12 chương, mỗi chương đều có bài tập luyện tập."
+    },
+    "note": "Phân biệt cấp độ cấu trúc văn bản: 章 (chương lớn) > 节 (tiết/mục nhỏ trong chương) > 段 (đoạn văn) > 句 (câu)."
+  },
+  {
+    "id": "mw_173",
+    "mw": "叠",
+    "pinyin": "dié",
+    "hv": "Điệp",
+    "level": 5,
+    "category": "Tập hợp & Trừu tượng",
+    "meaning": "Xấp, chồng (dùng cho những vật phẳng mỏng xếp chồng lên nhau như giấy, tiền, ảnh, đĩa)",
+    "nouns": [
+      "一叠文件 (yì dié wénjiàn — một xấp tài liệu)",
+      "一叠钞票 (yì dié chāopiào — một xấp tiền giấy)",
+      "一叠旧照片 (yì dié jiù zhàopiàn — một xấp ảnh cũ)",
+      "一叠报纸 (yì dié bàozhǐ — một chồng báo)"
+    ],
+    "ex": {
+      "zh": "整理抽屉时，我无意中翻出了一叠十年前的旧照片。",
+      "py": "Zhěnglǐ chōuti shí, wǒ wúyìzhōng fānchū le yì dié shí nián qián de jiù zhàopiàn.",
+      "vi": "Khi dọn ngăn kéo, tôi vô tình lật ra một xấp ảnh cũ từ mười năm trước."
+    },
+    "note": "Khác với 堆 (đống lộn xộn) và 摞 (xếp cao từng tầng nặng), 叠 gợi hình ảnh vật mỏng phẳng xếp khá gọn chồng lên nhau."
+  },
+  {
+    "id": "mw_174",
+    "mw": "缕",
+    "pinyin": "lǚ",
+    "hv": "Lũ",
+    "level": 6,
+    "category": "Đồ vật & Hình dáng",
+    "meaning": "Sợi mảnh, làn, tia (dùng cho vật rất mảnh hoặc vô hình mảnh nhẹ như tóc, khói, ánh sáng, gió, hương thơm)",
+    "nouns": [
+      "一缕阳光 (yì lǚ yángguāng — một tia nắng)",
+      "一缕青烟 (yì lǚ qīngyān — một làn khói xanh)",
+      "一缕白发 (yì lǚ báifà — một sợi tóc bạc)",
+      "一缕清香 (yì lǚ qīngxiāng — một làn hương thanh nhẹ)"
+    ],
+    "ex": {
+      "zh": "清晨的第一缕阳光透过窗帘照进了安静的房间。",
+      "py": "Qīngchén de dì yī lǚ yángguāng tòuguò chuānglián zhàojìn le ānjìng de fángjiān.",
+      "vi": "Tia nắng đầu tiên của buổi sớm mai xuyên qua rèm cửa chiếu vào căn phòng yên tĩnh."
+    },
+    "note": "Lượng từ giàu chất văn học của HSK 6: 一缕 ánh sáng/khói/hương thơm mang cảm giác mảnh mai, dịu nhẹ và có hồn."
+  },
+  {
+    "id": "mw_175",
+    "mw": "桩",
+    "pinyin": "zhuāng",
+    "hv": "Trang",
+    "level": 6,
+    "category": "Tập hợp & Trừu tượng",
+    "meaning": "Vụ, chuyện, mối (dùng cho sự việc, tâm sự, hôn sự hoặc vụ việc thương mại/pháp lý cụ thể)",
+    "nouns": [
+      "一桩心事 (yì zhuāng xīnshì — một mối bận lòng/tâm sự)",
+      "一桩婚事 (yì zhuāng hūnshì — một mối hôn sự)",
+      "一桩大案 (yì zhuāng dà'àn — một vụ án lớn)",
+      "一桩买卖 (yì zhuāng mǎimai — một phi vụ làm ăn)"
+    ],
+    "ex": {
+      "zh": "顺利帮女儿解决工作问题后，老人终于了却了一桩心事。",
+      "py": "Shùnlì bāng nǚ'ér jiějué gōngzuò wèntí hòu, lǎorén zhōngyú liǎoquè le yì zhuāng xīnshì.",
+      "vi": "Sau khi giúp con gái giải quyết ổn thỏa chuyện việc làm, cụ ông cuối cùng cũng trút bỏ được một nỗi bận lòng."
+    },
+    "note": "Phân biệt: 起 dùng cho tai nạn/sự cố/xung đột (一起交通事故); 件 phổ thông mọi việc; 桩 thường gắn với tâm sự (心事), hôn nhân (婚事) hoặc vụ giao dịch/án kiện."
+  },
+  {
+    "id": "mw_176",
+    "mw": "任",
+    "pinyin": "rèn",
+    "hv": "Nhiệm",
+    "level": 5,
+    "category": "Người & Cơ thể",
+    "meaning": "Nhiệm kỳ, đời, khóa (đếm số đời người giữ chức vụ lãnh đạo, tổng thống, hiệu trưởng, giám đốc)",
+    "nouns": [
+      "第一任校长 (dì yī rèn xiàozhǎng — vị hiệu trưởng đầu tiên)",
+      "上一任经理 (shàng yí rèn jīnglǐ — vị giám đốc tiền nhiệm)",
+      "下一任主席 (xià yí rèn zhǔxí — vị chủ tịch nhiệm kỳ tới)",
+      "两任总统 (liǎng rèn zǒngtǒng — hai nhiệm kỳ tổng thống)"
+    ],
+    "ex": {
+      "zh": "上一任院长留下的那张纸条，让年轻学者深受启发。",
+      "py": "Shàng yí rèn yuànzhǎng liúxià de nà zhāng zhǐtiáo, ràng niánqīng xuézhě shēnshòu qǐfā.",
+      "vi": "Mảnh giấy mà vị viện trưởng nhiệm kỳ trước để lại đã khiến học giả trẻ vô cùng thức tỉnh."
+    },
+    "note": "Rất hay đi với 第几任, 上一任 (tiền nhiệm), 下一任 (kế nhiệm), 现任 (đương nhiệm — là tính từ/định ngữ)."
   }
 ];
 
@@ -4610,5 +4778,101 @@ window.LP_HSK_MEASURE_QUIZ = [
     ],
     "ans": 0,
     "exp": "Cảnh tượng kịch tính hoặc xúc động diễn ra trước mắt (感人的一幕, 一幕喜剧) dùng lượng từ 幕."
+  },
+  {
+    "level": 1,
+    "q": "Trên biên lai và vé tàu chính thức, đơn vị tiền tệ nào được dùng trang trọng thay cho 块? 这张车票一共一百五十___。",
+    "opts": [
+      "元",
+      "个",
+      "张",
+      "本"
+    ],
+    "ans": 0,
+    "exp": "元 là đơn vị tiền tệ Nhân dân tệ chuẩn trong văn viết, hóa đơn, vé tàu."
+  },
+  {
+    "level": 4,
+    "q": "Chọn lượng từ đo chiều dài nhỏ phù hợp: 这支新铅笔的长度大约是十八___。",
+    "opts": [
+      "厘米",
+      "公里",
+      "升",
+      "平方"
+    ],
+    "ans": 0,
+    "exp": "Độ dài chiếc bút chì khoảng 18 cm dùng 厘米 (límǐ)."
+  },
+  {
+    "level": 5,
+    "q": "Chọn đơn vị dung tích chất lỏng chuẩn quy định hành lý máy bay: 随身携带的洗发水不能超过一百___。",
+    "opts": [
+      "毫升",
+      "公斤",
+      "米",
+      "斤"
+    ],
+    "ans": 0,
+    "exp": "Dung tích chất lỏng nhỏ (<1 lít) dùng 毫升 (ml)."
+  },
+  {
+    "level": 4,
+    "q": "Chọn lượng từ chỉ phần lớn của cuốn sách/giáo trình: 这部小说最精彩的部分在第五___。",
+    "opts": [
+      "章",
+      "张",
+      "封",
+      "首"
+    ],
+    "ans": 0,
+    "exp": "Chương sách dùng 量词 章 (第五章: chương 5)."
+  },
+  {
+    "level": 5,
+    "q": "Chọn lượng từ miêu tả giấy tờ xếp chồng lên nhau ngay ngắn: 办公桌上放着厚厚的一___合同文件。",
+    "opts": [
+      "叠",
+      "滴",
+      "缕",
+      "任"
+    ],
+    "ans": 0,
+    "exp": "Các vật mỏng phẳng xếp chồng lên nhau (tài liệu, ảnh, tiền giấy) dùng 叠 (一叠文件)."
+  },
+  {
+    "level": 6,
+    "q": "Điền lượng từ giàu hình ảnh văn học cho tia nắng ban mai: 早晨的一___阳光照亮了书桌。",
+    "opts": [
+      "缕",
+      "桩",
+      "座",
+      "栋"
+    ],
+    "ans": 0,
+    "exp": "Tia nắng, làn khói, làn hương mỏng nhẹ dùng lượng từ 缕 (一缕阳光)."
+  },
+  {
+    "level": 6,
+    "q": "Điền lượng từ phù hợp với danh từ 心事 (nỗi bận lòng) hoặc 婚事 (chuyện hôn nhân): 完成这___心事后，他觉得轻松多了。",
+    "opts": [
+      "桩",
+      "棵",
+      "盏",
+      "匹"
+    ],
+    "ans": 0,
+    "exp": "Cụm cố định HSK 6: 一桩心事 (một mối bận lòng), 一桩婚事."
+  },
+  {
+    "level": 5,
+    "q": "Điền lượng từ chỉ đời/nhiệm kỳ người giữ chức vụ: 他是这所大学建校以来的第十二___校长。",
+    "opts": [
+      "任",
+      "条",
+      "枚",
+      "串"
+    ],
+    "ans": 0,
+    "exp": "Đếm nhiệm kỳ hoặc đời lãnh đạo (hiệu trưởng, tổng thống, giám đốc) dùng lượng từ 任."
   }
 ];

@@ -23,6 +23,11 @@
         "Before advertising externally, our Operations Division is inviting qualified internal [1] to apply for the newly created role of Senior Supply Chain Analyst in our Dallas headquarters.",
         "Ideal applicants should [2] at least three years of experience in inventory forecasting and vendor coordination. [3]",
         "Interested employees must upload an updated résumé and brief cover note through the internal career portal [4] February 2. Interviews with the hiring panel will begin the following week."
+      ],
+      "paragraphsVi": [
+        "Trước khi đăng tuyển ra bên ngoài, Khối Vận hành mời các [1] nội bộ đủ năng lực ứng tuyển cho vị trí mới thành lập là Chuyên viên Phân tích Chuỗi Cung ứng Cấp cao tại trụ sở chính ở Dallas.",
+        "Ứng viên lý tưởng cần [2] ít nhất ba năm kinh nghiệm về dự báo tồn kho và điều phối nhà cung cấp. [3]",
+        "Nhân viên quan tâm phải tải bản sơ yếu lý lịch cập nhật và thư giới thiệu ngắn qua cổng nghề nghiệp nội bộ [4] ngày 2 tháng 2. Các buổi phỏng vấn với hội đồng tuyển dụng sẽ bắt đầu vào tuần kế tiếp."
       ]
     },
     {
@@ -38,6 +43,12 @@
         "Because your appliance is still covered under our two-year warranty, we have already shipped a brand-new replacement unit at no cost to you. [7]",
         "Your original stainless-steel filter basket and measuring scoop are being mailed [8] in a small protective parcel and should arrive within three business days.",
         "Sincerely,\nRachel Bennett, Customer Care Manager"
+      ],
+      "paragraphsVi": [
+        "Cảm ơn quý khách đã liên hệ với Dịch vụ Bảo hành Suncrest liên quan đến Máy pha Espresso mẫu SC-400 của quý khách. Trung tâm kiểm định của chúng tôi [5] chiếc máy quý khách gửi về vào Thứ Ba và xác nhận rằng van áp suất bên trong bị [6].",
+        "Vì thiết bị của quý khách vẫn còn trong thời hạn bảo hành hai năm, chúng tôi đã gửi đi một máy thay thế hoàn toàn mới miễn phí cho quý khách. [7]",
+        "Giỏ lọc thép không gỉ và muỗng đong nguyên bản của quý khách đang được gửi qua bưu điện [8] trong một kiện hàng bảo vệ nhỏ và dự kiến sẽ tới nơi trong vòng ba ngày làm việc.",
+        "Trân trọng,\nRachel Bennett, Quản lý Chăm sóc Khách hàng"
       ]
     }
   ],
@@ -47,11 +58,18 @@
       "passageId": "p1",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [1]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [1] trong đoạn văn.",
       "opts": [
         "candidates",
         "invoices",
         "shipments",
         "schedules"
+      ],
+      "optsVi": [
+        "ứng viên",
+        "hóa đơn",
+        "lô hàng",
+        "lịch trình"
       ],
       "ans": 0,
       "exp": "Động từ \"apply for the newly created role\" (ứng tuyển vào vị trí mới) xác định đối tượng được mời là \"ứng viên nội bộ đủ tiêu chuẩn\" (qualified internal candidates). Chọn (A). Loại (B) hóa đơn, (C) lô hàng, (D) lịch trình."
@@ -61,11 +79,18 @@
       "passageId": "p1",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [2]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [2] trong đoạn văn.",
       "opts": [
         "cancel",
         "possess",
         "depart",
         "divide"
+      ],
+      "optsVi": [
+        "hủy bỏ",
+        "sở hữu / có",
+        "khởi hành",
+        "phân chia"
       ],
       "ans": 1,
       "exp": "Cụm từ chuẩn trong thông báo tuyển dụng TOEIC là \"possess experience/skills/qualifications\" (sở hữu/có kinh nghiệm, kỹ năng). Chọn \"possess\" (B). Loại (A) hủy, (C) khởi hành, (D) chia tách."
@@ -75,11 +100,18 @@
       "passageId": "p1",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [3]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [3].",
       "opts": [
         "The employee parking lot will be repaved next Saturday morning.",
         "All office printers must be switched off before 6:00 P.M. daily.",
         "Familiarity with automated warehouse software is also strongly preferred.",
         "Previous analysts were transferred to the customer call center in December."
+      ],
+      "optsVi": [
+        "Bãi đỗ xe nhân viên sẽ được trải nhựa lại vào sáng Thứ Bảy tới.",
+        "Tất cả máy in văn phòng phải được tắt trước 6:00 chiều mỗi ngày.",
+        "Am hiểu phần mềm kho vận tự động cũng là một lợi thế lớn.",
+        "Các chuyên viên phân tích trước đây đã được điều chuyển sang tổng đài khách hàng vào tháng Mười Hai."
       ],
       "ans": 2,
       "exp": "Đoạn 2 đang liệt kê tiêu chí ứng viên (tối thiểu 3 năm kinh nghiệm dự báo tồn kho và điều phối nhà cung cấp). Câu (C) nối tiếp tự nhiên với từ \"also\" để bổ sung tiêu chí ưu tiên về phần mềm kho tự động. Loại (A), (B) lạc đề; (D) không phù hợp mô tả vị trí mới tạo (\"newly created role\")."
@@ -89,11 +121,18 @@
       "passageId": "p1",
       "tag": "Giới từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [4]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [4] trong đoạn văn.",
       "opts": [
         "during",
         "among",
         "between",
         "prior to"
+      ],
+      "optsVi": [
+        "trong suốt",
+        "trong số",
+        "ở giữa",
+        "trước"
       ],
       "ans": 3,
       "exp": "Trước mốc hạn chót \"February 2\" với hành động nộp hồ sơ (\"upload...\"), cần cụm giới từ mang nghĩa \"trước ngày\". Chọn \"prior to\" (D = before). Loại (A) trong suốt, (B) giữa nhiều đối tượng, (C) giữa hai mốc."
@@ -103,11 +142,18 @@
       "passageId": "p2",
       "tag": "Thì động từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [5]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [5] trong đoạn văn.",
       "opts": [
         "receives",
         "received",
         "will receive",
         "is receiving"
+      ],
+      "optsVi": [
+        "nhận (hiện tại đơn)",
+        "đã nhận (quá khứ đơn)",
+        "sẽ nhận (tương lai đơn)",
+        "đang nhận (hiện tại tiếp diễn)"
       ],
       "ans": 1,
       "exp": "Có mốc quá khứ \"on Tuesday\" và động từ nối song song \"and confirmed\" (quá khứ đơn) → chia quá khứ đơn \"received\" (B). Loại (A) hiện tại đơn, (C) tương lai, (D) hiện tại tiếp diễn."
@@ -117,11 +163,18 @@
       "passageId": "p2",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [6]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [6] trong đoạn văn.",
       "opts": [
         "defect",
         "defectively",
         "defective",
         "defects"
+      ],
+      "optsVi": [
+        "khuyết tật / lỗi (danh từ số ít)",
+        "một cách lỗi (trạng từ)",
+        "bị lỗi / hỏng hóc (tính từ)",
+        "các lỗi (danh từ số nhiều)"
       ],
       "ans": 2,
       "exp": "Sau động từ liên kết \"is\" cần một tính từ mô tả tình trạng của van áp suất (\"bị lỗi\"). Chọn \"defective\" (C). Loại (A) danh từ số ít, (B) trạng từ, (D) danh từ số nhiều."
@@ -131,11 +184,18 @@
       "passageId": "p2",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [7]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [7].",
       "opts": [
         "A confirmation email containing your tracking number has been sent to your address on file.",
         "You will need to pay a forty-dollar restocking fee before delivery.",
         "Our coffee shop downtown recently added seasonal pastries to its menu.",
         "Please return the broken power cord to our Milan showroom next month."
+      ],
+      "optsVi": [
+        "Một email xác nhận kèm mã vận đơn theo dõi đã được gửi tới địa chỉ lưu trong hồ sơ của quý khách.",
+        "Quý khách sẽ cần thanh toán khoản phí nhập kho bốn mươi đô la trước khi giao hàng.",
+        "Quán cà phê của chúng tôi ở trung tâm thành phố gần đây đã bổ sung bánh ngọt theo mùa vào thực đơn.",
+        "Vui lòng gửi trả dây nguồn bị hỏng đến phòng trưng bày Milan của chúng tôi vào tháng tới."
       ],
       "ans": 0,
       "exp": "Câu trước nói công ty đã gửi một máy thay thế mới hoàn toàn miễn phí (\"already shipped... at no cost\"). Câu (A) nối mạch cực kỳ hợp lý: đã gửi email xác nhận kèm mã vận đơn theo dõi. Loại (B) mâu thuẫn với \"at no cost\", (C) và (D) sai ngữ cảnh."
@@ -145,11 +205,18 @@
       "passageId": "p2",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [8]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [8] trong đoạn văn.",
       "opts": [
         "separate",
         "separation",
         "separated",
         "separately"
+      ],
+      "optsVi": [
+        "tách biệt (tính từ / động từ)",
+        "sự tách biệt (danh từ)",
+        "đã tách riêng (phân từ II)",
+        "riêng biệt / tách riêng ra (trạng từ)"
       ],
       "ans": 3,
       "exp": "Bổ nghĩa cho động từ bị động \"are being mailed\" (đang được gửi qua bưu điện) cần trạng từ chỉ cách thức. Chọn \"separately\" (D - riêng rẽ/trong kiện riêng). Loại (A) tính từ/động từ, (B) danh từ, (C) phân từ."

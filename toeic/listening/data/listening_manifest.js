@@ -1,13 +1,13 @@
-/* LinguaPath TOEIC Listening Manifest — Danh mục 48 bài Luyện Nghe TOEIC (4 Chặng • 0–990)
- * Tổng chính xác: 48 bài nghe • 276 câu hỏi (nạp lười từng bài từ data/drills/*.json)
+/* LinguaPath TOEIC Listening Manifest — Danh mục 54 bài Luyện Nghe TOEIC (4 Chặng • 0–990)
+ * Tổng chính xác: 54 bài nghe • 312 câu hỏi (nạp lười từng bài từ data/drills/*.json)
  */
 (function (root) {
   "use strict";
 
-  var manifest = {
-    "version": 1,
-    "totalLessons": 48,
-    "totalQuestions": 276,
+  var manifest ={
+    "version": 2,
+    "totalLessons": 54,
+    "totalQuestions": 312,
     "levels": [
       {
         "level": 1,
@@ -22,24 +22,24 @@
         "id": "lv2",
         "range": "350–550",
         "title": "Part 2 Hỏi–Đáp chuẩn ETS",
-        "lessonCount": 10,
-        "questionCount": 60
+        "lessonCount": 12,
+        "questionCount": 72
       },
       {
         "level": 3,
         "id": "lv3",
         "range": "550–750",
         "title": "Part 3 Hội thoại & Part 4 Bài nói",
-        "lessonCount": 18,
-        "questionCount": 108
+        "lessonCount": 19,
+        "questionCount": 114
       },
       {
         "level": 4,
         "id": "lv4",
         "range": "750–990",
         "title": "Bẫy Gián tiếp & Nghe nhanh 1.2x",
-        "lessonCount": 8,
-        "questionCount": 48
+        "lessonCount": 11,
+        "questionCount": 66
       }
     ],
     "parts": [
@@ -58,14 +58,14 @@
       {
         "id": "part2",
         "label": "Part 2 • Hỏi–Đáp",
-        "lessonCount": 14,
-        "questionCount": 84
+        "lessonCount": 18,
+        "questionCount": 108
       },
       {
         "id": "part3",
         "label": "Part 3 • Hội thoại",
-        "lessonCount": 12,
-        "questionCount": 72
+        "lessonCount": 14,
+        "questionCount": 84
       },
       {
         "id": "part4",
@@ -794,6 +794,96 @@
         "hasGraphic": true,
         "hasImage": false,
         "file": "data/drills/tl_adv_08.json"
+      },
+      {
+        "id": "tl_p2_11",
+        "order": 49,
+        "level": 2,
+        "part": "part2",
+        "partLabel": "Part 2 • Hỏi–Đáp",
+        "title": "Part 2 • Bài 11: Câu hỏi Đuôi (Tag Questions) & Phủ định (Negative Questions)",
+        "subtitle": "Phản xạ câu hỏi đuôi (..., isn't it? / ..., didn't you?) và câu hỏi phủ định (Hasn't...? / Aren't...?) trộn 3 giọng Mỹ–Anh–Úc.",
+        "accent": "en-GB",
+        "defaultRate": 1,
+        "questionCount": 6,
+        "hasGraphic": false,
+        "hasImage": false,
+        "file": "data/drills/tl_p2_11.json"
+      },
+      {
+        "id": "tl_p2_12",
+        "order": 50,
+        "level": 2,
+        "part": "part2",
+        "partLabel": "Part 2 • Hỏi–Đáp",
+        "title": "Part 2 • Bài 12: Câu Trần thuật (Statements) & Đáp lại Tự nhiên",
+        "subtitle": "Nhận diện hàm ý đằng sau câu nhận xét, thông báo sự cố và phản hồi đề xuất giải pháp hoặc nối tiếp tự nhiên.",
+        "accent": "en-US",
+        "defaultRate": 1,
+        "questionCount": 6,
+        "hasGraphic": false,
+        "hasImage": false,
+        "file": "data/drills/tl_p2_12.json"
+      },
+      {
+        "id": "tl_p2_13",
+        "order": 51,
+        "level": 4,
+        "part": "part2",
+        "partLabel": "Chặng 4 • Bẫy Part 2 (850+)",
+        "title": "Part 2 • Bài 13: Bẫy Đồng âm & Nhại từ Kinh điển (Homophones & Sound-Alikes)",
+        "subtitle": "Phản xạ tốc độ 1.15x tránh bẫy đồng âm kinh điển ETS (wait/weighs, stationery/stationary, suite/sweet, brake/break, hire/higher, role/roll).",
+        "accent": "en-GB",
+        "defaultRate": 1.15,
+        "questionCount": 6,
+        "hasGraphic": false,
+        "hasImage": false,
+        "file": "data/drills/tl_p2_13.json"
+      },
+      {
+        "id": "tl_p2_14",
+        "order": 52,
+        "level": 4,
+        "part": "part2",
+        "partLabel": "Chặng 4 • Bẫy Part 2 (850+)",
+        "title": "Part 2 • Bài 14: Trả lời Gián tiếp Nâng cao 800–990 (Indirect & Pragmatic Answers)",
+        "subtitle": "Luyện tốc độ 1.15x với câu trả lời điều kiện, né tránh thực tế, chuyển đầu mối và hỏi ngược chuẩn đề 800–990.",
+        "accent": "en-US",
+        "defaultRate": 1.15,
+        "questionCount": 6,
+        "hasGraphic": false,
+        "hasImage": false,
+        "file": "data/drills/tl_p2_14.json"
+      },
+      {
+        "id": "tl_p3_11",
+        "order": 53,
+        "level": 3,
+        "part": "part3",
+        "partLabel": "Part 3 • Hội thoại",
+        "title": "Part 3 • Bài 11: Hội thoại 3 người Đa giọng — Điều phối Dự án & Lịch giao hàng",
+        "subtitle": "Luyện hội thoại 3 người nói đan xen giọng Mỹ–Anh–Úc xử lý lỗi trước ngày ra mắt và đối chiếu bảng lịch giao thiết bị",
+        "accent": "en-US",
+        "defaultRate": 1.0,
+        "questionCount": 6,
+        "hasGraphic": true,
+        "hasImage": false,
+        "file": "data/drills/tl_p3_11.json"
+      },
+      {
+        "id": "tl_p3_12",
+        "order": 54,
+        "level": 4,
+        "part": "part3",
+        "partLabel": "Chặng 4 • Bẫy P3–4 (1.15x)",
+        "title": "Part 3 • Bài 12: Hội thoại 3 người Nhanh 1.15x — Xử lý Khủng hoảng & Ngân sách (800–990)",
+        "subtitle": "Nghe nhanh 1.15x hội thoại 3 người đa giọng xử lý sự cố mất điện trung tâm dữ liệu, câu hỏi ngụ ý và bài toán tái phân bổ ngân sách.",
+        "accent": "en-AU",
+        "defaultRate": 1.15,
+        "questionCount": 6,
+        "hasGraphic": true,
+        "hasImage": false,
+        "file": "data/drills/tl_p3_12.json"
       }
     ]
   };

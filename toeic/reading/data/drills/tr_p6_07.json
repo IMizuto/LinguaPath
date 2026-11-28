@@ -21,6 +21,11 @@
         "To expand seating capacity and add a fresh salad bar, the second-floor cafeteria will [1] major renovations over a two-week period starting Monday, August 12.",
         "The dining hall and kitchen will remain closed [2] the renovation period so contractors can safely install new ventilation equipment. [3]",
         "During these two weeks, a [4] grab-and-go coffee and sandwich counter will operate in the Ground Floor Atrium from 7:30 A.M. to 2:30 P.M. daily. We appreciate your patience while we upgrade your dining experience."
+      ],
+      "paragraphsVi": [
+        "Nhằm mở rộng sức chứa chỗ ngồi và bổ sung quầy salad tươi, căn-tin tầng hai sẽ [1] đợt cải tạo lớn trong hai tuần bắt đầu từ Thứ Hai, ngày 12 tháng 8.",
+        "Khu vực phòng ăn và nhà bếp sẽ đóng cửa [2] thời gian cải tạo để nhà thầu có thể lắp đặt an toàn hệ thống thông gió mới. [3]",
+        "Trong hai tuần này, một quầy cà phê và bánh mì kẹp mang đi [4] sẽ hoạt động tại Sảnh chính tầng trệt từ 7:30 sáng đến 2:30 chiều hằng ngày. Chúng tôi rất cảm ơn sự kiên nhẫn của bạn trong lúc chúng tôi nâng cấp trải nghiệm ăn uống."
       ]
     },
     {
@@ -35,6 +40,11 @@
         "PORTLAND — Metro Transit unveiled twenty-five fully electric express buses yesterday morning at Central Station. Over the coming year, the new vehicles [5] older diesel models along the city’s three busiest commuter corridors.",
         "Equipped with high-capacity batteries, each bus can travel up to 320 kilometers on a single overnight charge and operates far more [6] than conventional engines. [7]",
         "[8], the transit agency is installing rapid charging stations at two suburban depots to prepare for a second wave of electric buses scheduled to arrive next spring."
+      ],
+      "paragraphsVi": [
+        "PORTLAND — Metro Transit đã ra mắt hai mươi lăm xe buýt nhanh chạy điện hoàn toàn vào sáng hôm qua tại Ga Trung tâm. Trong năm tới, các phương tiện mới này [5] những mẫu xe chạy dầu diesel cũ hơn dọc theo ba hành lang đi lại đông đúc nhất thành phố.",
+        "Được trang bị pin dung lượng lớn, mỗi chiếc xe buýt có thể di chuyển tới 320 km chỉ với một lần sạc qua đêm và vận hành [6] hơn rất nhiều so với động cơ truyền thống. [7]",
+        "[8], cơ quan giao thông đang lắp đặt các trạm sạc nhanh tại hai bến xe ngoại ô để chuẩn bị cho đợt xe buýt điện thứ hai dự kiến về vào mùa xuân tới."
       ]
     }
   ],
@@ -44,11 +54,18 @@
       "passageId": "p1",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [1]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [1] trong đoạn văn.",
       "opts": [
         "undergo",
         "resign",
         "deliver",
         "borrow"
+      ],
+      "optsVi": [
+        "trải qua / tiến hành",
+        "từ chức",
+        "giao hàng",
+        "vay mượn"
       ],
       "ans": 0,
       "exp": "Collocation chuẩn TOEIC: \"undergo renovations / repairs / testing\" (trải qua quá trình cải tạo / sửa chữa / kiểm thử). Chọn \"undergo\" (A). Loại (B) từ chức, (C) giao hàng, (D) mượn."
@@ -58,11 +75,18 @@
       "passageId": "p1",
       "tag": "Giới từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [2]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [2] trong đoạn văn.",
       "opts": [
         "while",
         "throughout",
         "although",
         "since"
+      ],
+      "optsVi": [
+        "trong khi (+ mệnh đề)",
+        "xuyên suốt (+ cụm danh từ)",
+        "mặc dù (+ mệnh đề)",
+        "kể từ (+ mệnh đề / mốc thời gian)"
       ],
       "ans": 1,
       "exp": "Sau chỗ trống là cụm danh từ chỉ khoảng thời gian \"the renovation period\", và động từ \"remain closed\" chỉ trạng thái kéo dài xuyên suốt giai đoạn đó → chọn giới từ \"throughout\" (B - xuyên suốt). Loại (A), (C) liên từ; (D) \"since\" dùng với mốc bắt đầu quá khứ."
@@ -72,11 +96,18 @@
       "passageId": "p1",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [3]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [3].",
       "opts": [
         "The renovated dining space is scheduled to reopen with an expanded menu on August 26.",
         "Employees are prohibited from bringing personal lunchboxes into the building.",
         "Our catering vendor recently relocated its headquarters to Boston.",
         "Breakfast service was discontinued three years ago due to low demand."
+      ],
+      "optsVi": [
+        "Không gian ăn uống sau cải tạo dự kiến mở cửa trở lại với thực đơn phong phú hơn vào ngày 26 tháng 8.",
+        "Nhân viên bị cấm mang hộp cơm cá nhân vào trong tòa nhà.",
+        "Nhà cung cấp suất ăn của chúng tôi gần đây đã dời trụ sở về Boston.",
+        "Dịch vụ bữa sáng đã bị ngừng cách đây ba năm do nhu cầu thấp."
       ],
       "ans": 0,
       "exp": "Đoạn 2 nói phòng ăn đóng cửa trong 2 tuần (12–23/8) để lắp thiết bị thông gió. Câu (A) thông báo lịch mở cửa trở lại vào thứ Hai 26/8 với thực đơn mở rộng, khớp tuyệt đối với mốc thời gian trên tiêu đề. Loại (B), (C), (D) không ăn nhập."
@@ -86,11 +117,18 @@
       "passageId": "p1",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [4]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [4] trong đoạn văn.",
       "opts": [
         "permanent",
         "crowded",
         "temporary",
         "defective"
+      ],
+      "optsVi": [
+        "vĩnh viễn",
+        "đông đúc",
+        "tạm thời",
+        "bị lỗi"
       ],
       "ans": 2,
       "exp": "Quầy cà phê và bánh mì chỉ hoạt động \"During these two weeks\" (trong 2 tuần sửa căn-tin) nên mang tính \"tạm thời\" (temporary). Chọn (C). Loại (A) vĩnh viễn, (B) đông đúc, (D) bị lỗi."
@@ -100,11 +138,18 @@
       "passageId": "p2",
       "tag": "Thì động từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [5]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [5] trong đoạn văn.",
       "opts": [
         "replaced",
         "were replacing",
         "had replaced",
         "will replace"
+      ],
+      "optsVi": [
+        "đã thay thế (quá khứ đơn)",
+        "đang thay thế (quá khứ tiếp diễn)",
+        "đã thay thế trước đó (quá khứ hoàn thành)",
+        "sẽ thay thế (tương lai đơn)"
       ],
       "ans": 3,
       "exp": "Cụm thời gian tương lai \"Over the coming year\" (trong năm sắp tới) đòi hỏi thì Tương lai đơn \"will replace\" (D - sẽ thay thế). Loại (A), (B), (C) đều thuộc thì quá khứ."
@@ -114,11 +159,18 @@
       "passageId": "p2",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [6]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [6] trong đoạn văn.",
       "opts": [
         "quiet",
         "quietness",
         "quietly",
         "quieter"
+      ],
+      "optsVi": [
+        "êm ái / yên tĩnh (tính từ)",
+        "sự yên tĩnh (danh từ)",
+        "một cách êm ái / yên tĩnh (trạng từ)",
+        "êm ái hơn (tính từ so sánh hơn)"
       ],
       "ans": 2,
       "exp": "Bổ nghĩa cho động từ thường \"operates\" (vận hành) trong cấu trúc so sánh hơn \"far more _____ than...\" cần trạng từ. Chọn \"quietly\" (C - êm ái/yên tĩnh hơn nhiều). Loại (A) tính từ, (B) danh từ, (D) tính từ so sánh hơn gây lặp với \"more\"."
@@ -128,11 +180,18 @@
       "passageId": "p2",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [7]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [7].",
       "opts": [
         "Airport taxi fares increased by five percent earlier this spring.",
         "Commuters also praised the spacious low-floor layout and USB charging ports at every seat.",
         "Several downtown museums will host free art workshops this weekend.",
         "Train tickets must be validated before boarding regional ferries."
+      ],
+      "optsVi": [
+        "Giá cước taxi sân bay đã tăng năm phần trăm hồi đầu mùa xuân này.",
+        "Hành khách cũng khen ngợi thiết kế sàn thấp rộng rãi và cổng sạc USB tại mọi ghế ngồi.",
+        "Một số bảo tàng ở trung tâm thành phố sẽ tổ chức lớp vẽ miễn phí cuối tuần này.",
+        "Vé tàu phải được soát xác thực trước khi lên các tuyến phà khu vực."
       ],
       "ans": 1,
       "exp": "Đoạn 2 đang mô tả các ưu điểm của mẫu xe buýt điện mới (quãng đường 320 km, vận hành êm ái). Câu (B) dùng \"also\" bổ sung phản hồi tích cực của hành khách về sàn thấp rộng rãi và cổng sạc USB trên xe. Loại (A), (C), (D) lệch chủ thể."
@@ -142,11 +201,18 @@
       "passageId": "p2",
       "tag": "Từ nối",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [8]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [8] trong đoạn văn.",
       "opts": [
         "However",
         "Otherwise",
         "Instead",
         "Meanwhile"
+      ],
+      "optsVi": [
+        "Tuy nhiên",
+        "Nếu không thì",
+        "Thay vào đó",
+        "Trong khi đó / Đồng thời"
       ],
       "ans": 3,
       "exp": "Đoạn 3 chuyển sang một hoạt động song song khác mà cơ quan vận tải đang triển khai (lắp trạm sạc nhanh ở 2 bến ngoại ô để đón đợt xe tiếp theo). Chọn \"Meanwhile\" (D - Trong khi đó). Loại (A) tuy nhiên (không có ý đối lập), (B) nếu không thì, (C) thay vào đó."

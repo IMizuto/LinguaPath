@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "What problem is the woman experiencing?",
+          "qVi": "Người phụ nữ đang gặp trục trặc gì?",
           "opts": [
             "She forgot her payroll portal password.",
             "Her laptop will not connect to the office Wi-Fi.",
             "Her saved browser bookmarks disappeared.",
             "She cannot export data after a system update."
+          ],
+          "optsVi": [
+            "Cô ấy quên mật khẩu cổng tính lương.",
+            "Máy tính xách tay của cô không kết nối được Wi-Fi văn phòng.",
+            "Các trang đánh dấu trình duyệt đã lưu của cô biến mất.",
+            "Cô ấy không thể xuất dữ liệu sau khi hệ thống cập nhật."
           ],
           "ans": 3,
           "exp": "Carla nói kể từ bản cập nhật tối qua, cổng tính lương đẩy cô ra màn hình đăng nhập mỗi khi xuất bảng tính ('export a spreadsheet'). Chọn (D)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "Why does the man ask, \"Have you cleared your cache since the patch went live?\"",
+          "qVi": "Tại sao người đàn ông lại hỏi, \"Bạn đã xóa bộ nhớ đệm trình duyệt từ khi bản vá chạy chưa?\"",
           "opts": [
             "To warn her not to install unauthorized patches",
             "To check if the woman already tried a common fix",
             "To confirm when she last backed up her files",
             "To find out which browser she prefers"
+          ],
+          "optsVi": [
+            "Để cảnh báo cô không tự ý cài bản vá trái phép",
+            "Để kiểm tra xem cô đã thử một cách khắc phục phổ biến chưa",
+            "Để xác nhận lần cuối cô sao lưu tệp tin là khi nào",
+            "Để tìm hiểu xem cô thích dùng trình duyệt nào"
           ],
           "ans": 1,
           "exp": "Ben nói nhiều người bên tài chính cũng gặp lỗi tương tự rồi hỏi cô đã xóa cache chưa → kiểm tra xem cô đã thử cách khắc phục phổ biến chưa. Chọn (B)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "What will the man do if the initial solution does not work?",
+          "qVi": "Người đàn ông sẽ làm gì nếu giải pháp ban đầu không hiệu quả?",
           "opts": [
             "Issue the woman a replacement laptop",
             "Roll back last night's software update",
             "Access her computer remotely to reset her profile",
             "Export the spreadsheet from his own workstation"
+          ],
+          "optsVi": [
+            "Cấp cho người phụ nữ một máy tính xách tay thay thế",
+            "Khôi phục lại bản cập nhật phần mềm tối qua",
+            "Truy cập máy tính từ xa để đặt lại hồ sơ người dùng của cô",
+            "Xuất bảng tính từ chính máy trạm của anh ấy"
           ],
           "ans": 2,
           "exp": "Ben nói ở lượt cuối: 'if it still fails, I'll remote into your desktop to reset your user profile' → truy cập từ xa để đặt lại hồ sơ. Chọn (C)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "Why did the team's storage usage increase rapidly?",
+          "qVi": "Tại sao mức sử dụng dung lượng lưu trữ của nhóm lại tăng nhanh?",
           "opts": [
             "They started filming with higher-resolution cameras.",
             "They hired additional video editors.",
             "Backup files were duplicated automatically.",
             "Clients uploaded large audio libraries."
+          ],
+          "optsVi": [
+            "Họ bắt đầu quay phim bằng máy quay độ phân giải cao hơn.",
+            "Họ đã tuyển thêm các nhân viên dựng video.",
+            "Các tệp sao lưu bị nhân bản tự động.",
+            "Khách hàng đã tải lên các thư viện âm thanh dung lượng lớn."
           ],
           "ans": 0,
           "exp": "Liam nói: 'I figured that would happen once we switched to 4K cameras' → chuyển sang quay bằng máy quay độ phân giải cao (4K). Chọn (A)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. How much will the team pay per month after upgrading?",
+          "qVi": "Nhìn vào bảng biểu. Nhóm sẽ trả bao nhiêu tiền mỗi tháng sau khi nâng cấp?",
           "opts": [
             "$40",
             "$110",
             "$540",
             "$220"
+          ],
+          "optsVi": [
+            "40 đô la ($40)",
+            "110 đô la ($110)",
+            "540 đô la ($540)",
+            "220 đô la ($220)"
           ],
           "ans": 3,
           "exp": "Họ quyết định chọn gói 25 TB ('upgrade to the twenty-five-terabyte plan'). Đối chiếu bảng: gói 25 TB là Agency Pro với giá '$220'/tháng. Chọn (D)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "What does the man suggest doing in the future to manage space?",
+          "qVi": "Người đàn ông gợi ý làm gì trong tương lai để quản lý dung lượng?",
           "opts": [
             "Compressing all 4K footage before uploading",
             "Moving completed projects into an archive",
             "Switching to a different cloud provider",
             "Limiting access to external contractors"
+          ],
+          "optsVi": [
+            "Nén toàn bộ thước phim 4K trước khi tải lên",
+            "Chuyển các dự án đã hoàn tất vào kho lưu trữ",
+            "Đổi sang một nhà cung cấp đám mây khác",
+            "Giới hạn quyền truy cập của các nhà thầu bên ngoài"
           ],
           "ans": 1,
           "exp": "Cuối bài Liam nói: 'we can always archive old projects later' → chuyển các dự án cũ sang kho lưu trữ. Chọn (B)."

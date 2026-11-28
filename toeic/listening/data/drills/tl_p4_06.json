@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "What is Dr. Miriam Okafor best known for?",
+          "qVi": "Tiến sĩ Miriam Okafor nổi tiếng nhất về điều gì?",
           "opts": [
             "Funding solar farms in rural Australia",
             "Managing public transit networks in Asia",
             "Writing urban zoning laws for Singapore",
             "Designing energy-efficient commercial buildings"
+          ],
+          "optsVi": [
+            "Tài trợ các trang trại điện mặt trời ở vùng nông thôn Úc",
+            "Quản lý mạng lưới giao thông công cộng ở châu Á",
+            "Soạn thảo luật quy hoạch đô thị cho Singapore",
+            "Thiết kế các tòa nhà thương mại tiết kiệm năng lượng"
           ],
           "ans": 3,
           "exp": "Người dẫn chương trình nhấn mạnh bà là kiến trúc sư tiên phong về 'passive-cooling office towers' và cắt giảm năng lượng → thiết kế tòa nhà thương mại tiết kiệm năng lượng. Chọn (D)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "Why does the host say, \"Her designs didn't just cut energy bills—they changed city building codes\"?",
+          "qVi": "Tại sao người dẫn chương trình nói, \"Những thiết kế của bà không chỉ cắt giảm hóa đơn điện năng—chúng còn thay đổi cả quy chuẩn xây dựng đô thị\"?",
           "opts": [
             "To complain about stricter construction regulations",
             "To highlight the wide-reaching impact of Dr. Okafor's work",
             "To explain why tonight's ceremony was delayed",
             "To announce a new government tax credit"
+          ],
+          "optsVi": [
+            "Để phàn nàn về các quy định xây dựng khắt khe hơn",
+            "Để nhấn mạnh tầm ảnh hưởng sâu rộng từ công việc của Tiến sĩ Okafor",
+            "Để giải thích vì sao lễ trao giải tối nay bị hoãn",
+            "Để thông báo một khoản ưu đãi thuế mới của chính phủ"
           ],
           "ans": 1,
           "exp": "Câu nói này nhấn mạnh tầm ảnh hưởng sâu rộng vượt xa phạm vi một công trình của công việc bà làm ('highlight the wide-reaching impact'). Chọn (B)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "What will Dr. Okafor do after her speech?",
+          "qVi": "Tiến sĩ Okafor sẽ làm gì sau bài phát biểu của mình?",
           "opts": [
             "Lead a panel with city mayors",
             "Tour a renovated office building",
             "Sign copies of her recent book",
             "Present awards to young engineers"
+          ],
+          "optsVi": [
+            "Chủ trì phiên thảo luận cùng các thị trưởng thành phố",
+            "Tham quan một tòa nhà văn phòng đã cải tạo",
+            "Ký tặng những cuốn sách mới xuất bản của bà",
+            "Trao giải thưởng cho các kỹ sư trẻ"
           ],
           "ans": 2,
           "exp": "Câu cuối thông báo: 'Afterward, she'll sign copies of her latest book in the foyer' → ký tặng cuốn sách mới nhất. Chọn (C)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "Why had the afternoon agenda to be adjusted?",
+          "qVi": "Tại sao chương trình buổi chiều phải điều chỉnh?",
           "opts": [
             "A presenter's incoming flight was delayed.",
             "The courtyard buffet ran longer than planned.",
             "The main projector required calibration.",
             "Too few people registered for the 3:30 PM session."
+          ],
+          "optsVi": [
+            "Chuyến bay đến của một diễn giả bị hoãn.",
+            "Tiệc buffet ngoài sân kéo dài hơn dự kiến.",
+            "Máy chiếu chính cần được hiệu chỉnh.",
+            "Quá ít người đăng ký cho phiên lúc 3:30 chiều."
           ],
           "ans": 0,
           "exp": "Ban tổ chức cho biết: 'Dr. Alan Cho's flight from Seoul was delayed' → chuyến bay của một diễn giả bị hoãn. Chọn (A)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which topic will attendees hear at 1:30 PM now?",
+          "qVi": "Nhìn vào bảng biểu. Hiện tại người tham dự sẽ nghe chủ đề nào vào lúc 1:30 chiều?",
           "opts": [
             "Grid-Scale Batteries",
             "Circular Packaging",
             "Clean Investment Panel",
             "Smart Water Sensors"
+          ],
+          "optsVi": [
+            "Pin quy mô lưới điện (Grid-Scale Batteries)",
+            "Bao bì tuần hoàn (Circular Packaging)",
+            "Phiên Đầu tư Xanh (Clean Investment Panel)",
+            "Cảm biến nước thông minh (Smart Water Sensors)"
           ],
           "ans": 3,
           "exp": "Tariq Hassan đổi khung giờ với Dr. Alan Cho nên Tariq sẽ thuyết trình lúc 1:30 PM. Tra bảng: chủ đề của Tariq Hassan là 'Smart Water Sensors'. Chọn (D)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "How will participants receive the presentation slides?",
+          "qVi": "Người tham dự sẽ nhận các bộ trang chiếu thuyết trình bằng cách nào?",
           "opts": [
             "By picking up printed booklets at the exit",
             "Through the event mobile application",
             "Via an automated email tomorrow morning",
             "On USB drives from the registration desk"
+          ],
+          "optsVi": [
+            "Nhận sách in tại lối ra",
+            "Thông qua ứng dụng di động của sự kiện",
+            "Qua email tự động vào sáng mai",
+            "Trên ổ USB tại quầy đăng ký"
           ],
           "ans": 1,
           "exp": "Câu cuối nói: 'uploaded to the GreenTech conference app' → thông qua ứng dụng di động của sự kiện. Chọn (B)."

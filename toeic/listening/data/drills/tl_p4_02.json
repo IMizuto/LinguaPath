@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "Why is Clara calling Mr. Reynolds?",
+          "qVi": "Tại sao Clara lại gọi cho ông Reynolds?",
           "opts": [
             "To cancel his Thursday appointment",
             "To confirm his insurance coverage",
             "To remind him to bring X-ray records",
             "To offer him an earlier appointment time"
+          ],
+          "optsVi": [
+            "Để hủy lịch hẹn thứ Năm của ông ấy",
+            "Để xác nhận phạm vi bảo hiểm của ông",
+            "Để nhắc ông mang theo hồ sơ chụp X-quang",
+            "Để đề xuất cho ông một khung giờ hẹn sớm hơn"
           ],
           "ans": 3,
           "exp": "Clara gọi để báo có suất 9:30 sáng trống đúng như mong muốn đổi giờ sớm hơn của ông → 'To offer him an earlier appointment time'. Chọn (D)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "What does Clara mean when she says, \"Dr. Patel's morning schedule just opened up\"?",
+          "qVi": "Clara có ý gì khi nói, \"Lịch buổi sáng của bác sĩ Patel vừa trống chỗ\"?",
           "opts": [
             "The clinic has extended its morning operating hours.",
             "An earlier appointment slot has become available.",
             "Dr. Patel recently joined Oakridge Dental Care.",
             "Morning consultations are now discounted."
+          ],
+          "optsVi": [
+            "Phòng khám đã kéo dài giờ làm việc buổi sáng.",
+            "Một suất hẹn sớm hơn vừa trở nên còn trống.",
+            "Bác sĩ Patel mới gia nhập Nha khoa Oakridge gần đây.",
+            "Các buổi tư vấn buổi sáng hiện đang được giảm giá."
           ],
           "ans": 1,
           "exp": "Cụm 'schedule just opened up after another patient rescheduled' nghĩa là một suất hẹn sớm hơn vừa trống chỗ ('become available'). Chọn (B)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "What will happen if Mr. Reynolds does not call back before noon tomorrow?",
+          "qVi": "Điều gì sẽ xảy ra nếu ông Reynolds không gọi lại trước trưa mai?",
           "opts": [
             "He will be charged a cancellation fee.",
             "He will be assigned to a different dentist.",
             "His appointment will remain at 4:00 PM.",
             "The clinic will text him a new date next week."
+          ],
+          "optsVi": [
+            "Ông ấy sẽ bị tính phí hủy lịch.",
+            "Ông ấy sẽ được chuyển sang một nha sĩ khác.",
+            "Lịch hẹn của ông vẫn giữ nguyên vào lúc 4:00 chiều.",
+            "Phòng khám sẽ nhắn tin cho ông một ngày mới vào tuần sau."
           ],
           "ans": 2,
           "exp": "Câu cuối nói: 'otherwise, we'll keep your original afternoon booking' (lịch ban đầu lúc 4 giờ chiều). Chọn (C)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "What has the garage already finished doing?",
+          "qVi": "Xưởng sửa xe đã làm xong việc gì?",
           "opts": [
             "Performing routine oil and tire maintenance",
             "Ordering new tires for the hatchback",
             "Replacing the cabin air filter",
             "Installing new front brake pads"
+          ],
+          "optsVi": [
+            "Thực hiện bảo dưỡng dầu nhớt và lốp xe định kỳ",
+            "Đặt mua lốp mới cho chiếc xe hatchback",
+            "Thay bộ lọc gió khoang lái",
+            "Lắp má phanh trước mới"
           ],
           "ans": 0,
           "exp": "Derek nói thợ đã hoàn tất 'routine maintenance items' — đối chiếu bảng trạng thái 'Completed' là Synthetic Oil Change và Tire Rotation. Chọn (A)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which item requires Ms. Sato's approval before 2:00 PM?",
+          "qVi": "Nhìn vào bảng biểu. Hạng mục nào cần cô Sato phê duyệt trước 2:00 chiều?",
           "opts": [
             "Synthetic Oil Change",
             "Tire Rotation",
             "Cabin Air Filter",
             "Front Brake Pads"
+          ],
+          "optsVi": [
+            "Thay dầu tổng hợp (Synthetic Oil Change)",
+            "Đảo lốp xe (Tire Rotation)",
+            "Lọc gió khoang lái (Cabin Air Filter)",
+            "Má phanh trước (Front Brake Pads)"
           ],
           "ans": 3,
           "exp": "Derek nhắc tới 'two-hundred-and-ten-dollar repair' và bộ phận an toàn bị mòn. Đối chiếu bảng: '$210' và trạng thái 'Needs Approval' là 'Front Brake Pads'. Chọn (D)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "When will the vehicle be ready if Ms. Sato approves the work in time?",
+          "qVi": "Khi nào xe sẽ xong nếu cô Sato duyệt sửa chữa kịp thời?",
           "opts": [
             "At 2:00 PM today",
             "At 5:30 PM today",
             "Tomorrow morning at 9:00 AM",
             "After parts arrive next week"
+          ],
+          "optsVi": [
+            "Lúc 2:00 chiều hôm nay",
+            "Lúc 5:30 chiều hôm nay",
+            "Sáng mai lúc 9:00 sáng",
+            "Sau khi phụ tùng về tới vào tuần tới"
           ],
           "ans": 1,
           "exp": "Câu cuối Derek cam kết: 'we have the parts in stock and can still have your car ready by five-thirty today'. Chọn (B)."

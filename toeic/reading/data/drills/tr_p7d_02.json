@@ -21,6 +21,11 @@
         "Harborline Logistics is seeking a detail-oriented Supply Chain Coordinator to join our growing Pacific Operations team. The successful candidate will track international ocean and air freight shipments, liaise with customs brokers, prepare weekly inventory forecasts, and resolve carrier delays.",
         "Qualifications:\n• Bachelor's degree in Logistics, Business Administration, or a related discipline\n• At least three years of hands-on freight coordination experience\n• Proficiency with enterprise inventory software (such as CargoTrack or SAP)\n• Bilingual fluency in Spanish or Mandarin is strongly preferred",
         "How to Apply: Email your résumé and cover letter to hiring@harborlinelogistics.com by Monday, May 19. Shortlisted candidates will be invited for in-person interviews at our Seattle headquarters on May 27 or May 28. All interviewees must bring printed contact information for two professional references."
+      ],
+      "paragraphsVi": [
+        "Harborline Logistics đang tìm kiếm một Điều phối viên Chuỗi Cung ứng tỉ mỉ để gia nhập đội ngũ Vận hành Thái Bình Dương đang mở rộng của chúng tôi. Ứng viên trúng tuyển sẽ theo dõi các lô hàng đường biển và đường hàng không quốc tế, làm việc với đại lý hải quan, lập dự báo tồn kho hằng tuần và xử lý các tình huống chậm trễ từ hãng vận chuyển.",
+        "Yêu cầu chuyên môn:\n• Bằng cử nhân ngành Hậu cần, Quản trị Kinh doanh hoặc lĩnh vực liên quan\n• Tối thiểu ba năm kinh nghiệm thực tế trong điều phối vận tải hàng hóa\n• Thành thạo phần mềm quản lý tồn kho doanh nghiệp (như CargoTrack hoặc SAP)\n• Thông thạo song ngữ tiếng Tây Ban Nha hoặc tiếng Quan Thoại là lợi thế lớn",
+        "Cách thức ứng tuyển: Gửi email sơ yếu lý lịch và thư xin việc tới hiring@harborlinelogistics.com trước Thứ Hai, ngày 19 tháng 5. Các ứng viên lọt vào vòng ngắn sẽ được mời phỏng vấn trực tiếp tại trụ sở Seattle của chúng tôi vào ngày 27 hoặc ngày 28 tháng 5. Tất cả ứng viên dự phỏng vấn phải mang theo bản in thông tin liên hệ của hai người tham chiếu chuyên môn."
       ]
     },
     {
@@ -39,6 +44,13 @@
         "Unfortunately, I am scheduled to be in Portland on May 27 to conduct a mandatory quarterly warehouse audit for my current employer, Pacific Rim Distributors, and I will not return to Seattle until late that evening. Would it be possible to reschedule my interview for the following morning at any time before noon?",
         "I will be sure to bring the printed details of two former supervisors as requested in the posting. Thank you for your flexibility, and I look forward to meeting the team.",
         "Sincerely,\nMateo Silva"
+      ],
+      "paragraphsVi": [
+        "Kính gửi bà Vance,",
+        "Cảm ơn bà rất nhiều vì đã xem xét hồ sơ ứng tuyển vị trí Điều phối viên Chuỗi Cung ứng và dành cho tôi khung giờ phỏng vấn vào Thứ Ba, ngày 27 tháng 5 lúc 10:00 sáng. Với năm năm qua chuyên quản lý các lô hàng khu vực Thái Bình Dương bằng SAP — cũng như giao tiếp hằng ngày với nhà cung cấp bằng cả tiếng Anh và tiếng Tây Ban Nha — tôi rất hào hứng được đóng góp cho Harborline Logistics.",
+        "Rất tiếc, vào ngày 27 tháng 5 tôi có lịch công tác tại Portland để tiến hành đợt kiểm toán kho hằng quý bắt buộc cho công ty hiện tại là Pacific Rim Distributors, và tôi sẽ không kịp trở về Seattle cho đến tối muộn hôm đó. Liệu có thể dời lịch phỏng vấn của tôi sang sáng hôm sau vào bất kỳ thời điểm nào trước trưa được không ạ?",
+        "Tôi chắc chắn sẽ mang theo bản in thông tin chi tiết của hai cựu quản lý trực tiếp như yêu cầu trong thông báo tuyển dụng. Cảm ơn sự linh hoạt của bà, và tôi rất mong được gặp gỡ đội ngũ công ty.",
+        "Trân trọng,\nMateo Silva"
       ]
     }
   ],
@@ -47,11 +59,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the job advertisement, what is considered a strong advantage for applicants?",
+      "qVi": "Theo tin tuyển dụng, yếu tố nào được coi là lợi thế lớn đối với ứng viên?",
       "opts": [
         "Being fluent in a second specified language",
         "Having previous experience as a customs broker",
         "Willingness to travel frequently to Portland",
         "Holding a commercial driving license"
+      ],
+      "optsVi": [
+        "Thông thạo một ngoại ngữ thứ hai theo yêu cầu",
+        "Có kinh nghiệm trước đây ở vị trí đại lý khai báo hải quan",
+        "Sẵn sàng đi công tác thường xuyên tới Portland",
+        "Sở hữu giấy phép lái xe thương mại"
       ],
       "ans": 0,
       "exp": "Văn bản 1 (mục Qualifications) nêu: 'Bilingual fluency in Spanish or Mandarin is strongly preferred' → Thành thạo song ngữ tiếng Tây Ban Nha hoặc tiếng Quan Thoại là lợi thế lớn."
@@ -60,11 +79,18 @@
       "num": 2,
       "tag": "Ý chính",
       "q": "What is the main purpose of Mr. Silva's email?",
+      "qVi": "Mục đích chính trong email của ông Silva là gì?",
       "opts": [
         "To withdraw his job application due to a schedule conflict",
         "To inquire about the salary range for the open position",
         "To request a different day for his scheduled interview",
         "To submit additional contact details for his references"
+      ],
+      "optsVi": [
+        "Rút hồ sơ ứng tuyển vì trùng lịch trình",
+        "Hỏi về mức lương cho vị trí đang tuyển",
+        "Đề nghị đổi sang một ngày khác cho buổi phỏng vấn đã lên lịch",
+        "Gửi bổ sung thông tin liên hệ của những người tham chiếu"
       ],
       "ans": 2,
       "exp": "Trong Văn bản 2 (đoạn 2), anh Silva giải thích phải đi công tác ở Portland ngày 27/5 và hỏi: 'Would it be possible to reschedule my interview for the following morning at any time before noon?' → Mục đích chính là xin đổi sang ngày phỏng vấn khác."
@@ -73,11 +99,18 @@
       "num": 3,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the email, the word \"mandatory\" in paragraph 2 is closest in meaning to",
+      "qVi": "Trong email, từ \"mandatory\" ở đoạn 2 gần nghĩa nhất với",
       "opts": [
         "temporary",
         "unexpected",
         "confidential",
         "required"
+      ],
+      "optsVi": [
+        "tạm thời",
+        "bất ngờ",
+        "bảo mật",
+        "bắt buộc"
       ],
       "ans": 3,
       "exp": "Cụm 'a mandatory quarterly warehouse audit' nghĩa là cuộc kiểm tra kho hàng quý bắt buộc. Vì vậy 'mandatory' đồng nghĩa với 'required' (bắt buộc)."
@@ -86,11 +119,18 @@
       "num": 4,
       "tag": "Nối chéo 2 đoạn",
       "q": "Which qualification listed in the job advertisement does Mr. Silva NOT explicitly mention in his email?",
+      "qVi": "Tiêu chuẩn nào trong tin tuyển dụng KHÔNG được ông Silva nêu rõ trong email của mình?",
       "opts": [
         "Experience coordinating freight shipments",
         "A bachelor's degree in a relevant field",
         "Proficiency in enterprise inventory software",
         "Bilingual language skills"
+      ],
+      "optsVi": [
+        "Kinh nghiệm điều phối vận tải hàng hóa",
+        "Bằng cử nhân trong lĩnh vực liên quan",
+        "Khả năng sử dụng thành thạo phần mềm quản lý tồn kho doanh nghiệp",
+        "Kỹ năng sử dụng song ngữ"
       ],
       "ans": 1,
       "exp": "Nối chéo Văn bản 1 & 2: Trong Văn bản 2, anh Silva nhắc tới 5 năm quản lý vận tải Thái Bình Dương (A), sử dụng thành thạo SAP (C), và giao tiếp song ngữ Anh–Tây Ban Nha (D), nhưng KHÔNG đề cập tới bằng cử nhân (Bachelor's degree — yêu cầu đầu tiên ở Văn bản 1)."
@@ -99,11 +139,18 @@
       "num": 5,
       "tag": "Nối chéo 2 đoạn",
       "q": "When does Mr. Silva ask to visit Harborline Logistics's Seattle headquarters?",
+      "qVi": "Ông Silva đề nghị đến thăm trụ sở Seattle của Harborline Logistics vào thời điểm nào?",
       "opts": [
         "On the morning of May 28",
         "On the afternoon of May 27",
         "On Monday, May 19",
         "On the evening of May 28"
+      ],
+      "optsVi": [
+        "Vào buổi sáng ngày 28 tháng 5",
+        "Vào buổi chiều ngày 27 tháng 5",
+        "Vào Thứ Hai, ngày 19 tháng 5",
+        "Vào buổi tối ngày 28 tháng 5"
       ],
       "ans": 0,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 1 cho biết lịch phỏng vấn trực tiếp tại trụ sở Seattle diễn ra vào ngày 27/5 hoặc 28/5. Văn bản 2 anh Silva xin chuyển lịch ngày 27/5 sang 'the following morning at any time before noon' → Sáng ngày 28/5."

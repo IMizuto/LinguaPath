@@ -100,13 +100,28 @@
   }
 
   function expandIds(spec) {
-    if (Array.isArray(spec)) return spec.slice();
-    if (spec && typeof spec === "object" && spec.prefix) {
-      var out = [];
-      var start = Number(spec.start || 0);
-      var end = Number(spec.end || 0);
-      for (var i = start; i <= end; i++) out.push(spec.prefix + i);
-      return out;
+    if (Array.isArray(spec)) {
+      var arrOut = [];
+      for (var a = 0; a < spec.length; a++) {
+        var el = spec[a];
+        if (el && typeof el === "object") {
+          var sub = expandIds(el);
+          for (var s = 0; s < sub.length; s++) arrOut.push(sub[s]);
+        } else if (el !== null && el !== undefined && el !== "") {
+          arrOut.push(String(el));
+        }
+      }
+      return arrOut;
+    }
+    if (spec && typeof spec === "object") {
+      if (Array.isArray(spec.ranges)) return expandIds(spec.ranges);
+      if (spec.prefix) {
+        var out = [];
+        var start = Number(spec.start || 0);
+        var end = Number(spec.end || 0);
+        for (var i = start; i <= end; i++) out.push(spec.prefix + i);
+        return out;
+      }
     }
     return [];
   }
@@ -410,37 +425,68 @@
         : "Tiếp theo: bài #" + (ids.indexOf(nextId) + 1) + "/" + total;
     } else if (task.evalType === "vocab_range") {
       var srsMap = caches.getRaw(task.storageKey, {});
-      var startIdx = Number(task.startIdx || 0);
-      var endIdx = Number(task.endIdx || 0);
-      total = Math.max(1, endIdx - startIdx + 1);
-      for (var idx = startIdx; idx <= endIdx; idx++) {
-        var wk = "w_" + idx;
-        var vst = srsMap[wk];
-        if (isSrsDoneEntry(vst, wk)) {
-          done++;
-          if (!vst.ignored && caches.now >= Number(vst.due || 0)) dueCount++;
-        }
-      }
       var topics = (data && data.VOCAB_TOPICS) || [];
       var topicIndices = Array.isArray(task.topicIndices) ? task.topicIndices : [];
-      var nextTopicObj = topics[topicIndices[0]] || null;
+      var hasExplicitBounds = (typeof task.startIdx === "number" && typeof task.endIdx === "number" && !task.useTopicIndices);
+      var nextTopicObj = topicIndices.length ? (topics[topicIndices[0]] || null) : null;
       var nextTopicDone = 0, nextTopicTotal = 0;
-      for (var ti = 0; ti < topicIndices.length; ti++) {
-        var tp = topics[topicIndices[ti]];
-        if (!tp) continue;
-        var tTotal = tp.endIdx - tp.startIdx + 1;
-        var tDone = 0;
-        for (var wi = tp.startIdx; wi <= tp.endIdx; wi++) {
-          var wk2 = "w_" + wi;
-          if (isSrsDoneEntry(srsMap[wk2], wk2)) tDone++;
+      var foundNextTopic = false;
+
+      if (hasExplicitBounds) {
+        var startIdx = Number(task.startIdx || 0);
+        var endIdx = Number(task.endIdx || 0);
+        total = Math.max(1, endIdx - startIdx + 1);
+        for (var idx = startIdx; idx <= endIdx; idx++) {
+          var wk = "w_" + idx;
+          var vst = srsMap[wk];
+          if (isSrsDoneEntry(vst, wk)) {
+            done++;
+            if (!vst.ignored && caches.now >= Number(vst.due || 0)) dueCount++;
+          }
         }
-        if (tDone < tTotal) {
-          nextTopicObj = tp;
-          nextTopicDone = tDone;
-          nextTopicTotal = tTotal;
-          break;
+        for (var ti = 0; ti < topicIndices.length; ti++) {
+          var tp = topics[topicIndices[ti]];
+          if (!tp) continue;
+          var tTotal = tp.endIdx - tp.startIdx + 1;
+          var tDone = 0;
+          for (var wi = tp.startIdx; wi <= tp.endIdx; wi++) {
+            var wk2 = "w_" + wi;
+            if (isSrsDoneEntry(srsMap[wk2], wk2)) tDone++;
+          }
+          if (tDone < tTotal) {
+            nextTopicObj = tp;
+            nextTopicDone = tDone;
+            nextTopicTotal = tTotal;
+            break;
+          }
         }
+      } else {
+        var topicWordTotal = 0;
+        for (var ti2 = 0; ti2 < topicIndices.length; ti2++) {
+          var tp2 = topics[topicIndices[ti2]];
+          if (!tp2) continue;
+          var tTotal2 = tp2.endIdx - tp2.startIdx + 1;
+          var tDone2 = 0;
+          topicWordTotal += tTotal2;
+          for (var wi2 = tp2.startIdx; wi2 <= tp2.endIdx; wi2++) {
+            var wk3 = "w_" + wi2;
+            var vst2 = srsMap[wk3];
+            if (isSrsDoneEntry(vst2, wk3)) {
+              done++;
+              tDone2++;
+              if (!vst2.ignored && caches.now >= Number(vst2.due || 0)) dueCount++;
+            }
+          }
+          if (!foundNextTopic && tDone2 < tTotal2) {
+            nextTopicObj = tp2;
+            nextTopicDone = tDone2;
+            nextTopicTotal = tTotal2;
+            foundNextTopic = true;
+          }
+        }
+        total = Math.max(1, topicWordTotal);
       }
+
       if (nextTopicObj && task.basePath) {
         nextRelUrl = task.basePath + "?topic=" + encodeURIComponent(nextTopicObj.name);
         if (done >= total) {
@@ -480,7 +526,7 @@
       done = subEval.done;
       nextHint = subEval.nextHint;
     } else if (task.evalType === "due_review") {
-      var dVocab = caches.getSrsStat("s4_vocab_srs_v1", 1827);
+      var dVocab = caches.getSrsStat("s4_vocab_srs_v1", 2206);
       var dListen = caches.getSrsStat("s4_listening_srs_v1", 0);
       var dRead = caches.getSrsStat("s4_reading_srs_v1", 0);
       var dSpeak = caches.getSrsStat("lp_speaking_vocab_srs_v1", 0);
@@ -554,7 +600,7 @@
     var paceCfg = (data.PACES || []).find(function (x) { return x.id === state.pace; }) || data.PACES[1];
     var startIdx = Number(startCfg.startStageIdx || 0);
 
-    var dVocab = caches.getSrsStat("s4_vocab_srs_v1", 1827);
+    var dVocab = caches.getSrsStat("s4_vocab_srs_v1", 2206);
     var dListen = caches.getSrsStat("s4_listening_srs_v1", 0);
     var dRead = caches.getSrsStat("s4_reading_srs_v1", 0);
     var dSpeak = caches.getSrsStat("lp_speaking_vocab_srs_v1", 0);

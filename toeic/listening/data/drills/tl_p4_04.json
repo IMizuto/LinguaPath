@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "Where is the tour taking place?",
+          "qVi": "Chuyến tham quan đang diễn ra ở đâu?",
           "opts": [
             "At a luxury hotel kitchen",
             "At a traditional ceramics factory",
             "At an architectural museum",
             "At a glassblowing school"
+          ],
+          "optsVi": [
+            "Tại gian bếp của một khách sạn hạng sang",
+            "Tại một xưởng sản xuất gốm truyền thống",
+            "Tại một bảo tàng kiến trúc",
+            "Tại một trường dạy thổi thủy tinh"
           ],
           "ans": 1,
           "exp": "Hướng dẫn viên giới thiệu 'Heritage Kilns, where master artisans have been shaping fine stoneware by hand' → xưởng gốm truyền thống ('ceramics factory'). Chọn (B)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "What does the guide mean when she says, \"Please keep your cameras tucked away in the kiln room\"?",
+          "qVi": "Hướng dẫn viên có ý gì khi nói, \"Xin vui lòng cất máy ảnh đi khi vào phòng lò nung\"?",
           "opts": [
             "Flash lighting could damage ancient pottery.",
             "The kiln room is too hot for electronic devices.",
             "Visitors should leave their bags at the entrance.",
             "Photography is prohibited in that area."
+          ],
+          "optsVi": [
+            "Đèn flash có thể làm hỏng đồ gốm cổ.",
+            "Phòng lò nung quá nóng đối với thiết bị điện tử.",
+            "Khách tham quan nên gửi túi xách ở lối vào.",
+            "Việc chụp ảnh bị nghiêm cấm tại khu vực đó."
           ],
           "ans": 3,
           "exp": "Cô yêu cầu cất máy ảnh vì đang thử nghiệm 'proprietary designs' (thiết kế độc quyền bí mật) → cấm chụp ảnh ở khu vực đó ('Photography is prohibited'). Chọn (D)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "What benefit does the tour wristband provide?",
+          "qVi": "Vòng tay tham quan mang lại quyền lợi gì?",
           "opts": [
             "A discount at the factory outlet shop",
             "Complimentary tea in the courtyard",
             "Priority shipping on fragile orders",
             "Free admission to a pottery workshop"
+          ],
+          "optsVi": [
+            "Được giảm giá tại cửa hàng xưởng",
+            "Được dùng trà miễn phí ở sân trong",
+            "Được ưu tiên giao hàng cho các đơn dễ vỡ",
+            "Được vào cửa miễn phí một lớp học làm gốm"
           ],
           "ans": 0,
           "exp": "Câu cuối nói: 'your tour wristband gives you fifteen percent off' tại cửa hàng xưởng → giảm giá tại cửa hàng xưởng. Chọn (A)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "Where can visitors borrow complimentary audio guides?",
+          "qVi": "Khách tham quan có thể mượn tai nghe thuyết minh miễn phí ở đâu?",
           "opts": [
             "Inside the harbor café",
             "At the North Wing theater",
             "At the information desk under the main dome",
             "Next to the ticket booths outside"
+          ],
+          "optsVi": [
+            "Bên trong quán cà phê bến cảng",
+            "Tại rạp chiếu phim Cánh Bắc",
+            "Tại bàn thông tin dưới mái vòm chính",
+            "Ngay cạnh các quầy bán vé bên ngoài"
           ],
           "ans": 2,
           "exp": "Thông báo nêu rõ: 'at the information desk beneath the main compass dome'. Chọn (C)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which wing will open at 10:45 AM today?",
+          "qVi": "Nhìn vào bảng biểu. Khu trưng bày nào sẽ mở cửa lúc 10:45 sáng hôm nay?",
           "opts": [
             "North Wing",
             "South Wing",
             "East Wing",
             "West Wing"
+          ],
+          "optsVi": [
+            "Cánh Bắc (North Wing)",
+            "Cánh Nam (South Wing)",
+            "Cánh Đông (East Wing)",
+            "Cánh Tây (West Wing)"
           ],
           "ans": 1,
           "exp": "Phòng 'Polar Expeditions' mở muộn hơn 45 phút so với giờ niêm yết. Tra bảng: Polar Expeditions ở 'South Wing' có giờ gốc 10:00 AM → cộng 45 phút = 10:45 AM. Chọn (B)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "Why is the gallery opening delayed?",
+          "qVi": "Tại sao việc mở cửa phòng trưng bày lại bị trễ?",
           "opts": [
             "A private school group reserved it.",
             "A documentary crew is filming inside.",
             "The lighting system needs calibration.",
             "Curators are setting up a restored artifact."
+          ],
+          "optsVi": [
+            "Một đoàn học sinh trường tư đã đặt trước nơi đó.",
+            "Một ê-kíp phim tài liệu đang ghi hình bên trong.",
+            "Hệ thống chiếu sáng cần được hiệu chỉnh.",
+            "Các giám tuyển đang lắp đặt một hiện vật mới phục chế."
           ],
           "ans": 3,
           "exp": "Lý do được nêu là: 'while curators install a newly restored sled from 1912' → các giám tuyển đang lắp đặt hiện vật vừa phục chế. Chọn (D)."

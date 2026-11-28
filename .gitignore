@@ -10,3 +10,7 @@ Thumbs.db
 .vscode/
 .idea/
 rust-core/target/
+*serviceAccount*.json
+*firebase-adminsdk*.json
+backup-rtdb-*.json
+backup-*.json

@@ -14,11 +14,18 @@
       "num": 1,
       "tag": "Đại từ",
       "q": "Mr. Delgado designed the prototype by _____ before presenting it to the product committee.",
+      "qVi": "Ông Delgado đã tự tay thiết kế nguyên mẫu một mình (bởi _____) trước khi trình bày trước ủy ban sản phẩm.",
       "opts": [
         "himself",
         "him",
         "his",
         "he"
+      ],
+      "optsVi": [
+        "chính ông ấy (đại từ phản thân)",
+        "ông ấy (đại từ tân ngữ)",
+        "của ông ấy (tính từ sở hữu)",
+        "ông ấy (đại từ chủ ngữ)"
       ],
       "ans": 0,
       "exp": "Cụm cố định \"by + đại từ phản thân\" mang nghĩa \"tự mình làm, không ai giúp\". Chủ ngữ là \"Mr. Delgado\" (nam, ngôi 3 số ít) nên chọn \"himself\" (A). Loại (B) tân ngữ, (C) tính từ sở hữu, (D) chủ ngữ."
@@ -27,11 +34,18 @@
       "num": 2,
       "tag": "Hòa hợp Chủ–Vị",
       "q": "Each of the newly hired interns _____ required to complete a two-day orientation workshop.",
+      "qVi": "Mỗi thực tập sinh mới được tuyển dụng _____ yêu cầu hoàn thành khóa định hướng kéo dài hai ngày.",
       "opts": [
         "are",
         "were",
         "is",
         "have"
+      ],
+      "optsVi": [
+        "được / là (hiện tại, số nhiều)",
+        "đã được / là (quá khứ, số nhiều)",
+        "được / là (hiện tại, số ít)",
+        "có (hiện tại, số nhiều)"
       ],
       "ans": 2,
       "exp": "Cấu trúc \"Each of + danh từ số nhiều\" luôn đi với động từ chia ở NGÔI 3 SỐ ÍT. Phía sau có \"required\" (bị động) nên cần trợ động từ \"to be\" số ít ở hiện tại là \"is\" (C). Loại (A), (B) số nhiều và (D) \"have\" không ghép trực tiếp với \"required\" ở nghĩa bị động thiếu \"been\"."
@@ -40,11 +54,18 @@
       "num": 3,
       "tag": "Đại từ",
       "q": "The marketing agency updated _____ digital portfolio to showcase recent campaigns for international retailers.",
+      "qVi": "Công ty tiếp thị đã cập nhật hồ sơ năng lực số của _____ để giới thiệu các chiến dịch gần đây cho các nhà bán lẻ quốc tế.",
       "opts": [
         "it",
         "its",
         "itself",
         "theirs"
+      ],
+      "optsVi": [
+        "nó (đại từ chủ ngữ / tân ngữ)",
+        "của nó (tính từ sở hữu)",
+        "chính nó (đại từ phản thân)",
+        "cái của họ (đại từ sở hữu)"
       ],
       "ans": 1,
       "exp": "Trước cụm danh từ \"digital portfolio\" cần một tính từ sở hữu quy chiếu về \"The marketing agency\" (danh từ số ít chỉ tổ chức). Chọn \"its\" (B). Loại (A) đại từ chủ ngữ/tân ngữ, (C) đại từ phản thân, (D) đại từ sở hữu số nhiều (không đứng trước danh từ)."
@@ -53,11 +74,18 @@
       "num": 4,
       "tag": "Hòa hợp Chủ–Vị",
       "q": "A detailed summary of the quarterly sales figures _____ attached to the email sent this morning.",
+      "qVi": "Bản tóm tắt chi tiết số liệu doanh số hằng quý _____ đính kèm trong email gửi sáng nay.",
       "opts": [
         "were",
         "are",
         "have been",
         "was"
+      ],
+      "optsVi": [
+        "đã được (quá khứ, số nhiều)",
+        "được (hiện tại, số nhiều)",
+        "đã được (hiện tại hoàn thành, số nhiều)",
+        "đã được (quá khứ, số ít)"
       ],
       "ans": 3,
       "exp": "Chủ ngữ chính là danh từ số ít \"A detailed summary\" (bỏ qua cụm giới từ \"of the quarterly sales figures\"). Trạng từ thời gian \"this morning\" đi với mệnh đề quá khứ \"sent\" nên chọn động từ số ít quá khứ \"was\" (D). Loại (A), (B), (C) đều chia số nhiều."
@@ -66,11 +94,18 @@
       "num": 5,
       "tag": "Đại từ",
       "q": "Our branch completed the audit ahead of schedule, whereas _____ in Osaka needed two extra days.",
+      "qVi": "Chi nhánh của chúng tôi hoàn thành kiểm toán trước thời hạn, trong khi _____ ở Osaka cần thêm hai ngày.",
       "opts": [
         "their",
         "them",
         "theirs",
         "themselves"
+      ],
+      "optsVi": [
+        "của họ (tính từ sở hữu)",
+        "họ (đại từ tân ngữ)",
+        "chi nhánh của họ (đại từ sở hữu)",
+        "chính họ (đại từ phản thân)"
       ],
       "ans": 2,
       "exp": "Chỗ trống làm chủ ngữ thay thế cho cụm \"their branch\" (chi nhánh của họ), nên cần một đại từ sở hữu độc lập. Chọn \"theirs\" (C). Loại (A) tính từ sở hữu (phải có danh từ sau), (B) tân ngữ, (D) đại từ phản thân."
@@ -79,11 +114,18 @@
       "num": 6,
       "tag": "Hòa hợp Chủ–Vị",
       "q": "Implementing automated quality checks across all assembly lines _____ defects by nearly forty percent.",
+      "qVi": "Việc triển khai kiểm tra chất lượng tự động trên toàn bộ dây chuyền lắp ráp _____ tỷ lệ lỗi xuống gần bốn mươi phần trăm.",
       "opts": [
         "reduces",
         "reduce",
         "reducing",
         "to reduce"
+      ],
+      "optsVi": [
+        "làm giảm (động từ chia ngôi thứ 3 số ít)",
+        "làm giảm (động từ nguyên mẫu / số nhiều)",
+        "đang làm giảm (V-ing)",
+        "để làm giảm (to-V)"
       ],
       "ans": 0,
       "exp": "Chủ ngữ của câu là cụm danh động từ (Gerund) \"Implementing automated quality checks...\" nên luôn chia động từ ở số ít. Câu chưa có động từ chính nên chọn \"reduces\" (A). Loại (B) số nhiều, (C) và (D) không thể làm động từ chính chia thì."
@@ -92,11 +134,18 @@
       "num": 7,
       "tag": "Đại từ",
       "q": "Anyone who wishes to reserve a booth at the autumn trade fair should submit _____ application by Friday.",
+      "qVi": "Bất kỳ ai muốn đặt gian hàng tại hội chợ thương mại mùa thu nên nộp đơn đăng ký của _____ trước Thứ Sáu.",
       "opts": [
         "they",
         "their",
         "themself",
         "them"
+      ],
+      "optsVi": [
+        "họ (đại từ chủ ngữ)",
+        "của họ (tính từ sở hữu)",
+        "chính họ (đại từ phản thân không chuẩn)",
+        "họ (đại từ tân ngữ)"
       ],
       "ans": 1,
       "exp": "Trước danh từ \"application\" cần tính từ sở hữu. Trong tiếng Anh chuẩn ETS hiện đại, đại từ số nhiều trung tính về giới tính \"their\" được dùng cho đại từ bất định \"Anyone\". Chọn \"their\" (B). Loại (A) chủ ngữ, (C) dạng không chuẩn, (D) tân ngữ."
@@ -105,11 +154,18 @@
       "num": 8,
       "tag": "Hòa hợp Chủ–Vị",
       "q": "Neither the regional manager nor the senior accountants _____ able to attend tomorrow afternoon’s briefing.",
+      "qVi": "Cả giám đốc khu vực lẫn các kế toán viên cấp cao đều không _____ có thể tham dự buổi họp giao ban chiều mai.",
       "opts": [
         "is",
         "was",
         "has been",
         "are"
+      ],
+      "optsVi": [
+        "là / có thể (hiện tại, số ít)",
+        "đã là (quá khứ, số ít)",
+        "đã là (hiện tại hoàn thành, số ít)",
+        "là / có thể (hiện tại, số nhiều)"
       ],
       "ans": 3,
       "exp": "Với cấu trúc \"Neither A nor B\", động từ chia theo chủ ngữ gần nó nhất là B (\"the senior accountants\" — số nhiều). Có mốc thời gian tương lai gần \"tomorrow afternoon\" và tính từ \"able\" nên chọn \"are\" (D). Loại (A), (B), (C) đều là dạng số ít."

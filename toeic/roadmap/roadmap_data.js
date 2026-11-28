@@ -1,4 +1,4 @@
-/* LinguaPath TOEIC Roadmap — Dữ liệu Lộ trình học 4 Chặng chuẩn mục tiêu ETS (0 → 900+)
+/* LinguaPath TOEIC Roadmap — Dữ liệu Lộ trình học 4 Chặng chuẩn mục tiêu ETS (0 → 990)
  * 100% cấu trúc nhẹ, 0 import dữ liệu nặng; chỉ định nghĩa khung chặng & tham chiếu ID.
  */
 (function (root) {
@@ -22,37 +22,37 @@
       id: "zero",
       label: "Mất gốc / Từ số 0",
       shortLabel: "Mất gốc (0)",
-      badge: "Từ Chặng 1",
-      targetLevel: "0 → 350+",
+      badge: "Chặng 1 • 450",
+      targetLevel: "0 → 450",
       startStageIdx: 0,
-      desc: "Bắt đầu từ số 0: 12 chuyên đề ngữ pháp lấy gốc, từ vựng tả tranh Part 1 và nghe chép chậm 0.75x."
+      desc: "Bắt đầu từ số 0: 12 chuyên đề ngữ pháp lấy gốc, 750 từ tả tranh Part 1 và nghe chép chậm 0.75x."
     },
     {
       id: "basic",
-      label: "Nền tảng (~350)",
-      shortLabel: "Nền tảng ~350",
-      badge: "Từ Chặng 2",
-      targetLevel: "350 → 550+",
+      label: "Nền tảng (~450)",
+      shortLabel: "Nền tảng (~450)",
+      badge: "Chặng 2 • 650",
+      targetLevel: "450 → 650",
       startStageIdx: 1,
-      desc: "Bỏ qua Chặng 1; tập trung 844 từ Barron's 600 & văn phòng, Part 2 hỏi–đáp, Part 6 và Part 7 đoạn đơn."
+      desc: "Bỏ qua Chặng 1; tập trung 920 từ Barron's 600 & văn phòng, Part 2 hỏi–đáp, Part 6 và Part 7 đoạn đơn."
     },
     {
       id: "intermediate",
-      label: "Trung cấp (~550)",
-      shortLabel: "Trung cấp ~550",
-      badge: "Từ Chặng 3",
-      targetLevel: "550 → 750+",
+      label: "Trung cấp (~650)",
+      shortLabel: "Trung cấp (~650)",
+      badge: "Chặng 3 • 800",
+      targetLevel: "650 → 800",
       startStageIdx: 2,
       desc: "Đi thẳng vào Part 3–4 hội thoại/bài nói, Part 7 đoạn kép và cụm từ thương mại Hackers/ETS."
     },
     {
       id: "advanced",
-      label: "Bứt phá (~750+)",
-      shortLabel: "Bứt phá 750+",
-      badge: "Từ Chặng 4",
-      targetLevel: "750 → 900+",
+      label: "Bứt phá (~800+)",
+      shortLabel: "Bứt phá (~800+)",
+      badge: "Chặng 4 • 990",
+      targetLevel: "800 → 990",
       startStageIdx: 3,
-      desc: "Chinh phục đảo ngữ, giả định, bẫy trả lời gián tiếp Part 2, Part 7 ba đoạn và Full Test bấm giờ 900+."
+      desc: "Chinh phục đảo ngữ, giả định, bẫy trả lời gián tiếp Part 2, Part 7 ba đoạn và Full Test bấm giờ 800–990."
     }
   ];
 
@@ -62,12 +62,12 @@
     { id: "intensive", label: "Cấp tốc", dailyDesc: "3 giờ+/ngày", factor: 0.65 }
   ];
 
-  // Tổng 3,189 từ vựng chia 4 chặng điểm mục tiêu (tiền tố toeic1_ .. toeic4_)
+  // Tổng 3,470 từ vựng chia 4 chặng điểm mục tiêu (tiền tố toeic1_ .. toeic4_)
   var VOCAB_LEVEL_TOTALS = {
-    1: 709,
-    2: 844,
-    3: 821,
-    4: 815
+    1: 750,
+    2: 920,
+    3: 900,
+    4: 900
   };
 
   var STAGES = [
@@ -77,12 +77,14 @@
       level: 1,
       icon: "m0",
       color: "#b45309",
-      badge: "CHẶNG 1 • LẤY GỐC TỪ SỐ 0",
+      badge: "CHẶNG 1 • LẤY GỐC 0 → 450",
       title: "Nền tảng Từ loại, 6 Thì cốt lõi & Tả tranh Part 1",
-      levelRange: "0 → 350+",
+      levelRange: "0 → 450",
+      targetBenchmark: 450,
+      swTarget: "S&W 0 → 110",
       baseWeeksMin: 4,
       baseWeeksMax: 5,
-      goal: "Nắm vững 12 chuyên đề ngữ pháp lấy gốc, 709 từ tả tranh/hành động Part 1, nghe chậm 0.75x và đạt >= 350 điểm Mini Test.",
+      goal: "Nắm vững 12 chuyên đề ngữ pháp lấy gốc, 750 từ tả tranh/hành động Part 1, nghe chậm 0.75x và vượt ngưỡng nền tảng (>= 350 điểm Mini Test) hướng tới mốc 450.",
       tip: "Chưa cần học vội đề dài 200 câu. Hãy hoàn thành 12 bài từ loại & nghe chép chậm để tai quen phát âm Mỹ–Anh–Úc.",
       tasks: [
         {
@@ -102,12 +104,12 @@
           id: "t1_vocab",
           module: "vocab",
           moduleLabel: "Từ vựng SRS • Chặng 1",
-          title: "709 từ vựng Lấy gốc & Tả tranh Part 1",
+          title: "750 từ vựng Lấy gốc & Tả tranh Part 1",
           desc: "Động từ hành động mắt/tay/chân, đồ vật văn phòng và giới từ vị trí kèm hình ảnh minh họa.",
           evalType: "toeic_vocab_level",
           storageKey: "lp_toeic_vocab_srs_v1",
           level: 1,
-          target: 709,
+          target: 750,
           defaultUrl: "toeic/vocab/index.html?level=1",
           unitLabel: "từ"
         },
@@ -153,9 +155,9 @@
         {
           id: "t1_mock",
           module: "mock",
-          moduleLabel: "Kiểm tra mốc 350+",
+          moduleLabel: "Kiểm tra nền tảng (>= 350)",
           title: "2 Đề Mini Test đạt >= 350 điểm",
-          desc: "Bài thi rút gọn có chấm điểm quy đổi ETS để kiểm chứng vượt ngưỡng lấy gốc.",
+          desc: "Bài thi rút gọn có chấm điểm quy đổi ETS để kiểm chứng vượt ngưỡng mất gốc hướng tới mốc 450.",
           evalType: "toeic_mock_tier",
           storageKey: "lp_toeic_mock_submissions_v1",
           minScore: 350,
@@ -163,6 +165,36 @@
           target: 2,
           defaultUrl: "toeic/mock/index.html?tier=mini",
           unitLabel: "đề"
+        }
+      ],
+      swTasks: [
+        {
+          id: "t1_sw_sp",
+          module: "sw",
+          track: "sw",
+          moduleLabel: "Speaking Nền tảng • Q1–4",
+          title: "2 bài Speaking Q1–4: Đọc to & Tả tranh cơ bản",
+          desc: "Luyện phát âm, ngắt nghỉ đọc to thông báo (Q1–2) và miêu tả tranh văn phòng/quán cà phê (Q3–4).",
+          evalType: "id_list",
+          storageKey: "lp_toeic_sw_done_v1",
+          ids: ["tsw_s_q12_01", "tsw_s_q34_01"],
+          basePath: "toeic/speaking-writing/index.html",
+          idParam: "id",
+          unitLabel: "bài"
+        },
+        {
+          id: "t1_sw_wr",
+          module: "sw",
+          track: "sw",
+          moduleLabel: "Writing Nền tảng • Q1–5",
+          title: "2 bài Writing Q1–5: Đặt câu theo tranh & 2 từ khóa",
+          desc: "Viết câu đơn chuẩn ngữ pháp với thì hiện tại tiếp diễn và giới từ vị trí theo 2 từ khóa gợi ý.",
+          evalType: "id_list",
+          storageKey: "lp_toeic_sw_done_v1",
+          ids: ["tsw_w_q15_01", "tsw_w_q15_02"],
+          basePath: "toeic/speaking-writing/index.html",
+          idParam: "id",
+          unitLabel: "bài"
         }
       ]
     },
@@ -172,24 +204,26 @@
       level: 2,
       icon: "m1",
       color: "#d97706",
-      badge: "CHẶNG 2 • CƠ BẢN CHUẨN ĐẦU RA",
+      badge: "CHẶNG 2 • CHUẨN ĐẦU RA 450 → 650",
       title: "600 Essential Words, Part 2 Hỏi–Đáp & Part 6–7 Đơn",
-      levelRange: "350 → 550+",
+      levelRange: "450 → 650",
+      targetBenchmark: 650,
+      swTarget: "S&W 110 → 140",
       baseWeeksMin: 5,
       baseWeeksMax: 6,
-      goal: "Hoàn thành 844 từ Barron's 600 & văn phòng, 14 chuyên đề ngữ pháp trung cấp, Part 2, Part 6 và Part 7 đoạn đơn đạt >= 550 điểm.",
+      goal: "Hoàn thành 920 từ Barron's 600 & văn phòng, 17 chuyên đề ngữ pháp trung cấp (Collocations giới từ, Câu hỏi đuôi & Part 6 cơ bản), Part 2, Part 6 và Part 7 đoạn đơn đạt mốc chuẩn đầu ra 650 (>= 550 điểm đề thi thử).",
       tip: "Ở Part 2, luôn tập trung 2 từ đầu câu hỏi (Who/Where/When/How) và loại ngay các đáp án lặp lại từ giống âm.",
       tasks: [
         {
           id: "t2_vocab",
           module: "vocab",
           moduleLabel: "Từ vựng SRS • Chặng 2",
-          title: "844 từ Barron's 600 Essential & Văn phòng",
+          title: "920 từ Barron's 600 Essential & Văn phòng",
           desc: "Bộ chủ đề kinh điển: Hợp đồng, Tiếp thị, Bảo hành, Tuyển dụng, Mua sắm, Văn phòng kèm Word Family.",
           evalType: "toeic_vocab_level",
           storageKey: "lp_toeic_vocab_srs_v1",
           level: 2,
-          target: 844,
+          target: 920,
           defaultUrl: "toeic/vocab/index.html?level=2",
           unitLabel: "từ"
         },
@@ -197,11 +231,11 @@
           id: "t2_grammar",
           module: "grammar",
           moduleLabel: "Ngữ pháp Part 5–6",
-          title: "14 chuyên đề Bị động, S–V, To-V/V-ing & Liên từ",
-          desc: "Hòa hợp chủ–vị, phân biệt Giới từ vs Liên từ (despite/although), so sánh và đại từ quan hệ.",
+          title: "17 chuyên đề Bị động, S–V, Collocations, Câu hỏi đuôi & Part 6 cơ bản",
+          desc: "Hòa hợp chủ–vị, To-V/V-ing, Giới từ–Liên từ, Collocations giới từ, Câu hỏi đuôi và thực hành Part 6 cơ bản.",
           evalType: "id_list",
           storageKey: "lp_toeic_grammar_done_v1",
-          ids: { prefix: "tg_", start: 13, end: 26, pad: 2 },
+          ids: ["tg_13", "tg_14", "tg_15", "tg_16", "tg_17", "tg_18", "tg_19", "tg_20", "tg_21", "tg_22", "tg_23", "tg_24", "tg_25", "tg_26", "tg_51", "tg_52", "tg_53"],
           basePath: "toeic/grammar/index.html",
           idParam: "id",
           unitLabel: "chuyên đề"
@@ -210,11 +244,11 @@
           id: "t2_listen_p2",
           module: "listening",
           moduleLabel: "Listening Part 2",
-          title: "10 bài Part 2: Hỏi–Đáp WH, Yes/No & Lựa chọn",
+          title: "12 bài Part 2: Hỏi–Đáp WH, Yes/No, Câu hỏi Đuôi & Trần thuật",
           desc: "Giao diện chuẩn ETS chỉ 3 đáp án A/B/C và ẩn chữ khi nghe để rèn phản xạ thực chiến.",
           evalType: "id_list",
           storageKey: "lp_toeic_listening_done_v1",
-          ids: { prefix: "tl_p2_", start: 1, end: 10, pad: 2 },
+          ids: { prefix: "tl_p2_", start: 1, end: 12, pad: 2 },
           basePath: "toeic/listening/index.html",
           idParam: "id",
           unitLabel: "bài"
@@ -236,11 +270,11 @@
           id: "t2_read_p7s",
           module: "reading",
           moduleLabel: "Reading Part 7",
-          title: "6 bộ Part 7: Đoạn đơn (Single Passages)",
+          title: "8 bộ Part 7: Đoạn đơn (Single Passages)",
           desc: "Rèn kỹ năng Skimming/Scanning qua Email, Memo, Quảng cáo và Tin nhắn Chat.",
           evalType: "id_list",
           storageKey: "lp_toeic_reading_done_v1",
-          ids: { prefix: "tr_p7s_", start: 1, end: 6, pad: 2 },
+          ids: { prefix: "tr_p7s_", start: 1, end: 8, pad: 2 },
           basePath: "toeic/reading/index.html",
           idParam: "id",
           unitLabel: "bộ"
@@ -248,15 +282,45 @@
         {
           id: "t2_mock",
           module: "mock",
-          moduleLabel: "Kiểm tra mốc 550+",
+          moduleLabel: "Kiểm tra mốc 550+ → 650",
           title: "4 Đề Mini/Full đạt >= 550 điểm",
-          desc: "Đánh giá nhịp làm bài và độ chính xác 2 kỹ năng Nghe–Đọc ở ngưỡng chuẩn đầu ra.",
+          desc: "Đánh giá nhịp làm bài và độ chính xác 2 kỹ năng Nghe–Đọc ở ngưỡng chuẩn đầu ra 450–650.",
           evalType: "toeic_mock_tier",
           storageKey: "lp_toeic_mock_submissions_v1",
           minScore: 550,
           target: 4,
           defaultUrl: "toeic/mock/index.html",
           unitLabel: "đề"
+        }
+      ],
+      swTasks: [
+        {
+          id: "t2_sw_sp",
+          module: "sw",
+          track: "sw",
+          moduleLabel: "Speaking Cơ bản • Q1–10",
+          title: "4 bài Speaking Q1–10: Tả tranh, Hỏi đáp & Bảng biểu",
+          desc: "Mở rộng đọc to, tả cảnh đời sống/công trường, trả lời nhanh Q5–7 và đọc lịch trình hội nghị Q8–10.",
+          evalType: "id_list",
+          storageKey: "lp_toeic_sw_done_v1",
+          ids: ["tsw_s_q12_02", "tsw_s_q34_02", "tsw_s_q57_01", "tsw_s_q810_01"],
+          basePath: "toeic/speaking-writing/index.html",
+          idParam: "id",
+          unitLabel: "bài"
+        },
+        {
+          id: "t2_sw_wr",
+          module: "sw",
+          track: "sw",
+          moduleLabel: "Writing Cơ bản • Q1–7",
+          title: "4 bài Writing Q1–7: Câu phức & Email phản hồi",
+          desc: "Viết câu có cụm từ/mệnh đề thời gian (Q1–5) và viết email xử lý khiếu nại, xác nhận đơn hàng (Q6–7).",
+          evalType: "id_list",
+          storageKey: "lp_toeic_sw_done_v1",
+          ids: ["tsw_w_q15_03", "tsw_w_q15_04", "tsw_w_q67_01", "tsw_w_q67_02"],
+          basePath: "toeic/speaking-writing/index.html",
+          idParam: "id",
+          unitLabel: "bài"
         }
       ]
     },
@@ -266,24 +330,26 @@
       level: 3,
       icon: "m3",
       color: "#0d9488",
-      badge: "CHẶNG 3 • TRUNG CẤP DOANH NGHIỆP",
+      badge: "CHẶNG 3 • DOANH NGHIỆP 650 → 800",
       title: "Hackers/ETS Vocab, Part 3–4 Hội thoại & Part 7 Kép",
-      levelRange: "550 → 750+",
+      levelRange: "650 → 800",
+      targetBenchmark: 800,
+      swTarget: "S&W 140 → 170",
       baseWeeksMin: 6,
       baseWeeksMax: 8,
-      goal: "Nắm 821 từ & cụm từ thương mại Hackers/Susan Chyn, thành thạo Part 3–4 kèm bảng biểu Graphic, Part 7 đoạn kép và đạt >= 750 điểm Full Test.",
+      goal: "Nắm 900 từ & cụm từ thương mại Hackers/Susan Chyn, 16 chuyên đề ngữ pháp trung–cao & Part 6 trung cấp, thành thạo Part 3–4 Graphic, Part 7 đoạn kép hướng tới mốc 800 (đạt >= 750 điểm Full Test).",
       tip: "Khi luyện Part 3–4, hãy đọc trước 3 câu hỏi và từ khóa trong 8 giây nghỉ giữa mỗi đoạn; chú ý bảng biểu Graphic ở các cụm cuối.",
       tasks: [
         {
           id: "t3_vocab",
           module: "vocab",
           moduleLabel: "Từ vựng SRS • Chặng 3",
-          title: "821 từ Hackers, ETS & Cụm từ Susan Chyn",
+          title: "900 từ Hackers, ETS & Cụm từ Susan Chyn",
           desc: "Phrasal Verbs, cụm giới từ cố định và từ vựng Marketing, Vận chuyển, Ngân hàng, Bảo hiểm.",
           evalType: "toeic_vocab_level",
           storageKey: "lp_toeic_vocab_srs_v1",
           level: 3,
-          target: 821,
+          target: 900,
           defaultUrl: "toeic/vocab/index.html?level=3",
           unitLabel: "từ"
         },
@@ -291,11 +357,11 @@
           id: "t3_grammar",
           module: "grammar",
           moduleLabel: "Ngữ pháp trung–cao",
-          title: "14 chuyên đề MĐQH rút gọn, Phân từ & Điều kiện",
-          desc: "Rút gọn V-ing/V-ed, phân biệt mệnh đề danh ngữ/trạng ngữ và bẫy từ nối trong Part 5–6.",
+          title: "16 chuyên đề MĐQH rút gọn, Phân từ, Phrasal Verbs & Part 6 trung cấp",
+          desc: "Rút gọn V-ing/V-ed, phân biệt mệnh đề danh ngữ/điều kiện, Phrasal Verbs thương mại và thực hành Part 6 trung cấp.",
           evalType: "id_list",
           storageKey: "lp_toeic_grammar_done_v1",
-          ids: { prefix: "tg_", start: 27, end: 40, pad: 2 },
+          ids: ["tg_27", "tg_28", "tg_29", "tg_30", "tg_31", "tg_32", "tg_33", "tg_34", "tg_35", "tg_36", "tg_37", "tg_38", "tg_39", "tg_40", "tg_54", "tg_55"],
           basePath: "toeic/grammar/index.html",
           idParam: "id",
           unitLabel: "chuyên đề"
@@ -304,11 +370,11 @@
           id: "t3_listen_p3",
           module: "listening",
           moduleLabel: "Listening Part 3",
-          title: "10 bài Part 3: Hội thoại 2–3 người & Graphic",
+          title: "11 bài Part 3: Hội thoại 2–3 người & Graphic",
           desc: "Luyện nghe thông tin phân vai, câu hỏi ngụ ý trong ngoặc kép và đối chiếu lịch trình/bảng biểu.",
           evalType: "id_list",
           storageKey: "lp_toeic_listening_done_v1",
-          ids: { prefix: "tl_p3_", start: 1, end: 10, pad: 2 },
+          ids: { prefix: "tl_p3_", start: 1, end: 11, pad: 2 },
           basePath: "toeic/listening/index.html",
           idParam: "id",
           unitLabel: "bài"
@@ -330,11 +396,11 @@
           id: "t3_read_p7d",
           module: "reading",
           moduleLabel: "Reading Part 7",
-          title: "10 bộ Part 7: Đoạn kép (Double Passages)",
+          title: "11 bộ Part 7: Đoạn kép (Double Passages)",
           desc: "Chia đôi màn hình CBT đối chiếu Email đặt hàng ↔ Hóa đơn/Lịch trình kèm bảng Paraphrase.",
           evalType: "id_list",
           storageKey: "lp_toeic_reading_done_v1",
-          ids: { prefix: "tr_p7d_", start: 1, end: 10, pad: 2 },
+          ids: { prefix: "tr_p7d_", start: 1, end: 11, pad: 2 },
           basePath: "toeic/reading/index.html",
           idParam: "id",
           unitLabel: "bộ"
@@ -342,9 +408,9 @@
         {
           id: "t3_mock",
           module: "mock",
-          moduleLabel: "Full Test mốc 750+",
+          moduleLabel: "Full Test mốc 750+ → 800",
           title: "6 Đề Full Test 200 câu đạt >= 750 điểm",
-          desc: "Làm trọn bộ 45p Nghe + 75p Đọc liên hoàn để rèn sức bền 120 phút.",
+          desc: "Làm trọn bộ 45p Nghe + 75p Đọc liên hoàn để rèn sức bền 120 phút hướng tới mốc 800.",
           evalType: "toeic_mock_tier",
           storageKey: "lp_toeic_mock_submissions_v1",
           minScore: 750,
@@ -352,6 +418,36 @@
           target: 6,
           defaultUrl: "toeic/mock/index.html?tier=full",
           unitLabel: "đề"
+        }
+      ],
+      swTasks: [
+        {
+          id: "t3_sw_sp",
+          module: "sw",
+          track: "sw",
+          moduleLabel: "Speaking Trung cấp • Q1–11",
+          title: "5 bài Speaking Q1–11: Lịch công tác & Nêu quan điểm",
+          desc: "Luyện đọc to sự kiện doanh nghiệp, tả tranh nâng cao, trả lời theo lịch trình (Q8–10) và lập luận Q11.",
+          evalType: "id_list",
+          storageKey: "lp_toeic_sw_done_v1",
+          ids: ["tsw_s_q12_03", "tsw_s_q34_03", "tsw_s_q57_02", "tsw_s_q810_02", "tsw_s_q11_01"],
+          basePath: "toeic/speaking-writing/index.html",
+          idParam: "id",
+          unitLabel: "bài"
+        },
+        {
+          id: "t3_sw_wr",
+          module: "sw",
+          track: "sw",
+          moduleLabel: "Writing Trung cấp • Q1–8",
+          title: "5 bài Writing Q1–8: Email nghiệp vụ & Bài luận 300+ từ",
+          desc: "Câu mệnh đề quan hệ (Q1–5), email hội thảo/tuyển dụng (Q6–7) và viết bài luận nêu quan điểm Q8.",
+          evalType: "id_list",
+          storageKey: "lp_toeic_sw_done_v1",
+          ids: ["tsw_w_q15_05", "tsw_w_q67_03", "tsw_w_q67_04", "tsw_w_q8_01", "tsw_w_q8_02"],
+          basePath: "toeic/speaking-writing/index.html",
+          idParam: "id",
+          unitLabel: "bài"
         }
       ]
     },
@@ -361,24 +457,26 @@
       level: 4,
       icon: "m5",
       color: "#7c3aed",
-      badge: "CHẶNG 4 • BỨT PHÁ ĐỈNH CAO",
-      title: "Paraphrase 850–990, Part 7 Ba đoạn & Full Test thực chiến",
-      levelRange: "750 → 900+",
+      badge: "CHẶNG 4 • BỨT PHÁ 800 → 990",
+      title: "Paraphrase 800–990, Part 7 Ba đoạn & Full Test thực chiến",
+      levelRange: "800 → 990",
+      targetBenchmark: 990,
+      swTarget: "S&W 170 → 200",
       baseWeeksMin: 5,
       baseWeeksMax: 7,
-      goal: "Chinh phục 815 từ nâng cao & cặp Paraphrase, làm chủ đảo ngữ/giả định, Part 2 trả lời gián tiếp, Part 7 ba đoạn và vượt mốc 850–900+.",
-      tip: "Giai đoạn 850+ phân hóa ở tốc độ xử lý Part 7 ba đoạn (<1 phút/câu) và các câu trả lời gián tiếp Part 2 (\"Why don't we check the inventory?\" / \"I haven't received the memo yet\").",
+      goal: "Chinh phục 900 từ nâng cao & cặp Paraphrase, 11 chuyên đề đảo ngữ/giả định/bẫy 800–990, Part 2 trả lời gián tiếp, Part 7 ba đoạn và bứt phá mốc 850–990.",
+      tip: "Giai đoạn 800–990 phân hóa ở tốc độ xử lý Part 7 ba đoạn (<1 phút/câu) và các câu trả lời gián tiếp Part 2 (\"Why don't we check the inventory?\" / \"I haven't received the memo yet\").",
       tasks: [
         {
           id: "t4_vocab",
           module: "vocab",
           moduleLabel: "Từ vựng SRS • Chặng 4",
-          title: "815 từ 850–990 & Cặp Paraphrase Part 7",
+          title: "900 từ 850–990 & Cặp Paraphrase Part 7",
           desc: "Kế toán, Thuế, Báo cáo tài chính, HĐQT và các cặp đồng nghĩa đổi từ giữa đoạn văn và đáp án.",
           evalType: "toeic_vocab_level",
           storageKey: "lp_toeic_vocab_srs_v1",
           level: 4,
-          target: 815,
+          target: 900,
           defaultUrl: "toeic/vocab/index.html?level=4",
           unitLabel: "từ"
         },
@@ -386,11 +484,11 @@
           id: "t4_grammar",
           module: "grammar",
           moduleLabel: "Ngữ pháp 850–990",
-          title: "10 chuyên đề Đảo ngữ, Giả định cách & Bẫy Part 5–6",
-          desc: "Subjunctive (suggest/insist that + V-bare), đảo ngữ điều kiện (Should/Were/Had) và bẫy từ dễ nhầm.",
+          title: "11 chuyên đề Đảo ngữ, Giả định cách, Nhờ vả & Bẫy Part 5–6",
+          desc: "Subjunctive (suggest/insist that + V-bare), đảo ngữ điều kiện (Should/Were/Had), bị động nhờ vả nâng cao và bẫy 900+.",
           evalType: "id_list",
           storageKey: "lp_toeic_grammar_done_v1",
-          ids: { prefix: "tg_", start: 41, end: 50, pad: 2 },
+          ids: ["tg_41", "tg_42", "tg_43", "tg_44", "tg_45", "tg_46", "tg_47", "tg_48", "tg_49", "tg_50", "tg_56"],
           basePath: "toeic/grammar/index.html",
           idParam: "id",
           unitLabel: "chuyên đề"
@@ -399,11 +497,11 @@
           id: "t4_listen_adv",
           module: "listening",
           moduleLabel: "Listening 850–990",
-          title: "8 bài Bẫy trả lời gián tiếp Part 2 & Nghe 1.2x",
-          desc: "Luyện phản xạ với giọng Úc/Anh nhanh, nhiễu đồng âm và câu trả lời hàm ý gián tiếp.",
+          title: "11 bài Bẫy trả lời gián tiếp Part 2 & Nghe 1.2x",
+          desc: "Luyện phản xạ với giọng Úc/Anh nhanh, nhiễu đồng âm, câu trả lời hàm ý gián tiếp và hội thoại 3 người.",
           evalType: "id_list",
           storageKey: "lp_toeic_listening_done_v1",
-          ids: { prefix: "tl_adv_", start: 1, end: 8, pad: 2 },
+          ids: ["tl_adv_01", "tl_adv_02", "tl_adv_03", "tl_adv_04", "tl_adv_05", "tl_adv_06", "tl_adv_07", "tl_adv_08", "tl_p2_13", "tl_p2_14", "tl_p3_12"],
           basePath: "toeic/listening/index.html",
           idParam: "id",
           unitLabel: "bài"
@@ -412,11 +510,11 @@
           id: "t4_read_p7t",
           module: "reading",
           moduleLabel: "Reading Part 7",
-          title: "12 bộ Part 7: Đoạn ba (Triple Passages) & Suy luận",
+          title: "13 bộ Part 7: Đoạn ba (Triple Passages) & Suy luận",
           desc: "Đối chiếu chéo 3 nguồn văn bản (Bài báo + Email + Lịch biểu) dưới áp lực thời gian.",
           evalType: "id_list",
           storageKey: "lp_toeic_reading_done_v1",
-          ids: { prefix: "tr_p7t_", start: 1, end: 12, pad: 2 },
+          ids: { prefix: "tr_p7t_", start: 1, end: 13, pad: 2 },
           basePath: "toeic/reading/index.html",
           idParam: "id",
           unitLabel: "bộ"
@@ -424,9 +522,9 @@
         {
           id: "t4_mock",
           module: "mock",
-          moduleLabel: "Full Test mốc 850–900+",
+          moduleLabel: "Full Test mốc 850–990",
           title: "8 Đề Full Test 200 câu đạt >= 850 điểm",
-          desc: "Thi thử 120 phút liên tục, kiểm soát tỷ lệ sai <= 15 câu/200 câu.",
+          desc: "Thi thử 120 phút liên tục, kiểm soát tỷ lệ sai <= 15 câu/200 câu để chinh phục 850–990.",
           evalType: "toeic_mock_tier",
           storageKey: "lp_toeic_mock_submissions_v1",
           minScore: 850,
@@ -445,6 +543,36 @@
           storageKey: "lp_toeic_vocab_srs_v1",
           defaultUrl: "toeic/vocab/index.html?filter=due",
           unitLabel: "lượt"
+        }
+      ],
+      swTasks: [
+        {
+          id: "t4_sw_sp",
+          module: "sw",
+          track: "sw",
+          moduleLabel: "Speaking Bứt phá • Full 11 câu",
+          title: "6 bài Speaking nâng cao: Q5–11, Mini Sim & Full Test 11 câu",
+          desc: "Phản xạ Q5–11 tốc độ chuẩn ETS, thi thử rút gọn (Mini Sim) và Full Test Speaking 11 câu (0–200).",
+          evalType: "id_list",
+          storageKey: "lp_toeic_sw_done_v1",
+          ids: ["tsw_s_q57_03", "tsw_s_q810_03", "tsw_s_q11_02", "tsw_s_q11_03", "tsw_s_sim_01", "tsw_s_full_01"],
+          basePath: "toeic/speaking-writing/index.html",
+          idParam: "id",
+          unitLabel: "bài"
+        },
+        {
+          id: "t4_sw_wr",
+          module: "sw",
+          track: "sw",
+          moduleLabel: "Writing Bứt phá • Full 8 câu",
+          title: "6 bài Writing nâng cao: Email IT, Luận ESG & Full Test 8 câu",
+          desc: "Viết email hạ tầng IT, 3 đề luận Band 170–200, Mini Sim và Full Test Writing 8 câu bấm giờ chuẩn ETS.",
+          evalType: "id_list",
+          storageKey: "lp_toeic_sw_done_v1",
+          ids: ["tsw_w_q67_05", "tsw_w_q8_03", "tsw_w_q8_04", "tsw_w_q8_05", "tsw_w_sim_01", "tsw_w_full_01"],
+          basePath: "toeic/speaking-writing/index.html",
+          idParam: "id",
+          unitLabel: "bài"
         }
       ]
     }

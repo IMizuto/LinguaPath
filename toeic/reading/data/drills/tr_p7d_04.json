@@ -21,6 +21,11 @@
         "Engineered for boutique cafés and bakeries, the BrewMaster Pro-X delivers barista-grade consistency even during peak morning rushes. Dual stainless-steel boilers allow staff to brew espresso and steam milk simultaneously, while digital PID temperature controls maintain precision within one degree.",
         "Key Specifications:\n• 3.5-liter removable water tank\n• Whisper-quiet rotary pump (under 52 dB)\n• Base Price: $1,899 — includes a 2-year commercial parts-and-labor warranty, stainless steel tamper, steaming pitcher, and a complimentary starter pack of four water filter cartridges.",
         "Optional Upgrade: A direct plumbed-in water line kit ($140) is sold separately and requires installation by a certified technician. All machines ordered directly through vernoappliances.com qualify for complimentary express shipping anywhere in the continental United States."
+      ],
+      "paragraphsVi": [
+        "Được thiết kế cho các quán cà phê đặc sản và tiệm bánh, BrewMaster Pro-X mang lại chất lượng pha chế đồng đều chuẩn barista ngay cả trong giờ cao điểm buổi sáng. Hệ thống nồi hơi kép bằng thép không gỉ cho phép nhân viên vừa chiết xuất espresso vừa đánh sữa cùng lúc, trong khi bộ điều khiển nhiệt độ kỹ thuật số PID duy trì độ chính xác trong phạm vi một độ.",
+        "Thông số chính:\n• Bình chứa nước tháo rời dung tích 3,5 lít\n• Bơm xoay vận hành êm ái (dưới 52 dB)\n• Giá cơ bản: 1.899 đô la — bao gồm bảo hành thương mại 2 năm cho linh kiện và công sửa chữa, dụng cụ nén cà phê thép không gỉ, ca đánh sữa và bộ khởi đầu miễn phí gồm bốn lõi lọc nước.",
+        "Nâng cấp tùy chọn: Bộ phụ kiện nối nguồn nước trực tiếp (140 đô la) được bán riêng và yêu cầu kỹ thuật viên có chứng chỉ lắp đặt. Tất cả các máy đặt mua trực tiếp qua vernoappliances.com đều được hưởng giao hàng hỏa tốc miễn phí trên toàn lục địa Hoa Kỳ."
       ]
     },
     {
@@ -36,6 +41,11 @@
         "I run a 35-seat neighborhood bakery in Austin, and I purchased the BrewMaster Pro-X directly from Verno's website three months ago to replace our aging single-boiler unit. The performance upgrade has been remarkable: because my baristas can pull espresso shots and froth milk at the same time, customer wait times during our 8:00 A.M. rush have dropped nearly in half. I am also impressed by how quiet the pump runs compared with our old machine.",
         "My only minor complaint is that the removable tank needs to be refilled twice on busy Saturday mornings. To eliminate that chore, I plan to buy the optional water-line kit next month and have our local plumber install it.",
         "One quick note on delivery: my box arrived containing only two water filter cartridges instead of the full starter pack advertised online. However, when I contacted Verno's support team, they apologized and promptly sent the remaining cartridges at no charge—they arrived within three days."
+      ],
+      "paragraphsVi": [
+        "Tôi điều hành một tiệm bánh khu phố 35 chỗ ngồi tại Austin, và tôi đã mua chiếc BrewMaster Pro-X trực tiếp từ trang web của Verno ba tháng trước để thay thế chiếc máy một nồi hơi đã cũ. Mức cải thiện hiệu năng thật đáng kinh ngạc: vì các nhân viên pha chế có thể chiết xuất espresso và đánh bọt sữa cùng một lúc, thời gian chờ của khách hàng vào cao điểm 8:00 sáng đã giảm gần một nửa. Tôi cũng ấn tượng với độ êm của máy bơm so với máy cũ.",
+        "Điểm phàn nàn nhỏ duy nhất của tôi là bình nước tháo rời phải châm thêm hai lần vào các sáng Thứ Bảy đông khách. Để loại bỏ việc mất công này, tôi dự định mua bộ phụ kiện nối nước trực tiếp vào tháng tới và nhờ thợ ống nước địa phương lắp đặt.",
+        "Một lưu ý nhanh về khâu giao hàng: thùng máy tôi nhận được chỉ có hai lõi lọc nước thay vì trọn bộ khởi đầu quảng cáo trên mạng. Tuy nhiên, khi tôi liên hệ với bộ phận hỗ trợ của Verno, họ đã xin lỗi và nhanh chóng gửi bổ sung miễn phí các lõi lọc còn thiếu — chúng đã đến tay tôi chỉ trong ba ngày."
       ]
     }
   ],
@@ -44,11 +54,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the product webpage, what is NOT included in the $1,899 base price?",
+      "qVi": "Theo trang sản phẩm, hạng mục nào KHÔNG bao gồm trong mức giá cơ bản 1.899 đô la?",
       "opts": [
         "A steaming pitcher",
         "A two-year commercial warranty",
         "Water filter cartridges",
         "A plumbed-in water line kit"
+      ],
+      "optsVi": [
+        "Một ca đánh sữa",
+        "Bảo hành thương mại hai năm",
+        "Các lõi lọc nước",
+        "Bộ phụ kiện nối đường nước trực tiếp"
       ],
       "ans": 3,
       "exp": "Văn bản 1 (đoạn 3) ghi rõ: 'A direct plumbed-in water line kit ($140) is sold separately' → Bộ dẫn nước trực tiếp được bán riêng, không nằm trong mức giá cơ bản $1,899."
@@ -57,11 +74,18 @@
       "num": 2,
       "tag": "Ý chính",
       "q": "What is Mr. Brooks's overall opinion of the BrewMaster Pro-X?",
+      "qVi": "Nhận xét tổng thể của ông Brooks về BrewMaster Pro-X là gì?",
       "opts": [
         "It is too noisy for a small neighborhood bakery.",
         "It performs reliably during rush hours despite a minor inconvenience.",
         "Its warranty coverage is inferior to that of competing brands.",
         "It is unnecessarily complex for baristas to operate."
+      ],
+      "optsVi": [
+        "Máy quá ồn đối với một tiệm bánh khu phố nhỏ.",
+        "Máy vận hành ổn định trong giờ cao điểm dù có một bất tiện nhỏ.",
+        "Chế độ bảo hành của máy kém hơn các thương hiệu đối thủ.",
+        "Máy quá phức tạp không cần thiết đối với nhân viên pha chế."
       ],
       "ans": 1,
       "exp": "Trong Văn bản 2, ông Brooks đánh giá 4/5 sao, khen tốc độ pha chế giảm gần một nửa thời gian chờ và bơm chạy rất êm, chỉ có bất tiện nhỏ (minor drawback) là bình nước phải châm thêm vào sáng thứ Bảy đông khách."
@@ -70,11 +94,18 @@
       "num": 3,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the review, the word \"promptly\" in paragraph 3 is closest in meaning to",
+      "qVi": "Trong bài đánh giá, từ \"promptly\" ở đoạn 3 gần nghĩa nhất với",
       "opts": [
         "quickly",
         "politely",
         "annually",
         "cautiously"
+      ],
+      "optsVi": [
+        "nhanh chóng / kịp thời",
+        "lịch sự",
+        "hằng năm",
+        "thận trọng"
       ],
       "ans": 0,
       "exp": "Trong ngữ cảnh '...promptly sent the remaining cartridges at no charge—they arrived within three days', 'promptly' nghĩa là nhanh chóng/kịp thời, đồng nghĩa với 'quickly'."
@@ -83,11 +114,18 @@
       "num": 4,
       "tag": "Nối chéo 2 đoạn",
       "q": "How many replacement water filter cartridges did Verno's support team mail to Mr. Brooks?",
+      "qVi": "Đội ngũ hỗ trợ của Verno đã gửi bù bao nhiêu lõi lọc nước cho ông Brooks?",
       "opts": [
         "One",
         "Three",
         "Two",
         "Four"
+      ],
+      "optsVi": [
+        "Một chiếc",
+        "Ba chiếc",
+        "Hai chiếc",
+        "Bốn chiếc"
       ],
       "ans": 2,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 1 cho biết bộ khởi đầu tặng kèm có 4 lõi lọc nước ('four water filter cartridges'). Văn bản 2 cho biết thùng máy chỉ có 2 lõi và đội hỗ trợ đã gửi bổ sung số lõi còn thiếu ('the remaining cartridges') → 4 − 2 = 2 lõi."
@@ -96,11 +134,18 @@
       "num": 5,
       "tag": "Nối chéo 2 đoạn",
       "q": "What can be inferred about Mr. Brooks's purchase?",
+      "qVi": "Có thể suy ra điều gì về đơn hàng của ông Brooks?",
       "opts": [
         "He bought the machine from a local appliance showroom.",
         "He already paid $140 for the water-line upgrade.",
         "He installed the espresso machine himself last week.",
         "He received free express shipping on his order."
+      ],
+      "optsVi": [
+        "Ông đã mua chiếc máy tại một phòng trưng bày thiết bị địa phương.",
+        "Ông đã thanh toán 140 đô la cho gói nâng cấp đường nước.",
+        "Ông đã tự tay lắp đặt máy pha espresso vào tuần trước.",
+        "Ông đã được miễn phí giao hàng hỏa tốc cho đơn hàng của mình."
       ],
       "ans": 3,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 1 nêu mọi máy đặt trực tiếp qua vernoappliances.com tại Mỹ đều được miễn phí giao hàng nhanh ('complimentary express shipping'). Văn bản 2 cho biết ông Brooks ở Austin (Mỹ) và mua máy 'directly from Verno's website' → Ông được miễn phí giao hàng nhanh."

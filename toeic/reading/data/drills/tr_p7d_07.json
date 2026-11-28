@@ -21,6 +21,11 @@
         "To speed up morning entry and reduce paper waste, Meridian Plaza is transitioning from printed hangtags to an automated License-Plate Recognition (LPR) gate system on September 1. All tenants who hold monthly parking permits must register their vehicle's license plate number in the online Tenant Portal no later than August 25.",
         "Updated Monthly Permit Tiers:\n• Standard Unreserved Permit (Levels P2–P4): $115/month\n• Electric Vehicle (EV) Charging Permit (Level P1, Bays 1–16): $150/month — includes up to four hours of daily Level-2 charging\n• Reserved Executive Space (Level P1, Bays 17–40): $190/month",
         "Commuters who carpool with at least two Meridian Plaza employees are eligible for a $25 monthly discount on Standard Unreserved permits. Single-day visitor passes will continue to be validated at the main lobby security desk."
+      ],
+      "paragraphsVi": [
+        "Nhằm đẩy nhanh tốc độ vào bãi buổi sáng và giảm lãng phí giấy, Meridian Plaza sẽ chuyển đổi từ thẻ treo giấy sang hệ thống cổng Nhận diện Biển số Tự động (LPR) vào ngày 1 tháng 9. Tất cả khách thuê đang sử dụng thẻ đỗ xe theo tháng phải đăng ký biển số phương tiện trên Cổng Thông tin Khách thuê trực tuyến chậm nhất ngày 25 tháng 8.",
+        "Các hạng thẻ tháng cập nhật:\n• Thẻ Tiêu chuẩn Không cố định (Tầng hầm P2–P4): 115 đô la/tháng\n• Thẻ Sạc Xe điện (EV) (Tầng P1, Ô 1–16): 150 đô la/tháng — bao gồm tối đa bốn giờ sạc Cấp độ 2 mỗi ngày\n• Chỗ đỗ Cố định Cao cấp (Tầng P1, Ô 17–40): 190 đô la/tháng",
+        "Người đi làm đi chung xe với tối thiểu hai nhân viên khác tại Meridian Plaza đủ điều kiện nhận chiết khấu 25 đô la/tháng cho gói Thẻ Tiêu chuẩn Không cố định. Thẻ khách theo ngày vẫn tiếp tục được xác nhận tại bàn an ninh sảnh chính."
       ]
     },
     {
@@ -38,6 +43,12 @@
         "I currently hold a Standard Unreserved paper hangtag at Meridian Plaza, and I uploaded my new plug-in electric vehicle's license plate number to the Tenant Portal earlier today. Because I commute to our eighth-floor office four days a week and would like to recharge my car during business hours, I am writing to request an upgrade to the charging permit tier effective September 1.",
         "I also have one quick question about the new LPR system. On Fridays, my colleague Samira Haddad and I carpool together using her car. Under the new portal, am I allowed to register her vehicle as a secondary plate under my account so the gate opens automatically when she drives us in?",
         "Thank you for your assistance,\nClaire Donovan\nSenior Analyst, Veritas Consulting"
+      ],
+      "paragraphsVi": [
+        "Chào Ban Quản lý Tòa nhà,",
+        "Tôi hiện đang dùng thẻ treo giấy hạng Tiêu chuẩn Không cố định tại Meridian Plaza, và tôi đã tải biển số chiếc xe điện cắm sạc mới của mình lên Cổng Khách thuê sáng nay. Vì tôi lái xe đến văn phòng tầng tám bốn ngày mỗi tuần và muốn sạc xe trong giờ làm việc, tôi viết thư này để yêu cầu nâng cấp lên hạng thẻ sạc xe điện có hiệu lực từ ngày 1 tháng 9.",
+        "Tôi cũng có một câu hỏi ngắn về hệ thống LPR mới. Vào các ngày Thứ Sáu, đồng nghiệp Samira Haddad và tôi đi chung xe bằng xe của cô ấy. Trên cổng thông tin mới, tôi có được phép đăng ký xe của cô ấy làm biển số phụ dưới tài khoản của mình để cổng tự động mở khi cô ấy chở cả hai vào bãi không?",
+        "Cảm ơn sự hỗ trợ của quý ban,\nClaire Donovan\nChuyên viên Phân tích Cao cấp, Veritas Consulting"
       ]
     }
   ],
@@ -46,11 +57,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the notice, what is the deadline for monthly permit holders to register their license plates?",
+      "qVi": "Theo thông báo, hạn chót để chủ thẻ tháng đăng ký biển số xe là ngày nào?",
       "opts": [
         "August 22",
         "August 25",
         "September 1",
         "September 16"
+      ],
+      "optsVi": [
+        "Ngày 22 tháng 8",
+        "Ngày 25 tháng 8",
+        "Ngày 1 tháng 9",
+        "Ngày 16 tháng 9"
       ],
       "ans": 1,
       "exp": "Văn bản 1 (đoạn 1) ghi rõ: 'must register their vehicle's license plate number in the online Tenant Portal no later than August 25.' → Hạn chót là ngày 25/8."
@@ -59,11 +77,18 @@
       "num": 2,
       "tag": "Ý chính",
       "q": "Why did Ms. Donovan send an email to Meridian Plaza management?",
+      "qVi": "Tại sao bà Donovan gửi email cho ban quản lý Meridian Plaza?",
       "opts": [
         "To apply for a $25 carpool discount on her current pass",
         "To report a malfunction at the automated LPR gate",
         "To reserve a single-day pass for a visiting client",
         "To change her parking tier and inquire about adding a second vehicle"
+      ],
+      "optsVi": [
+        "Để đăng ký khoản giảm giá đi chung xe 25 đô la cho thẻ hiện tại",
+        "Để báo cáo sự cố tại cổng nhận diện biển số LPR tự động",
+        "Để đặt trước thẻ một ngày cho một khách hàng tới thăm",
+        "Để đổi hạng thẻ đỗ xe và hỏi về việc thêm phương tiện thứ hai"
       ],
       "ans": 3,
       "exp": "Trong Văn bản 2, bà Donovan yêu cầu nâng cấp sang gói sạc xe điện (đoạn 2) và hỏi liệu có thể đăng ký thêm biển số xe phụ của đồng nghiệp Samira vào tài khoản không (đoạn 3)."
@@ -72,11 +97,18 @@
       "num": 3,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the notice, the word \"transitioning\" in paragraph 1 is closest in meaning to",
+      "qVi": "Trong thông báo, từ \"transitioning\" ở đoạn 1 gần nghĩa nhất với",
       "opts": [
         "switching",
         "retiring",
         "delivering",
         "expanding"
+      ],
+      "optsVi": [
+        "chuyển đổi",
+        "ngừng sử dụng / nghỉ hưu",
+        "bàn giao",
+        "mở rộng"
       ],
       "ans": 0,
       "exp": "Cụm 'transitioning from printed hangtags to an automated LPR gate system' nghĩa là chuyển đổi từ thẻ treo giấy sang hệ thống cổng nhận diện tự động → 'transitioning' đồng nghĩa với 'switching'."
@@ -85,11 +117,18 @@
       "num": 4,
       "tag": "Nối chéo 2 đoạn",
       "q": "How much will Ms. Donovan's upgraded parking permit cost per month?",
+      "qVi": "Thẻ đỗ xe nâng cấp của bà Donovan sẽ có mức phí bao nhiêu mỗi tháng?",
       "opts": [
         "$90",
         "$115",
         "$150",
         "$190"
+      ],
+      "optsVi": [
+        "90 đô la",
+        "115 đô la",
+        "150 đô la",
+        "190 đô la"
       ],
       "ans": 2,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 2 cho biết bà Donovan muốn nâng cấp sang gói sạc xe điện ('the charging permit tier'). Tra Văn bản 1, 'Electric Vehicle (EV) Charging Permit' có giá $150/month (ưu đãi đi chung xe $25 chỉ áp dụng cho gói Standard)."
@@ -98,11 +137,18 @@
       "num": 5,
       "tag": "Nối chéo 2 đoạn",
       "q": "Where in the garage will Ms. Donovan park beginning September 1?",
+      "qVi": "Bà Donovan sẽ đỗ xe ở khu vực nào trong hầm từ ngày 1 tháng 9?",
       "opts": [
         "On Levels P2 through P4",
         "In Bays 1 through 16 on Level P1",
         "In Bays 17 through 40 on Level P1",
         "In the visitor zone near the main lobby"
+      ],
+      "optsVi": [
+        "Tại các tầng hầm P2 đến P4",
+        "Tại các ô từ 1 đến 16 trên Tầng P1",
+        "Tại các ô từ 17 đến 40 trên Tầng P1",
+        "Tại khu vực khách gần sảnh chính"
       ],
       "ans": 1,
       "exp": "Nối chéo Văn bản 1 & 2: Bà Donovan nâng cấp lên gói sạc EV từ ngày 1/9 (Văn bản 2). Văn bản 1 quy định vị trí gói sạc EV nằm tại 'Level P1, Bays 1–16'."

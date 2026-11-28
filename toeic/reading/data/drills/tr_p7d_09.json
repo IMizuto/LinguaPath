@@ -21,6 +21,10 @@
         "Optional Add-Ons: Custom floral centerpieces ($350 flat fee), Dedicated vegetarian/gluten-free tasting menu (+$12 per specialty guest), Extra wireless microphone ($60 each).",
         "Booking Terms: A 20% deposit is required to lock in an event date. Reservations confirmed at least 45 days prior to the event receive complimentary valet parking for all guests."
       ],
+      "paragraphsVi": [
+        "Tùy chọn bổ sung: Hoa trang trí trung tâm thiết kế riêng (phí trọn gói 350 đô la), Thực đơn chay/không gluten phục vụ riêng (+12 đô la mỗi khách dùng thực đơn đặc biệt), Micro không dây bổ sung (60 đô la mỗi chiếc).",
+        "Điều khoản đặt tiệc: Cần đặt cọc 20% để giữ ngày tổ chức sự kiện. Các đơn đặt xác nhận trước ngày tổ chức ít nhất 45 ngày sẽ được miễn phí dịch vụ đỗ xe hộ (valet parking) cho toàn bộ khách mời."
+      ],
       "table": {
         "headers": [
           "Package Tier",
@@ -77,6 +81,13 @@
         "Twenty of our attendees have requested the dedicated vegetarian/gluten-free menu option. We will not require floral centerpieces because our marketing team is bringing custom-branded table displays. Could you send an itemized proposal that reflects the base package rate plus the specialty meal surcharge?",
         "Our finance office is ready to wire the 20% deposit this Wednesday, May 6, to confirm the reservation well ahead of the event. Please let me know which banquet hall will be assigned.",
         "Best regards,\nMei-Ling Zhou\nDirector of Human Resources, Horizon Biotech"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Đội ngũ Sự kiện Grand Oak,",
+        "Horizon Biotech mong muốn tổ chức tiệc tối vinh danh nhân viên thường niên tại khách sạn quý vị vào Thứ Năm, ngày 10 tháng 7. Chúng tôi dự kiến khoảng 125 khách và muốn tổ chức tiệc ngồi phục vụ trang trọng thay vì buffet, đi kèm hệ thống chiếu sáng sân khấu đầy đủ và kỹ thuật viên âm thanh trực tại chỗ cho lễ trao giải.",
+        "Hai mươi khách tham dự của chúng tôi yêu cầu tùy chọn thực đơn chay/không gluten riêng. Chúng tôi không cần hoa trang trí bàn vì đội ngũ tiếp thị sẽ mang theo bảng trưng bày bàn mang thương hiệu riêng. Quý khách sạn vui lòng gửi bảng báo giá chi tiết thể hiện mức giá gói cơ bản cộng với phụ phí bữa ăn đặc biệt?",
+        "Phòng tài chính của chúng tôi sẵn sàng chuyển khoản 20% tiền đặt cọc vào Thứ Tư tuần này, ngày 6 tháng 5, để chốt lịch đặt từ rất sớm trước sự kiện. Xin vui lòng cho tôi biết phòng đại tiệc nào sẽ được sắp xếp.",
+        "Trân trọng,\nMei-Ling Zhou\nGiám đốc Nhân sự, Horizon Biotech"
       ]
     }
   ],
@@ -85,11 +96,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the hotel's booking terms, what benefit is offered for early reservations?",
+      "qVi": "Theo điều khoản đặt tiệc của khách sạn, quyền lợi nào được áp dụng cho các đơn đặt sớm?",
       "opts": [
         "A 20% discount on the total catering bill",
         "Free custom floral centerpieces",
         "An extra wireless microphone at no charge",
         "Complimentary valet parking for all guests"
+      ],
+      "optsVi": [
+        "Giảm 20% trên tổng hóa đơn tiệc",
+        "Miễn phí hoa trang trí trung tâm thiết kế riêng",
+        "Miễn phí thêm một micro không dây",
+        "Miễn phí dịch vụ đỗ xe hộ cho tất cả khách mời"
       ],
       "ans": 3,
       "exp": "Văn bản 1 (mục Booking Terms) ghi: 'Reservations confirmed at least 45 days prior to the event receive complimentary valet parking for all guests.' → Đặt trước ít nhất 45 ngày được miễn phí dịch vụ đỗ xe hộ (valet parking)."
@@ -98,11 +116,18 @@
       "num": 2,
       "tag": "Chi tiết",
       "q": "Why does Ms. Zhou decline the hotel's floral centerpieces?",
+      "qVi": "Tại sao bà Zhou từ chối dịch vụ hoa trang trí bàn của khách sạn?",
       "opts": [
         "Her department has exceeded its annual events budget.",
         "Her company plans to bring its own table displays.",
         "Several employees have severe pollen allergies.",
         "The banquet hall is too small for table decorations."
+      ],
+      "optsVi": [
+        "Phòng ban của bà đã vượt quá ngân sách sự kiện hằng năm.",
+        "Công ty bà dự định tự mang theo vật phẩm trưng bày bàn riêng.",
+        "Một số nhân viên bị dị ứng phấn hoa nghiêm trọng.",
+        "Phòng đại tiệc quá nhỏ không đủ chỗ đặt đồ trang trí bàn."
       ],
       "ans": 1,
       "exp": "Văn bản 2 (đoạn 3) giải thích rõ: 'We will not require floral centerpieces because our marketing team is bringing custom-branded table displays.' → Nhóm tiếp thị công ty sẽ mang đồ trang trí bàn có thương hiệu riêng."
@@ -111,11 +136,18 @@
       "num": 3,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the email, the word \"itemized\" in paragraph 3 is closest in meaning to",
+      "qVi": "Trong email, từ \"itemized\" ở đoạn 3 gần nghĩa nhất với",
       "opts": [
         "revised",
         "unsigned",
         "detailed",
         "discounted"
+      ],
+      "optsVi": [
+        "được chỉnh sửa",
+        "chưa ký tên",
+        "chi tiết theo từng khoản mục",
+        "được giảm giá"
       ],
       "ans": 2,
       "exp": "Cụm 'an itemized proposal' (bảng báo giá liệt kê chi tiết từng hạng mục) có 'itemized' gần nghĩa nhất với 'detailed' (chi tiết theo từng khoản mục)."
@@ -124,11 +156,18 @@
       "num": 4,
       "tag": "Nối chéo 2 đoạn",
       "q": "Which package best meets Horizon Biotech's specifications?",
+      "qVi": "Gói tiệc nào đáp ứng tốt nhất các yêu cầu của Horizon Biotech?",
       "opts": [
         "Gold Gala",
         "Executive Half-Day",
         "Silver Full-Day",
         "Platinum Summit"
+      ],
+      "optsVi": [
+        "Gói Gold Gala",
+        "Gói Executive Half-Day",
+        "Gói Silver Full-Day",
+        "Gói Platinum Summit"
       ],
       "ans": 0,
       "exp": "Nối chéo Văn bản 1 & 2: Horizon Biotech có 125 khách (loại Executive 40 và Silver 80), cần tiệc tối ngồi bàn ('formal sit-down dinner rather than a buffet' = 3-course plated dinner, loại Platinum là buffet), kèm ánh sáng sân khấu và kỹ thuật viên âm thanh → Khớp 100% với gói Gold Gala ($6,200)."
@@ -137,11 +176,18 @@
       "num": 5,
       "tag": "Nối chéo 2 đoạn",
       "q": "How much extra will Horizon Biotech pay for the specialty vegetarian/gluten-free meals?",
+      "qVi": "Horizon Biotech sẽ phải trả thêm bao nhiêu cho các suất ăn chay/không gluten đặc biệt?",
       "opts": [
         "$120",
         "$180",
         "$350",
         "$240"
+      ],
+      "optsVi": [
+        "120 đô la",
+        "180 đô la",
+        "350 đô la",
+        "240 đô la"
       ],
       "ans": 3,
       "exp": "Nối chéo Văn bản 1 & 2: Văn bản 1 quy định phụ phí 'Dedicated vegetarian/gluten-free tasting menu (+$12 per specialty guest)'. Văn bản 2 cho biết có 20 khách đăng ký thực đơn này → Phụ phí = 20 × $12 = $240."

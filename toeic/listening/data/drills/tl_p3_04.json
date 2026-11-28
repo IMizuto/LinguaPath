@@ -56,11 +56,18 @@
         {
           "num": 1,
           "q": "What does the man mean when he asks, \"is there any chance I could get a room away from the elevators?\"",
+          "qVi": "Người đàn ông có ý gì khi hỏi, \"không biết liệu tôi có thể lấy phòng xa khu thang máy được không?\"",
           "opts": [
             "He has difficulty using stairs.",
             "He prefers a suite with a balcony.",
             "He thinks his current room is too far from the lobby.",
             "He wants a quiet room to rest before an event."
+          ],
+          "optsVi": [
+            "Ông ấy gặp khó khăn khi đi cầu thang bộ.",
+            "Ông ấy thích phòng hạng sang có ban công hơn.",
+            "Ông ấy nghĩ phòng hiện tại quá xa sảnh chính.",
+            "Ông ấy muốn một phòng yên tĩnh để nghỉ ngơi trước sự kiện."
           ],
           "ans": 3,
           "exp": "Anh nói 'I have an early keynote presentation tomorrow' rồi xin phòng xa thang máy, và lễ tân chuyển anh sang 'the quiet corner' → anh muốn phòng yên tĩnh nghỉ ngơi trước sự kiện. Chọn (D)."
@@ -68,11 +75,18 @@
         {
           "num": 2,
           "q": "What feature does Room 618 have?",
+          "qVi": "Phòng 618 có đặc điểm gì?",
           "opts": [
             "Direct access to the conference hall",
             "A view of the hotel courtyard",
             "Complimentary breakfast delivery",
             "An upgraded work desk"
+          ],
+          "optsVi": [
+            "Lối đi thẳng tới hội trường hội nghị",
+            "Tầm nhìn hướng ra sân trong khách sạn",
+            "Dịch vụ giao bữa sáng miễn phí",
+            "Bàn làm việc được nâng cấp"
           ],
           "ans": 1,
           "exp": "Lễ tân nói: 'move you to 618 at the quiet corner overlooking the courtyard' → nhìn ra sân trong ('A view of the hotel courtyard'). Chọn (B)."
@@ -80,11 +94,18 @@
         {
           "num": 3,
           "q": "What does the woman offer to do for the man?",
+          "qVi": "Người phụ nữ đề nghị làm gì cho người đàn ông?",
           "opts": [
             "Call a private taxi for Thursday morning",
             "Extend his stay by an extra night",
             "Reserve him a seat on the airport shuttle",
             "Print his presentation handouts"
+          ],
+          "optsVi": [
+            "Gọi taxi riêng cho sáng thứ Năm",
+            "Gia hạn kỳ lưu trú thêm một đêm",
+            "Đặt giữ chỗ cho ông trên xe trung chuyển sân bay",
+            "In sẵn tài liệu phát tay cho bài thuyết trình"
           ],
           "ans": 2,
           "exp": "Cô đề nghị: 'I can put your name on Thursday's passenger list right now' cho chuyến 'airport shuttle' → giữ chỗ trên xe trung chuyển sân bay. Chọn (C)."
@@ -164,11 +185,18 @@
         {
           "num": 4,
           "q": "Why are the speakers traveling to Boston?",
+          "qVi": "Tại sao hai người nói đi công tác tới Boston?",
           "opts": [
             "To sign a business contract",
             "To inspect a new branch office",
             "To attend a trade exhibition",
             "To interview a regional director"
+          ],
+          "optsVi": [
+            "Để ký kết một hợp đồng kinh doanh",
+            "Để kiểm tra một văn phòng chi nhánh mới",
+            "Để tham dự một triển lãm thương mại",
+            "Để phỏng vấn một giám đốc khu vực"
           ],
           "ans": 0,
           "exp": "Người phụ nữ nói: 'for Wednesday's contract signing' → để ký hợp đồng kinh doanh. Chọn (A)."
@@ -176,11 +204,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. From which platform will the speakers' train depart?",
+          "qVi": "Nhìn vào bảng biểu. Chuyến tàu của hai người nói sẽ khởi hành từ sân ga nào?",
           "opts": [
             "Platform 1",
             "Platform 2",
             "Platform 3",
             "Platform 5"
+          ],
+          "optsVi": [
+            "Sân ga số 1 (Platform 1)",
+            "Sân ga số 2 (Platform 2)",
+            "Sân ga số 3 (Platform 3)",
+            "Sân ga số 5 (Platform 5)"
           ],
           "ans": 3,
           "exp": "Họ chọn chuyến đến lúc 10:15 AM ('the one arriving at ten-fifteen'). Tra bảng: chuyến đến 10:15 AM là EC-108 khởi hành tại 'Platform 5'. Chọn (D)."
@@ -188,11 +223,18 @@
         {
           "num": 6,
           "q": "Why does the woman prefer that train over the earliest one?",
+          "qVi": "Tại sao người phụ nữ thích chuyến tàu đó hơn chuyến sớm nhất?",
           "opts": [
             "The earliest train has no business-class seats.",
             "She does not want to wake up extremely early.",
             "The earliest train makes too many local stops.",
             "Ticket prices drop after eight o'clock."
+          ],
+          "optsVi": [
+            "Chuyến sớm nhất không có ghế hạng thương gia.",
+            "Cô ấy không muốn phải thức dậy quá sớm.",
+            "Chuyến sớm nhất dừng quá nhiều ga địa phương.",
+            "Giá vé giảm sau tám giờ sáng."
           ],
           "ans": 1,
           "exp": "Cô giải thích chọn chuyến đó 'without forcing us to wake up at five' (không bắt chúng ta phải dậy lúc 5 giờ sáng). Chọn (B)."

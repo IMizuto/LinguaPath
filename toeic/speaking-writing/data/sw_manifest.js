@@ -1,12 +1,12 @@
-/* LinguaPath TOEIC Speaking & Writing Manifest (32 sets: 16 Speaking + 16 Writing) */
+/* LinguaPath TOEIC Speaking & Writing Manifest (34 sets: 17 Speaking + 17 Writing) */
 (function (root) {
   "use strict";
 
   var MANIFEST = {
-  "version": 1,
-  "total": 32,
-  "speakingCount": 16,
-  "writingCount": 16,
+  "version": 2,
+  "total": 34,
+  "speakingCount": 17,
+  "writingCount": 17,
   "taskTypes": [
     {
       "id": "sp_q12",
@@ -63,6 +63,15 @@
       "itemCount": 5
     },
     {
+      "id": "sp_full",
+      "skill": "speaking",
+      "code": "Full 11Q",
+      "label": "Full Speaking • 11 câu (20 phút)",
+      "labelVi": "Đề thi thật Speaking 11 câu",
+      "setCount": 1,
+      "itemCount": 7
+    },
+    {
       "id": "wr_q15",
       "skill": "writing",
       "code": "Q1–5",
@@ -97,6 +106,15 @@
       "labelVi": "Thi thử Writing Q1–8",
       "setCount": 1,
       "itemCount": 4
+    },
+    {
+      "id": "wr_full",
+      "skill": "writing",
+      "code": "Full 8Q",
+      "label": "Full Writing • 8 câu (60 phút)",
+      "labelVi": "Đề thi thật Writing 8 câu",
+      "setCount": 1,
+      "itemCount": 8
     }
   ],
   "sets": [
@@ -309,6 +327,19 @@
       "file": "data/sets/tsw_s_sim_01.json"
     },
     {
+      "id": "tsw_s_full_01",
+      "skill": "speaking",
+      "taskType": "sp_full",
+      "code": "Full 11Q",
+      "level": 4,
+      "targetBand": "160–200",
+      "title": "Full Speaking Test #1 — Đề thi chuẩn ETS (11 câu • 20 phút)",
+      "topic": "Đề thi thật trọn bộ 11 câu ETS (5 phần Q1–Q11)",
+      "itemCount": 7,
+      "estMinutes": 20,
+      "file": "data/sets/tsw_s_full_01.json"
+    },
+    {
       "id": "tsw_w_q15_01",
       "skill": "writing",
       "taskType": "wr_q15",
@@ -515,6 +546,19 @@
       "itemCount": 4,
       "estMinutes": 35,
       "file": "data/sets/tsw_w_sim_01.json"
+    },
+    {
+      "id": "tsw_w_full_01",
+      "skill": "writing",
+      "taskType": "wr_full",
+      "code": "Full 8Q",
+      "level": 4,
+      "targetBand": "170–200",
+      "title": "Full Writing Test #1 — Đề thi chuẩn ETS (8 câu • 60 phút)",
+      "topic": "Đề thi thật trọn bộ 8 câu ETS (8p Q1–5 • 20p Q6–7 • 30p Q8)",
+      "itemCount": 8,
+      "estMinutes": 60,
+      "file": "data/sets/tsw_w_full_01.json"
     }
   ]
 };

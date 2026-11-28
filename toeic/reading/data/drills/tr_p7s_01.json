@@ -24,6 +24,12 @@
         "Yesterday afternoon, our office placed Purchase Order #4821 for twelve ergonomic desk chairs and six rolling file cabinets for our newly opened Bellevue branch. Before the shipment leaves your warehouse, I would like to request two adjustments to the order.",
         "First, please reduce the number of file cabinets from six to four, as our accounting staff decided to store most client records digitally. Second, we need the twelve chairs delivered no later than Thursday, March 20, because our new hires start orientation the following morning. If upgrading to express delivery requires an extra fee, please send an updated invoice so our finance office can approve it right away.",
         "Thank you for your prompt help.\nNadia Tran, Office Manager, BrightBridge Consulting"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Bộ phận Hỗ trợ Khách hàng Cascade,",
+        "Chiều hôm qua, văn phòng chúng tôi đã đặt Đơn mua hàng số #4821 gồm mười hai ghế văn phòng công thái học và sáu tủ hồ sơ có bánh xe cho chi nhánh Bellevue mới khai trương. Trước khi lô hàng rời kho của quý công ty, tôi muốn yêu cầu hai điều chỉnh đối với đơn hàng.",
+        "Thứ nhất, vui lòng giảm số lượng tủ hồ sơ từ sáu xuống còn bốn chiếc, vì đội ngũ kế toán của chúng tôi đã quyết định lưu trữ hầu hết hồ sơ khách hàng dưới dạng kỹ thuật số. Thứ hai, chúng tôi cần mười hai chiếc ghế được giao chậm nhất là Thứ Năm, ngày 20 tháng 3, vì nhóm nhân viên mới sẽ bắt đầu buổi định hướng vào sáng hôm sau. Nếu việc nâng cấp lên giao hàng hỏa tốc phát sinh thêm chi phí, vui lòng gửi hóa đơn cập nhật để phòng tài chính của chúng tôi có thể phê duyệt ngay lập tức.",
+        "Cảm ơn sự hỗ trợ kịp thời của quý công ty.\nNadia Tran, Quản lý Văn phòng, BrightBridge Consulting"
       ]
     },
     {
@@ -39,32 +45,38 @@
         {
           "sender": "Liam Carter",
           "time": "9:42 A.M.",
-          "text": "Hi everyone, I just arrived at Lakefront Tower for our 11:00 A.M. product demo with Sterling Retail. The conference room is ready, but their wall display only has a USB-C port."
+          "text": "Hi everyone, I just arrived at Lakefront Tower for our 11:00 A.M. product demo with Sterling Retail. The conference room is ready, but their wall display only has a USB-C port.",
+          "textVi": "Chào mọi người, mình vừa tới tòa nhà Lakefront Tower chuẩn bị cho buổi trình diễn sản phẩm lúc 11:00 sáng với Sterling Retail. Phòng họp đã sẵn sàng, nhưng màn hình gắn tường của họ chỉ có cổng USB-C thôi."
         },
         {
           "sender": "Mina Park",
           "time": "9:44 A.M.",
-          "text": "Oh no, my presentation laptop only has an HDMI output. Is there an IT desk in the building lobby?"
+          "text": "Oh no, my presentation laptop only has an HDMI output. Is there an IT desk in the building lobby?",
+          "textVi": "Ôi không, máy tính xách tay thuyết trình của mình chỉ có cổng xuất HDMI. Ở sảnh tòa nhà có quầy hỗ trợ CNTT không?"
         },
         {
           "sender": "Liam Carter",
           "time": "9:46 A.M.",
-          "text": "I asked the receptionist, and their building technician is off-site until noon."
+          "text": "I asked the receptionist, and their building technician is off-site until noon.",
+          "textVi": "Mình đã hỏi lễ tân rồi, nhưng kỹ thuật viên tòa nhà ra ngoài làm việc đến tận trưa."
         },
         {
           "sender": "Devon Brooks",
           "time": "9:48 A.M.",
-          "text": "Don’t worry—I’m still ten minutes away in a taxi, and I have a spare HDMI-to-USB-C adapter in my backpack."
+          "text": "Don’t worry—I’m still ten minutes away in a taxi, and I have a spare HDMI-to-USB-C adapter in my backpack.",
+          "textVi": "Đừng lo — mình đang trên taxi cách đó mười phút nữa thôi, và mình có mang sẵn một đầu chuyển đổi HDMI sang USB-C dự phòng trong ba lô."
         },
         {
           "sender": "Mina Park",
           "time": "9:50 A.M.",
-          "text": "That saves us! Also, did anyone remember to print the twenty pricing booklets?"
+          "text": "That saves us! Also, did anyone remember to print the twenty pricing booklets?",
+          "textVi": "Thế thì cứu nguy cho chúng ta rồi! À, có ai nhớ in hai mươi cuốn bảng giá không?"
         },
         {
           "sender": "Devon Brooks",
           "time": "9:51 A.M.",
-          "text": "Yes, I picked them up from QuickPrint this morning. I’ll meet you both in Conference Room 402 at 10:05."
+          "text": "Yes, I picked them up from QuickPrint this morning. I’ll meet you both in Conference Room 402 at 10:05.",
+          "textVi": "Có, sáng nay mình đã ghé QuickPrint lấy chúng rồi. Mình sẽ gặp cả hai bạn tại Phòng họp 402 lúc 10:05 nhé."
         }
       ]
     }
@@ -75,11 +87,18 @@
       "passageId": "p1",
       "tag": "Ý chính",
       "q": "Why did Ms. Tran send the email to Cascade Office Supplies?",
+      "qVi": "Tại sao bà Tran gửi email cho Cascade Office Supplies?",
       "opts": [
         "To report damaged furniture received at the Bellevue branch",
         "To modify an existing order and request faster shipping",
         "To cancel a contract with a digital archiving vendor",
         "To inquire about discounts on bulk office chairs"
+      ],
+      "optsVi": [
+        "Để báo cáo nội thất bị hư hại nhận được tại chi nhánh Bellevue",
+        "Để điều chỉnh một đơn hàng hiện có và yêu cầu giao hàng nhanh hơn",
+        "Để hủy hợp đồng với một nhà cung cấp lưu trữ kỹ thuật số",
+        "Để hỏi về mức chiết khấu cho ghế văn phòng mua số lượng lớn"
       ],
       "ans": 1,
       "exp": "Trong đoạn 1–2 của Văn bản 1, bà Tran viết \"I would like to request two adjustments to the order\" (giảm số tủ hồ sơ từ 6 xuống 4 và nâng cấp giao hàng nhanh trước 20/3). Chọn (B). Loại (A) hàng chưa rời kho, (C) và (D) không được đề cập."
@@ -89,11 +108,18 @@
       "passageId": "p1",
       "tag": "Chi tiết",
       "q": "Why does BrightBridge Consulting need fewer file cabinets?",
+      "qVi": "Tại sao BrightBridge Consulting cần ít tủ hồ sơ hơn?",
       "opts": [
         "The Bellevue office has limited floor space.",
         "The cabinet model they wanted is currently out of stock.",
         "The accounting team plans to keep records electronically.",
         "Several new employees will work remotely from home."
+      ],
+      "optsVi": [
+        "Văn phòng Bellevue có diện tích sàn hạn chế.",
+        "Mẫu tủ họ mong muốn hiện đang hết hàng.",
+        "Đội ngũ kế toán dự định lưu trữ hồ sơ dưới dạng điện tử.",
+        "Một số nhân viên mới sẽ làm việc từ xa tại nhà."
       ],
       "ans": 2,
       "exp": "Đoạn 2 nêu rõ: \"as our accounting staff decided to store most client records digitally\" (do nhân viên kế toán quyết định lưu hầu hết hồ sơ khách hàng dạng kỹ thuật số). Cụm \"store... digitally\" được paraphrase thành \"keep records electronically\" ở đáp án (C). Loại (A), (B), (D)."
@@ -103,11 +129,18 @@
       "passageId": "p1",
       "tag": "Chi tiết",
       "q": "What is scheduled to happen on Friday, March 21?",
+      "qVi": "Sự kiện nào được lên lịch diễn ra vào Thứ Sáu, ngày 21 tháng 3?",
       "opts": [
         "New staff members will begin their orientation.",
         "Cascade Office Supplies will issue a refund.",
         "The finance office will close for inventory.",
         "Twelve additional cabinets will be ordered."
+      ],
+      "optsVi": [
+        "Các nhân viên mới sẽ bắt đầu chương trình định hướng.",
+        "Cascade Office Supplies sẽ hoàn trả tiền.",
+        "Phòng tài chính sẽ đóng cửa để kiểm kê.",
+        "Mười hai chiếc tủ hồ sơ nữa sẽ được đặt mua thêm."
       ],
       "ans": 0,
       "exp": "Bà Tran cần ghế giao chậm nhất vào Thứ Năm 20/3 (\"Thursday, March 20\") \"because our new hires start orientation the following morning\" (vì nhân viên mới bắt đầu buổi hội nhập vào sáng hôm sau — tức Thứ Sáu 21/3). Chọn (A). Loại (B), (C), (D)."
@@ -117,11 +150,18 @@
       "passageId": "p2",
       "tag": "Chi tiết",
       "q": "What problem does Mr. Carter report at 9:42 A.M.?",
+      "qVi": "Ông Carter báo cáo vấn đề gì vào lúc 9:42 sáng?",
       "opts": [
         "The client canceled the 11:00 A.M. presentation.",
         "The meeting room screen has a limited connection type.",
         "He forgot the printed pricing booklets at the office.",
         "The receptionist could not find their room reservation."
+      ],
+      "optsVi": [
+        "Khách hàng đã hủy buổi thuyết trình lúc 11:00 sáng.",
+        "Màn hình phòng họp chỉ hỗ trợ loại cổng kết nối hạn chế.",
+        "Ông ấy quên mang các cuốn bảng giá đã in ở văn phòng.",
+        "Lễ tân không tìm thấy lịch đặt phòng của họ."
       ],
       "ans": 1,
       "exp": "Lúc 9:42 A.M., Liam Carter nhắn: \"their wall display only has a USB-C port\" (màn hình gắn tường chỉ có cổng USB-C), gây bất tương thích với cổng HDMI trên laptop của Mina. Chọn (B). Loại (A), (C), (D)."
@@ -131,11 +171,18 @@
       "passageId": "p2",
       "tag": "Ý định người viết",
       "q": "At 9:50 A.M., what does Ms. Park mean when she writes, \"That saves us!\"?",
+      "qVi": "Lúc 9:50 sáng, bà Park có ý gì khi viết \"That saves us!\"?",
       "opts": [
         "She is relieved that Mr. Brooks can solve the cable issue.",
         "She thinks the taxi fare is cheaper than taking the train.",
         "She wants to postpone the demonstration until noon.",
         "She believes the client will agree to lower prices."
+      ],
+      "optsVi": [
+        "Bà cảm thấy nhẹ nhõm vì ông Brooks có thể giải quyết sự cố dây cáp.",
+        "Bà nghĩ tiền đi taxi rẻ hơn đi tàu điện.",
+        "Bà muốn hoãn buổi trình diễn cho đến trưa.",
+        "Bà tin rằng khách hàng sẽ đồng ý mức giá thấp hơn."
       ],
       "ans": 0,
       "exp": "Ngay trước tin nhắn lúc 9:50 A.M., Devon Brooks báo anh có mang theo đầu chuyển HDMI-sang-USB-C dự phòng trong ba lô. Mina đáp \"That saves us!\" để bày tỏ sự nhẹ nhõm vì Devon giải quyết được sự cố dây cáp trước giờ thuyết trình. Chọn (A). Loại (B), (C), (D)."
@@ -145,11 +192,18 @@
       "passageId": "p2",
       "tag": "Suy luận",
       "q": "What did Mr. Brooks do earlier that morning?",
+      "qVi": "Ông Brooks đã làm gì vào đầu buổi sáng hôm đó?",
       "opts": [
         "He spoke with the building technician at Lakefront Tower.",
         "He repaired Ms. Park’s laptop before leaving the office.",
         "He visited a print shop to collect handout materials.",
         "He reserved Conference Room 402 for Sterling Retail."
+      ],
+      "optsVi": [
+        "Ông đã trao đổi với kỹ thuật viên tòa nhà tại Lakefront Tower.",
+        "Ông đã sửa máy tính xách tay của bà Park trước khi rời văn phòng.",
+        "Ông đã ghé một tiệm in để lấy tài liệu phát tay.",
+        "Ông đã đặt Phòng họp 402 cho Sterling Retail."
       ],
       "ans": 2,
       "exp": "Lúc 9:51 A.M., Devon viết về 20 cuốn bảng giá: \"I picked them up from QuickPrint this morning\" (Tôi đã lấy chúng ở tiệm in QuickPrint sáng nay). \"pricing booklets\" ↔ \"handout materials\", \"QuickPrint\" ↔ \"a print shop\". Chọn (C). Loại (A), (B), (D)."
@@ -159,11 +213,18 @@
       "passageId": "p2",
       "tag": "NOT / Ngoại trừ",
       "q": "Which of the following is NOT stated in the text message chain?",
+      "qVi": "Điều nào sau đây KHÔNG được đề cập trong chuỗi tin nhắn?",
       "opts": [
         "The product demonstration is scheduled for 11:00 A.M.",
         "The building technician will be unavailable until midday.",
         "Mr. Brooks is traveling to Lakefront Tower by taxi.",
         "Sterling Retail requested forty printed pricing booklets."
+      ],
+      "optsVi": [
+        "Buổi trình diễn sản phẩm được lên lịch vào lúc 11:00 sáng.",
+        "Kỹ thuật viên tòa nhà sẽ không có mặt cho đến giữa trưa.",
+        "Ông Brooks đang di chuyển đến Lakefront Tower bằng taxi.",
+        "Sterling Retail yêu cầu bốn mươi cuốn bảng giá in sẵn."
       ],
       "ans": 3,
       "exp": "Lúc 9:50 A.M., Mina nhắc tới \"the twenty pricing booklets\" (20 cuốn), KHÔNG phải 40 cuốn → (D) sai sự thật. Các đáp án (A) 11:00 A.M., (B) off-site until noon, (C) in a taxi đều có nêu rõ trong đoạn chat."

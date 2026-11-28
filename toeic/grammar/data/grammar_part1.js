@@ -67,66 +67,108 @@
     "quiz": [
       {
         "q": "The regional director _____ the updated safety guidelines during Monday's briefing.",
+        "qVi": "Giám đốc khu vực _____ hướng dẫn an toàn mới cập nhật trong buổi họp ngắn vào thứ Hai.",
         "opts": [
           "explaining",
           "to explain",
           "explained",
           "explanation"
         ],
+        "optsVi": [
+          "đang giải thích (V-ing)",
+          "để giải thích (To-V)",
+          "đã giải thích (V quá khứ)",
+          "sự giải thích (N)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (explained). Câu đã có chủ ngữ (The regional director) và tân ngữ (the updated safety guidelines) nhưng thiếu động từ chính chia thì. Loại A (V-ing) và B (To-V) vì không làm động từ chính; loại D (explanation) là danh từ."
       },
       {
         "q": "The redesigned mobile application keeps customer checkout _____ and effortless.",
+        "qVi": "Ứng dụng di động được thiết kế lại giúp quy trình thanh toán của khách hàng _____ và nhẹ nhàng.",
         "opts": [
           "simple",
           "simply",
           "simplify",
           "simplicity"
         ],
+        "optsVi": [
+          "đơn giản (Adj)",
+          "một cách đơn giản (Adv)",
+          "đơn giản hóa (V)",
+          "sự đơn giản (N)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (simple). Cấu trúc Mẫu 5: keep + O (customer checkout) + Adj, song song với tính từ effortless phía sau. Loại B (trạng từ), C (động từ) và D (danh từ)."
       },
       {
         "q": "All newly hired technicians _____ a mandatory orientation session before starting work.",
+        "qVi": "Tất cả kỹ thuật viên mới tuyển _____ buổi định hướng bắt buộc trước khi bắt đầu làm việc.",
         "opts": [
           "attending",
           "attend",
           "attendance",
           "to attend"
         ],
+        "optsVi": [
+          "đang tham dự (V-ing)",
+          "tham dự (V nguyên mẫu)",
+          "sự tham dự (N)",
+          "để tham dự (To-V)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (attend). Chủ ngữ số nhiều All newly hired technicians cần động từ chính nguyên mẫu ở hiện tại đơn. Loại A (V-ing) và D (To-V) vì thiếu trợ động từ; loại C (danh từ)."
       },
       {
         "q": "Despite minor delays in shipping, the warehouse staff remained _____ throughout the holiday rush.",
+        "qVi": "Mặc dù có một vài chậm trễ nhỏ trong khâu giao vận, nhân viên kho vẫn giữ thái độ _____ suốt đợt cao điểm lễ.",
         "opts": [
           "calmly",
           "calmness",
           "calmed",
           "calm"
         ],
+        "optsVi": [
+          "một cách bình tĩnh (Adv)",
+          "sự bình tĩnh (N)",
+          "được làm dịu (V-ed)",
+          "bình tĩnh (Adj)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (calm). Remain là động từ nối (Mẫu 2: S + remain + Adj) diễn tả trạng thái duy trì. Loại A (trạng từ), B (danh từ) và C (quá khứ phân từ không dùng để chỉ trạng thái bình tĩnh tự nhiên ở đây)."
       },
       {
         "q": "Apex Logistics sent every registered vendor _____ regarding the revised delivery schedule.",
+        "qVi": "Apex Logistics đã gửi cho mỗi nhà cung cấp đã đăng ký _____ liên quan đến lịch giao hàng điều chỉnh.",
         "opts": [
           "a formal notice",
           "formally notify",
           "formal noticeable",
           "notifying formally"
         ],
+        "optsVi": [
+          "một thông báo chính thức (Cụm N)",
+          "thông báo chính thức (Adv + V)",
+          "đáng chú ý trang trọng (Adj + Adj)",
+          "đang thông báo trang trọng (V-ing + Adv)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (a formal notice). Cấu trúc Mẫu 4: send + IO (every registered vendor) + DO (cụm danh từ a formal notice). Loại B (cụm động từ), C (sai trật tự từ loại) và D (cụm V-ing)."
       },
       {
         "q": "Most participants found the financial planning workshop extremely _____ for their careers.",
+        "qVi": "Hầu hết người tham dự nhận thấy hội thảo hoạch định tài chính cực kỳ _____ cho sự nghiệp của họ.",
         "opts": [
           "benefit",
           "beneficially",
           "beneficial",
           "benefiting"
+        ],
+        "optsVi": [
+          "lợi ích / có lợi cho (N / V)",
+          "một cách có lợi (Adv)",
+          "hữu ích / có lợi (Adj)",
+          "đang hưởng lợi (V-ing)"
         ],
         "ans": 2,
         "exp": "Đáp án đúng là C (beneficial). Cấu trúc Mẫu 5: find + O (the financial planning workshop) + Adj (beneficial) có nghĩa là nhận thấy điều gì hữu ích. Loại A (danh/động từ), B (trạng từ) và D (V-ing)."
@@ -195,66 +237,108 @@
     "quiz": [
       {
         "q": "The operations manager requested immediate _____ of the revised shipping schedule.",
+        "qVi": "Trưởng bộ phận vận hành đã yêu cầu _____ ngay lập tức đối với lịch trình giao hàng sửa đổi.",
         "opts": [
           "confirm",
           "confirmation",
           "confirmed",
           "confirming"
         ],
+        "optsVi": [
+          "xác nhận (V nguyên mẫu)",
+          "sự xác nhận (N)",
+          "đã xác nhận (V-ed / Adj)",
+          "đang xác nhận (V-ing)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (confirmation). Sau tính từ immediate và trước giới từ of cần một danh từ làm tân ngữ cho requested. Loại A (động từ nguyên mẫu), C (V-ed) và D (V-ing)."
       },
       {
         "q": "Before launching the product, the research team gathered extensive _____ from early testers.",
+        "qVi": "Trước khi ra mắt sản phẩm, nhóm nghiên cứu đã thu thập nhiều _____ chuyên sâu từ những người dùng thử đầu tiên.",
         "opts": [
           "feedbacks",
           "feed back",
           "a feedback",
           "feedback"
         ],
+        "optsVi": [
+          "nhiều phản hồi (N số nhiều)",
+          "phản hồi lại (Cụm ĐT)",
+          "một phản hồi (a + N)",
+          "phản hồi / ý kiến đóng góp (N không đếm được)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (feedback). Feedback là danh từ không đếm được chuẩn TOEIC nên không thêm -s và không đi với a/an. Loại A (thêm -s sai), C (dùng a sai) và B (cụm động từ)."
       },
       {
         "q": "The board's timely _____ allowed the construction project to begin ahead of schedule.",
+        "qVi": "_____ kịp thời của hội đồng quản trị đã cho phép dự án xây dựng khởi công trước tiến độ.",
         "opts": [
           "approval",
           "approving",
           "approve",
           "approved"
         ],
+        "optsVi": [
+          "Sự phê duyệt (N)",
+          "đang phê duyệt (V-ing)",
+          "phê duyệt (V nguyên mẫu)",
+          "đã phê duyệt (V-ed)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (approval). Sau sở hữu cách (The board's) và tính từ (timely) cần một danh từ làm chủ ngữ. Approval là danh từ đuôi -al quen thuộc trong TOEIC. Loại C, B, D vì đều là dạng động từ."
       },
       {
         "q": "Employees must ensure full _____ with the updated data privacy regulations.",
+        "qVi": "Nhân viên phải đảm bảo _____ đầy đủ các quy định mới cập nhật về bảo mật dữ liệu.",
         "opts": [
           "comply",
           "compliant",
           "compliance",
           "compliantly"
         ],
+        "optsVi": [
+          "tuân thủ (V)",
+          "tuân thủ / biết nghe lời (Adj)",
+          "sự tuân thủ (N)",
+          "một cách tuân thủ (Adv)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (compliance). Sau tính từ full và trước giới từ with cần danh từ (full compliance with: sự tuân thủ hoàn toàn). Loại A (động từ), B (tính từ) và D (trạng từ)."
       },
       {
         "q": "The interior designer selected modern _____ to brighten the main reception lobby.",
+        "qVi": "Nhà thiết kế nội thất đã chọn _____ hiện đại để làm sáng bừng sảnh lễ tân chính.",
         "opts": [
           "furnitures",
           "furniture",
           "a furniture",
           "furnish"
         ],
+        "optsVi": [
+          "nhiều đồ nội thất (N số nhiều)",
+          "đồ nội thất (N không đếm được)",
+          "một đồ nội thất (a + N)",
+          "trang bị nội thất (V)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (furniture). Furniture (đồ nội thất) là danh từ không đếm được nên không thêm -s và không dùng với a. Loại A, C (sai ngữ pháp danh từ không đếm được) và D (động từ)."
       },
       {
         "q": "Ms. Rivera praised the logistics team for their remarkable _____ during the peak season.",
+        "qVi": "Cô Rivera đã khen ngợi đội ngũ hậu cần vì _____ đáng nể của họ trong mùa cao điểm.",
         "opts": [
           "efficient",
           "efficiently",
           "efficiencies",
           "efficiency"
+        ],
+        "optsVi": [
+          "hiệu quả (Adj)",
+          "một cách hiệu quả (Adv)",
+          "các mức hiệu suất (N số nhiều)",
+          "hiệu quả làm việc (N không đếm được)"
         ],
         "ans": 3,
         "exp": "Đáp án đúng là D (efficiency). Sau tính từ sở hữu their và tính từ remarkable cần danh từ không đếm được chỉ tính hiệu quả (efficiency). Loại A (tính từ), B (trạng từ) và C (dạng số nhiều không phù hợp ngữ cảnh chỉ năng lực chung)."
@@ -322,66 +406,108 @@
     "quiz": [
       {
         "q": "Each _____ must submit a valid photo ID at the security desk upon arrival.",
+        "qVi": "Mỗi _____ phải xuất trình giấy tờ tùy thân có ảnh hợp lệ tại bàn bảo vệ ngay khi đến nơi.",
         "opts": [
           "visitor",
           "visit",
           "visiting",
           "visitation"
         ],
+        "optsVi": [
+          "khách đến thăm (N chỉ người)",
+          "chuyến thăm / thăm (N / V)",
+          "đang thăm (V-ing)",
+          "sự viếng thăm / thanh tra (N chỉ vật)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (visitor). Sau Each cần danh từ đếm được số ít, và chủ thể xuất trình giấy tờ tùy thân phải là người (visitor: khách đến thăm). Loại B (động/danh từ chuyến thăm), C (V-ing) và D (danh từ chỉ sự viếng thăm)."
       },
       {
         "q": "The human resources department is reviewing all _____ submitted for the marketing role.",
+        "qVi": "Phòng nhân sự đang xem xét toàn bộ _____ được nộp cho vị trí tiếp thị.",
         "opts": [
           "applicants",
           "applicable",
           "applications",
           "apply"
         ],
+        "optsVi": [
+          "các ứng viên (N chỉ người số nhiều)",
+          "có thể áp dụng (Adj)",
+          "các bộ hồ sơ ứng tuyển (N chỉ vật số nhiều)",
+          "nộp đơn / áp dụng (V)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (applications). Từ khóa submitted (được nộp) cho thấy đối tượng được xem xét là các bộ hồ sơ (applications), không phải bản thân ứng viên bị nộp. Loại A (người nộp đơn), B (tính từ) và D (động từ)."
       },
       {
         "q": "Harborview Corp. provides generous _____ benefits to retain experienced engineers.",
+        "qVi": "Harborview Corp. cung cấp chế độ phúc lợi _____ hào phóng nhằm giữ chân các kỹ sư giàu kinh nghiệm.",
         "opts": [
           "employing",
           "employees",
           "employ",
           "employee"
         ],
+        "optsVi": [
+          "đang tuyển dụng (V-ing)",
+          "các nhân viên (N số nhiều)",
+          "tuyển dụng (V)",
+          "nhân viên (N bổ nghĩa số ít)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (employee). Trong danh từ ghép employee benefits (phúc lợi nhân viên), danh từ bổ nghĩa đứng trước để dạng số ít. Loại B (số nhiều sai quy tắc danh từ ghép), C (động từ) và A (V-ing)."
       },
       {
         "q": "A senior sales _____ will contact you within 24 hours to finalize your bulk order.",
+        "qVi": "Một _____ kinh doanh cấp cao sẽ liên hệ với bạn trong vòng 24 giờ để chốt đơn hàng số lượng lớn của bạn.",
         "opts": [
           "represent",
           "representative",
           "representation",
           "representing"
         ],
+        "optsVi": [
+          "đại diện (V)",
+          "nhân viên đại diện (N chỉ người)",
+          "sự đại diện (N chỉ vật)",
+          "đang đại diện (V-ing)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (representative). Chủ thể thực hiện hành động will contact you (sẽ liên hệ với bạn) phải là người (sales representative: nhân viên đại diện kinh doanh). Loại A (động từ), C (sự đại diện - vật) và D (V-ing)."
       },
       {
         "q": "Strict _____ inspections are conducted monthly across all manufacturing plants.",
+        "qVi": "Các đợt kiểm tra _____ nghiêm ngặt được tiến hành hằng tháng tại tất cả nhà máy sản xuất.",
         "opts": [
           "safe",
           "safely",
           "safety",
           "safeties"
         ],
+        "optsVi": [
+          "an toàn (Adj)",
+          "một cách an toàn (Adv)",
+          "sự an toàn (N ghép)",
+          "các hạng mục an toàn (N số nhiều)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (safety). Danh từ ghép cố định TOEIC là safety inspections (các cuộc kiểm tra an toàn). Loại A (tính từ safe không đi với inspections thành cụm chuyên ngành chuẩn), B (trạng từ) và D (số nhiều sai)."
       },
       {
         "q": "The board hired an external _____ to evaluate the company's supply chain costs.",
+        "qVi": "Ban giám đốc đã thuê một _____ bên ngoài để đánh giá chi phí chuỗi cung ứng của công ty.",
         "opts": [
           "consultant",
           "consultation",
           "consultative",
           "consult"
+        ],
+        "optsVi": [
+          "chuyên gia tư vấn (N chỉ người)",
+          "buổi tư vấn / sự tham vấn (N chỉ vật)",
+          "mang tính tư vấn (Adj)",
+          "tư vấn / tham khảo (V)"
         ],
         "ans": 0,
         "exp": "Đáp án đúng là A (consultant). Động từ hired (thuê) và mạo từ an yêu cầu một danh từ chỉ người số ít (consultant: chuyên gia tư vấn). Loại D (động từ), B (buổi tư vấn - vật) và C (tính từ)."
@@ -448,66 +574,108 @@
     "quiz": [
       {
         "q": "Board members met yesterday to _____ the proposed merger in detail.",
+        "qVi": "Các thành viên hội đồng quản trị đã họp hôm qua để _____ chi tiết về thương vụ sáp nhập được đề xuất.",
         "opts": [
           "discussed",
           "discuss about",
           "discussion",
           "discuss"
         ],
+        "optsVi": [
+          "đã thảo luận (V quá khứ)",
+          "thảo luận về (V + giới từ about)",
+          "cuộc thảo luận (N)",
+          "thảo luận (V nguyên mẫu)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (discuss). Sau to chỉ mục đích cần động từ nguyên mẫu, và discuss là ngoại động từ đi thẳng với tân ngữ the proposed merger. Loại B (thừa giới từ about), C (danh từ) và A (quá khứ)."
       },
       {
         "q": "The regional warehouse plans to _____ its storage capacity by twenty percent next year.",
+        "qVi": "Kho khu vực dự kiến sẽ _____ công suất lưu trữ thêm hai mươi phần trăm vào năm tới.",
         "opts": [
           "rise",
           "raise",
           "arise",
           "risen"
         ],
+        "optsVi": [
+          "tăng lên (Nội ĐT - tự tăng)",
+          "nâng cao / tăng cường (Ngoại ĐT + O)",
+          "phát sinh (Nội ĐT)",
+          "đã tăng (V3)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (raise). Phía sau chỗ trống có tân ngữ its storage capacity nên bắt buộc chọn ngoại động từ raise (nâng cao/tăng cái gì). Loại A (rise - nội động từ), C (arise - phát sinh, nội động từ) và D (V3)."
       },
       {
         "q": "Over 150 industry leaders _____ the international renewable energy conference in Seoul.",
+        "qVi": "Hơn 150 nhà lãnh đạo ngành đã _____ hội nghị quốc tế về năng lượng tái tạo tại Seoul.",
         "opts": [
           "participated",
           "attended to",
           "attended",
           "arrived"
         ],
+        "optsVi": [
+          "đã tham gia (Nội ĐT)",
+          "đã chú ý đến / chăm sóc (V + to)",
+          "đã tham dự (Ngoại ĐT)",
+          "đã đến nơi (Nội ĐT)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (attended). Attend là ngoại động từ đi thẳng với tên sự kiện (the conference). Loại B (thừa to), A (participate cần giới từ in) và D (arrive cần giới từ at/in)."
       },
       {
         "q": "An unexpected technical glitch _____ shortly after the new billing portal went live.",
+        "qVi": "Một trục trặc kỹ thuật bất ngờ đã _____ ngay sau khi cổng thanh toán mới đi vào hoạt động.",
         "opts": [
           "occurred",
           "was occurred",
           "occurring",
           "occurrence"
         ],
+        "optsVi": [
+          "xảy ra (QKĐ chủ động)",
+          "được xảy ra (QKĐ bị động)",
+          "đang xảy ra (V-ing)",
+          "sự việc xảy ra (N)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (occurred). Occur là nội động từ nên không chia thể bị động, chỉ dùng dạng chủ động quá khứ đơn occurred. Loại B (sai bị động với nội động từ), C (V-ing thiếu trợ động từ) và D (danh từ)."
       },
       {
         "q": "All contracted vendors are expected to _____ with the revised packaging guidelines.",
+        "qVi": "Tất cả nhà cung cấp đã ký hợp đồng được kỳ vọng phải _____ theo các hướng dẫn đóng gói sửa đổi.",
         "opts": [
           "follow",
           "obey",
           "meet",
           "comply"
         ],
+        "optsVi": [
+          "làm theo (Ngoại ĐT)",
+          "tuân lệnh (Ngoại ĐT)",
+          "đáp ứng (Ngoại ĐT)",
+          "tuân thủ (Nội ĐT)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (comply). Ngay sau chỗ trống có giới từ with -> chỉ có nội động từ comply đi theo cụm comply with (tuân thủ). Loại A, B, C vì follow/obey/meet đều là ngoại động từ đi thẳng với tân ngữ."
       },
       {
         "q": "The customer service team usually _____ to urgent warranty inquiries within two hours.",
+        "qVi": "Đội ngũ dịch vụ khách hàng thường _____ các yêu cầu bảo hành khẩn cấp trong vòng hai giờ.",
         "opts": [
           "answers",
           "responds",
           "addresses",
           "resolves"
+        ],
+        "optsVi": [
+          "trả lời (Ngoại ĐT)",
+          "phản hồi (Nội ĐT)",
+          "giải quyết / đề cập (Ngoại ĐT)",
+          "xử lý ổn thỏa (Ngoại ĐT)"
         ],
         "ans": 1,
         "exp": "Đáp án đúng là B (responds). Ngay sau chỗ trống có giới từ to -> chọn nội động từ respond to (phản hồi). Loại A, C, D vì answer/address/resolve là ngoại động từ không đi với to."
@@ -575,66 +743,108 @@
     "quiz": [
       {
         "q": "The logistics firm is seeking a _____ partner to handle overnight freight across Europe.",
+        "qVi": "Công ty hậu cần đang tìm kiếm một đối tác _____ để xử lý vận chuyển hàng hóa qua đêm khắp châu Âu.",
         "opts": [
           "rely",
           "reliably",
           "reliable",
           "reliability"
         ],
+        "optsVi": [
+          "dựa vào / tin cậy (V)",
+          "một cách đáng tin cậy (Adv)",
+          "đáng tin cậy (Adj)",
+          "độ tin cậy (N)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (reliable). Chỗ trống nằm giữa mạo từ a và danh từ partner nên cần một tính từ bổ nghĩa. Loại A (động từ), B (trạng từ) và D (danh từ)."
       },
       {
         "q": "After reviewing the third-quarter figures, the auditors found the expense reports completely _____.",
+        "qVi": "Sau khi rà soát số liệu quý ba, các kiểm toán viên nhận thấy báo cáo chi phí hoàn toàn _____.",
         "opts": [
           "accurate",
           "accuracy",
           "accurately",
           "accuracies"
         ],
+        "optsVi": [
+          "chính xác (Adj)",
+          "sự chính xác (N)",
+          "một cách chính xác (Adv)",
+          "nhiều độ chính xác (N số nhiều)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (accurate). Cấu trúc find + O (the expense reports) + (Adv) + Adj. Trạng từ completely chỉ bổ nghĩa cho tính từ đứng sau nó. Loại B, D (danh từ) và C (trạng từ)."
       },
       {
         "q": "Our new electric delivery vans are far more _____ to operate than older diesel models.",
+        "qVi": "Những chiếc xe tải giao hàng chạy điện mới của chúng tôi có chi phí vận hành _____ hơn nhiều so với các mẫu chạy dầu cũ.",
         "opts": [
           "economy",
           "economical",
           "economic",
           "economize"
         ],
+        "optsVi": [
+          "nền kinh tế (N)",
+          "tiết kiệm chi phí (Adj)",
+          "thuộc về kinh tế (Adj)",
+          "tiết kiệm / cắt giảm chi phí (V)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (economical). Sau more cần tính từ mang nghĩa tiết kiệm chi phí vận hành (economical). Loại C (economic chỉ nghĩa thuộc lĩnh vực kinh tế), A (danh từ) và D (động từ)."
       },
       {
         "q": "Thank you for your _____ response to our inquiry regarding the warehouse lease.",
+        "qVi": "Cảm ơn phản hồi _____ của bạn đối với thư hỏi của chúng tôi về hợp đồng thuê kho.",
         "opts": [
           "prompted",
           "promptly",
           "promptness",
           "prompt"
         ],
+        "optsVi": [
+          "đã thúc đẩy (V quá khứ)",
+          "một cách nhanh chóng (Adv)",
+          "sự nhanh chóng (N)",
+          "nhanh chóng / kịp thời (Adj)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (prompt). Giữa tính từ sở hữu your và danh từ response cần tính từ prompt (nhanh chóng/kịp thời). Loại B (trạng từ), C (danh từ) và A (quá khứ động từ)."
       },
       {
         "q": "The maintenance crew worked overnight to ensure that all assembly lines remained _____.",
+        "qVi": "Đội bảo trì đã làm việc xuyên đêm để đảm bảo toàn bộ dây chuyền lắp ráp vẫn _____.",
         "opts": [
           "operational",
           "operation",
           "operationally",
           "operate"
         ],
+        "optsVi": [
+          "sẵn sàng vận hành (Adj)",
+          "sự vận hành (N)",
+          "về mặt vận hành (Adv)",
+          "vận hành (V)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (operational). Remain là động từ nối đi với tính từ (operational: sẵn sàng vận hành). Loại D (động từ), B (danh từ) và C (trạng từ)."
       },
       {
         "q": "The board made a _____ investment in automated quality-control scanners last spring.",
+        "qVi": "Ban giám đốc đã thực hiện một khoản đầu tư _____ vào máy quét kiểm soát chất lượng tự động vào mùa xuân năm ngoái.",
         "opts": [
           "consider",
           "considerate",
           "considerable",
           "considerably"
+        ],
+        "optsVi": [
+          "cân nhắc (V)",
+          "chu đáo / ân cần (Adj)",
+          "đáng kể / lớn (Adj)",
+          "một cách đáng kể (Adv)"
         ],
         "ans": 2,
         "exp": "Đáp án đúng là C (considerable). Trước danh từ investment cần tính từ chỉ mức độ đáng kể (considerable). Loại B (considerate nghĩa là chu đáo - dùng cho người), A (động từ) và D (trạng từ)."
@@ -705,66 +915,108 @@
     "quiz": [
       {
         "q": "The newly appointed safety inspector checked every emergency exit _____ before signing the permit.",
+        "qVi": "Thanh tra an toàn mới được bổ nhiệm đã kiểm tra từng lối thoát hiểm _____ trước khi ký giấy phép.",
         "opts": [
           "thorough",
           "thoroughly",
           "thoroughness",
           "more thorough"
         ],
+        "optsVi": [
+          "kỹ lưỡng (Adj)",
+          "một cách kỹ lưỡng (Adv)",
+          "sự kỹ lưỡng (N)",
+          "kỹ lưỡng hơn (Adj so sánh hơn)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (thoroughly). Câu đã đủ S + V + O (checked every emergency exit), cần trạng từ bổ nghĩa cho động từ checked. Loại A, D (tính từ) và C (danh từ)."
       },
       {
         "q": "All conference rooms on the fourth floor are _____ booked for the rest of the week.",
+        "qVi": "Tất cả phòng họp trên tầng bốn đã được đặt _____ cho phần còn lại của tuần.",
         "opts": [
           "complete",
           "completed",
           "completion",
           "completely"
         ],
+        "optsVi": [
+          "hoàn chỉnh / hoàn thành (Adj / V)",
+          "đã hoàn thành (V-ed)",
+          "sự hoàn thành (N)",
+          "hoàn toàn (Adv)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (completely). Chỗ trống nằm giữa động từ be (are) và phân từ tính từ (booked), cần trạng từ bổ nghĩa (completely booked: đã đặt kín hoàn toàn). Loại A (tính/động từ), B (V-ed) và C (danh từ)."
       },
       {
         "q": "Veridian Motors has been expanding its electric vehicle lineup rapidly _____.",
+        "qVi": "Veridian Motors đang mở rộng nhanh chóng dòng xe điện của mình _____.",
         "opts": [
           "lately",
           "later",
           "late",
           "latest"
         ],
+        "optsVi": [
+          "gần đây (Adv)",
+          "sau này / muộn hơn (Adv)",
+          "muộn / trễ (Adj / Adv)",
+          "mới nhất (Adj so sánh nhất)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (lately). Thì hiện tại hoàn thành tiếp diễn (has been expanding) đi với trạng từ lately (gần đây). Loại C (muộn), B (sau này) và D (mới nhất)."
       },
       {
         "q": "The revised employee handbook is _____ recommended for all newly promoted supervisors.",
+        "qVi": "Sổ tay nhân viên sửa đổi được khuyên đọc _____ cho tất cả giám sát viên mới được thăng chức.",
         "opts": [
           "high",
           "height",
           "highly",
           "higher"
         ],
+        "optsVi": [
+          "cao (Adj / Adv độ cao)",
+          "chiều cao (N)",
+          "rất / ở mức cao (Adv mức độ)",
+          "cao hơn (Adj / Adv so sánh hơn)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (highly). Cụm cố định TOEIC là highly recommended (được khuyên dùng cao độ), trạng từ highly bổ nghĩa cho recommended. Loại A, D (tính từ) và B (danh từ)."
       },
       {
         "q": "Because of the severe snowstorm, _____ anyone was able to commute to the downtown office.",
+        "qVi": "Do trận bão tuyết nghiêm trọng, _____ ai có thể đi làm tới văn phòng trung tâm thành phố.",
         "opts": [
           "hard",
           "hardly",
           "harder",
           "hardness"
         ],
+        "optsVi": [
+          "chăm chỉ / cứng / khó (Adj / Adv)",
+          "hầu như không (Adv phủ định)",
+          "chăm chỉ hơn / khó hơn (Adj / Adv)",
+          "độ cứng / sự khắc nghiệt (N)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (hardly). Hardly anyone nghĩa là hầu như không ai (phù hợp nguyên nhân trận bão tuyết lớn). Loại A, C (chăm chỉ/khó hơn) và D (danh từ)."
       },
       {
         "q": "_____ thirty percent of the annual IT budget has been allocated to cybersecurity upgrades.",
+        "qVi": "_____ ba mươi phần trăm ngân sách CNTT hằng năm đã được phân bổ cho việc nâng cấp an ninh mạng.",
         "opts": [
           "Near",
           "Nearby",
           "Nearing",
           "Nearly"
+        ],
+        "optsVi": [
+          "Gần (Adj / Giới từ khoảng cách)",
+          "Ở gần đó (Adj / Adv vị trí)",
+          "Đang tiến gần (V-ing)",
+          "Gần như / Xấp xỉ (Adv mức độ)"
         ],
         "ans": 3,
         "exp": "Đáp án đúng là D (Nearly). Đứng trước con số/tỷ lệ phần trăm (thirty percent) phải dùng trạng từ nearly (gần như/xấp xỉ). Loại A, B (chỉ khoảng cách gần) và C (V-ing)."
@@ -834,66 +1086,108 @@
     "quiz": [
       {
         "q": "The graphic designers completed the product packaging revisions ahead of _____ original deadline.",
+        "qVi": "Các nhà thiết kế đồ họa đã hoàn tất chỉnh sửa bao bì sản phẩm trước thời hạn ban đầu _____.",
         "opts": [
           "their",
           "them",
           "they",
           "theirs"
         ],
+        "optsVi": [
+          "của họ (TTSH)",
+          "họ (Đại từ tân ngữ)",
+          "họ (Đại từ chủ ngữ)",
+          "cái của họ (ĐTSH)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (their). Sau chỗ trống có cụm danh từ original deadline nên cần tính từ sở hữu cột 3 (their). Loại C (chủ ngữ), B (tân ngữ) và D (đại từ sở hữu không đi trước danh từ)."
       },
       {
         "q": "Mr. Alvarez asked the receptionist to transfer all urgent international calls directly to _____.",
+        "qVi": "Ông Alvarez yêu cầu nhân viên lễ tân chuyển trực tiếp mọi cuộc gọi quốc tế khẩn cấp cho _____.",
         "opts": [
           "he",
           "his",
           "him",
           "himself"
         ],
+        "optsVi": [
+          "ông ấy (Đại từ chủ ngữ)",
+          "của ông ấy (TTSH / ĐTSH)",
+          "ông ấy (Đại từ tân ngữ)",
+          "chính ông ấy (Đại từ phản thân)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (him). Sau giới từ to cần tân ngữ cột 2 (him). Lưu ý chủ ngữ của hành động transfer là the receptionist (khác Mr. Alvarez) nên không dùng đại từ phản thân D (himself); loại A (chủ ngữ) và B (sở hữu)."
       },
       {
         "q": "Because the IT specialist was out sick, Ms. Lindqvist resolved the network issue by _____.",
+        "qVi": "Vì chuyên viên CNTT nghỉ ốm, cô Lindqvist đã xử lý sự cố mạng bởi chính _____.",
         "opts": [
           "she",
           "her",
           "hers",
           "herself"
         ],
+        "optsVi": [
+          "cô ấy (Đại từ chủ ngữ)",
+          "cô ấy / của cô ấy (Tân ngữ / TTSH)",
+          "cái của cô ấy (ĐTSH)",
+          "chính cô ấy (Đại từ phản thân)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (herself). Cấu trúc by + đại từ phản thân (by herself = tự mình) khớp với chủ ngữ Ms. Lindqvist. Loại A (chủ ngữ), B (tân ngữ/tính từ sở hữu) và C (đại từ sở hữu)."
       },
       {
         "q": "Although our logistics proposal was slightly more expensive, the client preferred _____ over the competitor's offer.",
+        "qVi": "Mặc dù đề xuất hậu cần của chúng tôi đắt hơn một chút, khách hàng vẫn ưu tiên _____ hơn là chào giá của đối thủ.",
         "opts": [
           "we",
           "ours",
           "our",
           "us"
         ],
+        "optsVi": [
+          "chúng tôi (Đại từ chủ ngữ)",
+          "cái của chúng tôi (ĐTSH)",
+          "của chúng tôi (TTSH)",
+          "chúng tôi (Đại từ tân ngữ)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (ours). Chỗ trống thay thế cho cụm our logistics proposal (tính từ sở hữu + danh từ) nên phải chọn đại từ sở hữu cột 4 (ours). Loại A (chủ ngữ), D (chỉ con người chứ không phải bản đề xuất) và C (cần danh từ phía sau)."
       },
       {
         "q": "Crestline Hotel has earned a stellar reputation for _____ attentive concierge service.",
+        "qVi": "Khách sạn Crestline đã gây dựng danh tiếng xuất sắc nhờ dịch vụ hỗ trợ khách tận tâm _____.",
         "opts": [
           "it",
           "it's",
           "its",
           "itself"
         ],
+        "optsVi": [
+          "nó (Đại từ chủ/tân ngữ)",
+          "nó là (Viết tắt it is)",
+          "của nó (TTSH)",
+          "chính nó (Đại từ phản thân)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (its). Trước cụm danh từ attentive concierge service cần tính từ sở hữu của danh từ số ít chỉ vật (Crestline Hotel) là its. Loại A (đại từ chủ/tân ngữ), B (it's = it is) và D (phản thân)."
       },
       {
         "q": "The regional managers _____ will greet the overseas investors at the airport terminal.",
+        "qVi": "_____ các giám đốc khu vực sẽ đích thân ra đón các nhà đầu tư nước ngoài tại nhà ga sân bay.",
         "opts": [
           "themselves",
           "them",
           "their",
           "they"
+        ],
+        "optsVi": [
+          "Chính họ (Đại từ phản thân)",
+          "họ (Đại từ tân ngữ)",
+          "của họ (TTSH)",
+          "họ (Đại từ chủ ngữ)"
         ],
         "ans": 0,
         "exp": "Đáp án đúng là A (themselves). Đại từ phản thân đứng ngay sau chủ ngữ số nhiều (The regional managers) để nhấn mạnh (chính các giám đốc khu vực sẽ ra đón). Loại D, B, C vì không phù hợp chức năng nhấn mạnh."
@@ -961,66 +1255,108 @@
     "quiz": [
       {
         "q": "Our logistics division _____ over 2,000 international parcels through the Frankfurt hub every week.",
+        "qVi": "Bộ phận hậu cần của chúng tôi _____ hơn 2.000 bưu kiện quốc tế qua trung tâm Frankfurt mỗi tuần.",
         "opts": [
           "process",
           "processed",
           "is processing",
           "processes"
         ],
+        "optsVi": [
+          "xử lý (HTĐ số nhiều)",
+          "đã xử lý (QKĐ)",
+          "đang xử lý (HTTD)",
+          "xử lý (HTĐ số ít)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (processes). Dấu hiệu every week chỉ tần suất lặp lại đều đặn -> chia hiện tại đơn; chủ ngữ số ít Our logistics division cần thêm -es. Loại A (thiếu -es), C (tiếp diễn) và B (quá khứ)."
       },
       {
         "q": "The human resources team is _____ interviewing candidates for the regional sales director opening.",
+        "qVi": "Đội ngũ nhân sự _____ đang phỏng vấn các ứng viên cho vị trí giám đốc kinh doanh khu vực.",
         "opts": [
           "yesterday",
           "currently",
           "ago",
           "soon"
         ],
+        "optsVi": [
+          "hôm qua (Adv quá khứ)",
+          "hiện đang (Adv hiện tại)",
+          "trước đây (Adv quá khứ)",
+          "sớm thôi (Adv tương lai)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (currently). Thì hiện tại tiếp diễn (is ... interviewing) đi cặp kinh điển với trạng từ currently (hiện đang). Loại A, C (quá khứ đơn) và D (tương lai)."
       },
       {
         "q": "According to the revised itinerary, the morning flight to Osaka _____ at 8:40 A.M. tomorrow.",
+        "qVi": "Theo lịch trình điều chỉnh, chuyến bay buổi sáng đi Osaka _____ lúc 8 giờ 40 sáng mai.",
         "opts": [
           "depart",
           "departed",
           "departs",
           "has departed"
         ],
+        "optsVi": [
+          "khởi hành (HTĐ số nhiều)",
+          "đã khởi hành (QKĐ)",
+          "khởi hành (HTĐ số ít)",
+          "đã khởi hành (HTHT)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (departs). Lịch trình cố định của chuyến bay/tàu xe chia ở thì hiện tại đơn dù có từ tomorrow; chủ ngữ số ít the morning flight đi với departs. Loại A (sai chủ ngữ số ít), B và D (quá khứ/hoàn thành)."
       },
       {
         "q": "Please wait in the conference lounge until the technical crew _____ setting up the projector.",
+        "qVi": "Vui lòng đợi ở phòng chờ hội nghị cho đến khi đội kỹ thuật _____ việc lắp đặt máy chiếu.",
         "opts": [
           "finishes",
           "finished",
           "will finish",
           "finishing"
         ],
+        "optsVi": [
+          "hoàn tất (HTĐ số ít)",
+          "đã hoàn tất (QKĐ)",
+          "sẽ hoàn tất (TLĐ)",
+          "đang hoàn tất (V-ing)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (finishes). Trong mệnh đề thời gian bắt đầu bằng until mang nghĩa tương lai, bắt buộc chia hiện tại đơn (finishes cho chủ ngữ số ít the technical crew). Loại C (không dùng will sau until), B (quá khứ) và D (V-ing)."
       },
       {
         "q": "The newly released training kit _____ three reference manuals and an access card.",
+        "qVi": "Bộ tài liệu đào tạo mới phát hành _____ ba sách hướng dẫn tham khảo và một thẻ ra vào.",
         "opts": [
           "is consisting of",
           "consisting of",
           "consist of",
           "consists of"
         ],
+        "optsVi": [
+          "đang bao gồm (HTTD)",
+          "bao gồm (V-ing)",
+          "bao gồm (HTĐ số nhiều)",
+          "bao gồm (HTĐ số ít)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (consists of). Consist of (bao gồm) là động từ trạng thái nên không chia tiếp diễn; chủ ngữ số ít training kit đi với consists of. Loại A (sai tiếp diễn), C (sai hòa hợp số ít) và B (V-ing)."
       },
       {
         "q": "Because the downtown headquarters is undergoing renovation, several departments _____ temporarily from the west annex.",
+        "qVi": "Vì trụ sở chính ở trung tâm đang được cải tạo, một số phòng ban _____ tạm thời tại khu nhà phụ phía tây.",
         "opts": [
           "operate",
           "are operating",
           "operated",
           "will have operated"
+        ],
+        "optsVi": [
+          "hoạt động (HTĐ)",
+          "đang hoạt động (HTTD)",
+          "đã hoạt động (QKĐ)",
+          "sẽ đã hoạt động (TLHT)"
         ],
         "ans": 1,
         "exp": "Đáp án đúng là B (are operating). Từ khóa temporarily (tạm thời) và vế đầu is undergoing renovation diễn tả hoạt động tạm thời đang diễn ra -> hiện tại tiếp diễn are operating. Loại A (thói quen lâu dài), C (quá khứ) và D (tương lai hoàn thành)."
@@ -1088,66 +1424,108 @@
     "quiz": [
       {
         "q": "Northstar Textiles _____ its annual shareholder meeting at the Grand Pavilion last Tuesday.",
+        "qVi": "Northstar Textiles _____ cuộc họp cổ đông thường niên tại Grand Pavilion vào thứ Ba tuần trước.",
         "opts": [
           "holds",
           "will hold",
           "held",
           "has held"
         ],
+        "optsVi": [
+          "tổ chức (HTĐ)",
+          "sẽ tổ chức (TLĐ)",
+          "đã tổ chức (QKĐ)",
+          "đã tổ chức (HTHT)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (held). Mốc thời gian quá khứ cụ thể last Tuesday bắt buộc dùng Quá khứ đơn (quá khứ của hold là held). Loại A (hiện tại), B (tương lai) và D (hiện tại hoàn thành không đi với mốc last Tuesday)."
       },
       {
         "q": "Starting next quarter, our customer care line _____ extended support hours on weekends.",
+        "qVi": "Bắt đầu từ quý tới, đường dây chăm sóc khách hàng của chúng tôi _____ giờ hỗ trợ kéo dài vào cuối tuần.",
         "opts": [
           "will offer",
           "offered",
           "has offered",
           "offering"
         ],
+        "optsVi": [
+          "sẽ cung cấp (TLĐ)",
+          "đã cung cấp (QKĐ)",
+          "đã cung cấp (HTHT)",
+          "đang cung cấp (V-ing)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (will offer). Cụm Starting next quarter (bắt đầu từ quý tới) chỉ thời điểm tương lai -> chọn Tương lai đơn will offer. Loại B (quá khứ), C (hiện tại hoàn thành) và D (V-ing)."
       },
       {
         "q": "Several independent agencies _____ the new pharmaceutical compound three years ago.",
+        "qVi": "Một vài cơ quan độc lập _____ hợp chất dược phẩm mới này cách đây ba năm.",
         "opts": [
           "evaluate",
           "evaluated",
           "will evaluate",
           "have evaluated"
         ],
+        "optsVi": [
+          "đánh giá (HTĐ)",
+          "đã đánh giá (QKĐ)",
+          "sẽ đánh giá (TLĐ)",
+          "đã đánh giá (HTHT)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (evaluated). Dấu hiệu three years ago là mốc quá khứ đã chấm dứt -> chọn Quá khứ đơn evaluated. Loại A (hiện tại), C (tương lai) và D (hiện tại hoàn thành)."
       },
       {
         "q": "A certified technician _____ to your office tomorrow morning to inspect the ventilation unit.",
+        "qVi": "Một kỹ thuật viên được cấp chứng nhận _____ văn phòng của bạn vào sáng mai để kiểm tra hệ thống thông gió.",
         "opts": [
           "comes",
           "came",
           "has come",
           "will come"
         ],
+        "optsVi": [
+          "đến (HTĐ)",
+          "đã đến (QKĐ)",
+          "đã đến (HTHT)",
+          "sẽ đến (TLĐ)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (will come). Dấu hiệu tomorrow morning chỉ một lịch hẹn dịch vụ sắp diễn ra -> dùng Tương lai đơn will come. Loại A (thói quen hiện tại), B (quá khứ) và C (hiện tại hoàn thành)."
       },
       {
         "q": "Prior to joining Silverline Bank, Mr. Davis _____ as a senior risk analyst in Toronto.",
+        "qVi": "Trước khi gia nhập Ngân hàng Silverline, ông Davis _____ với vai trò chuyên viên phân tích rủi ro cấp cao tại Toronto.",
         "opts": [
           "worked",
           "will work",
           "is working",
           "works"
         ],
+        "optsVi": [
+          "đã làm việc (QKĐ)",
+          "sẽ làm việc (TLĐ)",
+          "đang làm việc (HTTD)",
+          "làm việc (HTĐ)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (worked). Cụm Prior to joining Silverline Bank (trước khi gia nhập ngân hàng) chỉ công việc đã kết thúc trong quá khứ -> dùng Quá khứ đơn worked. Loại B, C, D vì sai mốc thời gian."
       },
       {
         "q": "The construction contractor assured the city council that the pedestrian bridge _____ open on schedule next spring.",
+        "qVi": "Nhà thầu xây dựng đã cam kết với hội đồng thành phố rằng cầu đi bộ _____ mở cửa đúng tiến độ vào mùa xuân tới.",
         "opts": [
           "was",
           "is",
           "will",
           "had"
+        ],
+        "optsVi": [
+          "đã (be QKĐ)",
+          "là (be HTĐ)",
+          "sẽ (Modal TLĐ)",
+          "đã (trợ ĐT QKHT)"
         ],
         "ans": 2,
         "exp": "Đáp án đúng là C (will). Phía sau chỗ trống là động từ nguyên mẫu open kết hợp mốc next spring -> cần trợ động từ will để tạo thì Tương lai đơn (will open). Loại A, B (be không đi trước V-bare open chủ động) và D (had cần V3)."
@@ -1215,66 +1593,108 @@
     "quiz": [
       {
         "q": "Sales of our eco-friendly kitchen appliances _____ by nearly forty percent over the past two years.",
+        "qVi": "Doanh số các thiết bị nhà bếp thân thiện môi trường của chúng tôi _____ gần bốn mươi phần trăm trong hai năm qua.",
         "opts": [
           "increase",
           "have increased",
           "increased",
           "will increase"
         ],
+        "optsVi": [
+          "tăng (HTĐ)",
+          "đã tăng (HTHT số nhiều)",
+          "đã tăng (QKĐ)",
+          "sẽ tăng (TLĐ)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (have increased). Cụm over the past two years (trong hai năm vừa qua tính đến nay) là dấu hiệu kinh điển của thì Hiện tại hoàn thành; chủ ngữ số nhiều Sales đi với have increased. Loại A (hiện tại đơn), C (quá khứ đơn) và D (tương lai)."
       },
       {
         "q": "Ever since the new warehouse management system was installed, order errors _____ significantly.",
+        "qVi": "Kể từ khi hệ thống quản lý kho mới được cài đặt, lỗi đơn hàng _____ đáng kể.",
         "opts": [
           "declined",
           "are declining",
           "will decline",
           "have declined"
         ],
+        "optsVi": [
+          "đã giảm (QKĐ)",
+          "đang giảm (HTTD)",
+          "sẽ giảm (TLĐ)",
+          "đã giảm (HTHT số nhiều)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (have declined). Cấu trúc chuẩn ETS: Ever since + S + V(QKĐ), S + have/has + V3. Chủ ngữ số nhiều order errors đi với have declined. Loại A, C, B vì sai quy tắc phối thì với since."
       },
       {
         "q": "By the time Ms. Kapoor reached the airport terminal, the shuttle bus to the hotel _____.",
+        "qVi": "Vào lúc cô Kapoor đến nhà ga sân bay, xe buýt trung chuyển về khách sạn _____.",
         "opts": [
           "had already departed",
           "has already departed",
           "already departs",
           "will already depart"
         ],
+        "optsVi": [
+          "đã khởi hành rồi (QKHT)",
+          "đã khởi hành rồi (HTHT)",
+          "khởi hành rồi (HTĐ)",
+          "sẽ khởi hành rồi (TLĐ)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (had already departed). Mệnh đề By the time + reached chia quá khứ đơn, nên hành động xe buýt đã rời đi từ trước đó phải chia Quá khứ hoàn thành (had + V3). Loại C (hiện tại), B (hiện tại hoàn thành) và D (tương lai)."
       },
       {
         "q": "The architectural firm _____ several prestigious urban design awards since its founding in 2010.",
+        "qVi": "Công ty kiến trúc này _____ nhiều giải thưởng thiết kế đô thị danh giá kể từ khi thành lập vào năm 2010.",
         "opts": [
           "wins",
           "won",
           "has won",
           "had won"
         ],
+        "optsVi": [
+          "giành được (HTĐ)",
+          "đã giành được (QKĐ)",
+          "đã giành được (HTHT số ít)",
+          "đã giành được (QKHT)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (has won). Dấu hiệu since its founding in 2010 kéo dài đến hiện tại -> Hiện tại hoàn thành has won (chủ ngữ số ít firm). Loại A (hiện tại đơn), B (quá khứ đơn) và D (quá khứ hoàn thành không có mốc quá khứ thứ 2)."
       },
       {
         "q": "Before the merger took effect last April, both companies _____ separate payroll platforms.",
+        "qVi": "Trước khi vụ sáp nhập có hiệu lực vào tháng Tư năm ngoái, cả hai công ty _____ các nền tảng trả lương riêng biệt.",
         "opts": [
           "maintain",
           "had maintained",
           "have maintained",
           "will maintain"
         ],
+        "optsVi": [
+          "duy trì (HTĐ)",
+          "đã duy trì (QKHT)",
+          "đã duy trì (HTHT)",
+          "sẽ duy trì (TLĐ)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (had maintained). Việc duy trì nền tảng riêng diễn ra và kết thúc trước sự kiện quá khứ the merger took effect last April -> chọn Quá khứ hoàn thành had maintained. Loại A, C, D vì lệch thời gian."
       },
       {
         "q": "Although the marketing department finalized the brochure layout yesterday, the print shop has not delivered the copies _____.",
+        "qVi": "Mặc dù bộ phận tiếp thị đã chốt bố cục tờ rơi hôm qua, xưởng in vẫn chưa giao các bản in _____.",
         "opts": [
           "already",
           "ago",
           "still",
           "yet"
+        ],
+        "optsVi": [
+          "đã rồi (Adv)",
+          "trước đây (Adv quá khứ)",
+          "vẫn (Adv)",
+          "cho đến nay / chưa (Adv)"
         ],
         "ans": 3,
         "exp": "Đáp án đúng là D (yet). Trong câu phủ định của thì Hiện tại hoàn thành (has not delivered), trạng từ đứng cuối câu mang nghĩa vẫn chưa là yet. Loại A (dùng câu khẳng định), C (still đứng trước hasn't) và B (quá khứ đơn)."
@@ -1343,66 +1763,108 @@
     "quiz": [
       {
         "q": "All full-time associates are eligible for _____ annual health screening covered by the company.",
+        "qVi": "Tất cả nhân viên toàn thời gian đều đủ điều kiện tham gia _____ đợt khám sức khỏe hằng năm do công ty chi trả.",
         "opts": [
           "an",
           "a",
           "many",
           "few"
         ],
+        "optsVi": [
+          "một (Mạo từ + nguyên âm)",
+          "một (Mạo từ + phụ âm)",
+          "nhiều (Lượng từ số nhiều)",
+          "ít (Lượng từ số nhiều)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (an). Danh từ đếm được số ít annual health screening bắt đầu bằng âm nguyên âm /æ/ của từ annual -> dùng mạo từ an. Loại B (sai âm nguyên âm), C và D (chỉ đi với danh từ số nhiều)."
       },
       {
         "q": "_____ of the newly hired interns has been assigned an experienced mentor for the summer.",
+        "qVi": "_____ trong số các thực tập sinh mới được tuyển đã được phân công một người hướng dẫn giàu kinh nghiệm cho mùa hè.",
         "opts": [
           "Every",
           "Many",
           "Each",
           "Both"
         ],
+        "optsVi": [
+          "Mỗi (Từ hạn định số ít)",
+          "Nhiều (Lượng từ số nhiều)",
+          "Mỗi một (Đại từ/Hạn định số ít)",
+          "Cả hai (Lượng từ số đôi)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (Each). Ngay sau chỗ trống có giới từ of và động từ chia số ít (has been assigned) -> chỉ có Each of đáp ứng cả hai điều kiện. Loại A (không có Every of), B và D (đi với động từ số nhiều)."
       },
       {
         "q": "The logistics survey revealed that _____ respondents were satisfied with the overnight courier speed.",
+        "qVi": "Khảo sát hậu cần cho thấy _____ người tham gia khảo sát hài lòng với tốc độ chuyển phát qua đêm.",
         "opts": [
           "almost",
           "every",
           "much",
           "most"
         ],
+        "optsVi": [
+          "hầu như / gần như (Adv)",
+          "mọi (Từ hạn định số ít)",
+          "nhiều (Lượng từ KĐĐ)",
+          "hầu hết (Lượng từ số nhiều)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (most). Trước danh từ đếm được số nhiều không có mạo từ (respondents) dùng most (hầu hết). Loại A (almost là trạng từ, không đứng trực tiếp trước danh từ), C (much chỉ đi với N không đếm được) và B (every đi với N số ít)."
       },
       {
         "q": "Because the factory experienced _____ equipment downtime this quarter, production targets were easily exceeded.",
+        "qVi": "Vì nhà máy gặp _____ thời gian dừng máy trong quý này, các chỉ tiêu sản xuất đã dễ dàng vượt mức.",
         "opts": [
           "few",
           "little",
           "many",
           "several"
         ],
+        "optsVi": [
+          "rất ít (Lượng từ + N đếm được)",
+          "rất ít (Lượng từ + N không đếm được)",
+          "nhiều (Lượng từ + N số nhiều)",
+          "một vài (Lượng từ + N số nhiều)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (little). Equipment downtime (thời gian máy ngừng hoạt động) là danh từ không đếm được, và ngữ cảnh vượt mục tiêu sản xuất cần nghĩa rất ít (little). Loại A, C, D vì đều chỉ đi với danh từ đếm được số nhiều."
       },
       {
         "q": "The purchasing officer requested _____ quote from a second printing vendor to compare unit costs.",
+        "qVi": "Chuyên viên mua sắm đã yêu cầu _____ bảng báo giá từ một nhà cung cấp in ấn thứ hai để so sánh đơn giá.",
         "opts": [
           "other",
           "others",
           "another",
           "many"
         ],
+        "optsVi": [
+          "khác (other + N số nhiều/KĐĐ)",
+          "những cái khác (Đại từ)",
+          "một ... khác (another + N số ít)",
+          "nhiều (many + N số nhiều)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (another). Danh từ quote ở dạng đếm được số ít -> dùng another + N số ít (một bảng báo giá khác). Loại A (other đi với N số nhiều/KĐĐ), B (others là đại từ không kèm N) và D (many đi với N số nhiều)."
       },
       {
         "q": "_____ the participants who completed the online feedback form received a ten-dollar voucher.",
+        "qVi": "_____ những người tham gia đã hoàn thành biểu mẫu phản hồi trực tuyến đều nhận được phiếu mua hàng mười đô la.",
         "opts": [
           "Most of",
           "Every",
           "Almost",
           "Much of"
+        ],
+        "optsVi": [
+          "Hầu hết trong số (Cụm lượng từ + N số nhiều)",
+          "Mỗi / Mọi (Từ hạn định số ít)",
+          "Gần như (Trạng từ)",
+          "Phần lớn (Cụm lượng từ + N KĐĐ)"
         ],
         "ans": 0,
         "exp": "Đáp án đúng là A (Most of). Phía sau có mạo từ the + danh từ số nhiều (the participants) -> bắt buộc dùng Most of the + N số nhiều. Loại C (thiếu all), B (every không đứng trước the + N số nhiều) và D (much chỉ dùng cho danh từ không đếm được)."
@@ -1470,66 +1932,108 @@
     "quiz": [
       {
         "q": "Applicants interested in the overseas fellowship must upload their portfolios _____ November 30.",
+        "qVi": "Các ứng viên quan tâm đến học bổng nước ngoài phải tải hồ sơ năng lực lên _____ ngày 30 tháng 11.",
         "opts": [
           "until",
           "among",
           "during",
           "by"
         ],
+        "optsVi": [
+          "cho đến khi (Giới từ / Liên từ)",
+          "trong số (Giới từ)",
+          "trong suốt (Giới từ)",
+          "trước / chậm nhất vào (Giới từ)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (by). Upload (tải lên) là hành động có hạn chót -> chọn by (chậm nhất vào ngày 30/11). Loại A (until dùng cho trạng thái kéo dài), C (during + sự kiện) và B (among + danh từ số nhiều)."
       },
       {
         "q": "The museum's special architecture exhibit will stay open to the public _____ the end of August.",
+        "qVi": "Triển lãm kiến trúc đặc biệt của bảo tàng sẽ tiếp tục mở cửa cho công chúng _____ cuối tháng Tám.",
         "opts": [
           "by",
           "until",
           "within",
           "at"
         ],
+        "optsVi": [
+          "trước / chậm nhất vào (Giới từ)",
+          "cho đến hết (Giới từ)",
+          "trong vòng (Giới từ)",
+          "vào lúc (Giới từ)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (until). Cụm stay open (duy trì mở cửa) chỉ trạng thái kéo dài liên tục đến một mốc thời gian -> chọn until. Loại A (by chỉ hạn chót một lần), C (within + khoảng thời gian) và D (at không diễn tả sự kéo dài)."
       },
       {
         "q": "Any damaged items may be exchanged for a full replacement _____ thirty days of the purchase date.",
+        "qVi": "Mọi sản phẩm bị hư hỏng có thể được đổi lấy sản phẩm thay thế hoàn chỉnh _____ ba mươi ngày kể từ ngày mua.",
         "opts": [
           "during",
           "until",
           "within",
           "since"
         ],
+        "optsVi": [
+          "trong suốt (Giới từ)",
+          "cho đến khi (Giới từ)",
+          "trong vòng (Giới từ)",
+          "kể từ (Giới từ / Liên từ)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (within). Đứng trước khoảng thời gian giới hạn (thirty days of the purchase date) chọn within (trong vòng 30 ngày). Loại A (during không đi với số ngày), B (until) và D (since + mốc quá khứ)."
       },
       {
         "q": "The keynote luncheon for regional franchisees will take place _____ the fourth floor of the Regent Hotel.",
+        "qVi": "Bữa trưa phát biểu chính dành cho các đơn vị nhượng quyền khu vực sẽ diễn ra _____ tầng bốn của Khách sạn Regent.",
         "opts": [
           "on",
           "at",
           "in",
           "to"
         ],
+        "optsVi": [
+          "trên (Giới từ on)",
+          "tại (Giới từ at)",
+          "trong (Giới từ in)",
+          "đến (Giới từ to)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (on). Tầng lầu của tòa nhà luôn đi với giới từ on (on the fourth floor). Loại C, B, D vì sai quy tắc giới từ địa điểm."
       },
       {
         "q": "No unauthorized personnel are allowed to enter the cleanroom _____ laboratory inspections.",
+        "qVi": "Nhân sự không có thẩm quyền không được phép vào phòng sạch _____ các đợt kiểm tra phòng thí nghiệm.",
         "opts": [
           "within",
           "until",
           "while",
           "during"
         ],
+        "optsVi": [
+          "trong vòng (Giới từ)",
+          "cho đến khi (Giới từ / Liên từ)",
+          "trong khi (Liên từ)",
+          "trong suốt (Giới từ)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (during). Laboratory inspections là cụm danh từ chỉ sự kiện/giai đoạn -> chọn giới từ during (trong suốt quá trình kiểm tra). Loại A (within + khoảng thời gian), C (while là liên từ cần mệnh đề S+V hoặc V-ing) và B (sai nghĩa)."
       },
       {
         "q": "The revised employee wellness policy is scheduled to take effect _____ January 1.",
+        "qVi": "Chính sách phúc lợi sức khỏe nhân viên sửa đổi dự kiến có hiệu lực _____ ngày 1 tháng Giêng.",
         "opts": [
           "in",
           "on",
           "at",
           "by"
+        ],
+        "optsVi": [
+          "vào (Giới từ in)",
+          "vào (Giới từ on)",
+          "lúc (Giới từ at)",
+          "trước / chậm nhất vào (Giới từ by)"
         ],
         "ans": 1,
         "exp": "Đáp án đúng là B (on). Khi có ngày cụ thể đi kèm tháng (January 1), bắt buộc dùng giới từ on (khác với chỉ có tháng in January). Loại A (chỉ dùng cho tháng đơn lẻ), C (dùng cho giờ) và D (sai sắc thái ngày có hiệu lực chính xác)."
@@ -1598,66 +2102,108 @@
     "quiz": [
       {
         "q": "The revised employee handbook _____ to all regional offices via courier last Wednesday.",
+        "qVi": "Sổ tay nhân viên sửa đổi _____ đến tất cả văn phòng khu vực qua dịch vụ chuyển phát nhanh vào thứ Tư tuần trước.",
         "opts": [
           "dispatched",
           "has dispatched",
           "was dispatched",
           "dispatching"
         ],
+        "optsVi": [
+          "đã gửi đi (QKĐ chủ động)",
+          "đã gửi đi (HTHT chủ động)",
+          "đã được gửi đi (QKĐ bị động)",
+          "đang gửi đi (V-ing)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (was dispatched). Sau chỗ trống là giới từ to (không có tân ngữ) kết hợp mốc quá khứ last Wednesday -> chọn bị động quá khứ đơn was dispatched. Loại A, B (chủ động) và D (V-ing)."
       },
       {
         "q": "Because the main elevator _____ this morning, visitors are asked to use the east stairwell.",
+        "qVi": "Vì thang máy chính _____ vào sáng nay, khách đến thăm được đề nghị sử dụng cầu thang bộ phía đông.",
         "opts": [
           "is being serviced",
           "services",
           "is servicing",
           "has serviced"
         ],
+        "optsVi": [
+          "đang được bảo trì (HTTD bị động)",
+          "bảo trì (HTĐ chủ động)",
+          "đang bảo trì (HTTD chủ động)",
+          "đã bảo trì (HTHT chủ động)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (is being serviced). Chủ ngữ vật (the main elevator) đang được bảo trì ngay sáng nay và phía sau không có tân ngữ -> chọn bị động hiện tại tiếp diễn is being serviced. Loại C, B, D vì đều là dạng chủ động."
       },
       {
         "q": "All confidential legal files must _____ in locked cabinets at the end of each workday.",
+        "qVi": "Tất cả hồ sơ pháp lý bảo mật phải _____ trong tủ có khóa vào cuối mỗi ngày làm việc.",
         "opts": [
           "store",
           "be stored",
           "been stored",
           "storing"
         ],
+        "optsVi": [
+          "lưu trữ (V nguyên mẫu)",
+          "được lưu trữ (be + V3 bị động)",
+          "đã được lưu trữ (been + V3)",
+          "đang lưu trữ (V-ing)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (be stored). Sau động từ khuyết thiếu must và trước giới từ in (không có tân ngữ) cần cấu trúc bị động Modal: must + be + V3 (be stored). Loại A (chủ động), C (been không đi ngay sau must) và D (V-ing)."
       },
       {
         "q": "Dr. Fernandez _____ a prestigious research grant for her pioneering work in battery technology.",
+        "qVi": "Tiến sĩ Fernandez _____ một khoản tài trợ nghiên cứu danh giá cho công trình tiên phong về công nghệ pin.",
         "opts": [
           "awarded",
           "awarding",
           "has awarding",
           "was awarded"
         ],
+        "optsVi": [
+          "đã trao (QKĐ chủ động)",
+          "đang trao (V-ing)",
+          "đã đang trao (has + V-ing)",
+          "đã được trao (QKĐ bị động)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (was awarded). Award thuộc nhóm động từ 2 tân ngữ (award someone a grant). Dù sau chỗ trống còn a prestigious research grant, về nghĩa Dr. Fernandez là người ĐƯỢC trao giải -> chọn bị động was awarded. Loại A (nghĩa là bà ấy tự trao), C (sai ngữ pháp) và B (V-ing)."
       },
       {
         "q": "The executive board _____ the updated safety protocol at the annual assembly next month.",
+        "qVi": "Ban điều hành _____ quy trình an toàn mới cập nhật tại đại hội thường niên vào tháng tới.",
         "opts": [
           "will ratify",
           "will be ratified",
           "was ratified",
           "has been ratified"
         ],
+        "optsVi": [
+          "sẽ phê chuẩn (TLĐ chủ động)",
+          "sẽ được phê chuẩn (TLĐ bị động)",
+          "đã được phê chuẩn (QKĐ bị động)",
+          "đã được phê chuẩn (HTHT bị động)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (will ratify). Phía sau chỗ trống CÓ tân ngữ trực tiếp (the updated safety protocol) kết hợp mốc tương lai next month -> chọn CHỦ ĐỘNG tương lai đơn will ratify. Loại B, C, D vì đều là thể bị động."
       },
       {
         "q": "Every seminar room in the convention center is _____ with dual projectors and surround sound.",
+        "qVi": "Mọi phòng hội thảo trong trung tâm hội nghị đều được _____ máy chiếu kép và âm thanh vòm.",
         "opts": [
           "equip",
           "equipping",
           "equipped",
           "equipment"
+        ],
+        "optsVi": [
+          "trang bị (V nguyên mẫu)",
+          "đang trang bị (V-ing)",
+          "trang bị (V3 tính từ bị động)",
+          "thiết bị (N)"
         ],
         "ans": 2,
         "exp": "Đáp án đúng là C (equipped). Cụm bị động cố định TOEIC: be equipped with (được trang bị với). Loại A (động từ nguyên mẫu), B (chủ động V-ing) và D (danh từ)."
@@ -1725,66 +2271,108 @@
     "quiz": [
       {
         "q": "The cost of upgrading all factory cooling systems _____ far higher than the initial estimate.",
+        "qVi": "Chi phí nâng cấp toàn bộ hệ thống làm mát nhà máy _____ cao hơn nhiều so với dự toán ban đầu.",
         "opts": [
           "were",
           "was",
           "are",
           "have been"
         ],
+        "optsVi": [
+          "đã là (QKĐ số nhiều)",
+          "đã là (QKĐ số ít)",
+          "là (HTĐ số nhiều)",
+          "đã là (HTHT số nhiều)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (was). Chủ ngữ hạt nhân đứng trước giới từ of là The cost (số ít) -> cần động từ số ít was (khớp ngữ cảnh đánh giá ban đầu). Loại A, C, D vì đều chia số nhiều."
       },
       {
         "q": "Ms. Bennett, together with three senior auditors from the London branch, _____ scheduled to arrive on Tuesday.",
+        "qVi": "Cô Bennett, cùng với ba kiểm toán viên cấp cao từ chi nhánh London, _____ dự kiến sẽ đến vào thứ Ba.",
         "opts": [
           "have been",
           "are",
           "were",
           "is"
         ],
+        "optsVi": [
+          "đã được (HTHT số nhiều)",
+          "được (HTĐ số nhiều)",
+          "đã được (QKĐ số nhiều)",
+          "được (HTĐ số ít)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (is). Cụm together with three senior auditors không làm chủ ngữ thành số nhiều; động từ chia theo S1 (Ms. Bennett - số ít) -> is. Loại B, C, A vì đều là số nhiều."
       },
       {
         "q": "Coordinating shipping schedules across twelve regional depots _____ strong organizational skills.",
+        "qVi": "Việc điều phối lịch trình giao hàng qua mười hai kho khu vực _____ kỹ năng tổ chức vững vàng.",
         "opts": [
           "requires",
           "require",
           "are requiring",
           "have required"
         ],
+        "optsVi": [
+          "đòi hỏi (HTĐ số ít)",
+          "đòi hỏi (HTĐ số nhiều)",
+          "đang đòi hỏi (HTTD số nhiều)",
+          "đã đòi hỏi (HTHT số nhiều)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (requires). Chủ ngữ là cụm danh động từ (Coordinating...) nên luôn đi với động từ số ít (requires). Đừng bị danh từ số nhiều depots đánh lừa! Loại B, C, D vì đều chia số nhiều."
       },
       {
         "q": "Nearly two-thirds of the survey respondents _____ expressed interest in the expanded remote-work policy.",
+        "qVi": "Gần hai phần ba số người tham gia khảo sát _____ bày tỏ sự quan tâm đến chính sách làm việc từ xa mở rộng.",
         "opts": [
           "has",
           "is",
           "have",
           "was"
         ],
+        "optsVi": [
+          "đã (trợ ĐT HTHT số ít)",
+          "là (be số ít)",
+          "đã (trợ ĐT HTHT số nhiều)",
+          "đã là (be QKĐ số ít)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (have). Với phân số + of + N (two-thirds of the survey respondents), động từ chia theo danh từ sau of (respondents - số nhiều) -> have expressed. Loại A, B, D vì đều chia số ít."
       },
       {
         "q": "According to the latest memo, there _____ several vacant parking spaces reserved for visiting clients in Lot B.",
+        "qVi": "Theo thông báo nội bộ mới nhất, _____ một vài chỗ đỗ xe trống dành riêng cho khách đến làm việc tại Bãi B.",
         "opts": [
           "is",
           "are",
           "was",
           "has been"
         ],
+        "optsVi": [
+          "có (HTĐ số ít)",
+          "có (HTĐ số nhiều)",
+          "đã có (QKĐ số ít)",
+          "đã có (HTHT số ít)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (are). Trong cấu trúc There + be + N, động từ chia theo danh từ đứng sau là several vacant parking spaces (số nhiều) -> are. Loại A, C, D vì đều chia số ít."
       },
       {
         "q": "Horizon Logistics _____ announced plans to construct a cold-storage facility near the northern port.",
+        "qVi": "Horizon Logistics _____ công bố kế hoạch xây dựng một cơ sở kho lạnh gần cảng phía bắc.",
         "opts": [
           "have",
           "are",
           "were",
           "has"
+        ],
+        "optsVi": [
+          "đã (trợ ĐT số nhiều)",
+          "là (be số nhiều)",
+          "đã là (be QKĐ số nhiều)",
+          "đã (trợ ĐT số ít)"
         ],
         "ans": 3,
         "exp": "Đáp án đúng là D (has). Horizon Logistics là tên riêng của MỘT công ty (dù từ Logistics có đuôi -s) -> luôn chia động từ số ít (has announced). Loại A, B, C vì đều chia số nhiều."
@@ -1853,66 +2441,108 @@
     "quiz": [
       {
         "q": "The number of international visitors attending our annual trade show _____ grown steadily since 2021.",
+        "qVi": "Số lượng khách tham quan quốc tế tham dự triển lãm thương mại hằng năm của chúng tôi _____ tăng đều đặn từ năm 2021.",
         "opts": [
           "has",
           "have",
           "are",
           "were"
         ],
+        "optsVi": [
+          "đã (trợ ĐT HTHT số ít)",
+          "đã (trợ ĐT HTHT số nhiều)",
+          "là (be số nhiều)",
+          "đã là (be QKĐ số nhiều)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (has). Cấu trúc The number of + N số nhiều luôn chia động từ số ít; kết hợp dấu hiệu since 2021 -> Hiện tại hoàn thành số ít has grown. Loại B, C, D vì đều chia số nhiều."
       },
       {
         "q": "A number of experienced technicians _____ volunteered to work overtime to finish the installation.",
+        "qVi": "Nhiều kỹ thuật viên giàu kinh nghiệm _____ tình nguyện làm thêm giờ để hoàn tất việc lắp đặt.",
         "opts": [
           "has",
           "is",
           "have",
           "was"
         ],
+        "optsVi": [
+          "đã (trợ ĐT số ít)",
+          "là (be số ít)",
+          "đã (trợ ĐT số nhiều)",
+          "đã là (be QKĐ số ít)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (have). Cấu trúc A number of + N số nhiều (nhiều kỹ thuật viên) luôn đi với động từ số nhiều -> have volunteered. Loại A, B, D vì đều chia số ít."
       },
       {
         "q": "Neither the marketing proposal nor the revised budget charts _____ ready for today's board review.",
+        "qVi": "Cả bản đề xuất tiếp thị lẫn các biểu đồ ngân sách sửa đổi đều không _____ sẵn sàng cho buổi rà soát của hội đồng hôm nay.",
         "opts": [
           "is",
           "was",
           "has been",
           "are"
         ],
+        "optsVi": [
+          "ở trạng thái (HTĐ số ít)",
+          "đã ở trạng thái (QKĐ số ít)",
+          "đã ở trạng thái (HTHT số ít)",
+          "ở trạng thái (HTĐ số nhiều)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (are). Với Neither S1 nor S2, động từ chia theo S2 gần nhất là the revised budget charts (số nhiều) kết hợp today -> are. Loại A, B, C vì đều chia số ít."
       },
       {
         "q": "Either the regional warehouse or the downtown distribution office _____ responsible for processing warranty returns.",
+        "qVi": "Hoặc kho khu vực hoặc văn phòng phân phối tại trung tâm _____ chịu trách nhiệm xử lý hàng trả bảo hành.",
         "opts": [
           "are",
           "is",
           "were",
           "have been"
+        ],
+        "optsVi": [
+          "là (HTĐ số nhiều)",
+          "là (HTĐ số ít)",
+          "đã là (QKĐ số nhiều)",
+          "đã là (HTHT số nhiều)"
         ],
         "ans": 1,
         "exp": "Đáp án đúng là B (is). Với Either S1 or S2, động từ chia theo S2 (the downtown distribution office - số ít) -> is. Loại A, C, D vì chia số nhiều."
       },
       {
         "q": "Everything inside the newly delivered shipping crates _____ inspected by customs officials earlier today.",
+        "qVi": "Mọi thứ bên trong các thùng hàng vừa được giao _____ kiểm tra bởi cán bộ hải quan vào đầu ngày hôm nay.",
         "opts": [
           "were",
           "are",
           "was",
           "have been"
         ],
+        "optsVi": [
+          "đã được (QKĐ số nhiều)",
+          "được (HTĐ số nhiều)",
+          "đã được (QKĐ số ít)",
+          "đã được (HTHT số nhiều)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (was). Đại từ bất định Everything luôn chia động từ số ít, kết hợp earlier today -> bị động quá khứ đơn số ít was inspected. Loại A, B, D vì đều chia số nhiều."
       },
       {
         "q": "One of the main advantages of switching to cloud accounting _____ real-time expense visibility.",
+        "qVi": "Một trong những lợi thế chính của việc chuyển sang kế toán đám mây _____ khả năng theo dõi chi phí theo thời gian thực.",
         "opts": [
           "is",
           "are",
           "were",
           "have been"
+        ],
+        "optsVi": [
+          "là (HTĐ số ít)",
+          "là (HTĐ số nhiều)",
+          "đã là (QKĐ số nhiều)",
+          "đã là (HTHT số nhiều)"
         ],
         "ans": 0,
         "exp": "Đáp án đúng là A (is). Cấu trúc One of the + N số nhiều (advantages) luôn có chủ ngữ chính là One (một trong những) -> động từ số ít is. Loại B, C, D vì đều chia số nhiều."
@@ -1981,66 +2611,108 @@
     "quiz": [
       {
         "q": "Requests for paid vacation leave must _____ at least two weeks prior to the intended departure date.",
+        "qVi": "Đơn xin nghỉ phép có lương phải _____ ít nhất hai tuần trước ngày dự kiến khởi hành.",
         "opts": [
           "submit",
           "submitting",
           "have submitted",
           "be submitted"
         ],
+        "optsVi": [
+          "nộp (V nguyên mẫu chủ động)",
+          "đang nộp (V-ing)",
+          "đã nộp (HT hoàn thành chủ động)",
+          "được nộp (be + V3 bị động)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (be submitted). Chủ ngữ Requests (các đơn xin nghỉ) là vật và phía sau không có tân ngữ -> dùng bị động Modal: must + be + V3 (be submitted). Loại A, B, C vì đều là dạng chủ động."
       },
       {
         "q": "Employees who lose their security access cards should immediately _____ the facilities office.",
+        "qVi": "Nhân viên làm mất thẻ ra vào an ninh nên ngay lập tức _____ văn phòng quản lý cơ sở vật chất.",
         "opts": [
           "notifies",
           "notify",
           "to notify",
           "notifying"
         ],
+        "optsVi": [
+          "thông báo (V chia -s)",
+          "thông báo (V nguyên mẫu)",
+          "để thông báo (To-V)",
+          "đang thông báo (V-ing)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (notify). Sau should (+ trạng từ immediately) và có tân ngữ phía sau (the facilities office) -> cần động từ nguyên mẫu chủ động notify. Loại A (chia -s), C (thừa to) và D (V-ing)."
       },
       {
         "q": "Guests staying on the executive floor _____ request complimentary airport shuttle service at the concierge desk.",
+        "qVi": "Khách lưu trú tại tầng hạng thương gia _____ yêu cầu dịch vụ xe đưa đón sân bay miễn phí tại quầy lễ tân hỗ trợ.",
         "opts": [
           "ought",
           "must to",
           "may",
           "have"
         ],
+        "optsVi": [
+          "nên (Động từ bán khuyết thiếu)",
+          "phải (must + to)",
+          "có thể / được phép (Modal)",
+          "phải (Động từ thường have)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (may). May diễn tả quyền lợi/sự cho phép lịch sự và đi trực tiếp với động từ nguyên mẫu request. Loại B (sai cấu trúc must to), A và D (ought và have đều thiếu to)."
       },
       {
         "q": "Due to severe coastal winds, several ferry departures along the northern route _____ be rescheduled.",
+        "qVi": "Do gió ven biển mạnh, một số chuyến phà khởi hành dọc tuyến phía bắc _____ bị dời lịch.",
         "opts": [
           "might",
           "are",
           "have",
           "were"
         ],
+        "optsVi": [
+          "có thể (Modal)",
+          "đang / là (be HTĐ số nhiều)",
+          "đã (trợ ĐT have)",
+          "đã là (be QKĐ số nhiều)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (might). Phía sau chỗ trống là be rescheduled (nguyên mẫu be + V3) -> bắt buộc điền một động từ khuyết thiếu (might: có thể). Loại B, D (are/were không đứng trước be nguyên mẫu) và C (have đi với been)."
       },
       {
         "q": "Confidential client spreadsheets _____ never be downloaded onto personal unencrypted flash drives.",
+        "qVi": "Bảng tính bảo mật của khách hàng _____ bao giờ được tải xuống các ổ USB cá nhân không mã hóa.",
         "opts": [
           "have",
           "need to be",
           "ought",
           "must"
         ],
+        "optsVi": [
+          "phải (have)",
+          "cần được (need to be)",
+          "nên (ought)",
+          "tuyệt đối phải / không được (Modal)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (must). Phía sau có never + be downloaded -> chỉ có modal verb must ghép thành must never be downloaded (tuyệt đối không được tải xuống). Loại A, C (thiếu to) và B (thừa be)."
       },
       {
         "q": "The courier company _____ have misplaced the original parcel, because the tracking log shows no scan since Monday.",
+        "qVi": "Công ty chuyển phát _____ đã làm thất lạc bưu kiện gốc, vì nhật ký theo dõi không ghi nhận lượt quét nào từ thứ Hai.",
         "opts": [
           "ought",
           "must",
           "should to",
           "has"
+        ],
+        "optsVi": [
+          "nên (ought)",
+          "chắc hẳn (Modal suy đoán)",
+          "nên (should + to)",
+          "có (trợ ĐT HTHT số ít)"
         ],
         "ans": 1,
         "exp": "Đáp án đúng là B (must). Cấu trúc must have + V3 diễn tả sự suy đoán có cơ sở chắc chắn về sự việc trong quá khứ (chắc hẳn đã làm thất lạc). Loại A (ought cần to), C (sai ngữ pháp should to) và D (has không đứng trước have nguyên mẫu)."
@@ -2108,66 +2780,108 @@
     "quiz": [
       {
         "q": "_____ the growing demand for organic snacks, Sunbelt Foods has acquired a second packaging facility.",
+        "qVi": "_____ nhu cầu ngày càng tăng đối với đồ ăn nhẹ hữu cơ, Sunbelt Foods đã mua lại một cơ sở đóng gói thứ hai.",
         "opts": [
           "Meet",
           "Meeting",
           "To meet",
           "Met"
         ],
+        "optsVi": [
+          "Đáp ứng (V nguyên mẫu)",
+          "Đang đáp ứng (V-ing)",
+          "Để đáp ứng (To-V mục đích)",
+          "Đã đáp ứng (V-ed)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (To meet). Đầu câu cần cụm động từ nguyên mẫu chỉ mục đích (Để đáp ứng nhu cầu ngày càng tăng...). Loại A (động từ nguyên mẫu không to đứng đầu câu sai), B (V-ing chỉ sự việc đồng thời không hợp nghĩa mục đích ở đây) và D (V-ed bị động sai vì có tân ngữ the growing demand)."
       },
       {
         "q": "The regional director encouraged every branch manager _____ innovative cost-saving measures.",
+        "qVi": "Giám đốc khu vực đã khuyến khích mỗi quản lý chi nhánh _____ các biện pháp tiết kiệm chi phí sáng tạo.",
         "opts": [
           "to propose",
           "proposing",
           "propose",
           "proposed"
         ],
+        "optsVi": [
+          "đề xuất (To-V)",
+          "việc đề xuất (V-ing)",
+          "đề xuất (V nguyên mẫu)",
+          "đã đề xuất (V-ed)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (to propose). Cấu trúc chuẩn ETS: encourage + O (every branch manager) + to-V. Loại C (thiếu to), B (V-ing) và D (V-ed)."
       },
       {
         "q": "After reviewing the technical specifications, the contractor agreed _____ the lobby lighting at no extra charge.",
+        "qVi": "Sau khi xem xét thông số kỹ thuật, nhà thầu đã đồng ý _____ hệ thống đèn sảnh miễn phí phát sinh.",
         "opts": [
           "replacing",
           "to replace",
           "replaced",
           "replacement"
         ],
+        "optsVi": [
+          "thay thế (V-ing)",
+          "thay thế (To-V)",
+          "đã thay thế (V-ed)",
+          "sự thay thế (N)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (to replace). Động từ agree luôn đi trực tiếp với to-V (agree to V: đồng ý làm gì). Loại A (V-ing), C (quá khứ) và D (danh từ)."
       },
       {
         "q": "Members who renew their annual subscriptions before Friday are eligible _____ a complimentary consultation.",
+        "qVi": "Thành viên gia hạn gói đăng ký hằng năm trước thứ Sáu đủ điều kiện _____ một buổi tư vấn miễn phí.",
         "opts": [
           "receive",
           "receiving",
           "received",
           "to receive"
         ],
+        "optsVi": [
+          "nhận (V nguyên mẫu)",
+          "đang nhận (V-ing)",
+          "đã nhận (V-ed)",
+          "để nhận (To-V)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (to receive). Cấu trúc cố định: be eligible to + V-bare (đủ điều kiện để làm gì). Loại A (thiếu to), B (V-ing) và C (V-ed)."
       },
       {
         "q": "The new cloud dashboard allows project leads _____ inventory levels across all stores in real time.",
+        "qVi": "Bảng điều khiển đám mây mới cho phép các trưởng dự án _____ mức tồn kho tại tất cả cửa hàng theo thời gian thực.",
         "opts": [
           "to monitor",
           "monitoring",
           "monitor",
           "monitored"
         ],
+        "optsVi": [
+          "giám sát (To-V)",
+          "việc giám sát (V-ing)",
+          "giám sát (V nguyên mẫu)",
+          "đã giám sát (V-ed)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (to monitor). Cấu trúc allow + O (project leads) + to-V (cho phép ai làm gì). Loại C (thiếu to), B (allow + V-ing chỉ dùng khi KHÔNG có tân ngữ người) và D (V-ed)."
       },
       {
         "q": "Despite tight deadlines, the legal team managed _____ the international licensing contract ahead of schedule.",
+        "qVi": "Mặc dù hạn chót gấp rút, đội ngũ pháp chế vẫn xoay xở _____ hợp đồng cấp phép quốc tế trước tiến độ.",
         "opts": [
           "finalize",
           "finalizing",
           "to finalize",
           "finalization"
+        ],
+        "optsVi": [
+          "hoàn tất (V nguyên mẫu)",
+          "việc hoàn tất (V-ing)",
+          "hoàn tất (To-V)",
+          "sự hoàn tất (N)"
         ],
         "ans": 2,
         "exp": "Đáp án đúng là C (to finalize). Manage + to-V mang nghĩa xoay xở/thành công làm được việc khó khăn gì. Loại A (thiếu to), B (V-ing) và D (danh từ)."
@@ -2235,66 +2949,108 @@
     "quiz": [
       {
         "q": "The hospitality group is dedicated to _____ personalized travel experiences for corporate clients.",
+        "qVi": "Tập đoàn khách sạn tận tâm với việc _____ trải nghiệm du lịch cá nhân hóa cho khách hàng doanh nghiệp.",
         "opts": [
           "provide",
           "providing",
           "provided",
           "provision"
         ],
+        "optsVi": [
+          "cung cấp (V nguyên mẫu)",
+          "cung cấp (V-ing)",
+          "đã cung cấp (V-ed)",
+          "sự cung cấp (N)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (providing). Cụm bẫy kinh điển: be dedicated to + V-ing (tận tâm làm gì), hơn nữa sau chỗ trống có tân ngữ trực tiếp personalized travel experiences nên phải dùng V-ing chứ không dùng danh từ D (provision). Loại A (V-bare) và C (V-ed)."
       },
       {
         "q": "Due to supply shortages, the manufacturer decided to postpone _____ the new smartwatch until October.",
+        "qVi": "Do thiếu hụt nguồn cung, nhà sản xuất quyết định trì hoãn _____ mẫu đồng hồ thông minh mới đến tháng Mười.",
         "opts": [
           "release",
           "to release",
           "released",
           "releasing"
         ],
+        "optsVi": [
+          "phát hành (V nguyên mẫu)",
+          "để phát hành (To-V)",
+          "đã phát hành (V-ed)",
+          "việc phát hành (V-ing)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (releasing). Động từ postpone (trì hoãn) bắt buộc đi với danh động từ V-ing (postpone releasing). Loại A (nguyên mẫu), B (to-V) và C (V-ed)."
       },
       {
         "q": "The accounting team improved quarterly accuracy by _____ all vendor invoices digitally.",
+        "qVi": "Nhóm kế toán đã cải thiện độ chính xác hằng quý bằng cách _____ toàn bộ hóa đơn nhà cung cấp dạng số hóa.",
         "opts": [
           "archiving",
           "archive",
           "archives",
           "archival"
         ],
+        "optsVi": [
+          "lưu trữ (V-ing)",
+          "lưu trữ (V nguyên mẫu / N)",
+          "các kho lưu trữ (N số nhiều)",
+          "thuộc lưu trữ (Adj)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (archiving). Sau giới từ by và trước tân ngữ trực tiếp all vendor invoices cần danh động từ V-ing (archiving) để giữ được tân ngữ. Loại B (động từ nguyên mẫu), C (danh từ số nhiều) và D (tính từ)."
       },
       {
         "q": "Ms. Al-Mansoor looks forward to _____ with your engineering staff on the upcoming bridge project.",
+        "qVi": "Cô Al-Mansoor rất mong được _____ với đội ngũ kỹ sư của bạn trong dự án cầu sắp tới.",
         "opts": [
           "collaborate",
           "collaborated",
           "collaborating",
           "collaboration"
         ],
+        "optsVi": [
+          "hợp tác (V nguyên mẫu)",
+          "đã hợp tác (V-ed)",
+          "hợp tác (V-ing)",
+          "sự hợp tác (N)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (collaborating). Cụm cố định look forward to + V-ing (mong đợi làm việc cùng ai). Loại A (bẫy V-bare sau to), B (V-ed) và D (collaboration đi với with vẫn kém tự nhiên bằng V-ing chỉ hành động sắp hợp tác cùng đội kỹ sư trong ngữ cảnh ETS)."
       },
       {
         "q": "Several neighborhood residents objected to _____ a twenty-four-hour freight terminal near the park.",
+        "qVi": "Một số cư dân trong khu vực đã phản đối việc _____ một trạm trung chuyển hàng hóa hoạt động 24 giờ gần công viên.",
         "opts": [
           "build",
           "building",
           "to build",
           "built"
         ],
+        "optsVi": [
+          "xây dựng (V nguyên mẫu)",
+          "xây dựng (V-ing)",
+          "để xây dựng (To-V)",
+          "đã xây dựng (V-ed)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (building). Cụm bẫy object to + V-ing (phản đối việc làm gì) vì to là giới từ. Loại A, C, D vì sai dạng động từ sau giới từ to."
       },
       {
         "q": "To avoid _____ duplicate payments, please verify each purchase order number before authorizing the wire transfer.",
+        "qVi": "Để tránh _____ thanh toán trùng lặp, vui lòng kiểm tra lại từng mã đơn mua hàng trước khi duyệt lệnh chuyển khoản.",
         "opts": [
           "issue",
           "to issue",
           "issued",
           "issuing"
+        ],
+        "optsVi": [
+          "phát hành / xuất (V nguyên mẫu)",
+          "để phát hành (To-V)",
+          "đã phát hành (V-ed)",
+          "việc phát hành (V-ing)"
         ],
         "ans": 3,
         "exp": "Đáp án đúng là D (issuing). Động từ avoid (tránh) luôn đi trực tiếp với V-ing (avoid issuing). Loại A (nguyên mẫu), B (to-V) và C (V-ed)."
@@ -2361,66 +3117,108 @@
     "quiz": [
       {
         "q": "All visitors must park their vehicles in the _____ spaces near the west entrance.",
+        "qVi": "Tất cả khách đến thăm phải đỗ xe vào các ô _____ gần cổng vào phía tây.",
         "opts": [
           "designated",
           "designating",
           "designate",
           "designation"
         ],
+        "optsVi": [
+          "được chỉ định (Adj-ed bị động)",
+          "đang chỉ định (Adj-ing chủ động)",
+          "chỉ định (V nguyên mẫu)",
+          "sự chỉ định (N)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (designated). Chỗ đỗ xe 'được chỉ định' (bị động) -> chọn quá khứ phân từ tính từ designated (designated spaces). Loại C (động từ), B (V-ing chủ động) và D (danh từ)."
       },
       {
         "q": "Shareholders were pleased with the _____ quarterly earnings announced by the chief financial officer.",
+        "qVi": "Các cổ đông hài lòng với kết quả doanh thu quý _____ do giám đốc tài chính công bố.",
         "opts": [
           "encourage",
           "encouraged",
           "encouraging",
           "encouragement"
         ],
+        "optsVi": [
+          "khích lệ (V nguyên mẫu)",
+          "được khích lệ (Adj-ed)",
+          "đáng khích lệ / đầy hứa hẹn (Adj-ing)",
+          "sự khích lệ (N)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (encouraging). Doanh thu quý 'mang lại sự khích lệ/đáng mừng' (gây cảm xúc) -> dùng V-ing encouraging. Loại B (encouraged dùng cho người được khích lệ), A (động từ) và D (danh từ)."
       },
       {
         "q": "Please sign the _____ agreement and return a scanned copy to the legal office by Thursday.",
+        "qVi": "Vui lòng ký vào bản hợp đồng _____ và gửi lại bản quét cho văn phòng pháp chế trước thứ Năm.",
         "opts": [
           "enclose",
           "enclosing",
           "enclosure",
           "enclosed"
         ],
+        "optsVi": [
+          "đính kèm (V nguyên mẫu)",
+          "đang đính kèm (V-ing)",
+          "tài liệu đính kèm (N)",
+          "được đính kèm theo (Adj-ed)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (enclosed). Bản hợp đồng 'được gửi kèm theo' (bị động) -> dùng V-ed enclosed (the enclosed agreement). Loại A (động từ), B (V-ing) và C (danh từ)."
       },
       {
         "q": "Rapidly _____ fuel prices have forced many regional carriers to adjust their freight surcharges.",
+        "qVi": "Giá nhiên liệu _____ nhanh chóng đã buộc nhiều hãng vận tải khu vực phải điều chỉnh phụ phí hàng hóa.",
         "opts": [
           "rise",
           "rising",
           "risen",
           "rose"
         ],
+        "optsVi": [
+          "tăng (V nguyên mẫu)",
+          "đang tăng lên (Adj-ing)",
+          "đã tăng (V3)",
+          "đã tăng (V2 quá khứ)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (rising). Rise là nội động từ nên khi dùng làm tính từ chỉ giá cả 'đang tăng lên' luôn dùng V-ing rising (rising fuel prices). Loại A (V-bare), C (V3) và D (V2)."
       },
       {
         "q": "The board was visibly _____ with the contractor's inability to resolve the acoustic defects.",
+        "qVi": "Hội đồng quản trị tỏ ra _____ rõ rệt trước việc nhà thầu không khắc phục được các lỗi cách âm.",
         "opts": [
           "disappoint",
           "disappointing",
           "disappointed",
           "disappointment"
         ],
+        "optsVi": [
+          "làm thất vọng (V nguyên mẫu)",
+          "gây thất vọng (Adj-ing)",
+          "thất vọng (Adj-ed)",
+          "sự thất vọng (N)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (disappointed). The board (hội đồng gồm con người) là chủ thể cảm nhận cảm xúc 'bị thất vọng về...' -> dùng V-ed disappointed + with. Loại B (dùng cho vật gây thất vọng), A (động từ) và D (danh từ)."
       },
       {
         "q": "All _____ balances on corporate travel accounts must be settled before the fiscal year closes.",
+        "qVi": "Toàn bộ số dư _____ trên tài khoản công tác doanh nghiệp phải được tất toán trước khi năm tài chính khép lại.",
         "opts": [
           "remaining",
           "remain",
           "remained",
           "remainder"
+        ],
+        "optsVi": [
+          "còn lại (Adj-ing)",
+          "còn lại (V nguyên mẫu)",
+          "đã còn lại (V-ed)",
+          "phần còn lại (N)"
         ],
         "ans": 0,
         "exp": "Đáp án đúng là A (remaining). Remain là nội động từ nên tính từ mang nghĩa 'còn lại' luôn dùng V-ing remaining (remaining balances: số dư còn lại). Loại B (động từ), C (sai vì remain không dùng V-ed tính từ) và D (danh từ)."
@@ -2488,66 +3286,108 @@
     "quiz": [
       {
         "q": "The redesigned customer portal loads _____ faster than the version launched two years ago.",
+        "qVi": "Cổng thông tin khách hàng được thiết kế lại tải nhanh hơn _____ so với phiên bản ra mắt hai năm trước.",
         "opts": [
           "very",
           "more",
           "so",
           "much"
         ],
+        "optsVi": [
+          "rất (Adv mức độ)",
+          "hơn (Phó từ so sánh)",
+          "quá / rất (Adv mức độ)",
+          "nhiều (Adv nhấn mạnh so sánh)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (much). Phía sau chỗ trống đã có so sánh hơn faster nên chỉ chọn trạng từ nhấn mạnh so sánh hơn là much. Loại A, C (very/so không đứng trước so sánh hơn) và B (thừa more với faster)."
       },
       {
         "q": "All regional branches are expected to process warranty claims as _____ as the headquarters team.",
+        "qVi": "Tất cả chi nhánh khu vực được kỳ vọng xử lý yêu cầu bảo hành _____ như đội ngũ tại trụ sở chính.",
         "opts": [
           "efficient",
           "efficiently",
           "efficiency",
           "more efficiently"
         ],
+        "optsVi": [
+          "hiệu quả (Adj)",
+          "một cách hiệu quả (Adv nguyên thể)",
+          "hiệu suất (N)",
+          "hiệu quả hơn (Adv so sánh hơn)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (efficiently). Che cặp as...as đi, từ cần điền bổ nghĩa cho động từ thường process -> dùng trạng từ dạng nguyên thể efficiently. Loại A (tính từ), C (danh từ) và D (không dùng more trong cấu trúc as...as)."
       },
       {
         "q": "This year's energy conservation program achieved _____ greater savings than the committee had anticipated.",
+        "qVi": "Chương trình tiết kiệm năng lượng năm nay đã đạt mức tiết kiệm _____ lớn hơn mức ủy ban dự kiến.",
         "opts": [
           "too",
           "very",
           "even",
           "most"
         ],
+        "optsVi": [
+          "quá (Adv)",
+          "rất (Adv)",
+          "thậm chí còn (Adv nhấn mạnh so sánh)",
+          "nhất (So sánh nhất)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (even). Trước tính từ so sánh hơn greater cần trạng từ nhấn mạnh (even greater: thậm chí còn lớn hơn). Loại B, A (không đi với so sánh hơn) và D (most dùng cho so sánh nhất)."
       },
       {
         "q": "Because the supplier offers bulk discounts, ordering directly from the factory is _____ than buying through distributors.",
+        "qVi": "Vì nhà cung cấp có chiết khấu theo số lượng lớn, đặt hàng trực tiếp từ nhà máy _____ hơn mua qua nhà phân phối.",
         "opts": [
           "more economical",
           "economical",
           "most economical",
           "as economical"
         ],
+        "optsVi": [
+          "tiết kiệm chi phí hơn (Adj so sánh hơn)",
+          "tiết kiệm chi phí (Adj nguyên thể)",
+          "tiết kiệm chi phí nhất (Adj so sánh nhất)",
+          "tiết kiệm ngang bằng (So sánh bằng)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (more economical). Có dấu hiệu than phía sau và tính từ dài economical (sau động từ nối is) -> chọn so sánh hơn more economical. Loại B (nguyên thể), C (so sánh nhất) và D (as...as không đi với than)."
       },
       {
         "q": "If you require _____ details regarding the internship stipend, please contact the human resources office.",
+        "qVi": "Nếu bạn cần _____ thông tin chi tiết về phụ cấp thực tập, vui lòng liên hệ phòng nhân sự.",
         "opts": [
           "far",
           "more far",
           "furthest",
           "further"
         ],
+        "optsVi": [
+          "xa (Adj / Adv nguyên thể)",
+          "xa hơn (more + far)",
+          "xa nhất (So sánh nhất)",
+          "thêm / bổ sung (So sánh hơn)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (further). Cụm cố định TOEIC là further details / further information (thông tin thêm/chi tiết thêm). Loại A (nguyên thể), C (so sánh nhất) và B (sai dạng so sánh của far)."
       },
       {
         "q": "The newly hired graphic designer proved to be just as _____ as the agency's senior creative directors.",
+        "qVi": "Nhà thiết kế đồ họa mới tuyển đã chứng tỏ năng lực _____ ngang bằng với các giám đốc sáng tạo cấp cao của công ty.",
         "opts": [
           "resourcefully",
           "resourceful",
           "resourcefulness",
           "more resourceful"
+        ],
+        "optsVi": [
+          "một cách tháo vát (Adv)",
+          "tháo vát / giàu ý tưởng (Adj nguyên thể)",
+          "sự tháo vát (N)",
+          "tháo vát hơn (Adj so sánh hơn)"
         ],
         "ans": 1,
         "exp": "Đáp án đúng là B (resourceful). Sau động từ nối be (proved to be) và giữa cặp as...as cần tính từ dạng nguyên thể resourceful (tháo vát/nhiều ý tưởng). Loại A (trạng từ), C (danh từ) và D (không dùng more trong so sánh bằng)."
@@ -2615,66 +3455,108 @@
     "quiz": [
       {
         "q": "Among all the logistics proposals submitted this month, Apex Freight offered the _____ delivery rate.",
+        "qVi": "Nhân viên hoàn thành các học phần tuân thủ trực tuyến càng _____, chi nhánh càng sớm nhận được chứng nhận hằng năm.",
         "opts": [
           "competitive",
           "more competitive",
           "most competitive",
           "competitively"
         ],
+        "optsVi": [
+          "sớm hơn (So sánh hơn)",
+          "sớm (Adj / Adv nguyên thể)",
+          "sớm nhất (So sánh nhất)",
+          "sớm hơn (more + early)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (most competitive). Cụm phạm vi Among all the logistics proposals và mạo từ the phía trước báo hiệu So sánh nhất -> most competitive. Loại A (nguyên thể), B (so sánh hơn) và D (trạng từ)."
       },
       {
         "q": "The _____ employees complete the online compliance modules, the sooner the branch receives its annual certification.",
+        "qVi": "Tháp Harborview được công nhận rộng rãi là một trong những tổ hợp văn phòng _____ trong khu vực đô thị.",
         "opts": [
           "earlier",
           "early",
           "earliest",
           "more early"
         ],
+        "optsVi": [
+          "sáng tạo / đổi mới (Adj nguyên thể)",
+          "sáng tạo nhất (Adj so sánh nhất)",
+          "sáng tạo hơn (Adj so sánh hơn)",
+          "sự đổi mới (N)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (earlier). Đây là cấu trúc So sánh kép (The + so sánh hơn ..., the sooner ...), nên vế đầu cần so sánh hơn của early là earlier. Loại B (nguyên thể), C (so sánh nhất) và D (sai cấu tạo từ)."
       },
       {
         "q": "Harborview Tower is widely recognized as one of the _____ office complexes in the metropolitan area.",
+        "qVi": "Trong số tất cả đề xuất hậu cần được nộp trong tháng này, Apex Freight đã đưa ra mức cước giao hàng _____.",
         "opts": [
           "innovative",
           "most innovative",
           "more innovative",
           "innovation"
         ],
+        "optsVi": [
+          "cạnh tranh (Adj nguyên thể)",
+          "cạnh tranh hơn (Adj so sánh hơn)",
+          "cạnh tranh nhất (Adj so sánh nhất)",
+          "một cách cạnh tranh (Adv)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (most innovative). Cấu trúc kinh điển one of the + so sánh nhất + N số nhiều (office complexes) + in the metropolitan area. Loại A (nguyên thể), C (so sánh hơn) và D (danh từ)."
       },
       {
         "q": "Last month's product launch generated the company's _____ single-day online revenue on record.",
+        "qVi": "Buổi ra mắt sản phẩm tháng trước đã tạo ra doanh thu trực tuyến trong một ngày _____ từng được ghi nhận của công ty.",
         "opts": [
           "high",
           "higher",
           "the highest",
           "highest"
         ],
+        "optsVi": [
+          "cao (Adj nguyên thể)",
+          "cao hơn (Adj so sánh hơn)",
+          "cao nhất (the + Adj-est)",
+          "cao nhất (Adj-est)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (highest). Cụm on record (từng ghi nhận) chỉ so sánh nhất; vì đã có sở hữu cách the company's đứng ngay trước chỗ trống nên KHÔNG lặp lại mạo từ the -> chọn highest. Loại C (thừa the), A và B (không phải so sánh nhất)."
       },
       {
         "q": "Customer demand for rechargeable cordless tools has grown _____ over the last several quarters.",
+        "qVi": "Nhu cầu của khách hàng đối với dụng cụ không dây sạc lại được đã tăng _____ trong vài quý vừa qua.",
         "opts": [
           "stronger and stronger",
           "more and more strong",
           "strongest and strongest",
           "the stronger"
         ],
+        "optsVi": [
+          "ngày càng mạnh hơn (Adj-er and Adj-er)",
+          "ngày càng mạnh (more and more + Adj)",
+          "mạnh nhất (Adj-est and Adj-est)",
+          "cái mạnh hơn (the + Adj-er)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (stronger and stronger). Tính từ ngắn strong dùng cấu trúc so sánh lũy tiến Adj-er and Adj-er (ngày càng mạnh hơn). Loại B (strong không dùng more), C (không dùng so sánh nhất lặp) và D (sai cấu trúc)."
       },
       {
         "q": "Of the four regional retail hubs, the Nagoya flagship store recorded _____ the lowest staff turnover rate.",
+        "qVi": "Trong bốn trung tâm bán lẻ khu vực, cửa hàng chủ lực tại Nagoya ghi nhận tỷ lệ nghỉ việc của nhân viên thấp nhất _____.",
         "opts": [
           "much more",
           "very",
           "by far",
           "too"
+        ],
+        "optsVi": [
+          "hơn nhiều (Nhấn mạnh so sánh hơn)",
+          "rất (Adv mức độ)",
+          "vượt trội hẳn (Nhấn mạnh so sánh nhất)",
+          "quá (Adv mức độ)"
         ],
         "ans": 2,
         "exp": "Đáp án đúng là C (by far). Trước so sánh nhất (the lowest) dùng cụm nhấn mạnh by far (vượt trội hẳn). Loại B, D (very/too không nhấn mạnh so sánh nhất) và A (much more thừa so sánh hơn)."
@@ -2744,66 +3626,108 @@
     "quiz": [
       {
         "q": "All seasonal associates receive _____ a comprehensive health plan and discounted commuter rail passes.",
+        "qVi": "Tất cả nhân viên thời vụ đều nhận được _____ gói bảo hiểm sức khỏe toàn diện lẫn vé tàu đi làm giảm giá.",
         "opts": [
           "either",
           "both",
           "neither",
           "whether"
+        ],
+        "optsVi": [
+          "hoặc (Liên từ tương quan)",
+          "cả hai (Liên từ tương quan)",
+          "không (Liên từ tương quan)",
+          "liệu (Liên từ tương quan)"
         ],
         "ans": 1,
         "exp": "Đáp án đúng là B (both). Phía sau có từ khóa cặp là and -> chốt ngay cặp tương quan both A and B. Loại A (đi với or), C (đi với nor) và D (đi với or)."
       },
       {
         "q": "Customers may settle their quarterly invoices _____ by direct bank transfer or through our online billing portal.",
+        "qVi": "Khách hàng có thể thanh toán hóa đơn hằng quý _____ bằng chuyển khoản ngân hàng trực tiếp hoặc qua cổng thanh toán trực tuyến.",
         "opts": [
           "both",
           "neither",
           "not only",
           "either"
         ],
+        "optsVi": [
+          "cả hai (Liên từ tương quan)",
+          "không (Liên từ tương quan)",
+          "không chỉ (Liên từ tương quan)",
+          "hoặc (Liên từ tương quan)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (either). Có từ khóa or phía sau và ngữ cảnh đưa ra 2 lựa chọn thanh toán -> cặp either A or B. Loại A (đi với and), B (đi với nor) và C (đi với but also)."
       },
       {
         "q": "The regional manager checked the backup generators, _____ neither the primary unit nor the auxiliary system showed any fault.",
+        "qVi": "Quản lý khu vực đã kiểm tra các máy phát điện dự phòng, _____ cả hệ thống chính lẫn hệ thống phụ đều không có lỗi nào.",
         "opts": [
           "and",
           "yet",
           "or",
           "for"
         ],
+        "optsVi": [
+          "và (Liên từ bổ sung)",
+          "tuy nhiên (Liên từ tương phản)",
+          "hoặc (Liên từ lựa chọn)",
+          "bởi vì (Liên từ nguyên nhân)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (and). Hai vế bổ sung thông tin tuần tự (kiểm tra máy phát dự phòng VÀ cả hai hệ thống đều không có lỗi) -> dùng liên từ and. Loại C (or chỉ lựa chọn), B (yet chỉ tương phản) và D (for chỉ nguyên nhân)."
       },
       {
         "q": "Installing motion-sensor LED panels will not only lower monthly utility bills _____ extend bulb lifespan significantly.",
+        "qVi": "Việc lắp đặt bảng đèn LED cảm biến chuyển động sẽ không chỉ giảm hóa đơn tiền điện hằng tháng _____ kéo dài đáng kể tuổi thọ bóng đèn.",
         "opts": [
           "and also",
           "or else",
           "but also",
           "as well"
         ],
+        "optsVi": [
+          "và còn (Liên từ ghép)",
+          "hoặc nếu không (Liên từ điều kiện)",
+          "mà còn (Cụm tương quan)",
+          "cũng vậy (Phó từ)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (but also). Nửa đầu câu có not only -> chốt cặp cố định not only ... but also nối hai động từ nguyên mẫu song song (lower / extend). Loại A, B, D vì sai cặp tương quan."
       },
       {
         "q": "The logistics coordinator could find _____ the original bill of lading nor the signed customs receipt in the archive.",
+        "qVi": "Điều phối viên hậu cần không thể tìm thấy _____ vận đơn gốc lẫn biên lai hải quan đã ký trong kho lưu trữ.",
         "opts": [
           "either",
           "neither",
           "both",
           "whether"
         ],
+        "optsVi": [
+          "hoặc (Liên từ tương quan)",
+          "không cái nào (Liên từ tương quan)",
+          "cả hai (Liên từ tương quan)",
+          "liệu (Liên từ tương quan)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (neither). Thấy nor phía sau -> chọn ngay cặp neither A nor B (không có cả A lẫn B). Loại A (đi với or), C (đi với and) và D (đi với or)."
       },
       {
         "q": "The executive committee praised the procurement team for negotiating lower rates, reducing waste, and _____ vendor onboarding.",
+        "qVi": "Ủy ban điều hành đã khen ngợi nhóm mua sắm vì đã đàm phán mức giá thấp hơn, giảm lãng phí và _____ quy trình tiếp nhận nhà cung cấp.",
         "opts": [
           "streamlined",
           "to streamline",
           "streamline",
           "streamlining"
+        ],
+        "optsVi": [
+          "đã tinh gọn (V-ed)",
+          "để tinh gọn (To-V)",
+          "tinh gọn (V nguyên mẫu)",
+          "tinh gọn hóa (V-ing)"
         ],
         "ans": 3,
         "exp": "Đáp án đúng là D (streamlining). Theo quy tắc song song sau giới từ for (negotiating ..., reducing ..., and _____), động từ thứ 3 bắt buộc cùng dạng V-ing -> streamlining. Loại A (V-ed), B (to-V) và C (V-bare)."
@@ -2872,66 +3796,108 @@
     "quiz": [
       {
         "q": "All morning ferry crossings have been suspended _____ unusually high waves in the harbor.",
+        "qVi": "Tất cả các chuyến phà buổi sáng đã bị tạm hoãn _____ sóng cao bất thường trong khu vực cảng.",
         "opts": [
           "due to",
           "since",
           "because",
           "now that"
         ],
+        "optsVi": [
+          "do / bởi vì (Giới từ + cụm N)",
+          "vì / kể từ khi (Liên từ + S+V)",
+          "bởi vì (Liên từ + S+V)",
+          "bởi vì giờ đây (Liên từ + S+V)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (due to). Phía sau chỗ trống là cụm danh từ unusually high waves in the harbor (không có động từ chia thì) -> phải dùng giới từ due to. Loại C, B, D vì đều là liên từ cần mệnh đề S + V."
       },
       {
         "q": "_____ the downtown branch has doubled its client base, management plans to hire six additional advisors.",
+        "qVi": "_____ chi nhánh trung tâm đã tăng gấp đôi lượng khách hàng, ban giám đốc dự kiến tuyển thêm sáu chuyên viên tư vấn.",
         "opts": [
           "Because of",
           "Due to",
           "Now that",
           "Owing to"
         ],
+        "optsVi": [
+          "Bởi vì (Giới từ + cụm N)",
+          "Do (Giới từ + cụm N)",
+          "Bởi vì giờ đây (Liên từ + S+V)",
+          "Do / Nhờ vào (Giới từ + cụm N)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (Now that). Sau chỗ trống có đầy đủ mệnh đề (S = the downtown branch, V = has doubled) -> bắt buộc dùng liên từ Now that (bởi vì giờ đây). Loại A, B, D vì đều là giới từ chỉ đi với cụm danh từ."
       },
       {
         "q": "The warehouse achieved zero workplace accidents this quarter _____ the supervisors' rigorous daily inspections.",
+        "qVi": "Nhà kho đạt thành tích không xảy ra tai nạn lao động trong quý này _____ sự kiểm tra nghiêm ngặt hằng ngày của các giám sát viên.",
         "opts": [
           "because",
           "as",
           "since",
           "thanks to"
         ],
+        "optsVi": [
+          "bởi vì (Liên từ + S+V)",
+          "vì / như (Liên từ + S+V)",
+          "vì / kể từ khi (Liên từ + S+V)",
+          "nhờ có (Giới từ + cụm N)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (thanks to). Phía sau là cụm danh từ mang nghĩa nguyên nhân tích cực (sự kiểm tra nghiêm ngặt hằng ngày) -> chọn giới từ thanks to. Loại A, C, B vì đều là liên từ cần S + V."
       },
       {
         "q": "Customers are advised to order holiday gift baskets early _____ shipping carriers experience peak volumes in December.",
+        "qVi": "Khách hàng được khuyên nên đặt giỏ quà lễ sớm _____ các đơn vị vận chuyển gặp lượng hàng đỉnh điểm vào tháng Mười Hai.",
         "opts": [
           "because of",
           "as",
           "owing to",
           "due to"
         ],
+        "optsVi": [
+          "do / bởi vì (Giới từ + cụm N)",
+          "bởi vì (Liên từ + S+V)",
+          "do (Giới từ + cụm N)",
+          "do (Giới từ + cụm N)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (as). Sau chỗ trống có mệnh đề hoàn chỉnh (S = shipping carriers, V = experience) -> dùng liên từ nguyên nhân as (= because). Loại A, C, D vì đều là giới từ."
       },
       {
         "q": "The board postponed the factory expansion _____ rising steel prices and stricter import tariffs.",
+        "qVi": "Hội đồng quản trị đã hoãn việc mở rộng nhà máy _____ giá thép tăng cao và thuế nhập khẩu siết chặt hơn.",
         "opts": [
           "since",
           "because",
           "on account of",
           "now that"
         ],
+        "optsVi": [
+          "vì (Liên từ + S+V)",
+          "bởi vì (Liên từ + S+V)",
+          "do / bởi vì (Giới từ + cụm N)",
+          "vì giờ đây (Liên từ + S+V)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (on account of). Phía sau là cụm danh từ ghép (rising steel prices and stricter import tariffs — không có động từ chính) -> chọn giới từ nguyên nhân on account of (= because of). Loại B, A, D vì đều là liên từ."
       },
       {
         "q": "_____ the updated inventory software automates reorder alerts, store managers spend far less time on manual counts.",
+        "qVi": "_____ phần mềm tồn kho mới tự động hóa cảnh báo đặt lại hàng, quản lý cửa hàng dành ít thời gian hơn hẳn cho việc kiểm đếm thủ công.",
         "opts": [
           "Since",
           "Thanks to",
           "Because of",
           "Due to"
+        ],
+        "optsVi": [
+          "Vì / Do (Liên từ + S+V)",
+          "Nhờ có (Giới từ + cụm N)",
+          "Bởi vì (Giới từ + cụm N)",
+          "Do (Giới từ + cụm N)"
         ],
         "ans": 0,
         "exp": "Đáp án đúng là A (Since). Sau chỗ trống có mệnh đề hoàn chỉnh (S = the updated inventory software, V = automates) -> chọn liên từ Since. Loại D, B, C vì đều là giới từ không đứng trước mệnh đề S + V."
@@ -2999,66 +3965,108 @@
     "quiz": [
       {
         "q": "_____ the tight renovation schedule, the interior contractors finished refurbishing all twenty guest suites on time.",
+        "qVi": "_____ tiến độ cải tạo gấp rút, các nhà thầu nội thất đã hoàn tất việc tân trang toàn bộ hai mươi phòng nghỉ đúng hạn.",
         "opts": [
           "Although",
           "Even though",
           "However",
           "Despite"
         ],
+        "optsVi": [
+          "Mặc dù (Liên từ + S+V)",
+          "Mặc dù (Liên từ + S+V)",
+          "Tuy nhiên (Trạng từ nối)",
+          "Mặc dù (Giới từ + cụm N)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (Despite). Phía sau chỗ trống là cụm danh từ the tight renovation schedule (không có động từ chia thì) -> chọn giới từ nhượng bộ Despite. Loại A, B (liên từ cần S + V) và C (trạng từ nối cần dấu phẩy ngay sau)."
       },
       {
         "q": "_____ our flagship store in Zurich posted record holiday sales, online purchases declined slightly in the same period.",
+        "qVi": "_____ cửa hàng chủ lực tại Zurich đạt doanh số mùa lễ kỷ lục, lượng mua trực tuyến giảm nhẹ trong cùng giai đoạn.",
         "opts": [
           "Despite",
           "While",
           "In spite of",
           "Due to"
         ],
+        "optsVi": [
+          "Mặc dù (Giới từ + cụm N)",
+          "Trong khi / Mặc dù (Liên từ + S+V)",
+          "Mặc dù (Giới từ + cụm N)",
+          "Do (Giới từ + cụm N)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (While). Hai mệnh đề nêu sự tương phản (cửa hàng tăng kỷ lục vs trực tuyến giảm nhẹ) và sau chỗ trống có S + V (posted) -> chọn liên từ tương phản While. Loại A, C, D vì đều là giới từ."
       },
       {
         "q": "The software patch resolved most display errors; _____, a few older tablets still require a manual restart.",
+        "qVi": "Bản vá phần mềm đã khắc phục hầu hết lỗi hiển thị; _____, một vài máy tính bảng đời cũ vẫn cần khởi động lại thủ công.",
         "opts": [
           "although",
           "despite",
           "however",
           "whereas"
         ],
+        "optsVi": [
+          "mặc dù (Liên từ phụ thuộc)",
+          "mặc dù (Giới từ + cụm N)",
+          "tuy nhiên (Trạng từ nối)",
+          "trong khi đó (Liên từ phụ thuộc)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (however). Chỗ trống đứng ngay sau dấu chấm phẩy (;) và trước dấu phẩy (,) nối ý tương phản giữa hai mệnh đề độc lập -> vị trí độc quyền của trạng từ nối however. Loại A, D (liên từ phụ thuộc) và B (giới từ)."
       },
       {
         "q": "_____ the frequent upgrades to the billing system, several corporate clients continued to experience invoice delays.",
+        "qVi": "_____ những lần nâng cấp thường xuyên cho hệ thống thanh toán, một số khách hàng doanh nghiệp vẫn tiếp tục gặp tình trạng chậm hóa đơn.",
         "opts": [
           "In spite of",
           "Even though",
           "Although",
           "Nevertheless"
         ],
+        "optsVi": [
+          "Mặc dù (Giới từ + cụm N)",
+          "Mặc dù (Liên từ + S+V)",
+          "Mặc dù (Liên từ + S+V)",
+          "Tuy nhiên (Trạng từ nối)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (In spite of). The frequent upgrades to the billing system là cụm danh từ không có động từ chính -> chọn giới từ In spite of. Loại B, C (liên từ cần S + V) và D (trạng từ nối)."
       },
       {
         "q": "Ms. Nakamura accepted the interim director position _____ it required relocating to Osaka for six months.",
+        "qVi": "Cô Nakamura đã nhận vị trí giám đốc tạm quyền _____ công việc đòi hỏi chuyển đến Osaka trong sáu tháng.",
         "opts": [
           "despite",
           "in spite of",
           "however",
           "even though"
         ],
+        "optsVi": [
+          "mặc dù (Giới từ + cụm N)",
+          "mặc dù (Giới từ + cụm N)",
+          "tuy nhiên (Trạng từ nối)",
+          "mặc dù (Liên từ + S+V)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (even though). Phía sau có mệnh đề đầy đủ (S = it, V = required) mang nghĩa nhượng bộ -> chọn liên từ even though. Loại A, B (giới từ) và C (trạng từ nối không nối liền hai mệnh đề không có dấu chấm phẩy)."
       },
       {
         "q": "_____ having fewer retail branches than its largest rival, Greenleaf Pharmacy leads the region in customer satisfaction.",
+        "qVi": "_____ sở hữu ít chi nhánh bán lẻ hơn đối thủ lớn nhất, Nhà thuốc Greenleaf vẫn dẫn đầu khu vực về mức độ hài lòng khách hàng.",
         "opts": [
           "Although",
           "Despite",
           "Whereas",
           "However"
+        ],
+        "optsVi": [
+          "Mặc dù (Liên từ + S+V)",
+          "Mặc dù (Giới từ + V-ing)",
+          "Trong khi (Liên từ + S+V)",
+          "Tuy nhiên (Trạng từ nối)"
         ],
         "ans": 1,
         "exp": "Đáp án đúng là B (Despite). Phía sau chỗ trống là cụm danh động từ V-ing (having fewer retail branches...) -> chọn giới từ Despite + V-ing. Loại A, C (liên từ không đi trực tiếp trước V-ing dạng sở hữu/trạng thái ở cấu trúc này như giới từ) và D (trạng từ nối)."
@@ -3127,66 +4135,108 @@
     "quiz": [
       {
         "q": "_____ the warehouse inventory audit is completed, all pending distributor orders will be released for delivery.",
+        "qVi": "_____ cuộc kiểm kê hàng tồn kho hoàn tất, tất cả các đơn hàng đang chờ của nhà phân phối sẽ được xuất kho giao hàng.",
         "opts": [
           "During",
           "Despite",
           "Once",
           "Until of"
         ],
+        "optsVi": [
+          "Trong suốt (Giới từ)",
+          "Mặc dù (Giới từ)",
+          "Ngay khi (Liên từ)",
+          "Cho đến (Giới từ ghép)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (Once). Sau chỗ trống có mệnh đề (S = the warehouse inventory audit, V = is completed) mang nghĩa ngay khi hoàn tất kiểm kê thì đơn hàng sẽ được xuất kho -> chọn liên từ Once (= as soon as). Loại A, B (giới từ) và D (sai ngữ pháp)."
       },
       {
         "q": "Your corporate gym membership will automatically renew for another year _____ you submit a written cancellation request by May 15.",
+        "qVi": "Thẻ thành viên phòng tập doanh nghiệp của bạn sẽ tự động gia hạn thêm một năm _____ bạn gửi yêu cầu hủy bằng văn bản trước ngày 15 tháng Năm.",
         "opts": [
           "unless",
           "if",
           "once",
           "as soon as"
         ],
+        "optsVi": [
+          "trừ khi (Liên từ điều kiện phủ định)",
+          "nếu (Liên từ điều kiện)",
+          "một khi / ngay khi (Liên từ thời gian)",
+          "ngay khi (Liên từ thời gian)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (unless). Về nghĩa: thẻ hội viên sẽ tự động gia hạn TRỪ KHI bạn gửi yêu cầu hủy bằng văn bản trước 15/5 -> chọn unless (= if...not). Loại B, C, D vì làm ngược nghĩa hoàn toàn."
       },
       {
         "q": "Employees may claim reimbursement for client meals _____ they attach original itemized receipts to the expense form.",
+        "qVi": "Nhân viên có thể yêu cầu hoàn chi phí tiếp khách ăn uống _____ họ đính kèm hóa đơn chi tiết gốc vào biểu mẫu thanh toán.",
         "opts": [
           "unless",
           "provided that",
           "despite",
           "during"
         ],
+        "optsVi": [
+          "trừ khi (Liên từ điều kiện phủ định)",
+          "miễn là (Liên từ điều kiện)",
+          "mặc dù (Giới từ)",
+          "trong suốt (Giới từ)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (provided that). Mệnh đề sau nêu điều kiện bắt buộc (miễn là họ đính kèm hóa đơn chi tiết gốc) -> chọn liên từ điều kiện provided that. Loại A (ngược nghĩa trừ khi), C và D (giới từ)."
       },
       {
         "q": "Please do not unplug the network router _____ the green status light stops flashing.",
+        "qVi": "Vui lòng không rút phích cắm bộ định tuyến mạng _____ đèn trạng thái màu xanh ngừng nhấp nháy.",
         "opts": [
           "since",
           "during",
           "while",
           "until"
         ],
+        "optsVi": [
+          "kể từ khi / bởi vì (Liên từ)",
+          "trong suốt (Giới từ)",
+          "trong khi (Liên từ thời gian)",
+          "cho đến khi (Liên từ thời gian)"
+        ],
         "ans": 3,
         "exp": "Đáp án đúng là D (until). Cấu trúc phủ định not ... until (đừng rút phích cắm cho đến khi đèn xanh ngừng nhấp nháy). Loại B (giới từ), C (trong khi - sai nghĩa hướng dẫn) và A (kể từ khi/vì - sai nghĩa)."
       },
       {
         "q": "Ms. Kowalski printed three extra copies of the financial summary _____ additional board members join the meeting unexpectedly.",
+        "qVi": "Cô Kowalski đã in thêm ba bản tóm tắt tài chính dự phòng _____ các thành viên hội đồng khác bất ngờ tham gia cuộc họp.",
         "opts": [
           "in case",
           "unless",
           "until",
           "as soon as"
         ],
+        "optsVi": [
+          "phòng khi (Liên từ điều kiện)",
+          "trừ khi (Liên từ điều kiện phủ định)",
+          "cho đến khi (Liên từ thời gian)",
+          "ngay khi (Liên từ thời gian)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (in case). Hành động in thêm 3 bản dự phòng mang nghĩa 'phòng khi' có thêm thành viên hội đồng tham gia đột xuất -> chọn in case. Loại B (trừ khi), C (cho đến khi) và D (ngay khi)."
       },
       {
         "q": "_____ the technical support representative receives your diagnostic log, she will call you with troubleshooting steps.",
+        "qVi": "_____ chuyên viên hỗ trợ kỹ thuật nhận được nhật ký chẩn đoán của bạn, cô ấy sẽ gọi cho bạn kèm các bước khắc phục sự cố.",
         "opts": [
           "Prior to",
           "Because of",
           "As soon as",
           "Within"
+        ],
+        "optsVi": [
+          "Trước (Giới từ)",
+          "Bởi vì (Giới từ)",
+          "Ngay khi (Liên từ)",
+          "Trong vòng (Giới từ)"
         ],
         "ans": 2,
         "exp": "Đáp án đúng là C (As soon as). Phía sau là mệnh đề hoàn chỉnh (S = the technical support representative, V = receives) diễn tả trình tự hành động nối tiếp ngay lập tức -> chọn liên từ As soon as. Loại B, A, D vì đều là giới từ."
@@ -3253,66 +4303,108 @@
     "quiz": [
       {
         "q": "Any associate _____ wishes to enroll in the leadership seminar should submit a registration form by Wednesday.",
+        "qVi": "Bất kỳ nhân viên nào _____ muốn đăng ký tham dự hội thảo lãnh đạo nên nộp phiếu đăng ký trước thứ Tư.",
         "opts": [
           "which",
           "who",
           "whom",
           "whose"
+        ],
+        "optsVi": [
+          "mà / cái mà (ĐTQH chỉ vật)",
+          "người mà (ĐTQH chủ ngữ chỉ người)",
+          "người mà (ĐTQH tân ngữ chỉ người)",
+          "của người mà (ĐTQH sở hữu)"
         ],
         "ans": 1,
         "exp": "Đáp án đúng là B (who). Danh từ phía trước chỉ người (Any associate) và ngay sau chỗ trống là động từ chia thì (wishes) -> cần đại từ quan hệ làm chủ ngữ cho người là who. Loại A (chỉ vật), C (whom chỉ làm tân ngữ, không đứng trước V) và D (whose cần danh từ phía sau)."
       },
       {
         "q": "Meridian Bank is looking for an architectural firm _____ previous portfolio includes sustainable commercial towers.",
+        "qVi": "Ngân hàng Meridian đang tìm kiếm một công ty kiến trúc _____ hồ sơ năng lực trước đây bao gồm các tòa tháp thương mại bền vững.",
         "opts": [
           "who",
           "which",
           "whom",
           "whose"
+        ],
+        "optsVi": [
+          "người mà (ĐTQH chỉ người)",
+          "cái mà (ĐTQH chỉ vật)",
+          "người mà (ĐTQH tân ngữ chỉ người)",
+          "mà ... của công ty đó (ĐTQH sở hữu)"
         ],
         "ans": 3,
         "exp": "Đáp án đúng là D (whose). Sau chỗ trống là cụm danh từ previous portfolio (hồ sơ năng lực trước đây CỦA công ty kiến trúc) -> cần đại từ quan hệ sở hữu whose. Loại A, C (chỉ người) và B (which không biểu thị sở hữu)."
       },
       {
         "q": "The redesigned ergonomic chair, _____ earned top durability ratings in independent tests, will launch in September.",
+        "qVi": "Mẫu ghế công thái học được thiết kế lại, _____ đạt xếp hạng độ bền cao nhất trong các thử nghiệm độc lập, sẽ ra mắt vào tháng Chín.",
         "opts": [
           "which",
           "that",
           "who",
           "what"
         ],
+        "optsVi": [
+          "cái mà (ĐTQH vật: which)",
+          "cái mà / người mà (ĐTQH that)",
+          "người mà (ĐTQH chỉ người)",
+          "cái gì / điều mà (Đại từ danh từ)"
+        ],
         "ans": 0,
         "exp": "Đáp án đúng là A (which). Danh từ phía trước là vật (chair) và ngay trước chỗ trống có dấu phẩy (mệnh đề không xác định) -> bắt buộc dùng which. Loại B (cấm dùng that sau dấu phẩy), C (chỉ người) và D (what không làm đại từ quan hệ sau danh từ)."
       },
       {
         "q": "The logistics consultants with _____ we collaborated last autumn have been invited back for phase two.",
+        "qVi": "Các chuyên gia tư vấn hậu cần mà với _____ chúng tôi đã hợp tác vào mùa thu năm ngoái đã được mời trở lại cho giai đoạn hai.",
         "opts": [
           "who",
           "that",
           "whom",
           "which"
         ],
+        "optsVi": [
+          "người mà (ĐTQH chủ ngữ)",
+          "người mà / cái mà (ĐTQH that)",
+          "người mà (ĐTQH tân ngữ)",
+          "cái mà (ĐTQH chỉ vật)"
+        ],
         "ans": 2,
         "exp": "Đáp án đúng là C (whom). Trước chỗ trống có giới từ with thay thế cho danh từ chỉ người (The logistics consultants) -> sau giới từ chỉ người BẮT BUỘC dùng whom. Loại A, B (không dùng who/that ngay sau giới từ) và D (chỉ vật)."
       },
       {
         "q": "Please review the quarterly sales targets _____ the regional vice president shared during this morning's call.",
+        "qVi": "Vui lòng rà soát các chỉ tiêu doanh số quý _____ phó chủ tịch khu vực đã chia sẻ trong cuộc gọi sáng nay.",
         "opts": [
           "who",
           "which",
           "whom",
           "whose"
         ],
+        "optsVi": [
+          "người mà (ĐTQH chỉ người)",
+          "cái mà (ĐTQH chỉ vật)",
+          "người mà (ĐTQH tân ngữ chỉ người)",
+          "của ai / của cái gì (ĐTQH sở hữu)"
+        ],
         "ans": 1,
         "exp": "Đáp án đúng là B (which). Danh từ phía trước chỉ vật (the quarterly sales targets) và sau chỗ trống là mệnh đề S + V thiếu tân ngữ (the regional vice president shared) -> dùng which. Loại A, C (chỉ người) và D (sở hữu)."
       },
       {
         "q": "The municipal council awarded the bridge maintenance contract to the bidder _____ technical plan met every safety benchmark.",
+        "qVi": "Hội đồng thành phố đã trao hợp đồng bảo trì cầu cho nhà thầu _____ kế hoạch kỹ thuật đáp ứng mọi chuẩn mực an toàn.",
         "opts": [
           "whom",
           "which",
           "who",
           "whose"
+        ],
+        "optsVi": [
+          "người mà (ĐTQH tân ngữ)",
+          "cái mà (ĐTQH chỉ vật)",
+          "người mà (ĐTQH chủ ngữ)",
+          "có ... của nhà thầu đó (ĐTQH sở hữu)"
         ],
         "ans": 3,
         "exp": "Đáp án đúng là D (whose). Phía trước là người/nhà thầu (the bidder), ngay sau là danh từ technical plan (kế hoạch kỹ thuật của nhà thầu đó) -> dùng đại từ quan hệ sở hữu whose. Loại A, C, B vì không mang nghĩa sở hữu trước danh từ."

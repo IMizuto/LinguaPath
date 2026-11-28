@@ -56,11 +56,18 @@
         {
           "num": 1,
           "q": "Why does the man want to change the meeting location?",
+          "qVi": "Tại sao người đàn ông muốn đổi địa điểm cuộc họp?",
           "opts": [
             "Some presentation equipment is malfunctioning.",
             "The room is too small for the clients.",
             "The accounting department requested the space.",
             "The air conditioning is under repair."
+          ],
+          "optsVi": [
+            "Một số thiết bị trình chiếu đang gặp trục trặc.",
+            "Căn phòng quá nhỏ so với số lượng khách hàng.",
+            "Phòng kế toán đã yêu cầu sử dụng không gian đó.",
+            "Hệ thống điều hòa đang được sửa chữa."
           ],
           "ans": 0,
           "exp": "Người đàn ông nói: 'the projector in Room 204 has a faulty cable' (máy chiếu ở phòng 204 bị hỏng dây cáp) → đồng nghĩa với 'Some presentation equipment is malfunctioning' (Thiết bị trình chiếu gặp trục trặc). Chọn (A)."
@@ -68,11 +75,18 @@
         {
           "num": 2,
           "q": "What does the woman mean when she says, \"The third-floor boardroom is booked solid until three\"?",
+          "qVi": "Người phụ nữ có ý gì khi nói, \"Phòng họp hội đồng ở tầng ba đã kín lịch đến tận ba giờ\"?",
           "opts": [
             "They should postpone the review until tomorrow.",
             "She needs to attend a workshop on the third floor.",
             "The man's suggested room is not available.",
             "The catering service will arrive at three o'clock."
+          ],
+          "optsVi": [
+            "Họ nên hoãn buổi rà soát sang ngày mai.",
+            "Cô ấy cần tham dự một buổi tập huấn ở tầng ba.",
+            "Phòng mà người đàn ông gợi ý không còn trống.",
+            "Dịch vụ ăn uống sẽ tới lúc ba giờ."
           ],
           "ans": 2,
           "exp": "Người đàn ông đề xuất chuyển lên tầng trên ('moving us upstairs'), người phụ nữ đáp phòng tầng 3 đã kín lịch ('booked solid') → ngụ ý phòng anh ấy gợi ý không còn trống. Chọn (C)."
@@ -80,11 +94,18 @@
         {
           "num": 3,
           "q": "What will the man do next?",
+          "qVi": "Người đàn ông sẽ làm gì tiếp theo?",
           "opts": [
             "Verify regional revenue figures",
             "Notify attendees about a room change",
             "Replace a broken projector cable",
             "Print copies of the sales slides"
+          ],
+          "optsVi": [
+            "Xác minh số liệu doanh thu theo khu vực",
+            "Thông báo cho người tham dự về việc đổi phòng",
+            "Thay dây cáp máy chiếu bị hỏng",
+            "In các bản sao trang chiếu bán hàng"
           ],
           "ans": 1,
           "exp": "Ở lượt cuối, người đàn ông nói: 'I'll send everyone a calendar update right now' (Tôi sẽ gửi cập nhật lịch cho mọi người ngay bây giờ) → báo cho người tham dự về việc đổi phòng. Chọn (B)."
@@ -159,11 +180,18 @@
         {
           "num": 4,
           "q": "What problem do the speakers discuss?",
+          "qVi": "Hai người nói đang thảo luận về vấn đề gì?",
           "opts": [
             "A guest speaker canceled unexpectedly.",
             "Printed brochures contain outdated pricing.",
             "The registration desk opened behind schedule.",
             "Too many attendees registered for a session."
+          ],
+          "optsVi": [
+            "Một diễn giả khách mời bất ngờ hủy lịch.",
+            "Tài liệu quảng cáo in sẵn chứa bảng giá lỗi thời.",
+            "Quầy đăng ký mở cửa trễ hơn dự kiến.",
+            "Quá nhiều người tham dự đã đăng ký cho một phiên."
           ],
           "ans": 3,
           "exp": "Người phụ nữ cho biết gần 80 người đăng ký ('a surge in registrations'), còn phòng hiện tại chỉ chứa được 45 người → quá đông người đăng ký cho một phiên. Chọn (D)."
@@ -171,11 +199,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which room was originally scheduled for the relocated session?",
+          "qVi": "Nhìn vào bảng biểu. Phiên họp bị chuyển chỗ ban đầu được xếp ở phòng nào?",
           "opts": [
             "Cedar Room",
             "Grand Hall A",
             "Oak Room",
             "Registration Desk"
+          ],
+          "optsVi": [
+            "Phòng Cedar (Cedar Room)",
+            "Đại sảnh A (Grand Hall A)",
+            "Phòng Oak (Oak Room)",
+            "Quầy đăng ký (Registration Desk)"
           ],
           "ans": 0,
           "exp": "Phiên bị chuyển phòng là 'Cloud Analytics Demo'. Đối chiếu bảng lịch trình: 'Cloud Analytics Demo' lúc 10:30 AM ban đầu ở cột Room là 'Cedar Room'. Chọn (A)."
@@ -183,11 +218,18 @@
         {
           "num": 6,
           "q": "What will the interns be asked to do?",
+          "qVi": "Các thực tập sinh sẽ được yêu cầu làm gì?",
           "opts": [
             "Greet speakers at the entrance",
             "Test the microphones in Grand Hall A",
             "Revise directional signage",
             "Email digital schedules to clients"
+          ],
+          "optsVi": [
+            "Chào đón diễn giả tại lối vào",
+            "Kiểm tra micro trong Đại sảnh A",
+            "Chỉnh sửa các biển chỉ dẫn",
+            "Gửi email lịch trình điện tử cho khách hàng"
           ],
           "ans": 2,
           "exp": "Người đàn ông nói: 'I'll have the interns update the printed signs' → đồng nghĩa với 'Revise directional signage' (Chỉnh sửa biển chỉ dẫn). Chọn (C)."

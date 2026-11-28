@@ -22,6 +22,10 @@
       "paragraphs": [
         "CloudBridge Software will relocate our 85-person headquarters from Market Street to Harborview Tech Park over the weekend of April 18–19. To avoid halting software support and weekday client operations, our selected moving contractor must satisfy ALL four mandatory requirements:",
         "1. Total contract price must not exceed our $18,000 relocation budget cap.\n2. Full weekend execution (Saturday and Sunday) must be guaranteed.\n3. Quote must include specialized anti-static packing and IT server rack insurance of at least $250,000.\n4. Reusable eco-crates must be delivered at least five days ahead of moving day so employees can pack personal workstations."
+      ],
+      "paragraphsVi": [
+        "CloudBridge Software sẽ di dời trụ sở 85 nhân sự từ đường Market sang Khu Công nghệ Harborview vào dịp cuối tuần ngày 18–19 tháng 4. Để tránh làm gián đoạn dịch vụ hỗ trợ phần mềm và vận hành khách hàng trong tuần, nhà thầu vận chuyển được chọn phải đáp ứng TẤT CẢ bốn tiêu chí bắt buộc:",
+        "1. Tổng giá trị hợp đồng không được vượt quá mức trần ngân sách chuyển văn phòng 18.000 đô la.\n2. Phải cam kết thi công trọn cuối tuần (Thứ Bảy và Chủ Nhật).\n3. Báo giá phải bao gồm đóng gói chống tĩnh điện chuyên dụng và bảo hiểm tủ máy chủ CNTT tối thiểu 250.000 đô la.\n4. Thùng sinh thái tái sử dụng phải được giao trước ngày chuyển ít nhất năm ngày để nhân viên tự đóng gói góc làm việc cá nhân."
       ]
     },
     {
@@ -34,6 +38,9 @@
       },
       "paragraphs": [
         "All four quotes include loading-dock permits, modular desk disassembly/reassembly, and full worker liability coverage."
+      ],
+      "paragraphsVi": [
+        "Cả bốn báo giá đều đã bao gồm giấy phép bến bốc dỡ, tháo lắp bàn làm việc mô-đun và bảo hiểm trách nhiệm lao động toàn diện."
       ],
       "table": {
         "headers": [
@@ -90,6 +97,12 @@
         "I am pleased to inform you that CloudBridge Software has selected MetroShift Commercial for our upcoming headquarters relocation on April 18–19. Although another bidder submitted a lower price quote, weekend availability and comprehensive anti-static server coverage were strictly non-negotiable for our executive team.",
         "Per your proposal timeline, please schedule the drop-off of our reusable eco-crates at the Market Street loading dock on Saturday, April 11, so staff can begin packing Monday morning. Additionally, both Market Street Properties and Harborview Tech Park require your certificate of insurance naming both buildings as additional insureds no later than April 1.",
         "Best regards,\nJason Wu\nVP of Operations, CloudBridge Software"
+      ],
+      "paragraphsVi": [
+        "Kính gửi Đội ngũ MetroShift Commercial,",
+        "Tôi vui mừng thông báo rằng CloudBridge Software đã lựa chọn MetroShift Commercial cho đợt di dời trụ sở sắp tới vào ngày 18–19 tháng 4. Mặc dù một nhà thầu khác đưa ra mức báo giá thấp hơn, khả năng thi công cuối tuần và bảo hiểm máy chủ chống tĩnh điện toàn diện là những điều kiện tuyệt đối không thể thương lượng đối với ban điều hành của chúng tôi.",
+        "Theo tiến độ trong đề xuất của quý công ty, vui lòng lên lịch bàn giao thùng sinh thái tái sử dụng tại cửa bốc dỡ đường Market vào Thứ Bảy, ngày 11 tháng 4, để nhân viên có thể bắt đầu đóng gói vào sáng Thứ Hai. Ngoài ra, cả Market Street Properties lẫn Harborview Tech Park đều yêu cầu giấy chứng nhận bảo hiểm ghi tên cả hai tòa nhà là bên được bảo hiểm bổ sung chậm nhất vào ngày 1 tháng 4.",
+        "Trân trọng,\nJason Wu\nPhó Chủ tịch Vận hành, CloudBridge Software"
       ]
     }
   ],
@@ -98,11 +111,18 @@
       "num": 1,
       "tag": "Chi tiết",
       "q": "According to the memo, why is CloudBridge Software scheduling its office move over a weekend?",
+      "qVi": "Theo bản ghi nhớ, tại sao CloudBridge Software lên lịch chuyển văn phòng vào cuối tuần?",
       "opts": [
         "To qualify for a $1,500 weekend contractor discount",
         "Because Harborview Tech Park restricts weekday loading docks",
         "To avoid disrupting weekday software support and client operations",
         "Because reusable eco-crates are only delivered on Saturdays"
+      ],
+      "optsVi": [
+        "Để đủ điều kiện nhận chiết khấu nhà thầu cuối tuần 1.500 đô la",
+        "Vì Khu Công nghệ Harborview hạn chế cửa bốc dỡ vào ngày trong tuần",
+        "Để tránh làm gián đoạn hỗ trợ phần mềm và hoạt động khách hàng trong tuần",
+        "Vì thùng sinh thái tái sử dụng chỉ được giao vào Thứ Bảy"
       ],
       "ans": 2,
       "exp": "Văn bản 1 (đoạn 1) giải thích rõ: 'To avoid halting software support and weekday client operations' → Nhằm tránh làm gián đoạn hoạt động hỗ trợ phần mềm và phục vụ khách hàng trong ngày làm việc."
@@ -111,11 +131,18 @@
       "num": 2,
       "tag": "Từ vựng ngữ cảnh",
       "q": "In the email, the word \"non-negotiable\" in paragraph 2 is closest in meaning to",
+      "qVi": "Trong email, từ \"non-negotiable\" ở đoạn 2 gần nghĩa nhất với",
       "opts": [
         "affordable",
         "flexible",
         "temporary",
         "strictly required"
+      ],
+      "optsVi": [
+        "có giá phải chăng",
+        "linh hoạt",
+        "tạm thời",
+        "bắt buộc nghiêm ngặt / không thể nhân nhượng"
       ],
       "ans": 3,
       "exp": "Trong câu 'weekend availability and comprehensive anti-static server coverage were strictly non-negotiable' (khả năng làm cuối tuần và bảo hiểm máy chủ chống tĩnh điện là điều không thể thương lượng/bắt buộc tuyệt đối), 'non-negotiable' gần nghĩa nhất với 'strictly required'."
@@ -124,7 +151,14 @@
       "num": 3,
       "tag": "Suy luận / NOT",
       "q": "Which contractor met all operational, insurance, and eco-crate criteria but was disqualified solely because of price?",
+      "qVi": "Nhà thầu nào đáp ứng mọi tiêu chí vận hành, bảo hiểm và thùng sinh thái nhưng bị loại duy nhất vì giá cả?",
       "opts": [
+        "SwiftLine Movers",
+        "Beacon Premier Relocations",
+        "Atlas Heavy Logistics",
+        "MetroShift Commercial"
+      ],
+      "optsVi": [
         "SwiftLine Movers",
         "Beacon Premier Relocations",
         "Atlas Heavy Logistics",
@@ -137,7 +171,14 @@
       "num": 4,
       "tag": "Nối chéo 3 đoạn",
       "q": "Which company is Mr. Wu referring to when he writes \"another bidder submitted a lower price quote\"?",
+      "qVi": "Ông Wu đang nhắc tới công ty nào khi viết \"một nhà thầu khác đưa ra mức báo giá thấp hơn\"?",
       "opts": [
+        "Atlas Heavy Logistics",
+        "SwiftLine Movers",
+        "Beacon Premier Relocations",
+        "Market Street Properties"
+      ],
+      "optsVi": [
         "Atlas Heavy Logistics",
         "SwiftLine Movers",
         "Beacon Premier Relocations",
@@ -150,11 +191,18 @@
       "num": 5,
       "tag": "Nối chéo 3 đoạn",
       "q": "How much IT and server insurance coverage will CloudBridge Software receive under the awarded contract?",
+      "qVi": "CloudBridge Software sẽ nhận được mức bảo hiểm CNTT và máy chủ là bao nhiêu theo hợp đồng đã ký?",
       "opts": [
         "$150,000",
         "$250,000",
         "$400,000",
         "$300,000"
+      ],
+      "optsVi": [
+        "150.000 đô la",
+        "250.000 đô la",
+        "400.000 đô la",
+        "300.000 đô la"
       ],
       "ans": 3,
       "exp": "Nối chéo cả 3 văn bản: Văn bản 1 yêu cầu tối thiểu $250,000; Văn bản 3 xác nhận trao hợp đồng cho MetroShift Commercial; tra Văn bản 2, gói bảo hiểm IT & máy chủ của MetroShift là $300,000 (chống tĩnh điện)."

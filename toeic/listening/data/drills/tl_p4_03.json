@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "Why does the speaker ask, \"Why settle for burnt office coffee when barista-crafted espresso is right around the corner?\"",
+          "qVi": "Tại sao người nói lại hỏi, \"Tại sao phải chấp nhận ly cà phê văn phòng cháy khét khi tách espresso do barista pha chế nằm ngay góc phố?\"",
           "opts": [
             "To persuade nearby workers to visit the new café",
             "To criticize a rival café on Collins Street",
             "To advertise office coffee machine repairs",
             "To recruit experienced baristas for Saturday"
+          ],
+          "optsVi": [
+            "Để thuyết phục nhân viên văn phòng gần đó ghé thăm quán mới",
+            "Để chỉ trích một quán cà phê đối thủ trên phố Collins",
+            "Để quảng cáo dịch vụ sửa máy pha cà phê văn phòng",
+            "Để tuyển barista giàu kinh nghiệm cho ngày thứ Bảy"
           ],
           "ans": 0,
           "exp": "Câu hỏi tu từ mở đầu nhắm vào dân văn phòng uống cà phê không ngon ở công ty để thuyết phục họ ghé quán mới ngay gần đó ('persuade nearby workers to visit'). Chọn (A)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "What is emphasized about Sunbeam Roasters' coffee beans?",
+          "qVi": "Điều gì được nhấn mạnh về hạt cà phê của Sunbeam Roasters?",
           "opts": [
             "They are imported pre-ground from Europe.",
             "They are decaffeinated naturally.",
             "They are roasted freshly every morning locally.",
             "They are only sold in bulk to corporations."
+          ],
+          "optsVi": [
+            "Chúng được nhập khẩu dạng xay sẵn từ châu Âu.",
+            "Chúng được khử caffeine hoàn toàn tự nhiên.",
+            "Chúng được rang tươi mới mỗi sáng ngay tại địa phương.",
+            "Chúng chỉ được bán sỉ cho các tập đoàn."
           ],
           "ans": 2,
           "exp": "Quảng cáo nhấn mạnh: 'roasted fresh each dawn in our local workshop' → rang mới mỗi sáng tại xưởng địa phương. Chọn (C)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "How can a visitor get a free travel mug on Saturday?",
+          "qVi": "Khách hàng có thể nhận bình giữ nhiệt miễn phí vào thứ Bảy bằng cách nào?",
           "opts": [
             "By signing up for a monthly bean subscription",
             "By arriving among the first 100 paying customers",
             "By bringing an old mug to recycle",
             "By sharing a post on social media"
+          ],
+          "optsVi": [
+            "Đăng ký gói giao hạt cà phê hằng tháng",
+            "Nằm trong nhóm 100 khách hàng mua đồ uống đầu tiên",
+            "Mang theo một chiếc cốc cũ để tái chế",
+            "Chia sẻ bài viết lên mạng xã hội"
           ],
           "ans": 1,
           "exp": "Câu cuối nêu điều kiện: 'the first one hundred visitors will receive a complimentary reusable travel mug with any beverage purchase' → nằm trong 100 khách mua hàng đầu tiên. Chọn (B)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "What recent upgrade did PeakFit Health Club make?",
+          "qVi": "Câu lạc bộ Sức khỏe PeakFit gần đây đã thực hiện nâng cấp gì?",
           "opts": [
             "It opened a rooftop running track.",
             "It expanded its underground parking lot.",
             "It launched an online nutrition app.",
             "It upgraded its swimming area and rowing gear."
+          ],
+          "optsVi": [
+            "Mở thêm đường chạy bộ trên sân thượng.",
+            "Mở rộng bãi đỗ xe tầng hầm.",
+            "Ra mắt ứng dụng dinh dưỡng trực tuyến.",
+            "Nâng cấp khu bơi lội và bổ sung thiết bị chèo thuyền."
           ],
           "ans": 3,
           "exp": "Người nói giới thiệu: 'renovated our aquatic center and added twenty new rowing machines' → 'aquatic center' đồng nghĩa với 'swimming area'. Chọn (D)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which membership tier waives the joining fee this week?",
+          "qVi": "Nhìn vào bảng biểu. Gói hội viên nào được miễn phí gia nhập trong tuần này?",
           "opts": [
             "All-Access 24/7",
             "Standard Club",
             "Daylight Pass",
             "Executive Plus"
+          ],
+          "optsVi": [
+            "Gói All-Access 24/7",
+            "Gói Standard Club",
+            "Gói Daylight Pass",
+            "Gói Executive Plus"
           ],
           "ans": 0,
           "exp": "Quảng cáo nói ưu đãi áp dụng cho 'our seventy-nine-dollar tier' ($79). Tra bảng: mức '$79' là gói 'All-Access 24/7'. Chọn (A)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "What benefit applies to all four PeakFit memberships?",
+          "qVi": "Quyền lợi nào áp dụng cho cả bốn gói hội viên PeakFit?",
           "opts": [
             "Free weekly personal training",
             "Complimentary towel laundry",
             "No long-term contract commitment",
             "Unlimited guest passes on weekends"
+          ],
+          "optsVi": [
+            "Huấn luyện viên cá nhân miễn phí hằng tuần",
+            "Dịch vụ giặt khăn tắm miễn phí",
+            "Không ràng buộc hợp đồng dài hạn",
+            "Vé mời khách không giới hạn vào cuối tuần"
           ],
           "ans": 2,
           "exp": "Cô nhấn mạnh: 'four flexible monthly memberships with zero long-term lock-in contracts' → không ràng buộc hợp đồng dài hạn. Chọn (C)."

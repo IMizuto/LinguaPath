@@ -935,6 +935,7 @@
       line-height: 1.58;
       color: var(--lg-ink);
       margin-bottom: 10px;
+      white-space: pre-line;
       overflow-wrap: anywhere;
     }
     .q-blank-slot {
@@ -1245,17 +1246,46 @@
     .passage-card.genre-notice .doc-head-block { border-left: 3.5px solid var(--teal); padding-left: 10px; border-bottom: none; padding-bottom: 2px; }
     .doc-title { margin: 0; font-size: calc(15.6px * var(--cbt-fs-scale)); font-weight: 800; line-height: 1.35; color: var(--lg-ink); }
     .doc-sub { margin: 4px 0 0; font-size: calc(12.5px * var(--cbt-fs-scale)); color: var(--lg-ink-sub); font-weight: 600; }
-    .doc-p { margin: 0 0 10px; font-size: calc(14.3px * var(--cbt-fs-scale)); line-height: 1.7; color: var(--lg-ink); white-space: pre-line; }
+    .doc-para-block { margin: 0 0 10px; min-width: 0; max-width: 100%; }
+    .doc-para-block:last-child { margin-bottom: 0; }
+    .doc-p { margin: 0 0 10px; font-size: calc(14.3px * var(--cbt-fs-scale)); line-height: 1.7; color: var(--lg-ink); white-space: pre-line; overflow-wrap: anywhere; }
+    .doc-para-block .doc-p { margin: 0; }
     .doc-p:last-child { margin-bottom: 0; }
+    .p-vi-box {
+      margin-top: 6px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--lg-wash);
+      border-left: 2.5px solid var(--teal);
+      font-size: calc(13px * var(--cbt-fs-scale));
+      font-style: italic;
+      line-height: 1.56;
+      color: var(--lg-ink-sub);
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    .p-vi-box .p6-blank-chip,
+    .p-vi-box .p7-ins-chip { font-style: normal; }
     .chat-list { display: flex; flex-direction: column; gap: 8px; }
-    .chat-bubble { padding: 8px 11px; border-radius: 13px; background: var(--lg-wash); border: 1px solid var(--lg-divider); max-width: 94%; }
+    .chat-bubble { padding: 8px 11px; border-radius: 13px; background: var(--lg-wash); border: 1px solid var(--lg-divider); max-width: 94%; min-width: 0; overflow-wrap: anywhere; }
     .chat-bubble.is-alt { align-self: flex-end; background: var(--lg-accent-soft); border-color: rgba(180, 83, 9, 0.25); }
     .chat-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
     .chat-sender { font-size: calc(12.2px * var(--cbt-fs-scale)); font-weight: 800; color: var(--lg-accent); }
     .chat-bubble.is-alt .chat-sender { color: var(--teal); }
     .chat-time { font-size: 11px; font-weight: 700; color: var(--lg-ink-muted); white-space: nowrap; }
-    .chat-text { font-size: calc(13.8px * var(--cbt-fs-scale)); line-height: 1.56; color: var(--lg-ink); }
-    .doc-table-wrap { margin-top: 10px; min-width: 0; max-width: 100%; }
+    .chat-text { font-size: calc(13.8px * var(--cbt-fs-scale)); line-height: 1.56; color: var(--lg-ink); overflow-wrap: anywhere; }
+    .chat-vi-line {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--lg-divider);
+      font-size: calc(12.5px * var(--cbt-fs-scale));
+      font-style: italic;
+      line-height: 1.48;
+      color: var(--lg-ink-sub);
+      overflow-wrap: anywhere;
+    }
+    .table-wrap,
+    .doc-table-wrap { margin-top: 10px; min-width: 0; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .doc-table-wrap:first-child { margin-top: 0; }
     .doc-table-caption { font-size: calc(12.4px * var(--cbt-fs-scale)); font-weight: 800; color: var(--lg-accent); margin-bottom: 5px; }
     .doc-table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid var(--lg-divider); }
@@ -1274,7 +1304,7 @@
     .doc-table tbody tr:last-child td { border-bottom: none; }
     .doc-table-note { margin-top: 5px; font-size: 11.6px; color: var(--lg-ink-muted); font-style: italic; }
 
-    /* Part 6 Blank Chips */
+    /* Part 6 Blank Chips & Part 7 Sentence Insertion Chips */
     .p6-blank-chip {
       display: inline-flex;
       align-items: center;
@@ -1295,6 +1325,26 @@
     .p6-blank-chip.is-answered { background: var(--info-soft); border-color: var(--info); color: var(--info); }
     .p6-blank-chip.is-correct { background: var(--ok-soft); border-color: #16a34a; color: var(--ok); }
     .p6-blank-chip.is-wrong { background: var(--err-soft); border-color: #dc2626; color: var(--err); }
+    .p7-ins-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      margin: 0 2px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(13, 148, 136, 0.56);
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 0.88em;
+      font-weight: 800;
+      line-height: 1.42;
+      font-style: normal;
+      vertical-align: baseline;
+      user-select: none;
+    }
+    html.dark .p7-ins-chip {
+      border-color: rgba(45, 212, 191, 0.52);
+    }
 
     /* Highlight Mark & Floating Popover */
     mark.cbt-hl {
@@ -1569,8 +1619,36 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
+      min-width: 0;
+      max-width: 100%;
     }
-    .review-list { display: flex; flex-direction: column; gap: 13px; }
+    .review-actions-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .review-actions-row .filter-row {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .btn-vi-toggle {
+      background: var(--lg-wash);
+      color: var(--lg-ink-sub);
+      border-color: var(--lg-hairline);
+    }
+    .btn-vi-toggle:hover:not(:disabled) {
+      border-color: var(--lg-accent);
+      color: var(--lg-ink);
+    }
+    .btn-vi-toggle.active {
+      background: var(--lg-accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .review-list { display: flex; flex-direction: column; gap: 13px; min-width: 0; }
     .rev-opt-row {
       display: flex;
       align-items: flex-start;
@@ -1598,7 +1676,51 @@
     .rev-opt-row.correct .rev-opt-letter { background: #16a34a; color: #fff; }
     .rev-opt-row.wrong .rev-opt-letter { background: #dc2626; color: #fff; }
     .rev-opt-en { font-size: 13.8px; font-weight: 700; line-height: 1.54; color: var(--lg-ink); overflow-wrap: anywhere; }
-    .rev-opt-vi { font-size: 12.6px; color: var(--lg-ink-sub); margin-top: 2px; line-height: 1.45; }
+    .rev-q-vi {
+      margin: -5px 0 10px;
+      font-size: calc(13px * var(--cbt-fs-scale));
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--lg-ink-sub);
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    .q-opt-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      gap: 2px;
+    }
+    .q-opt-en {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    .rev-opt-vi {
+      font-size: 12.6px;
+      font-style: italic;
+      color: var(--lg-ink-sub);
+      margin-top: 2px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .q-opt .rev-opt-vi {
+      display: block;
+      margin-top: 0;
+      font-size: calc(12.2px * var(--cbt-fs-scale));
+      font-weight: 500;
+      font-style: italic;
+      line-height: 1.44;
+      color: var(--lg-ink-sub);
+      overflow-wrap: anywhere;
+    }
+    .q-opt.correct .rev-opt-vi,
+    .q-opt.wrong .rev-opt-vi {
+      color: inherit;
+      opacity: 0.90;
+      font-weight: 600;
+    }
     .mini-spk-btn {
       width: 29px;
       height: 29px;
@@ -1868,6 +1990,14 @@
 
       .exam-scroll-stage { padding: 10px 9px 16px; }
       .cbt-left-scroll, .cbt-right-scroll { padding: 9px 9px 15px; }
+      .passage-body { padding: 11px 11px 12px; }
+      .doc-email-meta { padding: 8px 9px; gap: 3px 7px; }
+      #examShell .passage-card,
+      #reportRoot .passage-card { padding: 0 !important; border-radius: 14px !important; }
+      .p-vi-box { padding: 7px 9px; font-size: calc(12.4px * var(--cbt-fs-scale)); }
+      .chat-vi-line { font-size: calc(12px * var(--cbt-fs-scale)); }
+      .rev-q-vi { font-size: calc(12.4px * var(--cbt-fs-scale)); }
+      .q-opt .rev-opt-vi { font-size: calc(11.8px * var(--cbt-fs-scale)); }
       .q-card { padding: 11px 11px; border-radius: 14px; }
       .lgrp-card { padding: 11px 11px; border-radius: 15px; }
       .ets-bubble-btn { width: 48px; height: 48px; font-size: 15px; }
@@ -1885,6 +2015,8 @@
       .report-hero { padding: 15px 13px; border-radius: 18px; }
       .score-big-badge { width: 100%; }
       .part-chart-card { padding: 14px 13px; border-radius: 18px; }
+      .review-toolbar { padding: 10px 11px; border-radius: 15px; }
+      .review-toolbar .btn-vi-toggle { width: 100%; justify-content: center; }
     }
   </style>
 </head>
@@ -1959,9 +2091,9 @@
     <div class="modal-sheet dict-sheet" id="toeicDictSheet"></div>
   </div>
 
-  <script src="data/mock_catalog.js?v=1"></script>
+  <script src="data/mock_catalog.js?v=2"></script>
   <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../auth.js?v=38"></script>
+  <script src="../../auth.js?v=39"></script>
   <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
   <script>
     (function () {
@@ -1999,7 +2131,9 @@
         listChecks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
         send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
         save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
-        chevronUp: '<path d="m18 15-6-6-6 6"/>'
+        chevronUp: '<path d="m18 15-6-6-6 6"/>',
+        eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+        eyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>'
       };
 
       // Fallback ETS conversion table (101 points: 0..100 -> 5..495) if catalog table unavailable
@@ -2062,6 +2196,7 @@
       var lastReport = null;
       var reviewFilter = "all"; // "all" | "wrong" | "flagged"
       var reviewPartFilter = 0; // 0 = all, 1..7
+      var showReviewVi = true; // Mặc định hiện song ngữ khi xem lại bài; ẩn hoàn toàn trong Exam Mode
 
       // DOM refs
       var viewLobbyEl = document.getElementById("viewLobby");
@@ -3029,11 +3164,26 @@
         return "fileText";
       }
 
-      function renderDocText(rawText, isPart6, enableTap, p6BaseNum) {
+      function buildP7InsChipHtml(num) {
+        return '<span class="p7-ins-chip" aria-label="Vị trí chèn câu ' + num + '">[' + num + ']</span>';
+      }
+
+      function renderDocRich(rawText, isPart6, enableTap, isReviewMode, p6BaseNum, rep) {
         var str = String(rawText == null ? "" : rawText);
         if (!str) return "";
         var fmtPlain = function (s) { return enableTap ? wrapTapWords(s) : esc(s); };
-        if (!isPart6) return fmtPlain(str);
+        if (!isPart6) {
+          var p7Parts = str.split(/(\[[1-4]\])/g);
+          if (p7Parts.length === 1) return fmtPlain(str);
+          var p7Out = "";
+          for (var k = 0; k < p7Parts.length; k++) {
+            var p7Seg = p7Parts[k];
+            if (!p7Seg) continue;
+            var pm = /^\[([1-4])\]$/.exec(p7Seg);
+            p7Out += pm ? buildP7InsChipHtml(pm[1]) : fmtPlain(p7Seg);
+          }
+          return p7Out;
+        }
         // Support both [131] and {{1}} placeholders gracefully
         var parts = str.split(/(\[\d+\]|\{\{\d+\}\})/g);
         var out = "";
@@ -3043,7 +3193,7 @@
           var cm = /^\{\{(\d+)\}\}$/.exec(seg);
           if (bm || cm) {
             var num = bm ? Number(bm[1]) : (Number(p6BaseNum || 1) + Number(cm[1]) - 1);
-            out += buildP6ChipHtml(num, enableTap);
+            out += buildP6ChipHtml(num, isReviewMode, rep);
           } else if (seg) {
             out += fmtPlain(seg);
           }
@@ -3051,9 +3201,19 @@
         return out;
       }
 
-      function buildP6ChipHtml(num, isReviewMode) {
-        var qRec = examIndex && examIndex.byNum[num];
-        var chosen = answers[num];
+      function renderDocText(rawText, isPart6, enableTap, p6BaseNum, rep) {
+        return renderDocRich(rawText, isPart6, enableTap, Boolean(enableTap), p6BaseNum, rep);
+      }
+
+      function renderDocViText(rawText, isPart6, p6BaseNum, rep) {
+        return renderDocRich(rawText, isPart6, false, true, p6BaseNum, rep);
+      }
+
+      function buildP6ChipHtml(num, isReviewMode, rep) {
+        var idxObj = (rep && rep.index) || examIndex;
+        var ansObj = (rep && rep.answers) || answers;
+        var qRec = idxObj && idxObj.byNum[num];
+        var chosen = ansObj[num];
         var cls = "p6-blank-chip";
         var ansLabel = "";
         if (typeof chosen === "number") {
@@ -3085,27 +3245,29 @@
         }
       }
 
-      function renderDocTable(tbl, isPart6, enableTap, p6BaseNum) {
+      function renderDocTable(tbl, isPart6, enableTap, p6BaseNum, rep) {
         if (!tbl || (!Array.isArray(tbl.headers) && !Array.isArray(tbl.rows))) return "";
         var headers = Array.isArray(tbl.headers) ? tbl.headers : [];
         var rows = Array.isArray(tbl.rows) ? tbl.rows : [];
-        var cap = tbl.caption ? '<div class="doc-table-caption">' + renderDocText(tbl.caption, isPart6, enableTap, p6BaseNum) + '</div>' : "";
-        var head = headers.length ? '<thead><tr>' + headers.map(function (h) { return '<th>' + renderDocText(h, isPart6, enableTap, p6BaseNum) + '</th>'; }).join("") + '</tr></thead>' : "";
+        var cap = tbl.caption ? '<div class="doc-table-caption">' + renderDocText(tbl.caption, isPart6, enableTap, p6BaseNum, rep) + '</div>' : "";
+        var head = headers.length ? '<thead><tr>' + headers.map(function (h) { return '<th>' + renderDocText(h, isPart6, enableTap, p6BaseNum, rep) + '</th>'; }).join("") + '</tr></thead>' : "";
         var body = rows.length ? '<tbody>' + rows.map(function (r) {
           var cells = Array.isArray(r) ? r : [r];
-          return '<tr>' + cells.map(function (c) { return '<td>' + renderDocText(c, isPart6, enableTap, p6BaseNum) + '</td>'; }).join("") + '</tr>';
+          return '<tr>' + cells.map(function (c) { return '<td>' + renderDocText(c, isPart6, enableTap, p6BaseNum, rep) + '</td>'; }).join("") + '</tr>';
         }).join("") + '</tbody>' : "";
-        var note = tbl.note ? '<div class="doc-table-note">' + renderDocText(tbl.note, isPart6, enableTap, p6BaseNum) + '</div>' : "";
-        return '<div class="doc-table-wrap">' + cap + '<div class="doc-table-scroll"><table class="doc-table">' + head + body + '</table></div>' + note + '</div>';
+        var note = tbl.note ? '<div class="doc-table-note">' + renderDocText(tbl.note, isPart6, enableTap, p6BaseNum, rep) + '</div>' : "";
+        return '<div class="doc-table-wrap table-wrap">' + cap + '<div class="doc-table-scroll"><table class="doc-table">' + head + body + '</table></div>' + note + '</div>';
       }
 
-      function renderPassageCard(p, pIdx, isPart6, enableTap, p6BaseNum, hideByTab) {
+      function renderPassageCard(p, pIdx, isPart6, enableTap, p6BaseNum, hideByTab, showVi, rep) {
         if (!p || typeof p !== "object") return "";
         var genre = String(p.genre || "notice").toLowerCase();
         var genreLbl = GENRE_LABELS[genre] || genre.toUpperCase();
         var genreCls = genre === "chat" ? " is-chat" : (genre === "table" ? " is-table" : (genre === "ad" ? " is-ad" : (genre === "review" ? " is-review" : "")));
         var meta = (p.meta && typeof p.meta === "object") ? p.meta : {};
         var isHidden = hideByTab && activePassageTab !== "all" && String(activePassageTab) !== String(pIdx);
+        // Tuyệt đối không render bản dịch tiếng Việt khi ở Exam Mode (enableTap === false hoặc showVi === false)
+        var canShowVi = Boolean(showVi && enableTap);
 
         var headerBlock = "";
         if (genre === "email" || (genre === "memo" && (meta.to || meta.from || meta.subject))) {
@@ -3118,7 +3280,7 @@
           if (meta.title && !meta.subject) rows.push({ k: "Title:", v: meta.title, subj: true });
           if (rows.length) {
             headerBlock = '<div class="doc-email-meta">' + rows.map(function (r) {
-              return '<span class="doc-meta-k">' + esc(r.k) + '</span><span class="doc-meta-v' + (r.subj ? " is-subj" : "") + '">' + renderDocText(r.v, isPart6, enableTap, p6BaseNum) + '</span>';
+              return '<span class="doc-meta-k">' + esc(r.k) + '</span><span class="doc-meta-v' + (r.subj ? " is-subj" : "") + '">' + renderDocText(r.v, isPart6, enableTap, p6BaseNum, rep) + '</span>';
             }).join("") + '</div>';
           }
         } else {
@@ -3132,8 +3294,8 @@
           if (meta.date) subBits.push(meta.date);
           if (titleStr || subBits.length) {
             headerBlock = '<div class="doc-head-block">'
-              + (titleStr ? '<h3 class="doc-title">' + renderDocText(titleStr, isPart6, enableTap, p6BaseNum) + '</h3>' : '')
-              + (subBits.length ? '<div class="doc-sub">' + renderDocText(subBits.join(" • "), isPart6, enableTap, p6BaseNum) + '</div>' : '')
+              + (titleStr ? '<h3 class="doc-title">' + renderDocText(titleStr, isPart6, enableTap, p6BaseNum, rep) + '</h3>' : '')
+              + (subBits.length ? '<div class="doc-sub">' + renderDocText(subBits.join(" • "), isPart6, enableTap, p6BaseNum, rep) + '</div>' : '')
               + '</div>';
           }
           if (genre === "letter" && (meta.to || meta.from || meta.address)) {
@@ -3143,7 +3305,7 @@
             if (meta.address) lRows.push({ k: "Address:", v: meta.address });
             if (lRows.length) {
               headerBlock += '<div class="doc-email-meta">' + lRows.map(function (r) {
-                return '<span class="doc-meta-k">' + esc(r.k) + '</span><span class="doc-meta-v">' + renderDocText(r.v, isPart6, enableTap, p6BaseNum) + '</span>';
+                return '<span class="doc-meta-k">' + esc(r.k) + '</span><span class="doc-meta-v">' + renderDocText(r.v, isPart6, enableTap, p6BaseNum, rep) + '</span>';
               }).join("") + '</div>';
             }
           }
@@ -3158,15 +3320,23 @@
             var altCls = (senders.indexOf(snd) % 2 === 1) ? " is-alt" : "";
             return '<div class="chat-bubble' + altCls + '">'
               + '<div class="chat-meta"><span class="chat-sender">' + esc(snd) + '</span>' + (msg.time ? '<span class="chat-time">' + esc(msg.time) + '</span>' : '') + '</div>'
-              + '<div class="chat-text">' + renderDocText(msg.text || "", isPart6, enableTap, p6BaseNum) + '</div>'
+              + '<div class="chat-text">' + renderDocText(msg.text || "", isPart6, enableTap, p6BaseNum, rep) + '</div>'
+              + (canShowVi && msg.textVi ? '<div class="chat-vi-line">' + renderDocViText(msg.textVi, isPart6, p6BaseNum, rep) + '</div>' : '')
               + '</div>';
           }).join("") + '</div>';
         }
 
+        var parasVi = Array.isArray(p.paragraphsVi) ? p.paragraphsVi : [];
         var parasHtml = Array.isArray(p.paragraphs)
-          ? p.paragraphs.map(function (para) { return '<p class="doc-p">' + renderDocText(para, isPart6, enableTap, p6BaseNum) + '</p>'; }).join("")
+          ? p.paragraphs.map(function (para, paraIdx) {
+              var viTxt = canShowVi ? (parasVi[paraIdx] || "") : "";
+              return '<div class="doc-para-block">'
+                + '<p class="doc-p">' + renderDocText(para, isPart6, enableTap, p6BaseNum, rep) + '</p>'
+                + (viTxt ? '<div class="p-vi-box">' + renderDocViText(viTxt, isPart6, p6BaseNum, rep) + '</div>' : '')
+                + '</div>';
+            }).join("")
           : "";
-        var tableHtml = p.table ? renderDocTable(p.table, isPart6, enableTap, p6BaseNum) : "";
+        var tableHtml = p.table ? renderDocTable(p.table, isPart6, enableTap, p6BaseNum, rep) : "";
 
         return '<article class="passage-card genre-' + esc(genre) + (isHidden ? " is-hidden" : "") + '" data-p-idx="' + pIdx + '">'
           + '<div class="passage-card-bar">'
@@ -3481,7 +3651,7 @@
         var passagesHtml = savedHlHtml
           ? savedHlHtml
           : '<div class="passage-stack">' + passages.map(function (p, pI) {
-              return renderPassageCard(p, pI, isPart6, false, baseNum, !isPart6 && passages.length >= 2);
+              return renderPassageCard(p, pI, isPart6, false, baseNum, !isPart6 && passages.length >= 2, false, null);
             }).join("") + '</div>';
 
         var kindTag = !isPart6 && grp.kind
@@ -3909,7 +4079,7 @@
         var node;
         while ((node = walker.nextNode())) {
           if (!node.nodeValue || !node.nodeValue.trim() || !ls.contains(node)) continue;
-          if (!node.parentElement || node.parentElement.closest("button, .p6-blank-chip, mark.cbt-hl")) continue;
+          if (!node.parentElement || node.parentElement.closest("button, .p6-blank-chip, .p7-ins-chip, mark.cbt-hl")) continue;
           try { if (range.intersectsNode(node)) textNodes.push(node); } catch (e) {}
         }
         for (var i = 0; i < textNodes.length; i++) {
@@ -4064,6 +4234,7 @@
         };
         reviewFilter = "all";
         reviewPartFilter = 0;
+        showReviewVi = true;
 
         switchScreen("report");
         renderReportScreen();
@@ -4071,6 +4242,41 @@
       }
 
       /* ---------------- SCREEN 3: REPORT & REVIEW RENDERER ---------------- */
+      function renderReviewMcqCardHtml(qRec, ansMap, flgMap, includeTag) {
+        var q = qRec.q || {};
+        var chosen = ansMap[qRec.num];
+        var isRight = chosen === qRec.ans;
+        var opts = Array.isArray(q.opts) ? q.opts.slice(0, 4) : (Array.isArray(q.options) ? q.options.slice(0, 4) : []);
+        var optsVi = Array.isArray(q.optsVi) ? q.optsVi : (Array.isArray(q.optionsVi) ? q.optionsVi : []);
+        return '<article class="q-card ' + (isRight ? "is-graded-right" : "is-graded-wrong") + '">'
+          + '<div class="q-card-head"><div class="q-head-left">'
+          +   '<span class="q-num-pill">Câu ' + qRec.num + '</span>'
+          +   (includeTag && q.tag ? '<span class="meta-pill is-violet">' + esc(q.tag) + '</span>' : '')
+          +   '<span class="meta-pill ' + (isRight ? "is-ok" : "is-err") + '">' + (isRight ? "Đúng" : "Sai") + '</span>'
+          +   (flgMap[qRec.num] ? '<span class="meta-pill is-warn">Đã cắm cờ</span>' : '')
+          + '</div></div>'
+          + '<div class="q-prompt">' + wrapTapWords(q.q || "") + '</div>'
+          + (showReviewVi && q.qVi ? '<div class="rev-q-vi">' + esc(q.qVi) + '</div>' : '')
+          + '<div class="quiz-opts">'
+          + opts.map(function (opt, oIdx) {
+              var oCls = "q-opt" + (oIdx === qRec.ans ? " correct" : (chosen === oIdx ? " wrong" : ""));
+              var optViTxt = (showReviewVi && optsVi[oIdx]) ? cleanOptionText(optsVi[oIdx]) : "";
+              return '<div class="' + oCls + ' is-review-opt">'
+                + '<span class="q-opt-letter">' + LETTERS[oIdx] + '</span>'
+                + '<span class="q-opt-body">'
+                +   '<span class="q-opt-en">' + wrapTapWords(cleanOptionText(opt)) + '</span>'
+                +   (optViTxt ? '<span class="rev-opt-vi">' + esc(optViTxt) + '</span>' : '')
+                + '</span>'
+                + '</div>';
+            }).join("")
+          + '</div>'
+          + '<div class="q-exp-box ' + (isRight ? "is-ok" : "is-err") + '">'
+          +   '<div class="q-exp-head">' + svgIcon(isRight ? "check" : "info", 13) + '<span>Đáp án đúng: (' + LETTERS[qRec.ans] + ')' + (typeof chosen === "number" ? (' • Bạn chọn: (' + LETTERS[chosen] + ')') : ' • Chưa chọn') + '</span></div>'
+          +   '<div>' + esc(q.exp || "") + '</div>'
+          + '</div>'
+          + '</article>';
+      }
+
       function renderReviewItemsHtml(rep) {
         var idx = rep.index;
         var ansMap = rep.answers;
@@ -4097,7 +4303,7 @@
               var chosen = ansMap[qRec.num];
               var isRight = chosen === qRec.ans;
               var opts = Array.isArray(it.options) ? it.options.slice(0, 4) : [];
-              var optsVi = Array.isArray(it.optionsVi) ? it.optionsVi : [];
+              var optsVi = (showReviewVi && Array.isArray(it.optionsVi)) ? it.optionsVi : [];
               htmlParts.push('<article class="q-card ' + (isRight ? "is-graded-right" : "is-graded-wrong") + '">'
                 + '<div class="q-card-head">'
                 +   '<div class="q-head-left">'
@@ -4136,7 +4342,7 @@
               var chosen = ansMap[qRec.num];
               var isRight = chosen === qRec.ans;
               var opts = Array.isArray(it.options) ? it.options.slice(0, 3) : [];
-              var optsVi = Array.isArray(it.optionsVi) ? it.optionsVi.slice(0, 3) : [];
+              var optsVi = (showReviewVi && Array.isArray(it.optionsVi)) ? it.optionsVi.slice(0, 3) : [];
               htmlParts.push('<article class="q-card ' + (isRight ? "is-graded-right" : "is-graded-wrong") + '">'
                 + '<div class="q-card-head">'
                 +   '<div class="q-head-left">'
@@ -4150,7 +4356,7 @@
                 + '<div class="rev-opt-row" style="margin-bottom:8px;">'
                 +   '<div style="flex:1;min-width:0;">'
                 +     '<div class="rev-opt-en">' + wrapTapWords(it.question || "") + '</div>'
-                +     (it.questionVi ? '<div class="rev-opt-vi">' + esc(it.questionVi) + '</div>' : '')
+                +     (showReviewVi && it.questionVi ? '<div class="rev-opt-vi">' + esc(it.questionVi) + '</div>' : '')
                 +   '</div>'
                 +   '<button type="button" class="mini-spk-btn" data-rev-say="' + esc(it.question || "") + '" data-rev-acc="' + esc(it.accent || "en-US") + '" title="Nghe lại câu hỏi">' + svgIcon("volume", 13) + '</button>'
                 + '</div>'
@@ -4194,7 +4400,7 @@
                       + '<span class="turn-spk-pill' + spkCls + '">' + esc(spkLbl) + '</span>'
                       + '<div style="flex:1;min-width:0;">'
                       +   '<div class="turn-en">' + wrapTapWords(t.en || "") + '</div>'
-                      +   (t.vi ? '<div class="turn-vi">' + esc(t.vi) + '</div>' : '')
+                      +   (showReviewVi && t.vi ? '<div class="turn-vi">' + esc(t.vi) + '</div>' : '')
                       + '</div>'
                       + '<button type="button" class="mini-spk-btn" data-rev-say="' + esc(t.en || "") + '" data-rev-acc="' + esc(t.accent || grp.accent || "en-US") + '" title="Nghe lại lượt này">' + svgIcon("volume", 13) + '</button>'
                       + '</div>';
@@ -4202,26 +4408,7 @@
                 + '</div>';
 
               var qsHtml = mg.qs.map(function (qRec) {
-                var q = qRec.q;
-                var chosen = ansMap[qRec.num];
-                var isRight = chosen === qRec.ans;
-                var opts = Array.isArray(q.opts) ? q.opts.slice(0, 4) : [];
-                return '<article class="q-card ' + (isRight ? "is-graded-right" : "is-graded-wrong") + '">'
-                  + '<div class="q-card-head">'
-                  +   '<div class="q-head-left"><span class="q-num-pill">Câu ' + qRec.num + '</span><span class="meta-pill ' + (isRight ? "is-ok" : "is-err") + '">' + (isRight ? "Đúng" : "Sai") + '</span>' + (flgMap[qRec.num] ? '<span class="meta-pill is-warn">Đã cắm cờ</span>' : '') + '</div>'
-                  + '</div>'
-                  + '<div class="q-prompt">' + wrapTapWords(q.q || "") + '</div>'
-                  + '<div class="quiz-opts">'
-                  + opts.map(function (opt, oIdx) {
-                      var oCls = "q-opt" + (oIdx === qRec.ans ? " correct" : (chosen === oIdx ? " wrong" : ""));
-                      return '<div class="' + oCls + ' is-review-opt"><span class="q-opt-letter">' + LETTERS[oIdx] + '</span><span>' + wrapTapWords(cleanOptionText(opt)) + '</span></div>';
-                    }).join("")
-                  + '</div>'
-                  + '<div class="q-exp-box ' + (isRight ? "is-ok" : "is-err") + '">'
-                  +   '<div class="q-exp-head">' + svgIcon(isRight ? "check" : "info", 13) + '<span>Đáp án đúng: (' + LETTERS[qRec.ans] + ')' + (typeof chosen === "number" ? (' • Bạn chọn: (' + LETTERS[chosen] + ')') : ' • Chưa chọn') + '</span></div>'
-                  +   '<div>' + esc(q.exp || "") + '</div>'
-                  + '</div>'
-                  + '</article>';
+                return renderReviewMcqCardHtml(qRec, ansMap, flgMap, false);
               }).join("");
 
               htmlParts.push('<section class="lgrp-card">'
@@ -4239,24 +4426,7 @@
             if (!p5Items.length) return;
             htmlParts.push('<div class="part-head-strip"><div class="part-head-title">' + svgIcon("reading", 15) + '<span>Part 5 • Hoàn thành câu (' + p5Items.length + ' câu)</span></div></div>');
             p5Items.forEach(function (qRec) {
-              var q = qRec.q;
-              var chosen = ansMap[qRec.num];
-              var isRight = chosen === qRec.ans;
-              var opts = Array.isArray(q.opts) ? q.opts.slice(0, 4) : [];
-              htmlParts.push('<article class="q-card ' + (isRight ? "is-graded-right" : "is-graded-wrong") + '">'
-                + '<div class="q-card-head"><div class="q-head-left"><span class="q-num-pill">Câu ' + qRec.num + '</span>' + (q.tag ? '<span class="meta-pill is-violet">' + esc(q.tag) + '</span>' : '') + '<span class="meta-pill ' + (isRight ? "is-ok" : "is-err") + '">' + (isRight ? "Đúng" : "Sai") + '</span>' + (flgMap[qRec.num] ? '<span class="meta-pill is-warn">Đã cắm cờ</span>' : '') + '</div></div>'
-                + '<div class="q-prompt">' + wrapTapWords(q.q || "") + '</div>'
-                + '<div class="quiz-opts">'
-                + opts.map(function (opt, oIdx) {
-                    var oCls = "q-opt" + (oIdx === qRec.ans ? " correct" : (chosen === oIdx ? " wrong" : ""));
-                    return '<div class="' + oCls + ' is-review-opt"><span class="q-opt-letter">' + LETTERS[oIdx] + '</span><span>' + wrapTapWords(cleanOptionText(opt)) + '</span></div>';
-                  }).join("")
-                + '</div>'
-                + '<div class="q-exp-box ' + (isRight ? "is-ok" : "is-err") + '">'
-                +   '<div class="q-exp-head">' + svgIcon(isRight ? "check" : "info", 13) + '<span>Đáp án đúng: (' + LETTERS[qRec.ans] + ')' + (typeof chosen === "number" ? (' • Bạn chọn: (' + LETTERS[chosen] + ')') : ' • Chưa chọn') + '</span></div>'
-                +   '<div>' + esc(q.exp || "") + '</div>'
-                + '</div>'
-                + '</article>');
+              htmlParts.push(renderReviewMcqCardHtml(qRec, ansMap, flgMap, true));
             });
           } else {
             // Part 6 & Part 7 Review with Passages + Paraphrase Table
@@ -4276,7 +4446,7 @@
               var baseNum = (grp.questions && grp.questions[0]) ? Number(grp.questions[0].num) : 131;
 
               var pHtml = '<div class="passage-stack">' + passages.map(function (pa, pI) {
-                return renderPassageCard(pa, pI, p === 6, true, baseNum, false);
+                return renderPassageCard(pa, pI, p === 6, true, baseNum, false, showReviewVi, rep);
               }).join("") + '</div>';
 
               var paras = Array.isArray(grp.paraphrases) ? grp.paraphrases : [];
@@ -4297,24 +4467,7 @@
                 : "";
 
               var qsHtml = mg.qs.map(function (qRec) {
-                var q = qRec.q;
-                var chosen = ansMap[qRec.num];
-                var isRight = chosen === qRec.ans;
-                var opts = Array.isArray(q.opts) ? q.opts.slice(0, 4) : [];
-                return '<article class="q-card ' + (isRight ? "is-graded-right" : "is-graded-wrong") + '">'
-                  + '<div class="q-card-head"><div class="q-head-left"><span class="q-num-pill">Câu ' + qRec.num + '</span>' + (q.tag ? '<span class="meta-pill is-violet">' + esc(q.tag) + '</span>' : '') + '<span class="meta-pill ' + (isRight ? "is-ok" : "is-err") + '">' + (isRight ? "Đúng" : "Sai") + '</span>' + (flgMap[qRec.num] ? '<span class="meta-pill is-warn">Đã cắm cờ</span>' : '') + '</div></div>'
-                  + '<div class="q-prompt">' + wrapTapWords(q.q || "") + '</div>'
-                  + '<div class="quiz-opts">'
-                  + opts.map(function (opt, oIdx) {
-                      var oCls = "q-opt" + (oIdx === qRec.ans ? " correct" : (chosen === oIdx ? " wrong" : ""));
-                      return '<div class="' + oCls + ' is-review-opt"><span class="q-opt-letter">' + LETTERS[oIdx] + '</span><span>' + wrapTapWords(cleanOptionText(opt)) + '</span></div>';
-                    }).join("")
-                  + '</div>'
-                  + '<div class="q-exp-box ' + (isRight ? "is-ok" : "is-err") + '">'
-                  +   '<div class="q-exp-head">' + svgIcon(isRight ? "check" : "info", 13) + '<span>Đáp án đúng: (' + LETTERS[qRec.ans] + ')' + (typeof chosen === "number" ? (' • Bạn chọn: (' + LETTERS[chosen] + ')') : ' • Chưa chọn') + '</span></div>'
-                  +   '<div>' + esc(q.exp || "") + '</div>'
-                  + '</div>'
-                  + '</article>';
+                return renderReviewMcqCardHtml(qRec, ansMap, flgMap, true);
               }).join("");
 
               htmlParts.push('<section class="lgrp-card">' + pHtml + paraHtml + qsHtml + '</section>');
@@ -4431,12 +4584,17 @@
           + '</section>'
 
           + '<section class="review-toolbar lp-glass" id="reviewSection">'
-          +   '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">'
-          +     '<h3 class="part-chart-title" style="margin:0;">' + svgIcon("eye", 16) + '<span>Xem lại Chi tiết (Review Mode • Chạm từ tiếng Anh để tra từ điển)</span></h3>'
-          +     '<div class="filter-row" role="tablist" aria-label="Lọc câu xem lại">'
-          +       '<button type="button" class="flt-pill' + (reviewFilter === "all" ? " active" : "") + '" data-rev-filter="all">Tất cả (' + totalQ + ')</button>'
-          +       '<button type="button" class="flt-pill' + (reviewFilter === "wrong" ? " active" : "") + '" data-rev-filter="wrong">Câu sai (' + totalWrong + ')</button>'
-          +       '<button type="button" class="flt-pill' + (reviewFilter === "flagged" ? " active" : "") + '" data-rev-filter="flagged">Đã cắm cờ (' + totalFlagged + ')</button>'
+          +   '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0;">'
+          +     '<h3 class="part-chart-title" style="margin:0;min-width:0;max-width:100%;">' + svgIcon("eye", 16) + '<span>Xem lại Chi tiết (Review Mode • Chạm từ tiếng Anh để tra từ điển)</span></h3>'
+          +     '<div class="review-actions-row">'
+          +       '<div class="filter-row" role="tablist" aria-label="Lọc câu xem lại">'
+          +         '<button type="button" class="flt-pill' + (reviewFilter === "all" ? " active" : "") + '" data-rev-filter="all">Tất cả (' + totalQ + ')</button>'
+          +         '<button type="button" class="flt-pill' + (reviewFilter === "wrong" ? " active" : "") + '" data-rev-filter="wrong">Câu sai (' + totalWrong + ')</button>'
+          +         '<button type="button" class="flt-pill' + (reviewFilter === "flagged" ? " active" : "") + '" data-rev-filter="flagged">Đã cắm cờ (' + totalFlagged + ')</button>'
+          +       '</div>'
+          +       '<button type="button" class="btn btn-sm btn-vi-toggle' + (showReviewVi ? " active" : "") + '" id="btnToggleReviewVi" aria-pressed="' + (showReviewVi ? "true" : "false") + '" title="Ẩn hoặc hiện bản dịch tiếng Việt trong phần xem lại">'
+          +         svgIcon(showReviewVi ? "eye" : "eyeOff", 14) + '<span>Xem dịch đoạn văn &amp; câu hỏi</span>'
+          +       '</button>'
           +     '</div>'
           +   '</div>'
           +   '<div class="filter-row" role="tablist" aria-label="Lọc theo Part">' + partFilterPills + '</div>'
@@ -5027,6 +5185,19 @@
           if (e.target.closest("#btnRetakeTest")) {
             stopAudio(false);
             startExam(lastReport.record.testId, { mode: selectedMode, resumeDraft: false });
+            return;
+          }
+
+          if (e.target.closest("#btnToggleReviewVi")) {
+            showReviewVi = !showReviewVi;
+            var viBtn = document.getElementById("btnToggleReviewVi");
+            if (viBtn) {
+              viBtn.classList.toggle("active", showReviewVi);
+              viBtn.setAttribute("aria-pressed", showReviewVi ? "true" : "false");
+              viBtn.innerHTML = svgIcon(showReviewVi ? "eye" : "eyeOff", 14) + "<span>Xem dịch đoạn văn &amp; câu hỏi</span>";
+            }
+            var host = document.getElementById("reviewItemsHost");
+            if (host) host.innerHTML = renderReviewItemsHtml(lastReport);
             return;
           }
 

@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "Why has EuroAir Flight 412 been delayed?",
+          "qVi": "Tại sao chuyến bay EuroAir 412 bị hoãn?",
           "opts": [
             "The arriving plane requires a technical inspection.",
             "Heavy fog has closed the runway in Frankfurt.",
             "Baggage loading equipment broke down.",
             "A replacement flight crew is still in transit."
+          ],
+          "optsVi": [
+            "Máy bay đến cần được kiểm tra kỹ thuật.",
+            "Sương mù dày đặc đã làm đóng cửa đường băng ở Frankfurt.",
+            "Thiết bị bốc dỡ hành lý gặp sự cố.",
+            "Tổ bay thay thế vẫn đang trên đường tới."
           ],
           "ans": 0,
           "exp": "Nhân viên thông báo: 'Due to a brief technical check on our incoming aircraft' → tàu bay đến cần kiểm tra kỹ thuật. Chọn (A)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "Why does the agent say, \"Anyone with a tight connection in Frankfurt should step up to the desk right away\"?",
+          "qVi": "Tại sao nhân viên cửa lên máy bay nói, \"Bất kỳ hành khách nào có giờ nối chuyến gấp tại Frankfurt xin vui lòng tiến lên quầy ngay lập tức\"?",
           "opts": [
             "To check whether their luggage is overweight",
             "To invite them to board the plane before other passengers",
             "To offer priority assistance with rebooking onward flights",
             "To collect customs declaration forms early"
+          ],
+          "optsVi": [
+            "Để kiểm tra xem hành lý của họ có bị quá cân không",
+            "Để mời họ lên máy bay trước các hành khách khác",
+            "Để ưu tiên hỗ trợ đặt lại các chuyến bay nối tiếp",
+            "Để thu sớm tờ khai hải quan"
           ],
           "ans": 2,
           "exp": "Khi chuyến bay bị trễ 40 phút, yêu cầu khách nối chuyến gấp lên quầy ngay ngụ ý hãng sẽ ưu tiên hỗ trợ đổi hoặc sắp xếp lại chuyến bay kế tiếp ('assistance with rebooking onward flights'). Chọn (C)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "What must passengers show to receive a refreshment voucher?",
+          "qVi": "Hành khách phải xuất trình gì để nhận phiếu đồ ăn thức uống?",
           "opts": [
             "Their passport",
             "Their boarding pass",
             "A frequent-flyer card",
             "A baggage claim tag"
+          ],
+          "optsVi": [
+            "Hộ chiếu của họ",
+            "Thẻ lên máy bay của họ",
+            "Thẻ khách hàng thường xuyên",
+            "Thẻ nhận hành lý ký gửi"
           ],
           "ans": 1,
           "exp": "Câu cuối hướng dẫn: 'just scan your boarding pass to claim yours' → quét thẻ lên máy bay ('boarding pass'). Chọn (B)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "What has caused the ferry schedule changes?",
+          "qVi": "Điều gì đã gây ra những thay đổi trong lịch trình phà?",
           "opts": [
             "Dock repairs at Pier 4",
             "Heavy weekend tourist volume",
             "A fuel shortage at the marina",
             "Strong winds over the bay"
+          ],
+          "optsVi": [
+            "Việc sửa chữa bến tàu tại Bến số 4",
+            "Lượng khách du lịch cuối tuần tăng mạnh",
+            "Tình trạng thiếu nhiên liệu tại bến du thuyền",
+            "Gió mạnh trên vịnh"
           ],
           "ans": 3,
           "exp": "Thông báo giải thích: 'High crosswinds across the outer bay have slowed incoming vessels' → gió mạnh trên vịnh. Chọn (D)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Where is the Blue Horizon sailing to?",
+          "qVi": "Nhìn vào bảng biểu. Tàu Blue Horizon đang chạy tới đâu?",
           "opts": [
             "Emerald Island",
             "North Pier",
             "West Marina",
             "Lighthouse Cove"
+          ],
+          "optsVi": [
+            "Đảo Emerald (Emerald Island)",
+            "Bến Bắc (North Pier)",
+            "Bến du thuyền Tây (West Marina)",
+            "Vịnh Hải đăng (Lighthouse Cove)"
           ],
           "ans": 0,
           "exp": "Tra bảng cột Vessel = 'Blue Horizon' → cột Route tương ứng là 'Emerald Island' (khởi hành mới lúc 11:40 AM). Chọn (A)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "What can passengers do at Window 3?",
+          "qVi": "Hành khách có thể làm gì tại Cửa sổ số 3?",
           "opts": [
             "Purchase life jackets",
             "Claim lost luggage",
             "Switch to a later ferry for free",
             "Book a shuttle bus to the city"
+          ],
+          "optsVi": [
+            "Mua áo phao",
+            "Nhận lại hành lý thất lạc",
+            "Đổi sang chuyến phà muộn hơn miễn phí",
+            "Đặt xe buýt trung chuyển về thành phố"
           ],
           "ans": 2,
           "exp": "Câu cuối nêu rõ: 'exchange your ticket for any afternoon sailing at Window 3 with no change fee' → đổi sang chuyến phà muộn hơn miễn phí. Chọn (C)."

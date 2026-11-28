@@ -49,11 +49,18 @@
         {
           "num": 1,
           "q": "What change did the product team make?",
+          "qVi": "Nhóm sản phẩm đã thực hiện thay đổi gì?",
           "opts": [
             "They lengthened the duration of a promotional offer.",
             "They delayed the launch of a smart thermostat.",
             "They lowered the wholesale price of a device.",
             "They redesigned the company logo on brochures."
+          ],
+          "optsVi": [
+            "Họ kéo dài thời gian của một chương trình ưu đãi quảng bá.",
+            "Họ hoãn ngày ra mắt bộ điều nhiệt thông minh.",
+            "Họ giảm giá bán buôn của một thiết bị.",
+            "Họ thiết kế lại logo công ty trên tờ rơi."
           ],
           "ans": 0,
           "exp": "Người đàn ông nói: 'extend the introductory discount... through the end of October' → kéo dài thời gian của ưu đãi quảng bá ('lengthened the duration of a promotional offer'). Chọn (A)."
@@ -61,11 +68,18 @@
         {
           "num": 2,
           "q": "What does the woman mean when she says, \"The print shop already has our proof on press\"?",
+          "qVi": "Người phụ nữ có ý gì khi nói, \"Nhà in đã cho bản duyệt của chúng ta lên máy in rồi\"?",
           "opts": [
             "The brochures are ready for store delivery.",
             "The printer failed to follow the color guidelines.",
             "It is too late to alter the brochure design cheaply.",
             "She still needs to approve the final layout."
+          ],
+          "optsVi": [
+            "Các tờ rơi đã sẵn sàng để giao tới cửa hàng.",
+            "Nhà in đã không tuân thủ đúng hướng dẫn màu sắc.",
+            "Đã quá muộn để sửa thiết kế tờ rơi với chi phí thấp.",
+            "Cô ấy vẫn cần phê duyệt bố cục cuối cùng."
           ],
           "ans": 2,
           "exp": "Câu 'bản duyệt đã lên máy in rồi' khiến người đàn ông đáp 'stopping the run now would cost a fortune' → đã quá muộn để sửa thiết kế mà không tốn kém. Chọn (C)."
@@ -73,11 +87,18 @@
         {
           "num": 3,
           "q": "How will the woman handle the printed retail brochures?",
+          "qVi": "Người phụ nữ sẽ xử lý các tờ rơi bản in tại cửa hàng bán lẻ bằng cách nào?",
           "opts": [
             "By recalling them from partner stores",
             "By attaching updated deadline stickers",
             "By replacing the QR code on the cover",
             "By inserting a separate coupon card"
+          ],
+          "optsVi": [
+            "Thu hồi chúng từ các cửa hàng đối tác",
+            "Dán thêm nhãn ghi hạn ưu đãi mới",
+            "Thay mã QR ở trang bìa",
+            "Kẹp thêm một thẻ phiếu giảm giá rời"
           ],
           "ans": 1,
           "exp": "Cô nói sẽ 'order small gold stickers showing the extended deadline for the retail copies' → dán nhãn cập nhật hạn ưu đãi lên bản in. Chọn (B)."
@@ -152,11 +173,18 @@
         {
           "num": 4,
           "q": "What issue did the company experience at last year's expo?",
+          "qVi": "Công ty đã gặp vấn đề gì tại kỳ triển lãm năm ngoái?",
           "opts": [
             "Their display equipment malfunctioned.",
             "Foot traffic near their booth was low.",
             "They missed the early-bird deadline.",
             "Their exhibition space was too small."
+          ],
+          "optsVi": [
+            "Thiết bị trưng bày của họ gặp trục trặc.",
+            "Lượng khách qua lại gần gian hàng rất thấp.",
+            "Họ đã bỏ lỡ hạn chót đăng ký sớm.",
+            "Không gian triển lãm của họ quá nhỏ."
           ],
           "ans": 3,
           "exp": "Maya nói: 'our demo table felt way too cramped' (bàn trình diễn quá chật chội) → diện tích gian hàng năm ngoái quá nhỏ. Chọn (D)."
@@ -164,11 +192,18 @@
         {
           "num": 5,
           "q": "Look at the graphic. Which sponsorship package will the speakers select?",
+          "qVi": "Nhìn vào bảng biểu. Hai người nói sẽ chọn gói tài trợ nào?",
           "opts": [
             "Premier",
             "Business",
             "Starter",
             "Platinum"
+          ],
+          "optsVi": [
+            "Gói Premier",
+            "Gói Business",
+            "Gói Starter",
+            "Gói Platinum"
           ],
           "ans": 0,
           "exp": "Họ cần tối thiểu 36 m² ('thirty-six square meters') và ngân sách tối đa $9,000. Tra bảng: Starter (9 m²), Business (18 m²), Premier (6m × 6m = 36 m², giá $8,200), Platinum (54 m², $12,500) → chọn gói 'Premier'. Chọn (A)."
@@ -176,11 +211,18 @@
         {
           "num": 6,
           "q": "What is the maximum amount finance approved for the booth?",
+          "qVi": "Số tiền tối đa mà phòng tài chính đã duyệt cho gian hàng là bao nhiêu?",
           "opts": [
             "$2,500",
             "$4,800",
             "$9,000",
             "$8,200"
+          ],
+          "optsVi": [
+            "2.500 đô la ($2,500)",
+            "4.800 đô la ($4,800)",
+            "9.000 đô la ($9,000)",
+            "8.200 đô la ($8,200)"
           ],
           "ans": 2,
           "exp": "Người phụ nữ nói rõ: 'finance approved up to nine thousand dollars for this expo' → $9,000 (chú ý đừng nhầm với giá gói $8,200!). Chọn (C)."

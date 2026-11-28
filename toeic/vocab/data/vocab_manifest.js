@@ -1,14 +1,14 @@
-/* LinguaPath TOEIC Vocab Manifest — Danh mục 4 Chặng điểm (0–990), 6 nguồn sách & toàn bộ chủ đề
- * Tổng chính xác: 3189 mục từ duy nhất (0 trùng lặp giữa 4 gói)
+/* LinguaPath TOEIC Vocab Manifest — Danh mục 4 Chặng điểm (0–990), 8 nguồn sách & toàn bộ chủ đề
+ * Tổng chính xác: 3470 mục từ duy nhất (0 trùng lặp giữa 4 gói) + 40 cặp từ dễ nhầm
  */
 window.LP_TOEIC_VOCAB_MANIFEST = {
-  "version": 1,
-  "total": 3189,
+  "version": 2,
+  "total": 3470,
   "levelCounts": {
-    "1": 709,
-    "2": 844,
-    "3": 821,
-    "4": 815
+    "1": 750,
+    "2": 920,
+    "3": 900,
+    "4": 900
   },
   "levels": [
     {
@@ -18,7 +18,7 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "range": "0–350",
       "title": "Lấy gốc & Tả tranh Part 1",
       "file": "data/vocab_u_1.js",
-      "count": 709,
+      "count": 750,
       "topicCount": 12
     },
     {
@@ -28,8 +28,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "range": "350–550",
       "title": "Barron's 600 & Văn phòng cốt lõi",
       "file": "data/vocab_u_2.js",
-      "count": 844,
-      "topicCount": 16
+      "count": 920,
+      "topicCount": 19
     },
     {
       "level": 3,
@@ -38,8 +38,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "range": "550–750",
       "title": "Hackers, ETS & Cụm từ Thương mại",
       "file": "data/vocab_u_3.js",
-      "count": 821,
-      "topicCount": 18
+      "count": 900,
+      "topicCount": 20
     },
     {
       "level": 4,
@@ -48,40 +48,82 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "range": "750–990",
       "title": "Đỉnh cao 850–990 & Paraphrase Part 7",
       "file": "data/vocab_u_4.js",
-      "count": 815,
-      "topicCount": 18
+      "count": 900,
+      "topicCount": 19
     }
   ],
   "books": [
     {
       "id": "part1",
       "label": "Part 1 Tả tranh",
-      "count": 709
+      "count": 750,
+      "levels": [
+        1
+      ]
     },
     {
       "id": "barrons600",
       "label": "Barron's 600",
-      "count": 844
+      "count": 920,
+      "levels": [
+        2
+      ]
     },
     {
       "id": "hackers",
       "label": "Hackers TOEIC",
-      "count": 1636
+      "count": 1750,
+      "levels": [
+        3,
+        4
+      ]
     },
     {
       "id": "ets",
       "label": "ETS Official",
-      "count": 2840
+      "count": 3102,
+      "levels": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "id": "susanchyn",
       "label": "Susan Chyn",
-      "count": 821
+      "count": 821,
+      "levels": [
+        3
+      ]
     },
     {
       "id": "adv990",
       "label": "850–990 Đỉnh cao",
-      "count": 815
+      "count": 900,
+      "levels": [
+        4
+      ]
+    },
+    {
+      "id": "confusables",
+      "label": "Cặp từ dễ nhầm",
+      "count": 190,
+      "levels": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "sw_phrases",
+      "label": "Speaking & Writing",
+      "count": 95,
+      "levels": [
+        3,
+        4
+      ]
     }
   ],
   "topics": [
@@ -89,10 +131,11 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "id": "t_1_01",
       "level": 1,
       "name": "1. Động từ Tay & Thao tác (Part 1 - Hands & Actions)",
-      "count": 59,
+      "count": 66,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -102,7 +145,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 54,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -112,7 +156,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 55,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -122,7 +167,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 54,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -132,7 +178,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 58,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -142,27 +189,30 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 62,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
       "id": "t_1_07",
       "level": 1,
       "name": "7. Nhà hàng, Cà phê & Ẩm thực (Dining & Hospitality)",
-      "count": 60,
+      "count": 65,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
       "id": "t_1_08",
       "level": 1,
       "name": "8. Mua sắm, Cửa hàng & Siêu thị (Shopping & Retail)",
-      "count": 61,
+      "count": 66,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -172,7 +222,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 63,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -182,27 +233,30 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 62,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
       "id": "t_1_11",
       "level": 1,
       "name": "11. Giới từ Vị trí & Trạng thái Tranh (Prepositions & Positions)",
-      "count": 61,
+      "count": 71,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
       "id": "t_1_12",
       "level": 1,
       "name": "12. Thời gian, Lịch trình & Đời sống Công sở (Time & Daily Work)",
-      "count": 60,
+      "count": 74,
       "books": [
         "part1",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -212,7 +266,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 59,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -232,7 +287,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 48,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -242,7 +298,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 58,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -252,7 +309,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 47,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -262,7 +320,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 52,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -272,7 +331,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 47,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -282,7 +342,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 54,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -292,7 +353,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 50,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -302,7 +364,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 48,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -312,7 +375,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 53,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -322,7 +386,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 53,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -352,7 +417,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 52,
       "books": [
         "barrons600",
-        "ets"
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -362,7 +428,39 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "count": 65,
       "books": [
         "barrons600",
+        "ets",
+        "confusables"
+      ]
+    },
+    {
+      "id": "t_2_17",
+      "level": 2,
+      "name": "17. Nha khoa, Bệnh viện & Hiệu thuốc (Health, Dental & Pharmacy)",
+      "count": 26,
+      "books": [
+        "barrons600",
         "ets"
+      ]
+    },
+    {
+      "id": "t_2_18",
+      "level": 2,
+      "name": "18. Giải trí, Điện ảnh, Bảo tàng & Ẩm thực (Entertainment, Arts & Cuisine)",
+      "count": 33,
+      "books": [
+        "barrons600",
+        "ets"
+      ]
+    },
+    {
+      "id": "t_2_19",
+      "level": 2,
+      "name": "19. Cặp từ Dễ nhầm Cốt lõi 450–650 (Core Confusable Pairs)",
+      "count": 17,
+      "books": [
+        "barrons600",
+        "ets",
+        "confusables"
       ]
     },
     {
@@ -417,7 +515,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "books": [
         "hackers",
         "ets",
-        "susanchyn"
+        "susanchyn",
+        "confusables"
       ]
     },
     {
@@ -439,7 +538,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "books": [
         "hackers",
         "ets",
-        "susanchyn"
+        "susanchyn",
+        "confusables"
       ]
     },
     {
@@ -494,7 +594,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "books": [
         "hackers",
         "ets",
-        "susanchyn"
+        "susanchyn",
+        "confusables"
       ]
     },
     {
@@ -549,7 +650,8 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "books": [
         "hackers",
         "ets",
-        "susanchyn"
+        "susanchyn",
+        "confusables"
       ]
     },
     {
@@ -558,9 +660,31 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Thành ngữ & Cụm từ Thương mại Susan Chyn (Business Idioms & Expressions)",
       "count": 47,
       "books": [
+        "susanchyn",
+        "hackers",
+        "ets"
+      ]
+    },
+    {
+      "id": "t_3_19",
+      "level": 3,
+      "name": "Cặp từ Dễ nhầm & Bẫy Part 5–6 (650–800 Confusables)",
+      "count": 34,
+      "books": [
         "hackers",
         "ets",
-        "susanchyn"
+        "confusables"
+      ]
+    },
+    {
+      "id": "t_3_20",
+      "level": 3,
+      "name": "Cụm từ Giao tiếp Speaking Q3–7 & Email Writing Q6–7 (SW Practical Phrases)",
+      "count": 45,
+      "books": [
+        "sw_phrases",
+        "ets",
+        "hackers"
       ]
     },
     {
@@ -569,9 +693,10 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Tài chính Doanh nghiệp & Ngân hàng nâng cao (Corporate Finance & Banking)",
       "count": 42,
       "books": [
+        "adv990",
         "hackers",
         "ets",
-        "adv990"
+        "confusables"
       ]
     },
     {
@@ -580,9 +705,9 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Kế toán, Kiểm toán & Thuế (Accounting, Auditing & Taxation)",
       "count": 44,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
@@ -591,9 +716,9 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Quản trị HĐQT & Sáp nhập M&A (Corporate Governance & M&A)",
       "count": 48,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
@@ -602,9 +727,9 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Đàm phán & Điều khoản Hợp đồng khó (Advanced Contracts & Negotiation)",
       "count": 46,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
@@ -613,9 +738,9 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Kinh tế Vĩ mô & Thương mại Quốc tế (Macroeconomics & Global Trade)",
       "count": 46,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
@@ -624,9 +749,9 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Nghiên cứu, Phát triển & Đổi mới (R&D & Innovation)",
       "count": 49,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
@@ -635,9 +760,9 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Chiến lược Kinh doanh & Cạnh tranh (Business Strategy & Competition)",
       "count": 50,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
@@ -646,9 +771,10 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Cặp Paraphrase Kinh điển Part 7 — Phần 1 (Actions & Processes)",
       "count": 41,
       "books": [
+        "adv990",
         "hackers",
         "ets",
-        "adv990"
+        "confusables"
       ]
     },
     {
@@ -657,9 +783,10 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Cặp Paraphrase Kinh điển Part 7 — Phần 2 (Qualities & States)",
       "count": 52,
       "books": [
+        "adv990",
         "hackers",
         "ets",
-        "adv990"
+        "confusables"
       ]
     },
     {
@@ -668,20 +795,21 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Từ Đa Nghĩa & Bẫy Nghĩa TOEIC 850+ (TOEIC High-Trap Polysemy)",
       "count": 26,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
       "id": "t_4_11",
       "level": 4,
       "name": "Từ Dễ Nhầm Lẫn Part 5–6 (Confusable Words & Nuance Traps)",
-      "count": 37,
+      "count": 72,
       "books": [
+        "adv990",
         "hackers",
         "ets",
-        "adv990"
+        "confusables"
       ]
     },
     {
@@ -690,9 +818,10 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Trạng từ, Liên từ & Cấu trúc Nâng cao Part 5–6 (Advanced Connectors & Adverbs)",
       "count": 49,
       "books": [
+        "adv990",
         "hackers",
         "ets",
-        "adv990"
+        "confusables"
       ]
     },
     {
@@ -701,9 +830,9 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Báo chí, Truyền thông & Xuất bản Học thuật (Media, Press & Publishing)",
       "count": 30,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
@@ -712,9 +841,9 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Y tế, Môi trường & Trách nhiệm Xã hội ESG (Healthcare, Environment & ESG)",
       "count": 31,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
@@ -723,9 +852,10 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Hội nghị Quốc tế, Ngoại giao & Văn hóa Doanh nghiệp (Global Conferences & Diplomacy)",
       "count": 28,
       "books": [
+        "adv990",
         "hackers",
         "ets",
-        "adv990"
+        "confusables"
       ]
     },
     {
@@ -734,9 +864,9 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Động từ Học thuật & Điều hành Cấp cao (Executive C1–C2 Verbs)",
       "count": 74,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
       ]
     },
     {
@@ -745,9 +875,10 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Tính từ Học thuật & Đánh giá Cấp cao (Executive C1–C2 Adjectives)",
       "count": 62,
       "books": [
+        "adv990",
         "hackers",
         "ets",
-        "adv990"
+        "confusables"
       ]
     },
     {
@@ -756,9 +887,20 @@ window.LP_TOEIC_VOCAB_MANIFEST = {
       "name": "Danh từ & Khái niệm Phân tích Kinh doanh Nâng cao (Executive C1–C2 Nouns)",
       "count": 60,
       "books": [
+        "adv990",
         "hackers",
-        "ets",
-        "adv990"
+        "ets"
+      ]
+    },
+    {
+      "id": "t_4_19",
+      "level": 4,
+      "name": "Cụm từ Học thuật & Liên kết Speaking Q11 – Writing Q8 (Academic Discourse & Essay)",
+      "count": 50,
+      "books": [
+        "sw_phrases",
+        "adv990",
+        "ets"
       ]
     }
   ]

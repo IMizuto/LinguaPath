@@ -121,8 +121,10 @@
     .lp-vocab-topbar .lp-top-left { flex: 0 0 auto; overflow: visible; }
     .vocab-menu-btn { display: none; gap: 4px; padding: 0 10px; font-size: 12.5px; font-weight: 700; width: auto; }
     .lp-donate-btn { gap: 5px; padding: 0 11px; font-size: 12.5px; font-weight: 800; width: auto; background: var(--lg-rose-soft, rgba(225,29,72,0.14)) !important; color: var(--lg-rose, #e11d48) !important; border-color: rgba(225,29,72,0.26) !important; }
-    .mode-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; flex: 1 1 auto; min-width: 0; align-items: center; }
+    .mode-nav { display: flex; flex-wrap: nowrap; justify-content: center; gap: 3px; flex: 1 1 auto; min-width: 0; align-items: center; overflow-x: auto; scrollbar-width: none; }
+    .mode-nav::-webkit-scrollbar { display: none; }
     .mode-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--lg-hairline, var(--border)); background: var(--lg-wash, var(--card)); color: var(--lg-ink, var(--text)); font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease; }
+    .mode-nav .mode-btn { padding: 5px 7.5px; font-size: 11.6px; gap: 3.5px; }
     .mode-btn:hover { border-color: var(--primary); }
     .mode-btn.active { background: var(--primary-solid); color: #fff; border-color: var(--primary-solid); }
     .mode-btn.danger { color: var(--danger); }
@@ -321,10 +323,105 @@
     .list-search-clear { position: absolute; right: 8px; width: 24px; height: 24px; border-radius: 999px; border: none; background: var(--lg-wash, var(--border)); color: var(--lg-ink, var(--text)); font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .list-search-clear:hover { background: var(--primary-solid); color: #fff; }
 
+    /* Book Badge Variants (Light & Dark) */
+    .fc-book-badge, .fc-scene-book { border: 1px solid transparent; }
+    .fc-book-badge.is-confusables, .fc-scene-book.is-confusables { background: rgba(217, 119, 6, 0.15); color: #b45309; border-color: rgba(217, 119, 6, 0.28); }
+    html.dark .fc-book-badge.is-confusables, html.dark .fc-scene-book.is-confusables { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border-color: rgba(251, 191, 36, 0.36); }
+    .fc-book-badge.is-sw_phrases, .fc-scene-book.is-sw_phrases { background: rgba(190, 18, 60, 0.13); color: #be123c; border-color: rgba(190, 18, 60, 0.25); }
+    html.dark .fc-book-badge.is-sw_phrases, html.dark .fc-scene-book.is-sw_phrases { background: rgba(244, 63, 94, 0.22); color: #fda4af; border-color: rgba(251, 113, 133, 0.36); }
+
+    /* Quick Actions: Trap Filter & Confusables Shortcut */
+    .book-quick-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--lg-divider, var(--border)); }
+    .vocab-subfilter-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--lg-divider, var(--border)); }
+    .trap-filter-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(217, 119, 6, 0.34); background: rgba(245, 158, 11, 0.10); color: #b45309; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; max-width: 100%; transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease; }
+    html.dark .trap-filter-pill { background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.34); color: #fcd34d; }
+    .trap-filter-pill:hover { border-color: #d97706; background: rgba(245, 158, 11, 0.18); }
+    .trap-filter-pill.active { background: linear-gradient(135deg, #d97706, #b45309); color: #fff !important; border-color: #b45309; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.26); }
+    .trap-count-badge { font-size: 10.2px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(180, 83, 9, 0.14); color: inherit; }
+    .trap-filter-pill.active .trap-count-badge { background: rgba(255, 255, 255, 0.24); color: #fff; }
+    .cf-shortcut-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(37, 99, 235, 0.30); background: var(--info-soft); color: var(--info); font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; max-width: 100%; transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease; }
+    .cf-shortcut-pill:hover { border-color: var(--info); transform: translateY(-0.5px); }
+    .cf-shortcut-pill.active { background: var(--info); color: #fff !important; border-color: var(--info); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.26); }
+
+    /* Confusables Comparison Mode */
+    .cf-shell { display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; min-width: 0; max-width: 100%; }
+    .cf-toolbar-card { background: var(--lg-surface, var(--card)) !important; backdrop-filter: var(--lg-blur, blur(12px)) !important; -webkit-backdrop-filter: var(--lg-blur, blur(12px)) !important; border: 1px solid var(--lg-hairline, var(--border)) !important; border-radius: 20px; padding: 12px 14px; box-shadow: inset 0 1.5px 0 var(--lg-rim-top, rgba(255,255,255,0.28)), var(--lg-shadow, 0 8px 24px rgba(0,0,0,0.06)); min-width: 0; }
+    .cf-toolbar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .cf-toolbar-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--lg-ink, var(--text)); margin: 0; }
+    .cf-toolbar-title svg { color: var(--primary); flex-shrink: 0; }
+    .cf-progress-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--success-soft); color: var(--success); font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .cf-toolbar-prog { height: 5px; border-radius: 999px; background: var(--lg-bar-track, var(--border)); overflow: hidden; margin-bottom: 10px; }
+    .cf-toolbar-prog i { display: block; height: 100%; background: linear-gradient(90deg, #16a34a, #0d9488); border-radius: 999px; transition: width .25s ease; }
+    .cf-filter-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 9px; }
+    .cf-search-wrap { margin-bottom: 0; }
+
+    .cf-card { background: var(--lg-surface, var(--card)) !important; backdrop-filter: var(--lg-blur, blur(12px)) !important; -webkit-backdrop-filter: var(--lg-blur, blur(12px)) !important; border: 1px solid var(--lg-hairline, var(--border)) !important; border-radius: 22px; padding: 15px 16px; box-shadow: inset 0 1.5px 0 var(--lg-rim-top, rgba(255,255,255,0.28)), var(--lg-shadow, 0 8px 24px rgba(0,0,0,0.06)); min-width: 0; max-width: 100%; }
+    .cf-card.is-done { border-color: rgba(22, 163, 74, 0.44) !important; }
+    .cf-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .cf-head-tags { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .cf-cat-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.8px; font-weight: 800; background: var(--info-soft); color: var(--info); }
+    .cf-cat-badge.is-homophone_p2 { background: rgba(124, 58, 237, 0.14); color: #6d28d9; }
+    html.dark .cf-cat-badge.is-homophone_p2 { background: rgba(167, 139, 250, 0.22); color: #ddd6fe; }
+    .cf-cat-badge.is-meaning_trap { background: rgba(217, 119, 6, 0.15); color: #b45309; }
+    html.dark .cf-cat-badge.is-meaning_trap { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .cf-done-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.8px; font-weight: 800; background: var(--lg-wash, var(--bg)); color: var(--lg-ink-muted, var(--muted)); border: 1px solid var(--lg-hairline, var(--border)); }
+    .cf-done-badge.is-mastered { background: var(--success-soft); color: var(--success); border-color: rgba(22, 163, 74, 0.34); }
+    .cf-card-title { font-size: 16.5px; font-weight: 800; color: var(--lg-ink, var(--text)); margin: 0 0 10px 0; line-height: 1.35; overflow-wrap: anywhere; }
+
+    .cf-words-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .cf-words-grid.cf-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cf-word-col { min-width: 0; padding: 11px 12px; border-radius: 14px; background: var(--lg-wash, rgba(148,163,184,0.08)); border: 1px solid var(--lg-hairline, var(--border)); display: flex; flex-direction: column; gap: 5px; overflow-wrap: anywhere; }
+    .cf-w-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .cf-w-word { font-size: 18px; font-weight: 800; color: var(--primary); letter-spacing: -0.2px; }
+    .cf-w-pos { font-size: 12.5px; font-weight: 700; color: var(--lg-ink-muted, var(--muted)); }
+    .cf-w-phonetic-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .cf-w-ipa { font-size: 12.8px; color: var(--danger); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    .cf-w-audio { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .cf-audio-pill { padding: 2px 7px; font-size: 11px; }
+    .cf-w-meaning { font-size: 13.8px; font-weight: 800; color: var(--lg-ink, var(--text)); line-height: 1.42; }
+    .cf-w-cue { display: flex; align-items: flex-start; gap: 5px; font-size: 12px; font-weight: 700; color: var(--teal); line-height: 1.4; }
+    .cf-w-cue svg { flex-shrink: 0; margin-top: 2px; }
+    .cf-w-ex { font-size: 12.6px; line-height: 1.48; color: var(--lg-ink-sub, var(--text)); padding: 7px 9px; border-radius: 10px; background: var(--success-soft); margin-top: auto; }
+    .cf-w-ex b { color: var(--success); font-weight: 800; }
+
+    .cf-tip-box { margin-top: 10px; padding: 9px 12px; border-radius: 14px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(217, 119, 6, 0.34); color: var(--lg-ink, var(--text)); font-size: 12.8px; line-height: 1.48; display: flex; align-items: flex-start; gap: 8px; }
+    html.dark .cf-tip-box { background: rgba(245, 158, 11, 0.15); border-color: rgba(251, 191, 36, 0.38); }
+
+    .cf-quiz-box { margin-top: 10px; padding: 11px 12px; border-radius: 14px; background: var(--lg-wash, rgba(148,163,184,0.08)); border: 1px solid var(--lg-hairline, var(--border)); }
+    .cf-quiz-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
+    .cf-quiz-lbl { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; color: var(--info); }
+    .cf-quiz-q { font-size: 13.8px; font-weight: 700; color: var(--lg-ink, var(--text)); line-height: 1.48; margin-bottom: 9px; overflow-wrap: anywhere; }
+    .cf-quiz-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .cf-quiz-opt { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; padding: 9px 11px; border-radius: 11px; border: 1.5px solid var(--lg-hairline, var(--border)); background: var(--lg-surface, var(--card)); color: var(--lg-ink, var(--text)); text-align: left; font-size: 13.2px; font-weight: 700; cursor: pointer; line-height: 1.38; overflow-wrap: anywhere; transition: border-color .14s ease, background .14s ease; }
+    .cf-quiz-opt:hover:not(:disabled) { border-color: var(--primary); }
+    .cf-quiz-opt:disabled { cursor: default; }
+    .cf-opt-key { width: 22px; height: 22px; border-radius: 7px; background: var(--lg-wash, var(--bg)); border: 1px solid var(--lg-hairline, var(--border)); display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; flex-shrink: 0; }
+    .cf-opt-txt { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .cf-quiz-opt.is-correct { border-color: var(--success) !important; background: var(--success-soft) !important; color: var(--lg-ink, var(--text)); }
+    .cf-quiz-opt.is-correct .cf-opt-key { background: var(--success); border-color: var(--success); color: #fff; }
+    .cf-quiz-opt.is-wrong { border-color: var(--danger) !important; background: var(--danger-soft) !important; }
+    .cf-quiz-opt.is-wrong .cf-opt-key { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .cf-quiz-exp { margin-top: 9px; padding: 9px 11px; border-radius: 11px; font-size: 12.6px; line-height: 1.48; border: 1px solid var(--lg-hairline, var(--border)); background: var(--lg-surface, var(--card)); }
+    .cf-quiz-exp.is-ok { border-color: rgba(22, 163, 74, 0.36); background: var(--success-soft); }
+    .cf-quiz-exp.is-fail { border-color: rgba(220, 38, 38, 0.36); background: var(--danger-soft); }
+    .cf-quiz-exp-status { display: flex; align-items: center; gap: 5px; font-weight: 800; margin-bottom: 3px; }
+    .cf-quiz-exp.is-ok .cf-quiz-exp-status { color: var(--success); }
+    .cf-quiz-exp.is-fail .cf-quiz-exp-status { color: var(--danger); }
+
     .loading-card { background: var(--lg-surface, var(--card)); backdrop-filter: var(--lg-blur, blur(12px)); -webkit-backdrop-filter: var(--lg-blur, blur(12px)); border: 1px solid var(--lg-hairline, var(--border)); border-radius: 20px; padding: 36px 20px; text-align: center; color: var(--lg-ink-sub, var(--text)); }
     .lp-spin { animation: lpSpin 0.9s linear infinite; }
     @keyframes lpSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
+    @media (max-width: 960px) {
+      .cf-words-grid.cf-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .cf-words-grid,
+      .cf-words-grid.cf-cols-3,
+      .cf-quiz-opts { grid-template-columns: minmax(0, 1fr); }
+      .cf-card { padding: 12px; border-radius: 18px; }
+      .cf-toolbar-card { padding: 10px 12px; border-radius: 16px; }
+    }
     @media (min-width: 769px) {
       .sidebar-backdrop { display: none !important; pointer-events: none !important; }
     }
@@ -467,6 +564,7 @@
           <button type="button" class="mode-dd-item" data-mode="cloze" onclick="setMode('cloze')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Điền từ ngữ cảnh</span><span class="dd-chk"></span></button>
           <button type="button" class="mode-dd-item" data-mode="match" onclick="setMode('match')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg> Ghép cặp 6 thẻ</span><span class="dd-chk"></span></button>
           <button type="button" class="mode-dd-item" data-mode="list" onclick="setMode('list')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Danh sách từ</span><span class="dd-chk"></span></button>
+          <button type="button" class="mode-dd-item" data-mode="confusables" onclick="setMode('confusables')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg> Cặp từ dễ nhầm (40 cặp)</span><span class="dd-chk"></span></button>
         </div>
       </div>
 
@@ -478,6 +576,7 @@
         <button type="button" class="mode-btn" data-mode="cloze" onclick="setMode('cloze')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Điền từ</button>
         <button type="button" class="mode-btn" data-mode="match" onclick="setMode('match')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg> Ghép cặp</button>
         <button type="button" class="mode-btn" data-mode="list" onclick="setMode('list')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Danh sách</button>
+        <button type="button" class="mode-btn" data-mode="confusables" onclick="setMode('confusables')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg> Cặp dễ nhầm</button>
       </div>
 
       <div class="lp-top-actions">
@@ -499,9 +598,10 @@
 
   <audio id="audioPlayer"></audio>
   <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../assets/s4-search-engine.js"></script>
-  <script src="../../auth.js?v=38"></script>
-  <script src="data/vocab_manifest.js?v=1"></script>
+  <script src="../../assets/s4-search-engine.js?v=1"></script>
+  <script src="../../auth.js?v=39"></script>
+  <script src="data/vocab_manifest.js?v=2"></script>
+  <script src="data/confusables_data.js?v=1"></script>
   <script>
   (function () {
     "use strict";
@@ -511,7 +611,8 @@
       srs: "lp_toeic_vocab_srs_v1",
       days: "lp_toeic_vocab_days_v1",
       settings: "lp_toeic_vocab_settings_v1",
-      session: "lp_toeic_vocab_session_v1"
+      session: "lp_toeic_vocab_session_v1",
+      confusables: "lp_toeic_confusables_done_v1"
     };
     const DEFAULT_SETTINGS = {
       dailyNewLimit: 20,
@@ -525,10 +626,10 @@
     };
 
     const DEFAULT_LEVEL_DEFS = [
-      { level: 1, short: "0–350", title: "Chặng 1: 0–350 • Lấy gốc & Part 1", file: "data/vocab_u_1.js", count: 0 },
-      { level: 2, short: "350–550", title: "Chặng 2: 350–550 • Barron's 600 & Văn phòng", file: "data/vocab_u_2.js", count: 0 },
-      { level: 3, short: "550–750", title: "Chặng 3: 550–750 • Hackers, ETS & Susan Chyn", file: "data/vocab_u_3.js", count: 0 },
-      { level: 4, short: "750–990", title: "Chặng 4: 750–990 • 850–990 & Paraphrase Part 7", file: "data/vocab_u_4.js", count: 0 }
+      { level: 1, short: "0–350", title: "Chặng 1: 0–350 • Lấy gốc & Part 1", file: "data/vocab_u_1.js", count: 750 },
+      { level: 2, short: "350–550", title: "Chặng 2: 350–550 • Barron's 600 & Văn phòng", file: "data/vocab_u_2.js", count: 920 },
+      { level: 3, short: "550–750", title: "Chặng 3: 550–750 • Hackers, ETS & Susan Chyn", file: "data/vocab_u_3.js", count: 900 },
+      { level: 4, short: "750–990", title: "Chặng 4: 750–990 • 850–990 & Paraphrase Part 7", file: "data/vocab_u_4.js", count: 900 }
     ];
 
     const DEFAULT_BOOK_DEFS = [
@@ -537,7 +638,9 @@
       { id: "hackers", label: "Hackers", levels: [2, 3, 4] },
       { id: "ets", label: "ETS Official", levels: [1, 2, 3, 4] },
       { id: "susanchyn", label: "Susan Chyn", levels: [3] },
-      { id: "adv990", label: "850–990", levels: [4] }
+      { id: "adv990", label: "850–990", levels: [4] },
+      { id: "confusables", label: "Cặp từ dễ nhầm", levels: [1, 2, 3, 4] },
+      { id: "sw_phrases", label: "Speaking & Writing", levels: [1, 2, 3, 4] }
     ];
 
     function normalizeManifest(raw) {
@@ -785,7 +888,7 @@
       if (LEVEL_PROMISES[levelNum]) return LEVEL_PROMISES[levelNum];
 
       const lvMeta = MANIFEST.levels[levelNum - 1];
-      const src = (lvMeta && lvMeta.file ? lvMeta.file : ("data/vocab_u_" + levelNum + ".js")) + "?v=1";
+      const src = (lvMeta && lvMeta.file ? lvMeta.file : ("data/vocab_u_" + levelNum + ".js")) + "?v=2";
       LEVEL_PROMISES[levelNum] = new Promise((resolve) => {
         const sc = document.createElement("script");
         sc.src = src;
@@ -863,18 +966,29 @@
       catch (e) { return fallback; }
     }
 
+    function loadPlainObj(key) {
+      const o = loadJSON(key, {});
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    }
     let srsData = loadJSON(KEYS.srs, {});
     let dayLog = loadJSON(KEYS.days, {});
+    let confusablesDone = loadPlainObj(KEYS.confusables);
     let userSettings = Object.assign({}, DEFAULT_SETTINGS, loadJSON(KEYS.settings, {}));
     if (!["mix", "due_first", "new_first"].includes(userSettings.queueOrder)) userSettings.queueOrder = "mix";
     if (!["us", "uk", "au", "mix"].includes(userSettings.defaultAccent)) userSettings.defaultAccent = "us";
 
     let currentLevelFilter = "ALL"; // "ALL" | "1" | "2" | "3" | "4"
-    let currentBookFilter = "ALL";  // "ALL" | "part1" | "barrons600" | "hackers" | "ets" | "susanchyn" | "adv990"
+    let currentBookFilter = "ALL";  // "ALL" | "part1" | "barrons600" | "hackers" | "ets" | "susanchyn" | "adv990" | "confusables" | "sw_phrases"
+    let trapOnly = false;
     let currentTopic = "LEVEL_1";   // "ALL" | "ALL_DUE" | "LEVEL_1..4" | "<lv>::<topicName>"
     let openLevels = new Set(["special", 1]);
     let currentMode = "smart";
+    let prevModeBeforeConfusables = "smart";
+    let explicitUrlMode = false;
     let modeBeforeSearch = "";
+    let cfCategoryFilter = "all";
+    let cfSearchText = "";
+    let cfAttemptState = {};
     let panel = "";                 // "" | "stats" | "settings" | "calendar"
     let calMonthOffset = 0;
     let listFilter = "all";
@@ -974,6 +1088,7 @@
       plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
       camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
       cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+      compare: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
       loader: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>'
     };
     function vIcon(name, size, extraClass) {
@@ -1032,7 +1147,7 @@
       });
     }
     function currentSessionKey() {
-      return currentTopic + "::book=" + currentBookFilter + "::lv=" + currentLevelFilter;
+      return currentTopic + "::book=" + currentBookFilter + "::lv=" + currentLevelFilter + (trapOnly ? "::trap=1" : "");
     }
     function saveActiveSession(removeWordIds) {
       const map = readSessionMap();
@@ -1109,7 +1224,7 @@
         list.push(restored);
       }
       if (!list.length) { clearActiveSession(sKey); return false; }
-      if (raw.mode && raw.mode !== "list" && ["smart", "flashcard", "quiz", "listen", "match", "cloze"].includes(raw.mode)) {
+      if (!explicitUrlMode && currentMode !== "confusables" && raw.mode && raw.mode !== "list" && ["smart", "flashcard", "quiz", "listen", "match", "cloze"].includes(raw.mode)) {
         currentMode = raw.mode;
         syncModeUi(currentMode);
       }
@@ -1215,7 +1330,15 @@
       return list.filter(v => Array.isArray(v.books) && v.books.includes(currentBookFilter));
     }
 
-    function getScopeWords() {
+    function applyScopeFilters(list, ignoreTrap) {
+      let out = applyBookFilter(list);
+      if (!ignoreTrap && trapOnly) {
+        out = out.filter(v => !!(v && v.trap));
+      }
+      return out;
+    }
+
+    function getScopeWords(ignoreTrap) {
       const q = searchQuery();
       let base;
       if (q) {
@@ -1230,25 +1353,25 @@
           );
         }
         if (currentLevelFilter !== "ALL") base = base.filter(v => v.level === Number(currentLevelFilter));
-        return applyBookFilter(base);
+        return applyScopeFilters(base, ignoreTrap);
       }
 
       if (currentTopic === "ALL") {
         base = currentLevelFilter === "ALL" ? LOADED_WORDS : (WORDS_BY_LEVEL[Number(currentLevelFilter)] || []);
-        return applyBookFilter(base);
+        return applyScopeFilters(base, ignoreTrap);
       }
       if (currentTopic === "ALL_DUE") {
         const now = Date.now();
         base = currentLevelFilter === "ALL" ? LOADED_WORDS : (WORDS_BY_LEVEL[Number(currentLevelFilter)] || []);
-        base = applyBookFilter(base);
+        base = applyScopeFilters(base, ignoreTrap);
         return base.filter(v => isDueWord(v, now)).sort((a, b) => Number(srsData[a.id].due || 0) - Number(srsData[b.id].due || 0));
       }
       if (currentTopic.startsWith("LEVEL_")) {
         const lv = Number(currentTopic.slice(6)) || 1;
-        return applyBookFilter(WORDS_BY_LEVEL[lv] || []);
+        return applyScopeFilters(WORDS_BY_LEVEL[lv] || [], ignoreTrap);
       }
       base = LOADED_WORDS.filter(v => v.topicKey === currentTopic || v.topic === currentTopic);
-      return applyBookFilter(base);
+      return applyScopeFilters(base, ignoreTrap);
     }
 
     function randomMerge(a, b) {
@@ -1274,7 +1397,7 @@
         list = shuffle(scope.filter(v => srsData[v.id] && !srsData[v.id].ignored)).slice(0, 25);
       } else {
         const cap = Number(userSettings.reviewCap) >= 9999 ? Infinity : Number(userSettings.reviewCap);
-        const dueSource = (searchQuery() || currentTopic === "ALL_DUE" || currentBookFilter !== "ALL") ? scope : LOADED_WORDS;
+        const dueSource = (searchQuery() || currentTopic === "ALL_DUE" || currentBookFilter !== "ALL" || trapOnly) ? scope : LOADED_WORDS;
         const due = dueSource.filter(v => isDueWord(v, now))
           .sort((a, b) => Number(srsData[a.id].due || 0) - Number(srsData[b.id].due || 0))
           .slice(0, cap);
@@ -1474,8 +1597,18 @@
       else if (acc === "au") playAudio("", v.word, "en-AU");
       else playAudio(v.localUsAudio, v.word, "en-US");
     }
+    function playConfusableWord(wordStr, accent) {
+      const wText = String(wordStr || "").trim();
+      if (!wText) return;
+      const acc = accent === "mix" ? ["us", "uk", "au"][rint(0, 2)] : (accent || userSettings.defaultAccent || "us");
+      const lower = wText.toLowerCase();
+      const found = LOADED_WORDS.find(item => item && item.word && item.word.toLowerCase() === lower);
+      if (acc === "uk") playAudio(found ? found.localUkAudio : "", wText, "en-GB");
+      else if (acc === "au") playAudio("", wText, "en-AU");
+      else playAudio(found ? found.localUsAudio : "", wText, "en-US");
+    }
     function autoPlayIfNeeded() {
-      if (lastPlayedSerial === cardSerial || !studyQueue.length || currentMode === "list" || currentMode === "match") return;
+      if (lastPlayedSerial === cardSerial || !studyQueue.length || currentMode === "list" || currentMode === "match" || currentMode === "confusables") return;
       lastPlayedSerial = cardSerial;
       const v = studyQueue[0];
       let should = false;
@@ -1576,6 +1709,10 @@
 
     async function setBookFilter(bookId) {
       currentBookFilter = String(bookId || "ALL");
+      if (currentMode === "confusables" && currentBookFilter !== "ALL") {
+        currentMode = prevModeBeforeConfusables || "smart";
+        syncModeUi(currentMode);
+      }
       if (currentBookFilter !== "ALL") {
         await ensureLevelsLoaded(levelsForBook(currentBookFilter));
         // Nếu chủ đề hiện tại không có từ thuộc sách đang chọn -> chuyển sang phạm vi rộng hơn
@@ -1587,6 +1724,32 @@
       renderAll();
     }
 
+    async function toggleTrapOnly() {
+      trapOnly = !trapOnly;
+      if (currentMode === "confusables" && trapOnly) {
+        currentMode = prevModeBeforeConfusables || "list";
+        syncModeUi(currentMode);
+      }
+      if (trapOnly && getScopeWords().length === 0) {
+        if (currentLevelFilter === "ALL") {
+          currentTopic = "ALL";
+          await ensureLevelsLoaded([1, 2, 3, 4]);
+        } else {
+          currentTopic = "LEVEL_" + currentLevelFilter;
+          await ensureLevelsLoaded([Number(currentLevelFilter)]);
+        }
+      }
+      buildStudyQueue(true);
+      renderAll();
+    }
+
+    async function clearAllFilters() {
+      currentBookFilter = "ALL";
+      trapOnly = false;
+      buildStudyQueue(true);
+      renderAll();
+    }
+
     function toggleLevelGroup(key) {
       if (openLevels.has(key)) openLevels.delete(key);
       else openLevels.add(key);
@@ -1594,6 +1757,10 @@
     }
 
     async function selectTopic(tKey) {
+      if (currentMode === "confusables") {
+        currentMode = prevModeBeforeConfusables || "smart";
+        syncModeUi(currentMode);
+      }
       currentTopic = tKey;
       userSettings.lastTopic = tKey;
       extraPracticeMode = false;
@@ -1632,15 +1799,21 @@
         lvTabs.innerHTML = html;
       }
 
-      // 2. Bộ lọc Nguồn sách
+      // 2. Bộ lọc Nguồn sách + Lọc Bẫy ETS + Lối tắt Cặp từ dễ nhầm
       const bookWrap = $("bookFilterWrap");
       if (bookWrap) {
-        let bHtml = `<div class="book-filter-lbl"><span>Lọc nguồn sách</span>${currentBookFilter !== "ALL" ? `<button type="button" class="skip-known-btn" style="padding:2px 7px;font-size:10.5px;" onclick="setBookFilter('ALL')">Xóa lọc</button>` : ""}</div><div class="book-chips">`;
+        const cfCount = getConfusablesList().length || 40;
+        const trapCount = getScopeWords(true).filter(v => !!(v && v.trap)).length;
+        const hasFilter = currentBookFilter !== "ALL" || trapOnly;
+        let bHtml = `<div class="book-filter-lbl"><span>Lọc nguồn sách</span>${hasFilter ? `<button type="button" class="skip-known-btn" style="padding:2px 7px;font-size:10.5px;" onclick="clearAllFilters()">Xóa lọc</button>` : ""}</div><div class="book-chips">`;
         bHtml += `<button type="button" class="book-chip ${currentBookFilter === "ALL" ? "active" : ""}" onclick="setBookFilter('ALL')">Tất cả sách</button>`;
         MANIFEST.books.forEach(b => {
-          bHtml += `<button type="button" class="book-chip ${currentBookFilter === b.id ? "active" : ""}" onclick="setBookFilter('${escJsAttr(b.id)}')">${escHtml(b.label)}</button>`;
+          bHtml += `<button type="button" class="book-chip ${currentBookFilter === b.id ? "active" : ""}" data-book="${escHtml(b.id)}" onclick="setBookFilter('${escJsAttr(b.id)}')">${escHtml(b.label)}</button>`;
         });
-        bHtml += `</div>`;
+        bHtml += `</div><div class="book-quick-actions">
+          <button type="button" id="sidebarTrapToggle" class="trap-filter-pill ${trapOnly ? "active" : ""}" data-trap-toggle="1" aria-pressed="${trapOnly ? "true" : "false"}" onclick="toggleTrapOnly()">${vIcon("alert", 12)}<span>Chỉ từ có Bẫy ETS</span><span class="trap-count-badge">${trapCount}</span></button>
+          <button type="button" id="btnOpenConfusables" class="cf-shortcut-pill ${currentMode === "confusables" ? "active" : ""}" onclick="setMode('confusables');toggleSidebar(false);">${vIcon("compare", 12)}<span>Mở ${cfCount} Cặp dễ nhầm</span></button>
+        </div>`;
         bookWrap.innerHTML = bHtml;
       }
 
@@ -1721,7 +1894,8 @@
       listen: { icon: "listening", label: "Nghe & Chính tả" },
       cloze: { icon: "edit", label: "Điền từ" },
       match: { icon: "grid", label: "Ghép cặp" },
-      list: { icon: "reading", label: "Danh sách từ" }
+      list: { icon: "reading", label: "Danh sách từ" },
+      confusables: { icon: "compare", label: "40 Cặp dễ nhầm" }
     };
 
     function syncModeUi(m) {
@@ -1742,14 +1916,21 @@
 
     function setMode(m) {
       if (!MODE_META[m]) return;
+      if (m === "confusables" && currentMode !== "confusables" && currentMode !== "list") {
+        prevModeBeforeConfusables = currentMode;
+      }
       if (m !== "list") modeBeforeSearch = "";
       currentMode = m;
       syncModeUi(m);
       isFlipped = false;
       if (m === "smart" && studyQueue.length && !studyQueue[0]._task) pickNextSmartItem(true);
       else bumpCard();
-      if (m !== "list") saveActiveSession();
+      if (m !== "list" && m !== "confusables") saveActiveSession();
+      renderSidebar();
       renderMain();
+    }
+    function exitConfusablesMode() {
+      setMode(prevModeBeforeConfusables || "smart");
     }
     document.addEventListener("click", () => {
       const menu = $("modeDdMenu");
@@ -1758,7 +1939,7 @@
 
     function togglePanel(p) {
       panel = panel === p ? "" : p;
-      document.body.classList.toggle("scroll-mode", currentMode === "list" || !!panel);
+      document.body.classList.toggle("scroll-mode", currentMode === "list" || currentMode === "confusables" || !!panel);
       renderStats();
     }
     function shiftCalMonth(d) { calMonthOffset = Math.min(0, calMonthOffset + d); renderStats(); }
@@ -1860,9 +2041,20 @@
       const st = lastStats || computeStats();
       const target = getDailyTarget();
       const unseen = Math.max(0, st.total - st.learning - st.ignored);
-      const bookBadge = currentBookFilter !== "ALL"
-        ? `<div class="active-filter-banner"><span>Đang lọc sách: <b style="color:var(--primary)">${escHtml(BOOK_LABELS[currentBookFilter] || currentBookFilter)}</b> (${getScopeWords().length} từ)</span><button type="button" class="skip-known-btn" onclick="setBookFilter('ALL')">${vIcon("close", 12)} Bỏ lọc sách</button></div>`
+      const cfCount = getConfusablesList().length || 40;
+      const trapCount = getScopeWords(true).filter(v => !!(v && v.trap)).length;
+      const activeFilters = [];
+      if (currentBookFilter !== "ALL") activeFilters.push(`Sách: <b style="color:var(--primary)">${escHtml(BOOK_LABELS[currentBookFilter] || currentBookFilter)}</b>`);
+      if (trapOnly) activeFilters.push(`<b style="color:var(--warn)">Chỉ từ có Bẫy ETS</b>`);
+      const filterBanner = activeFilters.length
+        ? `<div class="active-filter-banner"><span>Đang lọc ${activeFilters.join(" • ")} (${getScopeWords().length} từ)</span><button type="button" class="skip-known-btn" onclick="clearAllFilters()">${vIcon("close", 12)} Bỏ lọc</button></div>`
         : "";
+      const subFilterBar = `<div class="vocab-subfilter-bar">
+        <button type="button" id="mainTrapToggle" class="trap-filter-pill ${trapOnly ? "active" : ""}" data-trap-toggle="1" aria-pressed="${trapOnly ? "true" : "false"}" onclick="toggleTrapOnly()">${vIcon("alert", 12)}<span>Chỉ từ có Bẫy ETS</span><span class="trap-count-badge">${trapCount}</span></button>
+        ${currentMode === "confusables"
+          ? `<button type="button" id="mainConfusablesBtn" class="cf-shortcut-pill active" onclick="exitConfusablesMode()">${vIcon("chevronLeft", 12)}<span>Quay lại học từ</span></button>`
+          : `<button type="button" id="mainConfusablesBtn" class="cf-shortcut-pill" onclick="setMode('confusables')">${vIcon("compare", 12)}<span>Mở ${cfCount} Cặp dễ nhầm</span></button>`}
+      </div>`;
       $("statsHost").innerHTML = `<div class="stats-card">
         <div class="stats-top">
           <div class="stats-mini-inline">
@@ -1876,7 +2068,8 @@
             <button type="button" class="mode-btn v-set-btn ${panel === "settings" ? "active" : ""}" onclick="togglePanel('settings')" title="Cài đặt học từ" aria-label="Cài đặt học từ">${vIcon("settings", 14)}</button>
           </div>
         </div>
-        ${bookBadge}
+        ${subFilterBar}
+        ${filterBanner}
         ${panel === "stats" ? `<div class="stats-grid">
           <div><div class="stat-num" style="color:var(--primary)">${st.learning}</div><div class="stat-label">Đã học</div></div>
           <div><div class="stat-num" style="color:var(--danger)">${st.due}</div><div class="stat-label">Cần ôn</div></div>
@@ -1897,10 +2090,17 @@
       if (sib && sib.classList.contains("fc-scene-card")) sib.style.display = "flex";
     };
 
+    function bookBadgeClass(b) {
+      const safe = String(b || "").replace(/[^a-z0-9_-]/gi, "");
+      return safe ? (" is-" + safe) : "";
+    }
+    function bookBadgeHtml(b, cls) {
+      return `<span class="${cls || "fc-book-badge"}${bookBadgeClass(b)}">${escHtml(BOOK_LABELS[b] || b)}</span>`;
+    }
     function visualSceneCardHtml(v, hiddenByDefault) {
       const lvObj = MANIFEST.levels[(v.level || 1) - 1] || MANIFEST.levels[0];
       const iconName = pickSceneIconName(v);
-      const bookTags = (v.books || []).slice(0, 2).map(b => `<span class="fc-scene-book">${escHtml(BOOK_LABELS[b] || b)}</span>`).join("");
+      const bookTags = (v.books || []).slice(0, 2).map(b => bookBadgeHtml(b, "fc-scene-book")).join("");
       const cue = (v.col && v.col.length) ? v.col[0] : (v.topic || "Từ vựng Thương mại TOEIC");
       const sub = (v.col && v.col.length) ? v.topic : ("Ngữ cảnh Chặng " + (v.level || 1) + " • " + (lvObj ? lvObj.short : ""));
       return `<div class="fc-scene-card" style="${hiddenByDefault ? "display:none;" : ""}">
@@ -1941,7 +2141,7 @@
     function exampleHtml(list) { return (list || []).map(e => "• " + e).join("<br>"); }
 
     function toeicAnalysisHtml(v) {
-      const books = (v.books || []).map(b => `<span class="fc-book-badge">${escHtml(BOOK_LABELS[b] || b)}</span>`).join("");
+      const books = (v.books || []).map(b => bookBadgeHtml(b, "fc-book-badge")).join("");
       const wf = (v.wf || []).length
         ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Word Family:</span>${v.wf.map(x => `<span class="fc-pill-wf">${escHtml(x)}</span>`).join("")}</div>`
         : "";
@@ -2297,7 +2497,7 @@
           ? `<span class="badge-status ign">Đã ẩn</span> <button type="button" class="mode-btn" style="padding:3px 8px;font-size:11px;" onclick="unignoreWord('${safeId}')">${vIcon("refresh", 12)} Học lại</button>`
           : st ? `<span class="badge-status">Chu kỳ ${Math.max(1, Math.round(st.interval || 1))} ngày</span>`
           : `<button type="button" class="skip-known-btn" style="padding:3px 8px;font-size:11px;" onclick="markKnown('${safeId}')">${vIcon("check", 12)} Đã biết</button>`;
-        const bookBadges = (v.books || []).map(b => `<span class="fc-book-badge">${escHtml(BOOK_LABELS[b] || b)}</span>`).join("");
+        const bookBadges = (v.books || []).map(b => bookBadgeHtml(b, "fc-book-badge")).join("");
         const metaChips = [
           (v.wf && v.wf.length) ? `<div class="fc-toeic-row" style="margin-top:6px;"><span class="fc-toeic-lbl">WF:</span>${v.wf.slice(0, 4).map(x => `<span class="fc-pill-wf">${escHtml(x)}</span>`).join("")}</div>` : "",
           (v.col && v.col.length) ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Col:</span>${v.col.slice(0, 3).map(x => `<span class="fc-pill-col">${escHtml(x)}</span>`).join("")}</div>` : "",
@@ -2345,6 +2545,235 @@
         </div>
       </div>
       <div id="vocabListBody">${renderVocabListBodyHtml(words)}</div>`;
+    }
+
+    /* ---------- 15b. Chế độ Cặp từ dễ nhầm & Đồng âm TOEIC ---------- */
+    function getConfusablesList() {
+      return Array.isArray(window.LP_TOEIC_CONFUSABLES) ? window.LP_TOEIC_CONFUSABLES : [];
+    }
+    function saveConfusablesDone() {
+      try { localStorage.setItem(KEYS.confusables, JSON.stringify(confusablesDone)); } catch (e) {}
+    }
+    function getConfusablesMasteredCount(list) {
+      const items = list || getConfusablesList();
+      return items.filter(it => it && confusablesDone[it.id] && confusablesDone[it.id].passed).length;
+    }
+    function formatBoldExample(str) {
+      return escHtml(str || "")
+        .replace(/&lt;b&gt;/gi, "<b>")
+        .replace(/&lt;\/b&gt;/gi, "</b>");
+    }
+    function getFilteredConfusables() {
+      let list = getConfusablesList();
+      if (cfCategoryFilter !== "all") {
+        list = list.filter(it => it && it.category === cfCategoryFilter);
+      }
+      const q = String(cfSearchText || "").trim();
+      if (q) {
+        const ql = q.toLowerCase();
+        list = list.filter(it => {
+          if (!it) return false;
+          const hay = [
+            it.title || "",
+            it.categoryLabel || "",
+            it.tipVi || "",
+            (it.miniQuiz && it.miniQuiz.q) || "",
+            ...(Array.isArray(it.words) ? it.words.map(w => [w.word, w.meaningVi, w.cueVi, w.example].join(" ")) : [])
+          ].join(" ");
+          if (window.S4UI && typeof window.S4UI.matchesSearch === "function") {
+            return window.S4UI.matchesSearch(hay, q);
+          }
+          return hay.toLowerCase().includes(ql);
+        });
+      }
+      return list;
+    }
+    function renderConfusableCardHtml(item) {
+      if (!item) return "";
+      const safeId = escJsAttr(item.id);
+      const words = Array.isArray(item.words) ? item.words : [];
+      const saved = confusablesDone[item.id];
+      const isMastered = !!(saved && saved.passed);
+      const attempt = cfAttemptState[item.id];
+      const showQuizResult = attempt && attempt.retrying ? null : (attempt && attempt.active ? attempt : (isMastered ? { chosen: saved.chosen, ok: true } : null));
+      const mq = item.miniQuiz || { q: "", opts: [], ans: 0, exp: "" };
+      const letters = ["A", "B", "C", "D"];
+
+      const colsHtml = words.map(w => {
+        const safeW = escJsAttr(w.word || "");
+        return `<div class="cf-word-col">
+          <div class="cf-w-top">
+            <span class="cf-w-word">${escHtml(w.word || "")}</span>
+            <span class="cf-w-pos">${escHtml(w.pos || "")}</span>
+          </div>
+          <div class="cf-w-phonetic-row">
+            <span class="cf-w-ipa">${escHtml(w.ipa || "")}</span>
+            <div class="cf-w-audio">
+              <button type="button" class="audio-pill cf-audio-pill" onclick="playConfusableWord('${safeW}','uk')" title="Phát âm UK">${vIcon("volume", 11)} UK</button>
+              <button type="button" class="audio-pill cf-audio-pill" onclick="playConfusableWord('${safeW}','us')" title="Phát âm US">${vIcon("volume", 11)} US</button>
+              <button type="button" class="audio-pill cf-audio-pill is-au" onclick="playConfusableWord('${safeW}','au')" title="Phát âm AU">${vIcon("volume", 11)} AU</button>
+            </div>
+          </div>
+          <div class="cf-w-meaning">${escHtml(w.meaningVi || "")}</div>
+          ${w.cueVi ? `<div class="cf-w-cue">${vIcon("sparkle", 12)}<span>${escHtml(w.cueVi)}</span></div>` : ""}
+          ${w.example ? `<div class="cf-w-ex">${formatBoldExample(w.example)}</div>` : ""}
+        </div>`;
+      }).join("");
+
+      const optsHtml = (mq.opts || []).slice(0, 4).map((opt, idx) => {
+        let cls = "";
+        if (showQuizResult) {
+          if (idx === Number(mq.ans)) cls = " is-correct";
+          else if (idx === Number(showQuizResult.chosen)) cls = " is-wrong";
+        }
+        return `<button type="button" class="cf-quiz-opt${cls}" data-opt-idx="${idx}" ${showQuizResult ? "disabled" : ""} onclick="answerConfusableQuiz('${safeId}', ${idx})">
+          <span class="cf-opt-key">${letters[idx] || (idx + 1)}</span>
+          <span class="cf-opt-txt">${escHtml(opt)}</span>
+        </button>`;
+      }).join("");
+
+      const expHtml = showQuizResult
+        ? `<div class="cf-quiz-exp ${showQuizResult.ok ? "is-ok" : "is-fail"}">
+            <div class="cf-quiz-exp-status">${vIcon(showQuizResult.ok ? "check" : "close", 14)}<span>${showQuizResult.ok ? "Chính xác! Đã đánh dấu nắm chắc cặp này." : ("Chưa đúng — Đáp án đúng là " + (letters[Number(mq.ans)] || "?") + ".")}</span></div>
+            <div>${escHtml(mq.exp || "")}</div>
+          </div>`
+        : "";
+
+      return `<article class="cf-card${isMastered ? " is-done" : ""}" data-cf-id="${escHtml(item.id)}">
+        <div class="cf-card-head">
+          <div class="cf-head-tags">
+            <span class="cf-cat-badge is-${escHtml(item.category || "word_pair")}">${escHtml(item.categoryLabel || "Cặp từ dễ nhầm")}</span>
+            <span class="fc-scene-stage">Chặng ${Number(item.level || 1)}</span>
+          </div>
+          <span class="cf-done-badge${isMastered ? " is-mastered" : ""}">${vIcon(isMastered ? "check" : "help", 12)}<span>${isMastered ? "Đã nắm" : "Chưa kiểm tra"}</span></span>
+        </div>
+        <h3 class="cf-card-title">${escHtml(item.title || "")}</h3>
+        <div class="cf-words-grid${words.length >= 3 ? " cf-cols-3" : ""}">${colsHtml}</div>
+        ${item.tipVi ? `<div class="cf-tip-box"><span class="fc-trap-ico" aria-hidden="true">${vIcon("lightbulb", 16)}</span><div><div class="fc-trap-hd">Mẹo phân biệt 5 giây</div><div>${escHtml(item.tipVi)}</div></div></div>` : ""}
+        <div class="cf-quiz-box">
+          <div class="cf-quiz-hd">
+            <span class="cf-quiz-lbl">${vIcon("edit", 13)} Kiểm tra nhanh 1 câu</span>
+            ${showQuizResult ? `<button type="button" class="skip-known-btn" style="padding:2px 8px;font-size:11px;" onclick="retryConfusableQuiz('${safeId}')">${vIcon("refresh", 11)} Làm lại</button>` : ""}
+          </div>
+          <div class="cf-quiz-q">${escHtml(mq.q || "")}</div>
+          <div class="cf-quiz-opts">${optsHtml}</div>
+          ${expHtml}
+        </div>
+      </article>`;
+    }
+    function renderConfusablesCardsHtml() {
+      const items = getFilteredConfusables();
+      if (!items.length) {
+        return `<div class="s4-empty-state">
+          <div style="color:var(--lg-ink-muted,var(--muted));display:inline-flex;">${vIcon("search", 30)}</div>
+          <div style="font-size:15px;font-weight:800;color:var(--lg-ink,var(--text));">Không tìm thấy cặp từ phù hợp</div>
+          <div style="font-size:13px;">Thử đổi từ khóa hoặc chọn lại bộ lọc Tất cả.</div>
+          <button type="button" class="btn-action" style="background:var(--primary-solid);color:#fff;" onclick="clearConfusablesSearch(true)">${vIcon("close", 14)} Xóa bộ lọc</button>
+        </div>`;
+      }
+      return items.map(renderConfusableCardHtml).join("");
+    }
+    function confusablesHtml() {
+      const all = getConfusablesList();
+      if (!all.length) {
+        return `<div class="loading-card">
+          <div style="color:var(--primary);display:inline-flex;margin-bottom:8px;">${vIcon("compare", 30)}</div>
+          <div style="font-size:15px;font-weight:800;">Chưa có dữ liệu Cặp từ dễ nhầm</div>
+          <div style="font-size:12.5px;color:var(--lg-ink-muted,var(--muted));margin-top:4px;">Kiểm tra tệp data/confusables_data.js</div>
+        </div>`;
+      }
+      const total = all.length;
+      const doneCnt = getConfusablesMasteredCount(all);
+      const pct = total ? Math.round((doneCnt / total) * 100) : 0;
+      const cntCat = cat => all.filter(it => it && it.category === cat).length;
+      const catBtn = (cat, label) => `<button type="button" class="mode-btn ${cfCategoryFilter === cat ? "active" : ""}" data-cf-cat="${cat}" onclick="setConfusablesCategory('${cat}')">${label}</button>`;
+      return `<div class="cf-shell">
+        <div class="cf-toolbar-card">
+          <div class="cf-toolbar-head">
+            <h2 class="cf-toolbar-title">${vIcon("compare", 18)}<span>Cặp từ dễ nhầm &amp; Đồng âm TOEIC</span></h2>
+            <span class="cf-progress-pill" id="cfProgressPill">${vIcon("award", 14)}<span>Đã nắm: <b id="cfDoneCounter">${doneCnt}</b>/${total} cặp</span></span>
+          </div>
+          <div class="cf-toolbar-prog"><i id="cfProgressBarFill" style="width:${pct}%"></i></div>
+          <div class="cf-filter-row">
+            ${catBtn("all", "Tất cả (" + total + ")")}
+            ${catBtn("word_pair", "Part 5–6 Dễ nhầm (" + cntCat("word_pair") + ")")}
+            ${catBtn("homophone_p2", "Đồng âm Part 2 (" + cntCat("homophone_p2") + ")")}
+            ${catBtn("meaning_trap", "Bẫy nghĩa (" + cntCat("meaning_trap") + ")")}
+          </div>
+          <div class="list-search-row cf-search-wrap">
+            <div class="list-search-field">
+              <input id="cfSearchInput" type="text" class="list-search-input" value="${escHtml(cfSearchText)}" placeholder="Tìm trong ${total} cặp (vd: economic, mail...)" autocomplete="off" oninput="onConfusablesSearch(this.value)">
+              <button id="cfSearchClear" type="button" class="list-search-clear" style="display:${cfSearchText ? "inline-flex" : "none"};" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm" onclick="clearConfusablesSearch(false)">${vIcon("close", 13)}</button>
+            </div>
+          </div>
+        </div>
+        <div id="cfListHost" style="display:flex;flex-direction:column;gap:12px;">${renderConfusablesCardsHtml()}</div>
+      </div>`;
+    }
+    function refreshConfusableProgressUi() {
+      const all = getConfusablesList();
+      const total = all.length;
+      const doneCnt = getConfusablesMasteredCount(all);
+      const pct = total ? Math.round((doneCnt / total) * 100) : 0;
+      const cntEl = $("cfDoneCounter");
+      if (cntEl) cntEl.textContent = String(doneCnt);
+      const barEl = $("cfProgressBarFill");
+      if (barEl) barEl.style.width = pct + "%";
+    }
+    function setConfusablesCategory(cat) {
+      cfCategoryFilter = String(cat || "all");
+      document.querySelectorAll("[data-cf-cat]").forEach(b => b.classList.toggle("active", b.dataset.cfCat === cfCategoryFilter));
+      const host = $("cfListHost");
+      if (host) host.innerHTML = renderConfusablesCardsHtml();
+      else renderMain();
+    }
+    function onConfusablesSearch(val) {
+      cfSearchText = String(val == null ? "" : val);
+      const clr = $("cfSearchClear");
+      if (clr) clr.style.display = cfSearchText.trim() ? "inline-flex" : "none";
+      const host = $("cfListHost");
+      if (host) host.innerHTML = renderConfusablesCardsHtml();
+    }
+    function clearConfusablesSearch(resetCategory) {
+      cfSearchText = "";
+      if (resetCategory) cfCategoryFilter = "all";
+      const inp = $("cfSearchInput");
+      if (inp) inp.value = "";
+      const clr = $("cfSearchClear");
+      if (clr) clr.style.display = "none";
+      if (resetCategory) {
+        document.querySelectorAll("[data-cf-cat]").forEach(b => b.classList.toggle("active", b.dataset.cfCat === "all"));
+      }
+      const host = $("cfListHost");
+      if (host) host.innerHTML = renderConfusablesCardsHtml();
+    }
+    function findConfusableCardEl(pairId) {
+      const target = String(pairId || "");
+      const cards = document.querySelectorAll("#cfListHost .cf-card");
+      for (let i = 0; i < cards.length; i++) {
+        if (cards[i].getAttribute("data-cf-id") === target) return cards[i];
+      }
+      return null;
+    }
+    function answerConfusableQuiz(pairId, optIdx) {
+      const item = getConfusablesList().find(x => x && x.id === pairId);
+      if (!item || !item.miniQuiz) return;
+      const ok = Number(optIdx) === Number(item.miniQuiz.ans);
+      cfAttemptState[pairId] = { chosen: Number(optIdx), ok: ok, active: true, retrying: false };
+      if (ok) {
+        confusablesDone[pairId] = { passed: true, chosen: Number(optIdx), answeredAt: Date.now() };
+        saveConfusablesDone();
+      }
+      const cardEl = findConfusableCardEl(pairId);
+      if (cardEl) cardEl.outerHTML = renderConfusableCardHtml(item);
+      refreshConfusableProgressUi();
+    }
+    function retryConfusableQuiz(pairId) {
+      const item = getConfusablesList().find(x => x && x.id === pairId);
+      if (!item) return;
+      cfAttemptState[pairId] = { retrying: true };
+      const cardEl = findConfusableCardEl(pairId);
+      if (cardEl) cardEl.outerHTML = renderConfusableCardHtml(item);
     }
 
     function renderLoadingCard(levels) {
@@ -2412,8 +2841,12 @@
     }
 
     function renderMain() {
-      document.body.classList.toggle("scroll-mode", currentMode === "list" || !!panel);
+      document.body.classList.toggle("scroll-mode", currentMode === "list" || currentMode === "confusables" || !!panel);
       renderStats();
+      if (currentMode === "confusables") {
+        $("cardHost").innerHTML = confusablesHtml();
+        return;
+      }
       if (isLoadingChunks) return;
       const host = $("cardHost");
       if (currentMode === "list") { host.innerHTML = listHtml(getScopeWords()); return; }
@@ -2452,7 +2885,7 @@
     window.addEventListener("keydown", e => {
       const tag = e.target && e.target.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-      if (currentMode === "list" || !studyQueue.length) return;
+      if (currentMode === "list" || currentMode === "confusables" || !studyQueue.length) return;
       const key = e.key.toLowerCase();
       if (key === "x") { e.preventDefault(); ignoreCurrentWord(); return; }
       if (["1", "2", "3", "4"].includes(key)) {
@@ -2473,6 +2906,7 @@
         version: 1,
         exportedAt: new Date().toISOString(),
         srsData, dayLog, userSettings,
+        confusablesDone,
         activeSessions: readSessionMap()
       };
       const a = document.createElement("a");
@@ -2504,6 +2938,10 @@
             }
           });
           dayLog = obj.dayLog && typeof obj.dayLog === "object" ? obj.dayLog : {};
+          if (obj.confusablesDone && typeof obj.confusablesDone === "object" && !Array.isArray(obj.confusablesDone)) {
+            confusablesDone = obj.confusablesDone;
+            saveConfusablesDone();
+          }
           userSettings = Object.assign({}, DEFAULT_SETTINGS, obj.userSettings || {});
           studyQueue = []; sessionTopic = ""; clearActiveSession();
           if (obj.activeSessions && typeof obj.activeSessions === "object" && !Array.isArray(obj.activeSessions)) {
@@ -2527,12 +2965,13 @@
         ? await window.S4UI.confirm(msg, { title: "Đặt lại tiến độ TOEIC", tone: "danger", confirmText: "Xóa tất cả" })
         : confirm(msg);
       if (!ok) return;
-      [KEYS.srs, KEYS.days, KEYS.settings, KEYS.session].forEach(k => localStorage.removeItem(k));
+      [KEYS.srs, KEYS.days, KEYS.settings, KEYS.session, KEYS.confusables].forEach(k => localStorage.removeItem(k));
       studyQueue = []; sessionTopic = "";
-      srsData = {}; dayLog = {};
+      srsData = {}; dayLog = {}; confusablesDone = {}; cfAttemptState = {};
       userSettings = Object.assign({}, DEFAULT_SETTINGS);
       currentLevelFilter = "ALL";
       currentBookFilter = "ALL";
+      trapOnly = false;
       currentTopic = "LEVEL_1";
       extraPracticeMode = false;
       await ensureLevelsLoaded([1]);
@@ -2661,10 +3100,11 @@
 
     /* ---------- 20. Expose Handlers cho Inline Events ---------- */
     Object.assign(window, {
-      toggleSidebar, setLevelFilter, setBookFilter, toggleLevelGroup, selectTopic,
-      setMode, togglePanel, shiftCalMonth, setOpt, addBonusNewWords,
+      toggleSidebar, setLevelFilter, setBookFilter, toggleTrapOnly, clearAllFilters, toggleLevelGroup, selectTopic,
+      setMode, exitConfusablesMode, togglePanel, shiftCalMonth, setOpt, addBonusNewWords,
       startFreePractice, exitPractice, startDueReview, restartSession,
-      playVocab, flipCard, rateBtn, introDone, ignoreCurrentWord, unignoreWord, markKnown,
+      playVocab, playConfusableWord, flipCard, rateBtn, introDone, ignoreCurrentWord, unignoreWord, markKnown,
+      setConfusablesCategory, onConfusablesSearch, clearConfusablesSearch, answerConfusableQuiz, retryConfusableQuiz,
       setQuizDir, setListenSub, answerChoice, scrollInputIntoOptimalView, onAnsInputEdit,
       handleAnsKeydown, checkText, giveUp, handleResult, clickMatchTile,
       exportProgress, importProgress, resetProgress, loadAllForSearch,
@@ -2767,15 +3207,25 @@
           levelsToLoad = [1, 2, 3, 4];
         } else if (modeParam && MODE_META[modeParam]) {
           currentMode = modeParam;
+          explicitUrlMode = true;
         }
       } catch (e) {}
 
       syncModeUi(currentMode);
       renderSidebar();
       renderStats();
-      await ensureLevelsLoaded(levelsToLoad);
-      buildStudyQueue();
-      renderAll();
+      if (currentMode === "confusables") {
+        renderMain();
+        await ensureLevelsLoaded(levelsToLoad, true);
+        buildStudyQueue();
+        lastStats = computeStats();
+        renderSidebar();
+        renderStats();
+      } else {
+        await ensureLevelsLoaded(levelsToLoad);
+        buildStudyQueue();
+        renderAll();
+      }
     })();
   })();
   </script>

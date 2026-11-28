@@ -22,6 +22,12 @@
         "To celebrate this five-year milestone, we are pleased to offer your company an [2] 15 percent discount on all bulk orders placed between August 1 and October 31. [3] Simply enter code PARTNER15 when confirming your order online.",
         "We look forward to supporting [4] upcoming product launches this autumn. Please contact me directly if you would like to request custom samples.",
         "Warm regards,\nDavid Okafor, Account Director"
+      ],
+      "paragraphsVi": [
+        "Thay mặt toàn thể đội ngũ Brightleaf Packaging, xin cảm ơn sự tin tưởng bền bỉ của quý vị dành cho công ty chúng tôi. Trong suốt năm năm qua, chúng tôi [1] chặt chẽ với Nordic Bakery Group để cung cấp hộp giấy tái chế cho cả hai mươi cửa hàng bán lẻ của quý vị.",
+        "Nhân dịp kỷ niệm cột mốc năm năm này, chúng tôi hân hạnh dành tặng quý công ty mức ưu đãi giảm 15 phần trăm [2] cho tất cả đơn hàng số lượng lớn đặt từ ngày 1 tháng 8 đến ngày 31 tháng 10. [3] Quý vị chỉ cần nhập mã PARTNER15 khi xác nhận đơn hàng trực tuyến.",
+        "Chúng tôi mong chờ được đồng hành cùng các đợt ra mắt sản phẩm sắp tới của [4] trong mùa thu này. Xin vui lòng liên hệ trực tiếp với tôi nếu quý vị muốn yêu cầu mẫu thiết kế riêng.",
+        "Trân trọng,\nDavid Okafor, Giám đốc Khách hàng"
       ]
     },
     {
@@ -36,6 +42,11 @@
         "ROTTERDAM — Meridian Logistics officially unveiled its 40,000-square-meter distribution center near the Port of Rotterdam on Tuesday. The facility doubles the company’s regional sorting [5], allowing it to process up to 180,000 parcels daily.",
         "The warehouse is [6] with robotic conveyor belts and real-time customs tracking software. [7]",
         "[8], Meridian announced plans to hire 120 local technicians and operations specialists over the next six months to support the expanded workload."
+      ],
+      "paragraphsVi": [
+        "ROTTERDAM — Meridian Logistics đã chính thức khai trương trung tâm phân phối rộng 40.000 mét vuông gần Cảng Rotterdam vào Thứ Ba. Cơ sở này giúp tăng gấp đôi [5] phân loại khu vực của công ty, cho phép xử lý tới 180.000 bưu kiện mỗi ngày.",
+        "Nhà kho được [6] hệ thống băng chuyền robot và phần mềm theo dõi hải quan theo thời gian thực. [7]",
+        "[8], Meridian cũng công bố kế hoạch tuyển dụng 120 kỹ thuật viên và chuyên viên vận hành tại địa phương trong sáu tháng tới nhằm đáp ứng khối lượng công việc mở rộng."
       ]
     }
   ],
@@ -45,11 +56,18 @@
       "passageId": "p1",
       "tag": "Thì động từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [1]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [1] trong đoạn văn.",
       "opts": [
         "will partner",
         "have partnered",
         "partnering",
         "are partnered"
+      ],
+      "optsVi": [
+        "sẽ hợp tác (tương lai đơn)",
+        "đã và đang hợp tác (hiện tại hoàn thành)",
+        "đang hợp tác (V-ing)",
+        "được hợp tác (bị động)"
       ],
       "ans": 1,
       "exp": "Cụm thời gian \"Over the past five years\" (trong suốt 5 năm qua) là dấu hiệu chuẩn của thì Hiện tại hoàn thành. Chọn \"have partnered\" (B). Loại (A) tương lai, (C) thiếu trợ động từ, (D) bị động sai cấu trúc với \"partner with\"."
@@ -59,11 +77,18 @@
       "passageId": "p1",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [2]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [2] trong đoạn văn.",
       "opts": [
         "exclusive",
         "accidental",
         "outdated",
         "urgent"
+      ],
+      "optsVi": [
+        "độc quyền / dành riêng",
+        "tình cờ / ngoài ý muốn",
+        "lỗi thời",
+        "khẩn cấp"
       ],
       "ans": 0,
       "exp": "Mạo từ \"an\" trước chỗ trống báo hiệu từ bắt đầu bằng âm nguyên âm, và ngữ cảnh ưu đãi tri ân riêng cho đối tác 5 năm cần tính từ \"exclusive\" (A - độc quyền, dành riêng). Loại (B) tình cờ, (C) lỗi thời, (D) khẩn cấp."
@@ -73,11 +98,18 @@
       "passageId": "p1",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [3]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [3].",
       "opts": [
         "Our warehouse will close permanently at the end of this week.",
         "We regret to inform you that shipping fees have tripled since January.",
         "This special rate applies to both standard boxes and custom-printed bags.",
         "All bakery employees must attend a mandatory food safety seminar."
+      ],
+      "optsVi": [
+        "Nhà kho của chúng tôi sẽ đóng cửa vĩnh viễn vào cuối tuần này.",
+        "Chúng tôi rất tiếc phải thông báo rằng phí vận chuyển đã tăng gấp ba lần kể từ tháng Một.",
+        "Mức giá ưu đãi đặc biệt này áp dụng cho cả hộp tiêu chuẩn và túi in theo yêu cầu.",
+        "Toàn bộ nhân viên tiệm bánh phải tham dự hội thảo an toàn thực phẩm bắt buộc."
       ],
       "ans": 2,
       "exp": "Câu trước vừa nhắc tới mức giảm giá 15% (\"an exclusive 15 percent discount\"), và câu (C) giải thích phạm vi áp dụng của mức ưu đãi này (\"This special rate applies to...\") trước khi câu sau hướng dẫn nhập mã PARTNER15. Loại (A), (B) mâu thuẫn tinh thần tri ân; (D) lạc đề."
@@ -87,11 +119,18 @@
       "passageId": "p1",
       "tag": "Đại từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [4]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [4] trong đoạn văn.",
       "opts": [
         "you",
         "yours",
         "yourself",
         "your"
+      ],
+      "optsVi": [
+        "quý vị (chủ ngữ / tân ngữ)",
+        "cái của quý vị (đại từ sở hữu)",
+        "chính quý vị (đại từ phản thân)",
+        "của quý vị (tính từ sở hữu)"
       ],
       "ans": 3,
       "exp": "Trước cụm danh từ \"upcoming product launches\" cần tính từ sở hữu. Chọn \"your\" (D). Loại (A) chủ ngữ/tân ngữ, (B) đại từ sở hữu không đứng trước danh từ, (C) đại từ phản thân."
@@ -101,11 +140,18 @@
       "passageId": "p2",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [5]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [5] trong đoạn văn.",
       "opts": [
         "capacity",
         "salary",
         "receipt",
         "permission"
+      ],
+      "optsVi": [
+        "công suất / năng lực",
+        "tiền lương",
+        "biên lai",
+        "sự cho phép"
       ],
       "ans": 0,
       "exp": "Phía sau giải thích trung tâm có thể xử lý tới 180.000 bưu kiện mỗi ngày → tăng gấp đôi \"công suất/năng lực phân loại\" (sorting capacity). Chọn \"capacity\" (A). Loại (B) tiền lương, (C) biên lai, (D) sự cho phép."
@@ -115,11 +161,18 @@
       "passageId": "p2",
       "tag": "Cấu trúc bị động",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [6]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [6] trong đoạn văn.",
       "opts": [
         "equip",
         "equipping",
         "equipped",
         "equipment"
+      ],
+      "optsVi": [
+        "trang bị (động từ nguyên mẫu)",
+        "đang trang bị (V-ing)",
+        "được trang bị (phân từ II bị động)",
+        "thiết bị (danh từ)"
       ],
       "ans": 2,
       "exp": "Cấu trúc cố định \"be equipped with + thiết bị\" nghĩa là \"được trang bị cái gì\". Chọn \"equipped\" (C). Loại (A) động từ nguyên mẫu, (B) V-ing, (D) danh từ."
@@ -129,11 +182,18 @@
       "passageId": "p2",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [7]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [7].",
       "opts": [
         "The port authority recently opened a passenger ferry terminal for tourists.",
         "According to executives, these technologies will cut average transit times by nearly a full day.",
         "Rotterdam is famous for its modern architecture and waterfront museums.",
         "Last winter’s storms damaged several fishing vessels along the coast."
+      ],
+      "optsVi": [
+        "Cảng vụ gần đây đã mở một bến phà hành khách phục vụ du khách.",
+        "Theo ban lãnh đạo, những công nghệ này sẽ rút ngắn thời gian trung chuyển bình quân đi gần trọn một ngày.",
+        "Rotterdam nổi tiếng với kiến trúc hiện đại và các bảo tàng ven sông.",
+        "Những cơn bão mùa đông năm ngoái đã làm hư hại nhiều tàu cá dọc bờ biển."
       ],
       "ans": 1,
       "exp": "Câu trước vừa nêu 2 công nghệ trong nhà kho (\"robotic conveyor belts and real-time customs tracking software\"). Câu (B) nối tiếp bằng cụm \"these technologies\" và chỉ ra lợi ích rút ngắn thời gian vận chuyển. Loại (A), (C), (D) hoàn toàn lệch chủ đề logistics."
@@ -143,11 +203,18 @@
       "passageId": "p2",
       "tag": "Từ nối",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [8]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [8] trong đoạn văn.",
       "opts": [
         "Otherwise",
         "Nevertheless",
         "Instead",
         "Furthermore"
+      ],
+      "optsVi": [
+        "Nếu không thì",
+        "Tuy nhiên",
+        "Thay vào đó",
+        "Hơn nữa / Thêm vào đó"
       ],
       "ans": 3,
       "exp": "Đoạn 3 bổ sung thêm thông tin tích cực mới (kế hoạch tuyển thêm 120 kỹ thuật viên địa phương) bên cạnh việc khai trương trung tâm tự động hóa. Chọn trạng từ bổ sung \"Furthermore\" (D - Hơn nữa). Loại (A) nếu không thì, (B) tuy nhiên, (C) thay vào đó."

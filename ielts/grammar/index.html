@@ -38,7 +38,7 @@
   })();
   </script>
   <link rel="manifest" href="../../manifest.json">
-  <title>Ngữ pháp IELTS (120 bài) — LinguaPath</title>
+  <title>Ngữ pháp IELTS (156 bài) — LinguaPath</title>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
   <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
@@ -124,9 +124,18 @@
     }
     .search-box { padding: 10px 12px; border-bottom: 1px solid var(--lg-divider); flex-shrink: 0; }
     .unit-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 10px; border-bottom: 1px solid var(--lg-divider); flex-shrink: 0; }
-    .unit-tab { flex: 1 1 auto; min-width: max-content; padding: 6px 8px; border-radius: 999px; border: 1px solid var(--lg-hairline); background: var(--lg-wash); color: var(--lg-ink-sub); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; text-align: center; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease; }
+    .unit-tab { flex: 1 1 auto; min-width: max-content; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--lg-hairline); background: var(--lg-wash); color: var(--lg-ink-sub); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; text-align: center; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease; }
     .unit-tab:hover { color: var(--lg-ink); border-color: var(--lg-accent); }
     .unit-tab.active { background: var(--lg-accent); color: #fff; border-color: transparent; }
+    .skill-filter-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--lg-divider); flex-shrink: 0; background: rgba(128, 128, 128, 0.04); }
+    .skill-chip { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--lg-hairline); background: transparent; color: var(--lg-ink-muted); font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.15s; }
+    .skill-chip:hover { color: var(--lg-ink); border-color: var(--lg-accent); }
+    .skill-chip.active { background: var(--lg-accent-soft); color: var(--lg-accent); border-color: rgba(15, 118, 110, 0.35); }
+    .lesson-meta-pills { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-left: 6px; vertical-align: middle; }
+    .lesson-skill-pill { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--lg-wash); border: 1px solid var(--lg-hairline); color: var(--lg-ink-sub); }
+    .lesson-new-tag { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(217, 119, 6, 0.16); color: #b45309; margin-left: auto; flex-shrink: 0; }
+    html.dark .lesson-new-tag { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .lesson-item.active .lesson-new-tag { background: rgba(255,255,255,0.24); color: #fff; }
     .lesson-list { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
     .unit-group { margin-bottom: 14px; }
     .unit-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--lg-accent); padding: 7px 10px; letter-spacing: 0.4px; background: var(--lg-wash); border-radius: 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
@@ -275,7 +284,7 @@
     <div class="sidebar-header">
       <h2>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
-        <span>Ngữ pháp IELTS (120)</span>
+        <span>Ngữ pháp IELTS (156)</span>
       </h2>
       <button type="button" class="close-menu-btn" id="btnCloseSidebar" title="Đóng mục lục" aria-label="Đóng mục lục">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -295,6 +304,7 @@
       </div>
     </div>
     <div class="unit-tabs" id="unitTabs"></div>
+    <div class="skill-filter-row" id="skillFilters"></div>
     <div class="lesson-list" id="lessonList"></div>
   </div>
 
@@ -320,7 +330,7 @@
           </div>
         </div>
         <div class="lp-top-actions">
-          <button type="button" class="lp-icon-btn btn-top-cheatsheet" id="btnTopbarCheatSheet" onclick="toggleCheatSheetPanel()" title="Mở Cheat Sheet / Mind Map tóm tắt 4 chương &amp; Lỗi IELTS">
+          <button type="button" class="lp-icon-btn btn-top-cheatsheet" id="btnTopbarCheatSheet" onclick="toggleCheatSheetPanel()" title="Mở Cheat Sheet / Mind Map 5 Tầng &amp; Lỗi IELTS">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             <span>Cheat Sheet</span>
           </button>
@@ -342,11 +352,38 @@
   </div>
 
   <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../auth.js?v=38"></script>
+  <script src="../../auth.js?v=39"></script>
   <script src="grammar_data.js"></script>
   <script src="grammar_explanations.js?v=2"></script>
+  <script src="grammar_framework_v2.js?v=1"></script>
   <script>
-    window.LINGUAPATH_GRAMMAR_DATA = window.STUDY4_GRAMMAR_DATA;
+    const BASE_ITEMS = window.STUDY4_GRAMMAR_DATA || [];
+    const FW_V2 = window.LP_GRAMMAR_FRAMEWORK_V2 || { tiers: [], items: [] };
+    const TIER_BY_UNIT = {};
+    (FW_V2.tiers || []).forEach(t => {
+      (t.unitTitles || []).forEach(u => { TIER_BY_UNIT[u] = t; });
+    });
+    function inferLessonSkills(l) {
+      if (Array.isArray(l.skills) && l.skills.length) return l.skills.slice();
+      const s = [];
+      const u = String(l.unitTitle || "");
+      const txt = (l.title || "") + " " + (l.sectionName || "");
+      if (/in Writing/i.test(u)) s.push("Writing");
+      else if (/Clauses/i.test(u)) s.push("Writing", "Speaking", "Reading");
+      else s.push("Core", "Writing", "Speaking");
+      if (/Sửa lỗi sai|nhầm lẫn|chính tả/i.test(txt)) s.push("Mistakes");
+      return Array.from(new Set(s));
+    }
+    const COMBINED_ITEMS = BASE_ITEMS.concat(FW_V2.items || []).map(l => {
+      const tier = TIER_BY_UNIT[l.unitTitle] || (FW_V2.tiers || []).find(t => t.id === l.tierId);
+      return Object.assign({}, l, {
+        tierId: l.tierId || (tier && tier.id) || "t1",
+        band: l.band || (tier && tier.bandRange.replace("Band ", "")) || "3.5–5.0",
+        skills: inferLessonSkills(l),
+        isNewV2: Number(l.index) > 120
+      });
+    });
+    window.LINGUAPATH_GRAMMAR_DATA = COMBINED_ITEMS;
     (function () {
       var d = localStorage.getItem("s4_vocab_dark");
       var isDark = !(d === "0" || d === "false");
@@ -389,7 +426,8 @@
     let activeId = localStorage.getItem("s4_grammar_last") || ITEMS[0]?.id;
     if (!ITEMS.some(x => x.id === activeId)) activeId = ITEMS[0]?.id;
     let activeProbIdx = 0;
-    let currentUnitFilter = "ALL";
+    let currentTierFilter = "ALL";
+    let currentSkillFilter = "ALL";
     let openSections = new Set();
 
     // Mở sẵn mục chủ đề chứa bài học hiện tại
@@ -460,13 +498,37 @@
 
     const UNIT_SHORT = {
       "[Grammar] Parts of speech - Từ loại": "1. Từ loại",
-      "[Grammar] Tenses - Thì": "2. Các thì",
+      "[Grammar] Foundation Patterns - Mẫu câu & Nền tảng": "1b. Mẫu câu & Nền tảng",
+      "[Grammar] Tenses - Thì": "2. Thì & Động từ",
       "[Grammar] Clauses - Mệnh đề": "3. Mệnh đề",
-      "[Grammar] in Writing - Văn viết": "4. Văn viết"
+      "[Grammar] in Writing - Văn viết": "4. Văn viết",
+      "[Grammar] Band 7.5–8.5+ Mastery": "5. Band 7.5–8.5+"
     };
+    const UNIT_CHEATSHEET_ALIAS = {
+      "[Grammar] Foundation Patterns - Mẫu câu & Nền tảng": "[Grammar] Parts of speech - Từ loại"
+    };
+    const TIER_SHORT = {
+      "t1": "T1: 3.5–5.0",
+      "t2": "T2: 4.5–6.0",
+      "t3": "T3: 5.5–6.5",
+      "t4": "T4: 6.0–7.5",
+      "t5": "T5: 7.5–8.5+"
+    };
+    const SKILL_FILTER_LIST = [
+      { id: "ALL", label: "Mọi kỹ năng" },
+      { id: "Core", label: "Nền tảng" },
+      { id: "Writing", label: "Writing" },
+      { id: "Speaking", label: "Speaking" },
+      { id: "Reading", label: "Reading" },
+      { id: "Mistakes", label: "Sửa lỗi" }
+    ];
 
-    window.setUnitFilter = function(u) {
-      currentUnitFilter = u;
+    window.setTierFilter = function(tId) {
+      currentTierFilter = tId;
+      renderSidebar(searchInput.value);
+    };
+    window.setSkillFilter = function(sId) {
+      currentSkillFilter = sId;
       renderSidebar(searchInput.value);
     };
 
@@ -477,14 +539,21 @@
     };
 
     function renderUnitTabs() {
-      const units = Array.from(new Set(ITEMS.map(x => x.unitTitle)));
       const tabsEl = document.getElementById("unitTabs");
-      let html = `<button class="unit-tab ${currentUnitFilter === 'ALL' ? 'active' : ''}" onclick="setUnitFilter('ALL')">Tất cả</button>`;
-      units.forEach(u => {
-        const label = UNIT_SHORT[u] || u.replace("[Grammar] ", "");
-        html += `<button class="unit-tab ${currentUnitFilter === u ? 'active' : ''}" onclick="setUnitFilter('${u.replace(/'/g, "\\'")}')">${label}</button>`;
+      const tiers = FW_V2.tiers || [];
+      let html = `<button class="unit-tab ${currentTierFilter === 'ALL' ? 'active' : ''}" onclick="setTierFilter('ALL')">Tất cả (${ITEMS.length})</button>`;
+      tiers.forEach(t => {
+        const label = TIER_SHORT[t.id] || ("T" + t.order);
+        html += `<button class="unit-tab ${currentTierFilter === t.id ? 'active' : ''}" onclick="setTierFilter('${t.id}')" title="${t.shortTitle} (${t.bandRange})">${label}</button>`;
       });
       tabsEl.innerHTML = html;
+
+      const skEl = document.getElementById("skillFilters");
+      if (skEl) {
+        skEl.innerHTML = SKILL_FILTER_LIST.map(sk =>
+          `<button type="button" class="skill-chip ${currentSkillFilter === sk.id ? 'active' : ''}" onclick="setSkillFilter('${sk.id}')">${sk.label}</button>`
+        ).join("");
+      }
     }
 
     function renderSidebar(filterText = "") {
@@ -495,7 +564,8 @@
       // Gom bài học theo: Chương (unitTitle) -> Mục chủ đề (sectionName)
       const unitMap = new Map();
       ITEMS.forEach(l => {
-        if (currentUnitFilter !== "ALL" && l.unitTitle !== currentUnitFilter) return;
+        if (currentTierFilter !== "ALL" && l.tierId !== currentTierFilter) return;
+        if (currentSkillFilter !== "ALL" && !(l.skills || []).includes(currentSkillFilter)) return;
         const noteTxt = q && l.notesHtml ? l.notesHtml.replace(/<[^>]+>/g, " ") : "";
         const match = !q || ((window.S4UI && typeof window.S4UI.matchesSearch === "function")
           ? window.S4UI.matchesSearch(l.title + " " + l.sectionName + " " + noteTxt, q)
@@ -516,14 +586,17 @@
           unitDone += arr.filter(x => completedMap[x.id]).length;
         });
 
-        const uEsc = uTitle.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-        gDiv.innerHTML = `<div class="unit-title"><span>${uTitle.replace("[Grammar] ", "")}</span><span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="unit-cs-btn" onclick="openUnitCheatSheet('${uEsc}')" title="Mở Cheat Sheet tóm tắt chương">${svgIcon("layers", 11)}<span>Cheat Sheet</span></button><span>${unitDone}/${unitTotal}</span></span></div>`;
+        const csTarget = UNIT_CHEATSHEET_ALIAS[uTitle] || uTitle;
+        const uEsc = csTarget.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const tierObj = TIER_BY_UNIT[uTitle];
+        const tierTag = tierObj ? ("Tầng " + tierObj.order + " · ") : "";
+        gDiv.innerHTML = `<div class="unit-title"><span>${tierTag}${uTitle.replace("[Grammar] ", "")}</span><span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="unit-cs-btn" onclick="openUnitCheatSheet('${uEsc}')" title="Mở Cheat Sheet tóm tắt chương">${svgIcon("layers", 11)}<span>Cheat Sheet</span></button><span>${unitDone}/${unitTotal}</span></span></div>`;
 
         let secIndex = 0;
         secMap.forEach((lessons, secName) => {
           secIndex++;
           const secKey = uTitle + "||" + secName;
-          const isOpen = !!q || openSections.has(secKey);
+          const isOpen = !!q || currentSkillFilter !== "ALL" || openSections.has(secKey);
           const doneCount = lessons.filter(x => completedMap[x.id]).length;
 
           const secDiv = document.createElement("div");
@@ -547,8 +620,9 @@
             const item = document.createElement("div");
             item.className = "lesson-item" + (l.id === activeId ? " active" : "");
             const iconSvg = svgIcon(l.isPractice ? "edit" : "play", 13);
+            const newBadge = l.isNewV2 ? '<span class="lesson-new-tag">Mới</span>' : '';
             const doneMark = completedMap[l.id] ? '<span class="done-dot">' + svgIcon("check", 14) + '</span>' : '';
-            item.innerHTML = `<span class="lesson-item-title">${iconSvg}<span>Bài ${l.index}: ${l.title}</span></span>${doneMark}`;
+            item.innerHTML = `<span class="lesson-item-title">${iconSvg}<span>Bài ${l.index}: ${l.title}</span></span>${newBadge}${doneMark}`;
             item.onclick = () => { selectItem(l.id); toggleMenu(false); };
             itemsWrap.appendChild(item);
           });
@@ -565,7 +639,7 @@
           <div style="color:var(--lg-ink-muted);">${svgIcon("search", 26)}</div>
           <div style="font-size:13.5px;font-weight:800;color:var(--text);">Không tìm thấy chủ điểm phù hợp</div>
           ${q ? `<div style="font-size:12px;">Từ khóa "<strong>${safeQ}</strong>" không khớp bài nào.</div>` : ""}
-          <button type="button" class="s4-pz-clear-chip" onclick="window.clearGrammarSearch()">${svgIcon("close", 12)} <span>Xóa tìm kiếm</span></button>
+          <button type="button" class="s4-pz-clear-chip" onclick="window.clearGrammarSearch()">${svgIcon("close", 12)} <span>Đặt lại bộ lọc</span></button>
         </div>`;
       }
     }
@@ -824,8 +898,12 @@ function selectItem(id, resetScroll = true) {
       const prevItem = idx > 0 ? ITEMS[idx - 1] : null;
       const nextItem = idx < ITEMS.length - 1 ? ITEMS[idx + 1] : null;
 
+      const tierObj = TIER_BY_UNIT[l.unitTitle] || (FW_V2.tiers || []).find(t => t.id === l.tierId);
+      const tierBadgeHtml = tierObj ? `Tầng ${tierObj.order} (${l.band}) &rsaquo; ` : "";
+      const skillPillsHtml = (l.skills || []).map(sk => `<span class="lesson-skill-pill">${sk}</span>`).join("");
+
       contentEl.innerHTML = `
-        <div class="badge">${l.unitTitle} &rsaquo; ${l.sectionName}</div>
+        <div><div class="badge">${tierBadgeHtml}${l.unitTitle} &rsaquo; ${l.sectionName}</div><span class="lesson-meta-pills">${skillPillsHtml}</span></div>
         <h1 style="margin:4px 0 12px 0;font-size:22px;line-height:1.35;">Bài ${l.index}: ${l.title}</h1>
         ${videoHtml}
         <div class="resources-bar">${btnsHtml}</div>
@@ -1108,7 +1186,8 @@ function selectItem(id, resetScroll = true) {
       if (!host || !sidecar || !sidecar.cheatSheets) return;
       const units = Object.keys(sidecar.cheatSheets);
       const curLesson = ITEMS.find(x => x.id === activeId);
-      const key = tabKey || activeCheatSheetTab || (curLesson && sidecar.cheatSheets[curLesson.unitTitle] ? curLesson.unitTitle : units[0]);
+      const mappedUnit = curLesson ? (UNIT_CHEATSHEET_ALIAS[curLesson.unitTitle] || curLesson.unitTitle) : "";
+      const key = tabKey || activeCheatSheetTab || (mappedUnit && sidecar.cheatSheets[mappedUnit] ? mappedUnit : units[0]);
       activeCheatSheetTab = key;
 
       const tabsHtml = units.map(u => {
@@ -1211,6 +1290,8 @@ function selectItem(id, resetScroll = true) {
     let grammarSearchTimer = null;
     window.clearGrammarSearch = function () {
       searchInput.value = "";
+      currentTierFilter = "ALL";
+      currentSkillFilter = "ALL";
       if (window.S4UI && typeof window.S4UI.syncSearchClear === "function") window.S4UI.syncSearchClear(searchInput);
       try { searchInput.focus({ preventScroll: true }); } catch (e) {}
       renderSidebar("");
@@ -1251,6 +1332,6 @@ function selectItem(id, resetScroll = true) {
     renderSidebar(initialGrammarQ);
     if (activeId) selectItem(activeId);
   </script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=26"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
 </body>
 </html>

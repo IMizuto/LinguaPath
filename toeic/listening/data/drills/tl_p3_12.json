@@ -1,0 +1,254 @@
+{
+  "id": "tl_p3_12",
+  "order": 54,
+  "level": 4,
+  "part": "part3",
+  "partLabel": "Chặng 4 • Bẫy P3–4 (1.15x)",
+  "title": "Part 3 • Bài 12: Hội thoại 3 người Nhanh 1.15x — Xử lý Khủng hoảng & Ngân sách (800–990)",
+  "subtitle": "Nghe nhanh 1.15x hội thoại 3 người đa giọng xử lý sự cố mất điện trung tâm dữ liệu, câu hỏi ngụ ý và bài toán tái phân bổ ngân sách.",
+  "accent": "en-AU",
+  "defaultRate": 1.15,
+  "tips": "Ở tốc độ 1.15x, chú ý câu hỏi trích dẫn trong ngoặc kép để suy ra hàm ý thực tế, và thực hiện phép cộng/trừ nhanh trên bảng ngân sách khi có lệnh 'shift' hoặc 'trim' từ các hạng mục Discretionary.",
+  "groups": [
+    {
+      "groupId": "g1",
+      "title": "Đoạn hội thoại 1 • Hội thoại 3 người 1.15x: Xử lý khủng hoảng trung tâm dữ liệu",
+      "accent": "en-AU",
+      "graphic": null,
+      "turns": [
+        {
+          "spk": "M",
+          "name": "Man 1",
+          "accent": "en-AU",
+          "en": "Everyone, we have an urgent situation—a transformer failure just cut primary grid power to our Singapore data center twenty minutes ago.",
+          "vi": "Mọi người ơi, chúng ta có tình huống khẩn cấp—một sự cố máy biến áp vừa làm mất nguồn điện lưới chính tới trung tâm dữ liệu Singapore cách đây hai mươi phút."
+        },
+        {
+          "spk": "W",
+          "name": "Woman",
+          "accent": "en-US",
+          "en": "Did our backup diesel generators kick in automatically, or are client portals offline right now?",
+          "vi": "Máy phát điện dầu dự phòng của ta có tự động khởi động không, hay các cổng khách hàng hiện đang sập?"
+        },
+        {
+          "spk": "M2",
+          "name": "Man 2",
+          "accent": "en-GB",
+          "en": "Generators are running smoothly, though fuel reserves only last six hours without a refill.",
+          "vi": "Máy phát điện đang chạy êm, nhưng nhiên liệu dự trữ chỉ đủ dùng trong sáu tiếng nếu không tiếp thêm."
+        },
+        {
+          "spk": "M",
+          "name": "Man 1",
+          "accent": "en-AU",
+          "en": "Right, and the local utility company estimates grid restoration could take up to nine hours because of storm damage across the district.",
+          "vi": "Đúng vậy, và công ty điện lực địa phương ước tính việc khôi phục lưới điện có thể mất tới chín tiếng do thiệt hại bão trên toàn quận."
+        },
+        {
+          "spk": "W",
+          "name": "Woman",
+          "accent": "en-US",
+          "en": "Then let's not gamble on the utility timeline. Tom, dispatch our contracted fuel tanker immediately, and I'll send a proactive status alert to enterprise clients so they know service remains uninterrupted.",
+          "vi": "Vậy đừng đánh cược với mốc thời gian của bên điện lực nữa. Tom, điều xe bồn chở nhiên liệu đã ký hợp đồng tới ngay lập tức, còn tôi sẽ gửi thông báo trạng thái chủ động cho khách hàng doanh nghiệp để họ biết dịch vụ vẫn thông suốt."
+        },
+        {
+          "spk": "M2",
+          "name": "Man 2",
+          "accent": "en-GB",
+          "en": "Already dialing the fuel vendor—I'll confirm the tanker's arrival time within five minutes.",
+          "vi": "Tôi đang bấm máy gọi nhà cung cấp nhiên liệu rồi—sẽ xác nhận giờ xe bồn tới trong vòng năm phút."
+        }
+      ],
+      "questions": [
+        {
+          "num": 1,
+          "q": "What caused the power outage at the Singapore data center?",
+          "qVi": "Điều gì đã gây ra sự cố mất điện tại trung tâm dữ liệu Singapore?",
+          "opts": [
+            "Scheduled maintenance by the local utility",
+            "Overloaded backup diesel generators",
+            "A malfunctioning electrical transformer",
+            "A cyberattack on client portals"
+          ],
+          "optsVi": [
+            "Đợt bảo trì theo lịch của công ty điện lực địa phương",
+            "Các máy phát điện dầu dự phòng bị quá tải",
+            "Một máy biến áp điện gặp sự cố hỏng hóc",
+            "Một cuộc tấn công mạng vào cổng khách hàng"
+          ],
+          "ans": 2,
+          "exp": "Man 1 báo: 'a transformer failure just cut primary grid power' → máy biến áp gặp sự cố. Chọn (C)."
+        },
+        {
+          "num": 2,
+          "q": "What does Man 2 mean when he says, \"Generators are running smoothly, though fuel reserves only last six hours without a refill\"?",
+          "qVi": "Người đàn ông 2 có ý gì khi nói, \"Máy phát điện đang chạy êm, nhưng nhiên liệu dự trữ chỉ đủ dùng trong sáu tiếng nếu không tiếp thêm\"?",
+          "opts": [
+            "Extra fuel must be delivered soon to prevent a shutdown.",
+            "The backup generators should be replaced next quarter.",
+            "Client portals will go offline within twenty minutes.",
+            "Utility crews can finish repairs in under six hours."
+          ],
+          "optsVi": [
+            "Cần phải giao thêm nhiên liệu sớm để tránh sập hệ thống.",
+            "Các máy phát điện dự phòng nên được thay vào quý tới.",
+            "Các cổng khách hàng sẽ ngoại tuyến trong hai mươi phút nữa.",
+            "Đội điện lực có thể sửa xong trong chưa đầy sáu tiếng."
+          ],
+          "ans": 0,
+          "exp": "Nhiên liệu chỉ cầm cự được 6 tiếng trong khi lưới điện có thể mất tới 9 tiếng để phục hồi → ngụ ý cần tiếp thêm nhiên liệu khẩn cấp để trung tâm không bị tắt nguồn. Chọn (A)."
+        },
+        {
+          "num": 3,
+          "q": "What will the woman do to reassure enterprise clients?",
+          "qVi": "Người phụ nữ sẽ làm gì để trấn an các khách hàng doanh nghiệp?",
+          "opts": [
+            "Offer service credits for the next billing cycle",
+            "Switch all traffic to a European server",
+            "Call the local utility company for an update",
+            "Send out an advance service status update"
+          ],
+          "optsVi": [
+            "Cấp khoản khấu trừ dịch vụ cho chu kỳ thanh toán tới",
+            "Chuyển toàn bộ lưu lượng sang máy chủ châu Âu",
+            "Gọi cho công ty điện lực địa phương để hỏi cập nhật",
+            "Gửi thông báo cập nhật trạng thái dịch vụ chủ động"
+          ],
+          "ans": 3,
+          "exp": "Cô nói: 'I'll send a proactive status alert to enterprise clients so they know service remains uninterrupted'. Chọn (D)."
+        }
+      ]
+    },
+    {
+      "groupId": "g2",
+      "title": "Đoạn hội thoại 2 • Hội thoại 3 người 1.15x: Tái phân bổ Ngân sách Quý 4",
+      "accent": "en-GB",
+      "graphic": {
+        "title": "Q4 Department Crisis & Ops Budget",
+        "headers": [
+          "Department",
+          "Original Allocation",
+          "Priority Status"
+        ],
+        "rows": [
+          [
+            "Cloud Security",
+            "$120K",
+            "Critical"
+          ],
+          [
+            "Customer Support",
+            "$90K",
+            "High"
+          ],
+          [
+            "Print Advertising",
+            "$65K",
+            "Discretionary"
+          ],
+          [
+            "Executive Travel",
+            "$45K",
+            "Discretionary"
+          ]
+        ]
+      },
+      "turns": [
+        {
+          "spk": "W",
+          "name": "Woman 1",
+          "accent": "en-GB",
+          "en": "Finance just mandated an immediate twenty-five-thousand-dollar boost to our Cloud Security reserve after last week's phishing spike, without increasing our total Q4 ceiling.",
+          "vi": "Phòng tài chính vừa yêu cầu tăng ngay lập tức hai mươi lăm nghìn đô la cho quỹ dự phòng An ninh Đám mây sau đợt tăng vọt tấn công giả mạo tuần trước, nhưng không nâng trần tổng chi quý 4."
+        },
+        {
+          "spk": "M",
+          "name": "Man",
+          "accent": "en-AU",
+          "en": "Wait—if the overall ceiling is frozen, where are we supposed to pull twenty-five thousand dollars from? Customer Support is already stretched thin.",
+          "vi": "Khoan đã—nếu trần tổng bị đóng băng, thì chúng ta biết rút hai mươi lăm nghìn đô la từ đâu ra? Bộ phận Hỗ trợ Khách hàng vốn dĩ đã căng hết sức rồi."
+        },
+        {
+          "spk": "W2",
+          "name": "Woman 2",
+          "accent": "en-US",
+          "en": "We can't touch High or Critical lines. Look at our discretionary items—nearly all major Q4 trade shows switched to virtual booths, so our travel budget is largely sitting unused.",
+          "vi": "Ta không thể đụng vào các dòng High hoặc Critical. Hãy nhìn các khoản tùy nghi—gần như mọi hội chợ lớn quý 4 đều chuyển sang gian hàng trực tuyến nên ngân sách đi lại phần lớn đang để không."
+        },
+        {
+          "spk": "W",
+          "name": "Woman 1",
+          "accent": "en-GB",
+          "en": "True, and trimming our print advertising by ten thousand dollars won't hurt either since our digital campaign is outperforming print. If we take fifteen thousand from Executive Travel and ten thousand from Print Advertising, we hit the exact target.",
+          "vi": "Chuẩn đấy, và cắt giảm mười nghìn đô la ở quảng cáo báo in cũng không ảnh hưởng gì vì chiến dịch số đang vượt trội báo in. Nếu ta rút mười lăm nghìn từ Đi lại Ban điều hành và mười nghìn từ Quảng cáo Báo in, ta đạt đúng mục tiêu."
+        },
+        {
+          "spk": "M",
+          "name": "Man",
+          "accent": "en-AU",
+          "en": "Smart split. I'll enter those two transfers into the CFO's spreadsheet before the four o'clock review.",
+          "vi": "Chia thế rất khéo. Tôi sẽ nhập hai khoản điều chuyển đó vào bảng tính của giám đốc tài chính trước buổi rà soát lúc bốn giờ."
+        }
+      ],
+      "questions": [
+        {
+          "num": 4,
+          "q": "What does the man mean when he asks, \"where are we supposed to pull twenty-five thousand dollars from?\"",
+          "qVi": "Người đàn ông có ý gì khi hỏi, \"thì chúng ta biết rút hai mươi lăm nghìn đô la từ đâu ra?\"",
+          "opts": [
+            "He wants to cancel the Cloud Security upgrade.",
+            "He is unsure which budget lines can be reduced safely.",
+            "He thinks Customer Support needs an extra $25K.",
+            "He forgot the total Q4 spending ceiling."
+          ],
+          "optsVi": [
+            "Anh ấy muốn hủy bỏ việc nâng cấp An ninh Đám mây.",
+            "Anh ấy chưa rõ có thể cắt giảm an toàn từ khoản ngân sách nào.",
+            "Anh ấy nghĩ Hỗ trợ Khách hàng cần thêm 25 nghìn đô la.",
+            "Anh ấy đã quên mất trần chi tiêu tổng cộng quý 4."
+          ],
+          "ans": 1,
+          "exp": "Khi trần tổng chi không đổi mà phải tăng $25K cho An ninh Đám mây, câu hỏi của anh nhấn mạnh sự bối rối không biết rút tiền từ mục nào mà không ảnh hưởng hoạt động thiết yếu. Chọn (B)."
+        },
+        {
+          "num": 5,
+          "q": "Look at the graphic. How much money will remain in the Executive Travel budget after the reallocation?",
+          "qVi": "Nhìn vào bảng biểu. Ngân sách Đi lại Ban điều hành sẽ còn lại bao nhiêu sau khi tái phân bổ?",
+          "opts": [
+            "$30K",
+            "$15K",
+            "$35K",
+            "$55K"
+          ],
+          "optsVi": [
+            "30 nghìn đô la ($30K)",
+            "15 nghìn đô la ($15K)",
+            "35 nghìn đô la ($35K)",
+            "55 nghìn đô la ($55K)"
+          ],
+          "ans": 0,
+          "exp": "Tra bảng: Executive Travel ban đầu có $45K, rút đi $15K → còn lại '$30K'. Chọn (A)."
+        },
+        {
+          "num": 6,
+          "q": "Look at the graphic. What will Cloud Security's updated allocation be?",
+          "qVi": "Nhìn vào bảng biểu. Khoản phân bổ cập nhật của An ninh Đám mây sẽ là bao nhiêu?",
+          "opts": [
+            "$95K",
+            "$130K",
+            "$135K",
+            "$145K"
+          ],
+          "optsVi": [
+            "95 nghìn đô la ($95K)",
+            "130 nghìn đô la ($130K)",
+            "135 nghìn đô la ($135K)",
+            "145 nghìn đô la ($145K)"
+          ],
+          "ans": 3,
+          "exp": "Tra bảng: Cloud Security ban đầu là $120K, được bổ sung $25K ($15K + $10K) → '$145K'. Chọn (D)."
+        }
+      ]
+    }
+  ]
+}

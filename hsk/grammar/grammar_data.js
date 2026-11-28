@@ -1,4 +1,4 @@
-/* LinguaPath — HSK 1–3 Grammar Handbook Data (60 Core Topics) */
+/* LinguaPath — HSK 1–3 Grammar Handbook Data (66 Core Topics) */
 window.LP_HSK_GRAMMAR_DATA = [
   {
     "id": "hsk1_shi_you_zai",
@@ -4917,6 +4917,432 @@ window.LP_HSK_GRAMMAR_DATA = [
         ],
         "ans": 1,
         "exp": "长大 (zhǎngdà) và 校长 (xiàozhǎng) đều đọc là zhǎng."
+      }
+    ]
+  },
+  {
+    "id": "hsk1_vn_tones_sandhi_pitfalls",
+    "level": 1,
+    "category": "Lỗi người Việt",
+    "title": "Lỗi kinh điển người Việt HSK 1: Thanh 3, Biến điệu 一/不 & Trật tự Định ngữ",
+    "formula": "Thanh 3 + Thanh 3 → 2 + 3 | 不 + Thanh 4 → bú | 一 + Thanh 4 → yí; 一 + Thanh 1/2/3 → yì | Định ngữ + 的 + Danh từ",
+    "summary": "Ba lỗi phổ biến nhất khiến người Việt mới học phát âm gãy nhịp và ghép câu sai ngay từ HSK 1: (1) đọc thanh 3 thành dấu hỏi ngắn kiểu tiếng Việt khi đi trước thanh 1/2/4 (thay vì giữ nửa thanh 3 trầm sâu 21), (2) quên biến điệu 不 (bù → bú trước thanh 4) và 一 (yī → yí trước thanh 4, yì trước thanh 1/2/3), (3) đặt tính từ hoặc sở hữu ra sau danh từ như thói quen tiếng Việt.",
+    "deepNotesHtml": "<p><strong>1. Bản chất tiếng Việt vs tiếng Trung:</strong> Tiếng Việt đặt yếu tố bổ nghĩa ở <em>sau</em> danh từ (<em>\"sách tiếng Trung\"</em>, <em>\"áo mới\"</em>, <em>\"bạn của tôi\"</em>), còn tiếng Trung bắt buộc đưa toàn bộ yếu tố miêu tả/sở hữu lên <em>trước</em> danh từ trung tâm: <code>汉语书</code> (Hànyǔ shū), <code>新衣服</code> (xīn yīfu), <code>我的朋友</code> (wǒ de péngyou).</p><p><strong>2. Ma trận biến điệu 一 và 不 (bắt buộc thuộc lòng):</strong></p><ul><li><code>不</code> gốc thanh 4 (<code>bù</code>): gặp thanh 4 tiếp theo đọc <code>bú</code> (<code>不是 bú shì</code>, <code>不去 bú qù</code>). Đứng một mình hoặc trước thanh 1/2/3 vẫn đọc <code>bù</code> (<code>不好 bù hǎo</code>).</li><li><code>一</code> khi đếm số/ngày tháng giữ nguyên <code>yī</code> (<code>一二三</code>, <code>星期一</code>). Khi kết hợp lượng từ/động từ: trước thanh 4 đọc <code>yí</code> (<code>一个 yí gè</code>, <code>一次 yí cì</code>); trước thanh 1/2/3 đọc <code>yì</code> (<code>一天 yì tiān</code>, <code>一年 yì nián</code>, <code>一本 yì běn</code>).</li><li>Hai thanh 3 đi liền (<code>你好</code>, <code>很冷</code>): chữ đầu biến thành thanh 2 (<code>ní hǎo</code>, <code>hén lěng</code>).</li></ul><p><strong>3. Bẫy phát âm thanh 3 người Việt:</strong> Đừng đọc thanh 3 thành dấu hỏi sắc nhọn rồi vút cao khi ghép câu (ví dụ <code>老师 lǎoshī</code>); hãy hạ giọng xuống thấp rồi chuyển êm sang âm tiết sau.</p>",
+    "examples": [
+      {
+        "zh": "我不是老师，我是一名学生。",
+        "py": "Wǒ bú shì lǎoshī, wǒ shì yì míng xuésheng.",
+        "vi": "Tôi không phải giáo viên, tôi là một học sinh."
+      },
+      {
+        "zh": "我买了一本新的汉语词典。",
+        "py": "Wǒ mǎi le yì běn xīn de Hànyǔ cídiǎn.",
+        "vi": "Tôi đã mua một cuốn từ điển tiếng Trung mới."
+      },
+      {
+        "zh": "今天我很忙，明天再去吧。",
+        "py": "Jīntiān wǒ hěn máng, míngtiān zài qù ba.",
+        "vi": "Hôm nay tôi rất bận, ngày mai hãy đi nhé."
+      },
+      {
+        "zh": "请给我一杯热茶，谢谢！",
+        "py": "Qǐng gěi wǒ yì bēi rè chá, xièxie!",
+        "vi": "Xin cho tôi một ly trà nóng, cảm ơn!"
+      }
+    ],
+    "commonMistakes": [
+      "❌ 书汉语 / 茶热 / 朋友我的 → ✅ 汉语书 / 热茶 / 我的朋友 (Tiếng Trung đặt định ngữ trước danh từ, ngược hoàn toàn với tiếng Việt).",
+      "❌ 不是 đọc thành bù shì / 一个 đọc thành yī gè → ✅ bú shì / yí gè (一 và 不 trước âm thanh 4 bắt buộc biến điệu lên thanh 2).",
+      "❌ 我想买手机新 (Tôi muốn mua điện thoại mới) → ✅ 我想买新手机 (Tính từ 新 đứng trước danh từ 手机)."
+    ],
+    "quiz": [
+      {
+        "q": "Cụm nào biến điệu ĐÚNG chuẩn Pinyin?",
+        "opts": [
+          "bù qù / yī běn",
+          "bú qù / yì běn",
+          "bú qù / yí běn",
+          "bù qù / yì běn"
+        ],
+        "ans": 1,
+        "exp": "去 (qù) là thanh 4 nên 不 biến thành bú; 本 (běn) là thanh 3 nên 一 biến thành yì."
+      },
+      {
+        "q": "Dịch sang tiếng Trung đúng trật tự định ngữ: 'Cà phê nóng của giáo viên Vương':",
+        "opts": [
+          "咖啡热王老师",
+          "王老师的热咖啡",
+          "王老师的咖啡热",
+          "热咖啡的王老师"
+        ],
+        "ans": 1,
+        "exp": "Sở hữu (王老师的) + tính từ miêu tả (热) + danh từ trung tâm (咖啡)."
+      },
+      {
+        "q": "Trong cụm nào chữ '一' KHÔNG biến điệu (vẫn đọc thanh 1 yī)?",
+        "opts": [
+          "一起 (yìqǐ)",
+          "一天 (yì tiān)",
+          "星期一 (xīngqīyī)",
+          "一个 (yí gè)"
+        ],
+        "ans": 2,
+        "exp": "Khi đếm số thứ tự, ngày trong tuần (星期一), số nhà/số phòng thì 一 giữ nguyên thanh 1 (yī)."
+      }
+    ]
+  },
+  {
+    "id": "hsk1_approx_numbers",
+    "level": 1,
+    "category": "Cấu trúc câu",
+    "title": "Số ước lượng cơ bản: Hai số liền (一两个) & 几 / 多 (Giáo trình Hán Ngữ)",
+    "formula": "Hai số liền + (Lượng từ) + N | Số tròn chục + 多 + Lượng từ + N | Số <10 + Lượng từ + 多 | 几 + Lượng từ + N (1–9)",
+    "summary": "Điểm ngữ pháp thiết thực trong Giáo trình Hán Ngữ & Boya Chinese nhưng hay bị người Việt dịch cứng thành '大约...还是...'. Để nói khoảng 1–2 ngày hay 3–4 người, tiếng Trung ghép thẳng hai con số liên tiếp mà không dùng liên từ 'hoặc'. Ngoài ra cần phân biệt vị trí của 多 (duō — hơn/lẻ) khi đi với số tròn chục và số có hàng đơn vị.",
+    "deepNotesHtml": "<p><strong>1. Ghép hai số liên tiếp không cần \"hoặc\":</strong> Người Việt nói <em>\"hai ba ngày\"</em>, <em>\"năm sáu người\"</em> — tiếng Trung dùng y hệt nhưng không chen <code>或者</code> hay dấu phẩy: <code>两三天</code> (liǎng sān tiān), <code>五六个人</code> (wǔ liù gè rén), <code>七八十岁</code> (qī bā shí suì — 70, 80 tuổi). Riêng cặp 1–2 dùng <code>一两个</code> (không nói <code>一二个</code>).</p><p><strong>2. Mẹo vàng vị trí chữ <code>多</code> (hơn):</strong></p><ul><li><em>Số tròn chục kết thúc bằng 0 (10, 20, 100...):</em> <code>多</code> đứng <strong>TRƯỚC</strong> lượng từ → <code>二十多个人</code> (hơn 20 người), <code>一百多块钱</code> (hơn 100 tệ).</li><li><em>Số từ 1–9 hoặc có số lẻ (1, 2, 15, 2.5...):</em> <code>多</code> đứng <strong>SAU</strong> lượng từ → <code>一个多小时</code> (hơn 1 tiếng), <code>三块多</code> (hơn 3 tệ), <code>两年多</code> (hơn 2 năm).</li></ul><p><strong>3. Dùng <code>几</code> (jǐ — mấy, vài):</strong> Chỉ ước lượng ít dưới 10: <code>我学了几个月汉语</code> (Tôi học tiếng Trung mấy tháng rồi).</p>",
+    "examples": [
+      {
+        "zh": "我打算去北京旅游三五天。",
+        "py": "Wǒ dǎsuàn qù Běijīng lǚyóu sān wǔ tiān.",
+        "vi": "Tôi dự định đi Bắc Kinh du lịch ba bốn ngày."
+      },
+      {
+        "zh": "教室里有二十多个学生。",
+        "py": "Jiàoshì lǐ yǒu èrshí duō gè xuéshēng.",
+        "vi": "Trong lớp học có hơn hai mươi học sinh."
+      },
+      {
+        "zh": "从我家到公司坐地铁要一个多小时。",
+        "py": "Cóng wǒ jiā dào gōngsī zuò dìtiě yào yí gè duō xiǎoshí.",
+        "vi": "Từ nhà tôi đến công ty đi tàu điện ngầm mất hơn một tiếng."
+      },
+      {
+        "zh": "桌子上放着一两本中文书。",
+        "py": "Zhuōzi shàng fàngzhe yì liǎng běn Zhōngwén shū.",
+        "vi": "Trên bàn đặt một hai cuốn sách tiếng Trung."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 一二个人 / 二三个月 → ✅ 一两个人 / 两三个月 (Trước lượng từ khi ước lượng dùng 两 thay cho 二).",
+      "❌ 二十个多人 / 一个月多 → ✅ 二十多个人 / 一个多月 (Số tròn chục: 多 trước lượng từ; số đơn vị 1–9: 多 sau lượng từ).",
+      "❌ 五或者六个人 (năm hoặc sáu người) → ✅ 五六个人 (Ghép thẳng hai số kề nhau để ước lượng tự nhiên)."
+    ],
+    "quiz": [
+      {
+        "q": "Cách nói ĐÚNG của 'hơn 30 tuổi' và 'hơn 3 năm' lần lượt là:",
+        "opts": [
+          "三十岁多 / 三多年",
+          "三十多岁 / 三年多",
+          "三十多岁 / 三多年",
+          "三十岁多 / 三年多"
+        ],
+        "ans": 1,
+        "exp": "30 là số tròn chục nên 多 đứng trước lượng từ/danh từ thời gian (三十多岁); 3 là số đơn vị nên 多 đứng sau 年 (三年多)."
+      },
+      {
+        "q": "Chọn cụm từ tự nhiên nhất diễn tả 'một hai cốc cà phê':",
+        "opts": [
+          "一二杯咖啡",
+          "一还是两杯咖啡",
+          "一两杯咖啡",
+          "二三杯咖啡"
+        ],
+        "ans": 2,
+        "exp": "Ước lượng 1–2 dùng cố định 一两 + Lượng từ."
+      },
+      {
+        "q": "Cụm nào dùng SAI chữ 多?",
+        "opts": [
+          "十多天",
+          "两个多星期",
+          "五个多人",
+          "五十多块钱"
+        ],
+        "ans": 2,
+        "exp": "5 là số đơn vị (<10), phải đặt 多 sau lượng từ: 五个人多 (hoặc 五六个人), không nói 五个多人."
+      }
+    ]
+  },
+  {
+    "id": "hsk2_double_object",
+    "level": 2,
+    "category": "Cấu trúc câu",
+    "title": "Câu hai tân ngữ (双宾语): 给, 送, 借, 教, 问, 告诉",
+    "formula": "Chủ ngữ + Động từ (给/送/教/借/问/告诉/还) + Tân ngữ NGƯỜI (O1) + Tân ngữ VẬT/VIỆC (O2)",
+    "summary": "Trọng tâm HSK 2 & Giáo trình Hán Ngữ quyển 2. Nhiều động từ trao nhận hoặc truyền đạt thông tin mang hai tân ngữ liên tiếp: người nhận (O1) luôn đứng trước, sự vật/nội dung (O2) đứng sau. Người Việt hay mắc lỗi đưa vật lên trước hoặc chèn chữ 给 (cho) vào giữa động từ tặng/mượn như tiếng Việt ('tặng sách cho tôi', 'trả tiền cho bạn').",
+    "deepNotesHtml": "<p><strong>1. Tư duy Việt–Trung (Bẫy dịch chữ \"cho\"):</strong> Tiếng Việt hay nói <em>\"Cô ấy tặng một bó hoa cho tôi\"</em> hoặc <em>\"Tôi hỏi một câu hỏi với thầy\"</em>. Trong tiếng Trung, nhóm động từ hai tân ngữ đặt <strong>NGƯỜI trước – VẬT sau</strong> trực tiếp, không chen giới từ vào cuối:</p><ul><li><em>Đúng:</em> <code>他送了我一本书</code> (Tā sòng le wǒ yì běn shū — Anh ấy tặng tôi một cuốn sách).</li><li><em>Đúng:</em> <code>王老师教我们汉语</code> (Wáng lǎoshī jiāo wǒmen Hànyǔ — Thầy Vương dạy chúng tôi tiếng Trung).</li></ul><p><strong>2. Phân nhóm động từ hay gặp:</strong></p><ul><li><em>Trao nhận:</em> <code>给</code> (đưa/cho), <code>送</code> (tặng), <code>还</code> (trả lại — chú ý đọc <code>huán</code>), <code>借</code> (cho mượn/mượn), <code>发</code> (gửi).</li><li><em>Truyền đạt:</em> <code>教</code> (dạy), <code>问</code> (hỏi), <code>告诉</code> (nói cho biết), <code>回答</code> (trả lời).</li></ul><p><strong>3. Mở rộng với chữ <code>给</code> khi có động từ khác (买, 写, 寄):</strong> Các động từ như <code>买</code> (mua), <code>洗</code> (giặt), <code>做</code> (làm) KHÔNG trực tiếp nhận 2 tân ngữ; phải mượn giới từ <code>给</code>: <code>我给妈妈买了一件衣服</code> hoặc <code>我买了一件衣服给妈妈</code>.</p>",
+    "examples": [
+      {
+        "zh": "王老师教我们中国历史和文化。",
+        "py": "Wáng lǎoshī jiāo wǒmen Zhōngguó lìshǐ hé wénhuà.",
+        "vi": "Thầy Vương dạy chúng tôi lịch sử và văn hóa Trung Quốc."
+      },
+      {
+        "zh": "请你告诉我你的手机号码。",
+        "py": "Qǐng nǐ gàosu wǒ nǐ de shǒujī hàomǎ.",
+        "vi": "Xin bạn hãy cho tôi biết số điện thoại của bạn."
+      },
+      {
+        "zh": "朋友借了我五百块钱，下个月还我。",
+        "py": "Péngyou jiè le wǒ wǔbǎi kuài qián, xià gè yuè huán wǒ.",
+        "vi": "Bạn mượn tôi 500 tệ, tháng sau trả lại tôi."
+      },
+      {
+        "zh": "哥哥从北京给我寄了一封信。",
+        "py": "Gēge cóng Běijīng gěi wǒ jì le yì fēng xìn.",
+        "vi": "Anh trai từ Bắc Kinh gửi cho tôi một bức thư."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 我送一本书给你 → ✅ 我送给你一本书 / 我送你一本书 (Đưa tân ngữ NGƯỜI lên trước VẬT, không đẩy 给你 ra cuối câu với 送).",
+      "❌ 老师教汉语我们 → ✅ 老师教我们汉语 (Người nhận 我们 đứng ngay sau động từ 教, rồi mới đến 汉语).",
+      "❌ 他买我一杯咖啡 → ✅ 他给我买了一杯咖啡 (Động từ 买 không mang trực tiếp 2 tân ngữ, phải dùng 给 + người + 买 + vật)."
+    ],
+    "quiz": [
+      {
+        "q": "Chọn câu ĐÚNG ngữ pháp diễn tả 'Tôi hỏi cô giáo một câu hỏi':",
+        "opts": [
+          "我问一个问题老师。",
+          "我问老师一个问题。",
+          "我跟一个问题问老师。",
+          "一个问题我问老师。"
+        ],
+        "ans": 1,
+        "exp": "Động từ 问 mang 2 tân ngữ theo công thức: 问 + Người (老师) + Vật/Nội dung (一个问题)."
+      },
+      {
+        "q": "Câu nào dưới đây SAI vì dùng 2 tân ngữ trực tiếp với động từ không hợp lệ?",
+        "opts": [
+          "妈妈给我做了一碗面条。",
+          "姐姐送了我一块手表。",
+          "朋友买了我一瓶水。",
+          "他告诉了我这个好消息。"
+        ],
+        "ans": 2,
+        "exp": "买 (mua) không dùng trực tiếp kiểu 买我一瓶水; phải viết 给我买了一瓶水."
+      },
+      {
+        "q": "Sắp xếp thành câu đúng: 还 / 把 / 我 / 我 / 了 / 钱 / 他",
+        "opts": [
+          "他还了我钱。",
+          "他把钱还我了。",
+          "他我还钱了。",
+          "钱他还我了。"
+        ],
+        "ans": 1,
+        "exp": "Với đầy đủ các thẻ đã cho (bao gồm 把), trật tự chuẩn là 他把钱还我了 (Anh ấy trả tiền cho tôi rồi)."
+      }
+    ]
+  },
+  {
+    "id": "hsk2_vn_aspect_le_guo_zai_zhe",
+    "level": 2,
+    "category": "Lỗi người Việt",
+    "title": "Lỗi kinh điển người Việt HSK 2: Dịch 'đã/đang/rồi' làm loạn 了, 过, 在, 着",
+    "formula": "了 (hoàn thành/đổi trạng thái) | 没(有) + V (phủ định hoàn thành, BỎ 了) | 过 (từng trải) | 在 + V (đang làm) | V + 着 (trạng thái duy trì)",
+    "summary": "Đây là điểm mất điểm lớn nhất của người học Việt Nam vì tiếng Việt chỉ có từ 'đã' và 'đang', không chia thể động tác như tiếng Trung. Người Việt thường mắc 4 lỗi: (1) hễ thấy 'hôm qua/năm ngoái' là nhét 了 dù câu tả thói quen, (2) giữ nguyên 了 khi phủ định bằng 没有, (3) nhầm 'đang treo/đang mặc' (trạng thái tĩnh 着) với 'đang thực hiện' (在), (4) nhầm 了 và 过.",
+    "deepNotesHtml": "<p><strong>1. Bốn cái bẫy thời – thể của tiếng Việt:</strong></p><ul><li><strong>Bẫy 1 — Thói quen trong quá khứ KHÔNG dùng <code>了</code>:</strong> Trong tiếng Việt ta nói <em>\"Năm ngoái tôi đã thường xuyên đi bơi\"</em>. Tiếng Trung diễn tả thói quen quá khứ KHÔNG dùng <code>了</code>: <code>去年我常常去游泳</code> (không thêm <code>了</code>).</li><li><strong>Bẫy 2 — Phủ định hoàn thành dùng <code>没/没有 + V</code> và XÓA SẠCH <code>了</code>:</strong> <code>昨天我没去上课</code> (Hôm qua tôi không đi học — tuyệt đối không viết <code>昨天我没去上课了</code>!).</li><li><strong>Bẫy 3 — Phân biệt <code>在</code> (đang hành động) và <code>着</code> (trạng thái giữ nguyên):</strong> <em>\"Anh ấy đang mặc áo đỏ\"</em> là trạng thái giữ nguyên trên người → dùng <code>他穿着红衣服</code>, không dùng <code>在穿</code> (<code>正在穿</code> nghĩa là đang xỏ tay vào áo!).</li><li><strong>Bẫy 4 — <code>过</code> nhấn mạnh kinh nghiệm từng trải, <code>了</code> nhấn mạnh hoàn tất:</strong> <code>我去过北京</code> (Tôi từng đến Bắc Kinh rồi — giờ không ở đó); <code>他去北京了</code> (Anh ấy đi Bắc Kinh rồi — đang trên đường hoặc ở đó).</li></ul>",
+    "examples": [
+      {
+        "zh": "去年我每个周末都在图书馆学习。",
+        "py": "Qùnián wǒ měi gè zhōumò dōu zài túshūguǎn xuéxí.",
+        "vi": "Năm ngoái cuối tuần nào tôi cũng học ở thư viện (thói quen → không 了)."
+      },
+      {
+        "zh": "今天早上我没吃早饭就来学校了。",
+        "py": "Jīntiān zǎoshang wǒ méi chī zǎofàn jiù lái xuéxiào le.",
+        "vi": "Sáng nay tôi chưa ăn sáng đã đến trường rồi (没 + chī không có 了)."
+      },
+      {
+        "zh": "门开着呢，老师在里面讲课。",
+        "py": "Mén kāizhe ne, lǎoshī zài lǐmiàn jiǎngkè.",
+        "vi": "Cửa đang mở (trạng thái tĩnh 着), cô giáo đang giảng bài bên trong (hành động 在)."
+      },
+      {
+        "zh": "我吃过北京烤鸭，味道非常不错。",
+        "py": "Wǒ chīguo Běijīng kǎoyā, wèidào fēicháng búcuò.",
+        "vi": "Tôi từng ăn vịt quay Bắc Kinh rồi, hương vị rất ngon."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 昨天我没看电视了 (dù ý chỉ 'hôm qua tôi không xem TV') → ✅ 昨天我没看电视 (Phủ định quá khứ với 没 thì bỏ 了 sau động từ).",
+      "❌ 以前我常常去了公园散步 → ✅ 以前我常常去公园散步 (Hành động lặp lại/thói quen trong quá khứ không dùng 了).",
+      "❌ 墙上在挂着一幅画 / 他在穿着黑西装 → ✅ 墙上挂着一幅画 / 他穿着黑西装 (Trạng thái tĩnh tồn tại dùng 着, không ghép 在)."
+    ],
+    "quiz": [
+      {
+        "q": "Dịch đúng câu 'Hôm qua tôi không gặp bạn ấy':",
+        "opts": [
+          "昨天我不见他了。",
+          "昨天我没见他了。",
+          "昨天我没见他。",
+          "昨天我不见他。"
+        ],
+        "ans": 2,
+        "exp": "Phủ định việc chưa xảy ra trong quá khứ dùng 没 + động từ, không dùng 不 và không giữ 了 cuối động từ."
+      },
+      {
+        "q": "Chọn câu miêu tả đúng cảnh 'Trên bàn đang đặt một cốc cà phê':",
+        "opts": [
+          "桌子上在放一杯咖啡。",
+          "桌子上放着一杯咖啡。",
+          "桌子上放过一杯咖啡。",
+          "桌子上在放了咖啡。"
+        ],
+        "ans": 1,
+        "exp": "Vật thể nằm/đặt ở trạng thái tĩnh dùng 动词 + 着 (放着)."
+      },
+      {
+        "q": "Câu nào dùng SAI trợ từ thể 了/过?",
+        "opts": [
+          "上学时我每天都坐公交车去了。",
+          "我以前看过这部电影。",
+          "他刚刚喝了一杯牛奶。",
+          "外边下着大雨呢。"
+        ],
+        "ans": 0,
+        "exp": "Mỗi ngày (每天都) là hành động thói quen lặp lại, không gắn 了 hoàn thành vào động từ 去."
+      }
+    ]
+  },
+  {
+    "id": "hsk3_multi_attributives",
+    "level": 3,
+    "category": "Cấu trúc câu",
+    "title": "Định ngữ nhiều tầng (多项定语) & Trạng ngữ nhiều tầng (多项状语) — Chuẩn Boya",
+    "formula": "[Định ngữ]: Sở hữu/Nơi chốn + Chỉ định/Số lượng + Cụm ĐT(的) + Tính từ + DANH TỪ | [Trạng ngữ]: Thời gian + Địa điểm + Mức độ/Cách thức + Đối tượng + ĐỘNG TỪ",
+    "summary": "Bài học kinh điển của Boya Chinese Sơ cấp II & Trung cấp I giúp giải quyết nỗi sợ câu dài trong HSK 3–4. Khi một danh từ mang nhiều lớp bổ nghĩa hoặc một động từ có cả thời gian, địa điểm, cách thức và đối tượng, tiếng Trung sắp xếp theo trật tự cố định gần như ngược chiều tiếng Việt.",
+    "deepNotesHtml": "<p><strong>1. Mẹo nhớ trật tự 4 lớp Định ngữ nhiều tầng (từ xa vào gần Danh từ):</strong></p><ol><li><em>Lớp 1 (Ai sở hữu / Ở đâu?):</em> <code>我妈妈</code>, <code>图书馆</code></li><li><em>Lớp 2 (Mấy cái / Cái nào?):</em> <code>那两本</code>, <code>这件</code></li><li><em>Lớp 3 (Làm gì / Như thế nào? — cụm dài có 的):</em> <code>昨天买的</code>, <code>刚从法国寄来的</code></li><li><em>Lớp 4 (Tính chất cốt lõi — hay lược bỏ 的):</em> <code>汉语</code>, <code>红色</code>, <code>新</code></li></ol><p>Ví dụ gộp cả 4 lớp: <code>我妹妹的那两件昨天在网上买的红色大衣</code> (Hai chiếc áo khoác màu đỏ của em gái tôi mới mua trên mạng hôm qua).</p><p><strong>2. Mẹo nhớ trật tự Trạng ngữ nhiều tầng (Thời – Địa – Cách – Đối tượng):</strong></p><p>Thứ tự chuẩn: <code>Chủ ngữ</code> → <strong>Thời gian</strong> → <strong>Phó từ/Thái độ</strong> → <strong>Địa điểm (在…)</strong> → <strong>Cách thức/Công cụ</strong> → <strong>Đối tượng (跟/对/给…)</strong> → <code>ĐỘNG TỪ</code>. Người Việt cực hay đẩy thời gian hoặc nơi chốn xuống cuối câu như <em>\"Tôi nói chuyện với bạn ở quán cà phê tối qua\"</em>, dẫn đến mất điểm nặng ở bài Sắp xếp câu HSK 3–4.</p>",
+    "examples": [
+      {
+        "zh": "这是老师昨天推荐给我们的那本非常有意思的中文小说。",
+        "py": "Zhè shì lǎoshī zuótiān tuījiàn gěi wǒmen de nà běn fēicháng yǒuyìsi de Zhōngwén xiǎoshuō.",
+        "vi": "Đây là cuốn tiểu thuyết tiếng Trung rất thú vị mà thầy giáo giới thiệu cho chúng tôi hôm qua."
+      },
+      {
+        "zh": "他昨天晚上在教室里认真地跟同学复习了两个小时。",
+        "py": "Tā zuótiān wǎnshang zài jiàoshì lǐ rènzhēn de gēn tóngxué fùxí le liǎng gè xiǎoshí.",
+        "vi": "Tối hôm qua anh ấy đã chăm chú ôn bài cùng bạn học ở trong lớp suốt hai tiếng."
+      },
+      {
+        "zh": "我刚买的这双白色运动鞋很舒服。",
+        "py": "Wǒ gāng mǎi de zhè shuāng báisè yùndòngxié hěn shūfu.",
+        "vi": "Đôi giày thể thao màu trắng tôi vừa mua này rất thoải mái."
+      },
+      {
+        "zh": "请大家明天上午九点准时在二楼会议室开会。",
+        "py": "Qǐng dàjiā míngtiān shàngwǔ jiǔ diǎn zhǔnshí zài èrlóu huìyìshì kāihuì.",
+        "vi": "Mời mọi người đúng 9 giờ sáng mai họp tại phòng họp tầng 2."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 我开会明天上午在会议室跟经理 → ✅ 我明天上午在会议室跟经理开会 (Phải đưa Thời gian → Địa điểm → Đối tượng lên trước động từ 开会).",
+      "❌ 那本我买的新词典昨天 → ✅ 我昨天买的那本新词典 (Cụm động từ miêu tả đặt trước Danh từ, không tách thời gian ra cuối).",
+      "❌ 穿的红色的我朋友那件裙子 → ✅ 我朋友穿的那件红色裙子 (Lớp sở hữu/chủ thể + hành động → số lượng/chỉ định → màu sắc → danh từ)."
+    ],
+    "quiz": [
+      {
+        "q": "Sắp xếp đúng định ngữ cho 'Hai quyển sách mới của thư viện trường chúng tôi':",
+        "opts": [
+          "两本我们学校图书馆的新书",
+          "我们学校图书馆的两本新书",
+          "新两本我们学校图书馆的书",
+          "我们学校图书馆新两本书"
+        ],
+        "ans": 1,
+        "exp": "Sở hữu/nơi chốn (我们学校图书馆的) → Số lượng (两本) → Tính chất sát danh từ (新书)."
+      },
+      {
+        "q": "Sắp xếp trạng ngữ chuẩn HSK 3–4: ở công viên / sáng nay / cô ấy / chạy bộ / vui vẻ",
+        "opts": [
+          "她跑步在公园里今天早上高兴地。",
+          "今天早上她在公园里高兴地跑步。",
+          "她在公园里今天早上跑步高兴地。",
+          "她高兴地在公园里跑步今天早上。"
+        ],
+        "ans": 1,
+        "exp": "Thời gian (今天早上) + Chủ ngữ (她) + Địa điểm (在公园里) + Cách thức (高兴地) + Động từ (跑步)."
+      },
+      {
+        "q": "Câu nào đặt sai vị trí trạng ngữ đối tượng / địa điểm?",
+        "opts": [
+          "哥哥每天在家里用电脑工作。",
+          "我们明天在机场跟导游见面。",
+          "爸爸昨天跟妈妈去超市买水果。",
+          "我聊天在图书馆和朋友刚才。"
+        ],
+        "ans": 3,
+        "exp": "Cả 刚才 (thời gian), 在图书馆 (địa điểm) và 和朋友 (đối tượng) đều bị đẩy sai ra sau động từ 聊天."
+      }
+    ]
+  },
+  {
+    "id": "hsk3_vn_ba_jiu_cai_order",
+    "level": 3,
+    "category": "Lỗi người Việt",
+    "title": "Lỗi kinh điển người Việt HSK 3: Tân ngữ bất định câu 把 & Đặt sai phó từ năng nguyện",
+    "formula": "Chủ ngữ + [Phủ định/Năng nguyện/Thời gian] + 把 + Tân ngữ XÁC ĐỊNH + Động từ + Kết quả/Xu hướng",
+    "summary": "Khi học lên HSK 3, người Việt hay dịch câu 把 theo trật tự suy nghĩ tiếng Việt, dẫn đến 3 sai lầm chết người: (1) dùng danh từ bất định chưa xác định như 'một quyển sách' sau 把, (2) đưa phó từ phủ định (没/别) hoặc động từ năng nguyện (想/能/应该) ra sau 把 thay vì đặt TRƯỚC 把, (3) quên thành phần kết quả/xu hướng phía sau động từ khiến câu bị cụt.",
+    "deepNotesHtml": "<p><strong>1. Tân ngữ sau <code>把</code> bắt buộc phải XÁC ĐỊNH:</strong> Người nghe và người nói phải biết rõ là cái gì (dùng <code>这/那</code>, đại từ, tên riêng, hoặc ngữ cảnh đã nhắc). Nói chung chung <em>\"Hãy đưa một cuốn sách cho tôi\"</em> phải dùng <code>给我一本书</code>, KHÔNG dùng <code>把一本书给我</code>.</p><p><strong>2. Phó từ phủ định &amp; Năng nguyện luôn đứng TRƯỚC <code>把</code>:</strong></p><ul><li><em>Sai:</em> <code>我把作业没做完</code> / <code>我把门想关上</code></li><li><em>Đúng:</em> <code>我没把作业做完</code> / <code>我想把门关上</code></li></ul><p><strong>3. Động từ trong câu <code>把</code> không được đứng trơ trọi:</strong> Sau động từ phải có điểm rơi như <code>了</code>, bổ ngữ kết quả (<code>完/好/干净/破</code>), bổ ngữ xu hướng (<code>进来/上去/出来</code>) hoặc lặp động từ (<code>整理一下/擦一擦</code>). Không thể viết câu cụt <code>我把苹果吃</code>.</p>",
+    "examples": [
+      {
+        "zh": "别把我的秘密告诉别人！",
+        "py": "Bié bǎ wǒ de mìmì gàosu biérén!",
+        "vi": "Đừng nói bí mật của tôi cho người khác biết! (别 đứng trước 把)."
+      },
+      {
+        "zh": "请先把手洗干净，然后再吃饭。",
+        "py": "Qǐng xiān bǎ shǒu xǐ gānjìng, ránhòu zài chīfàn.",
+        "vi": "Hãy rửa tay cho sạch trước rồi hãy ăn cơm (先 trước 把, 洗 có kết quả 干净)."
+      },
+      {
+        "zh": "对不起，我没把你的笔记本带来。",
+        "py": "Duìbuqǐ, wǒ méi bǎ nǐ de bǐjìběn dài lái.",
+        "vi": "Xin lỗi, tôi chưa mang vở của bạn đến (没 trước 把, 带 có xu hướng 来)."
+      },
+      {
+        "zh": "大家应该把垃圾扔进垃圾桶里。",
+        "py": "Dàjiā yīnggāi bǎ lājī rēng jìn lājītǒng lǐ.",
+        "vi": "Mọi người nên vứt rác vào trong thùng rác (应该 đứng trước 把)."
+      }
+    ],
+    "commonMistakes": [
+      "❌ 你把桌子擦! (thiếu kết quả/động lượng) → ✅ 你把桌子擦干净 / 擦一擦! (Động từ sau 把 phải có kết quả hoặc lặp lại).",
+      "❌ 我把那个杯子不想打碎 → ✅ 我不想把那个杯子打碎 (Không bao giờ đặt 不/没/想/能/要 giữa 把 và động từ).",
+      "❌ 他把一个苹果买了 → ✅ 他买了一个苹果 (Tân ngữ không xác định mới xuất hiện không dùng câu 把)."
+    ],
+    "quiz": [
+      {
+        "q": "Câu nào ĐÚNG hoàn toàn cấu trúc câu 把?",
+        "opts": [
+          "请把你的房间打扫。",
+          "我把空调没有关掉。",
+          "你应该把这些生词记下来。",
+          "他把一双鞋买回家了。"
+        ],
+        "ans": 2,
+        "exp": "应该 đứng đúng trước 把; 这些生词 xác định; 记 có bổ ngữ xu hướng 下来."
+      },
+      {
+        "q": "Điền phó từ phủ định vào đúng vị trí: 'Đừng quên mang hộ chiếu':",
+        "opts": [
+          "把护照别忘了带。",
+          "别把护照忘了带。",
+          "把护照忘了别带。",
+          "护照把别忘了带。"
+        ],
+        "ans": 1,
+        "exp": "Phó từ cầu khiến phủ định 别 phải đứng ngay trước giới từ 把."
+      },
+      {
+        "q": "Vì sao câu '我把茶喝' sai ngữ pháp?",
+        "opts": [
+          "Vì 茶 không uống được.",
+          "Vì thiếu chủ ngữ.",
+          "Vì động từ 喝 đứng trơ trọi, thiếu thành phần bổ sung phía sau (như 喝完/喝了).",
+          "Vì phải dùng 被 thay cho 把."
+        ],
+        "ans": 2,
+        "exp": "Động từ trong câu 把 luôn đòi hỏi biểu thị kết quả tác động hoặc sự thay đổi vị trí/trạng thái ở phía sau."
       }
     ]
   }

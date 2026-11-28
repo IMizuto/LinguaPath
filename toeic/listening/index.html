@@ -39,7 +39,7 @@
     } catch (e) {}
   })();
   </script>
-  <title>Luyện Nghe TOEIC Part 1–4 &amp; Dictation (48 bài chuẩn ETS) | LinguaPath</title>
+  <title>Luyện Nghe TOEIC Part 1–4 &amp; Dictation (54 bài chuẩn ETS) | LinguaPath</title>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
   <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
@@ -1327,11 +1327,28 @@
       gap: 8px;
       margin-bottom: 10px;
     }
+    .quiz-q-row .q-num-pill {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .quiz-q-body {
+      flex: 1;
+      min-width: 0;
+    }
     .quiz-q-text {
       font-size: 14.5px;
       font-weight: 700;
       line-height: 1.55;
       color: var(--lg-ink);
+      overflow-wrap: anywhere;
+    }
+    .q-stem-vi {
+      margin-top: 4px;
+      font-size: 13.2px;
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--lg-ink-sub);
       overflow-wrap: anywhere;
     }
     .quiz-opts {
@@ -1372,6 +1389,27 @@
       justify-content: center;
       flex-shrink: 0;
     }
+    .q-opt-body {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      gap: 2px;
+    }
+    .q-opt-en {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    .q-opt .rev-opt-vi {
+      display: block;
+      margin-top: 0;
+      font-size: 12.2px;
+      font-weight: 500;
+      font-style: italic;
+      line-height: 1.44;
+      color: var(--lg-ink-sub);
+      overflow-wrap: anywhere;
+    }
     .q-opt.selected {
       border-color: var(--lg-accent);
       background: var(--lg-accent-soft);
@@ -1392,6 +1430,26 @@
       font-weight: 700;
     }
     .q-opt.wrong .q-opt-letter { background: #dc2626; color: #fff; }
+    .q-opt.correct .rev-opt-vi,
+    .q-opt.wrong .rev-opt-vi {
+      color: inherit;
+      opacity: 0.92;
+      font-weight: 600;
+    }
+    .btn-vi-toggle {
+      background: var(--lg-wash);
+      color: var(--lg-ink-sub);
+      border-color: var(--lg-hairline);
+    }
+    .btn-vi-toggle:hover {
+      border-color: var(--lg-accent);
+      color: var(--lg-ink);
+    }
+    .btn-vi-toggle.active {
+      background: var(--lg-accent);
+      color: #fff;
+      border-color: transparent;
+    }
 
     /* Explanation Box */
     .q-exp-box {
@@ -1694,6 +1752,11 @@
       .turn-spk-col { flex-direction: row; align-items: center; min-width: 0; flex: 1 1 auto; }
       .turn-row .mini-spk-btn { order: 2; }
       .turn-body { order: 3; flex: 1 0 100%; width: 100%; }
+      .p34-q-card { padding: 11px 11px; }
+      .q-stem-vi { font-size: 12.6px; }
+      .q-opt .rev-opt-vi { font-size: 11.8px; }
+      .ets-mode-strip { padding: 9px 10px; }
+      .ets-mode-actions { width: 100%; }
       .nav-footer.lp-lesson-nav { gap: 7px; padding: 10px; }
       .nav-footer.lp-lesson-nav .btn { padding: 7px 10px; font-size: 12px; }
     }
@@ -1704,14 +1767,14 @@
   <div class="lp-aurora-layer" aria-hidden="true"></div>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-  <aside class="sidebar" id="sidebar" aria-label="Danh sách 48 bài Luyện Nghe TOEIC">
+  <aside class="sidebar" id="sidebar" aria-label="Danh sách 54 bài Luyện Nghe TOEIC">
     <div class="sidebar-header">
       <div class="sidebar-head-row">
         <h2>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
           <span>Luyện Nghe TOEIC</span>
         </h2>
-        <span class="sb-count-pill" id="sidebarProgBadge">0/48</span>
+        <span class="sb-count-pill" id="sidebarProgBadge">0/54</span>
         <button type="button" class="close-menu-btn" id="btnCloseSidebar" title="Đóng mục lục" aria-label="Đóng mục lục">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -1778,9 +1841,9 @@
     <div class="dict-sheet" id="toeicDictSheet"></div>
   </div>
 
-  <script src="data/listening_manifest.js?v=1"></script>
+  <script src="data/listening_manifest.js?v=2"></script>
   <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../auth.js?v=38"></script>
+  <script src="../../auth.js?v=39"></script>
   <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
   <script>
     (function () {
@@ -1838,6 +1901,7 @@
       var dictHinted = {};       // "itemIdx:blankIdx" -> boolean
       var graded = false;
       var transcriptVisible = false;
+      var showQVi = false;
 
       // DOM refs
       var listEl = document.getElementById("lessonList");
@@ -2448,7 +2512,7 @@
       }
 
       function updateProgressUI() {
-        var total = ALL_LESSONS.length || 48;
+        var total = ALL_LESSONS.length || 54;
         var done = ALL_LESSONS.filter(function (x) { return Boolean(completedMap[x.id]); }).length;
         var pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
         var badge = document.getElementById("sidebarProgBadge");
@@ -2619,6 +2683,7 @@
         dictHinted = {};
         graded = false;
         transcriptVisible = false;
+        showQVi = false;
         activeRate = snapSpeedOption(meta.defaultRate || 1.0);
         accentOverride = "auto";
         openLevels.add(Number(meta.level) || 1);
@@ -2760,10 +2825,16 @@
             : "Chế độ Thi chuẩn ETS: Đọc 3 câu hỏi trước khi bấm Phát • Đã chọn " + scoreInfo.answered + "/" + scoreInfo.total;
         }
 
+        var isPart34 = drill.part === "part3" || drill.part === "part4" || (Array.isArray(drill.groups) && drill.groups.length > 0);
+        var qViBtnHtml = isPart34
+          ? '<button type="button" class="btn btn-sm btn-vi-toggle' + (showQVi ? " active" : "") + '" id="btnToggleQVi" aria-pressed="' + (showQVi ? "true" : "false") + '">'
+            + svgIcon(showQVi ? "eyeOff" : "eye", 13) + '<span>Dịch câu hỏi &amp; đáp án</span></button>'
+          : '';
         var toggleTxt = transcriptVisible ? "Ẩn Transcript" : "Hiện Transcript";
         return '<div class="ets-mode-strip">'
           + '<div class="ets-mode-badge">' + svgIcon(isRevealed ? "eye" : "eyeOff", 15) + '<span>' + esc(modeDesc) + '</span></div>'
           + '<div class="ets-mode-actions">'
+          +   qViBtnHtml
           +   '<button type="button" class="btn btn-sm btn-teal" id="btnToggleTranscript">' + svgIcon(transcriptVisible ? "eyeOff" : "eye", 13) + '<span>' + toggleTxt + '</span></button>'
           + '</div>'
           + '</div>';
@@ -3016,7 +3087,7 @@
 
       function spkRoleClass(spk) {
         var s = String(spk || "").toUpperCase();
-        if (s === "M2" || s === "M3") return "is-m2";
+        if (s === "M2" || s === "M3" || s === "W2" || s === "W3") return "is-m2";
         if (s.charAt(0) === "W") return "is-w";
         if (s.charAt(0) === "M") return "is-m";
         return "is-n";
@@ -3044,7 +3115,7 @@
               +   '<span>' + turns.length + ' lượt</span>'
               + '</div>'
               + turns.map(function (t, tIdx) {
-                  var spkLbl = t.name || (t.spk === "W" ? "Woman" : (t.spk === "M2" ? "Man 2" : (t.spk === "M1" ? "Man 1" : (t.spk === "M" ? "Man" : "Speaker"))));
+                  var spkLbl = t.name || (t.spk === "W2" ? "Woman 2" : (t.spk === "W1" ? "Woman 1" : (t.spk === "W" ? "Woman" : (t.spk === "M2" ? "Man 2" : (t.spk === "M1" ? "Man 1" : (t.spk === "M" ? "Man" : "Speaker"))))));
                   var accLbl = accentShort(t.accent || grp.accent || drill.accent);
                   return '<div class="turn-row" data-speak-hl="turn_' + gIdx + '_' + tIdx + '">'
                     + '<div class="turn-spk-col">'
@@ -3061,15 +3132,18 @@
               + '</div>';
           }
 
+          var showVi = Boolean(showQVi);
           var qsHtml = '<div class="p34-q-list">' + qs.map(function (q, qIdx) {
             var key = gIdx + ":" + qIdx;
             var chosen = answers[key];
             var isRight = graded && chosen === q.ans;
             var cardCls = "p34-q-card" + (graded ? (isRight ? " is-graded-right" : " is-graded-wrong") : "");
             var opts = Array.isArray(q.opts) ? q.opts : (Array.isArray(q.options) ? q.options : []);
+            var optsVi = Array.isArray(q.optsVi) ? q.optsVi : (Array.isArray(q.optionsVi) ? q.optionsVi : []);
 
             var optsHtml = opts.map(function (optRaw, oIdx) {
               var optTxt = cleanOptionText(optRaw);
+              var optViTxt = (showVi && optsVi[oIdx]) ? cleanOptionText(optsVi[oIdx]) : "";
               var cls = "q-opt";
               if (!graded && chosen === oIdx) cls += " selected";
               if (graded) {
@@ -3078,7 +3152,10 @@
               }
               return '<button type="button" class="' + cls + '" data-pick-grp="' + key + '" data-pick-opt="' + oIdx + '"' + (graded ? " disabled" : "") + '>'
                 + '<span class="q-opt-letter">' + (LETTERS[oIdx] || String(oIdx + 1)) + '</span>'
-                + '<span>' + esc(optTxt) + '</span>'
+                + '<span class="q-opt-body">'
+                +   '<span class="q-opt-en">' + esc(optTxt) + '</span>'
+                +   (optViTxt ? '<span class="rev-opt-vi">' + esc(optViTxt) + '</span>' : '')
+                + '</span>'
                 + '</button>';
             }).join("");
 
@@ -3097,7 +3174,10 @@
             return '<div class="' + cardCls + '" data-grp-q="' + key + '">'
               + '<div class="quiz-q-row">'
               +   '<span class="q-num-pill">Câu ' + (q.num || (qIdx + 1)) + '</span>'
-              +   '<div class="quiz-q-text">' + esc(q.q || "") + '</div>'
+              +   '<div class="quiz-q-body">'
+              +     '<div class="quiz-q-text">' + esc(q.q || "") + '</div>'
+              +     (showVi && q.qVi ? '<div class="q-stem-vi">' + esc(q.qVi) + '</div>' : '')
+              +   '</div>'
               + '</div>'
               + '<div class="quiz-opts">' + optsHtml + '</div>'
               + expHtml
@@ -3157,7 +3237,7 @@
           + '<span class="meta-pill is-stage">' + esc(lvMeta.shortName) + '</span>'
           + '<span class="meta-pill is-part">' + esc(d.partLabel || d.part) + '</span>'
           + '<span class="meta-pill is-accent">Giọng ' + esc(accentShort(d.accent)) + ' • ' + activeRate + 'x</span>'
-          + '<span class="meta-pill is-order">Bài ' + pad2(d.order) + '/' + (ALL_LESSONS.length || 48) + '</span>'
+          + '<span class="meta-pill is-order">Bài ' + pad2(d.order) + '/' + (ALL_LESSONS.length || 54) + '</span>'
           + '</div>'
 
           + '<div class="lesson-head-row">'
@@ -3210,6 +3290,7 @@
         if (!activeDrill) return;
         graded = true;
         transcriptVisible = true;
+        showQVi = true;
         var sc = computeScore(activeDrill);
         renderLesson(false);
 
@@ -3237,6 +3318,7 @@
         dictHinted = {};
         graded = false;
         transcriptVisible = false;
+        showQVi = false;
         renderLesson(false);
         var scroller = document.getElementById("mainScroll");
         if (scroller) scroller.scrollTop = 0;
@@ -3679,10 +3761,21 @@
             return;
           }
 
-          // 5. Toggle transcript
+          // 5. Toggle transcript & question translation
+          if (e.target.closest("#btnToggleQVi")) {
+            showQVi = !showQVi;
+            renderLesson(false);
+            if (audioState.playing && audioState.activeHighlight) {
+              setAudioHighlight(audioState.activeHighlight, audioState.activeGroupIdx);
+            }
+            return;
+          }
           if (e.target.closest("#btnToggleTranscript")) {
             transcriptVisible = !transcriptVisible;
             renderLesson(false);
+            if (audioState.playing && audioState.activeHighlight) {
+              setAudioHighlight(audioState.activeHighlight, audioState.activeGroupIdx);
+            }
             return;
           }
 

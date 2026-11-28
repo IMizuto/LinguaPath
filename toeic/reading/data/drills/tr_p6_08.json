@@ -22,6 +22,12 @@
         "Your presentation would last approximately forty minutes, followed by a brief question-and-answer session with delegates. [3]",
         "We would greatly appreciate your [4] by September 15 so that we can finalize the printed summit program. Please reach out to my office with any questions.",
         "Respectfully yours,\nClaire Dubois, Summit Chair"
+      ],
+      "paragraphsVi": [
+        "Ban tổ chức Diễn đàn Phát triển Bền vững Toàn cầu đã theo sát những nghiên cứu [1] của ông về sản xuất tuần hoàn suốt một thập kỷ qua. Thay mặt hội đồng quản trị, tôi vô cùng vinh dự trân trọng mời ông [2] hơn 600 nhà lãnh đạo ngành với tư cách diễn giả chính khai mạc tại Vienna vào ngày 14 tháng 11.",
+        "Bài thuyết trình của ông sẽ kéo dài khoảng bốn mươi phút, tiếp theo là phiên hỏi đáp ngắn cùng các đại biểu. [3]",
+        "Chúng tôi sẽ rất trân trọng nhận được [4] của ông trước ngày 15 tháng 9 để có thể chốt tài liệu chương trình in ấn của hội nghị. Xin vui lòng liên hệ với văn phòng tôi nếu có bất kỳ câu hỏi nào.",
+        "Trân trọng kính chào,\nClaire Dubois, Chủ tịch Hội nghị"
       ]
     },
     {
@@ -38,6 +44,11 @@
         "Our annual physical inventory audit will take place on Friday, December 27, and Saturday, December 28. Outbound parcel shipping [5] during both days so warehouse teams can reconcile every shelf against our central database.",
         "No regular freight orders will leave the facility [6] urgent medical supply contracts pre-approved by senior management. [7]",
         "Customer support agents are asked to review open order queues [8] before December 23 and advise clients of the two-day pause in advance."
+      ],
+      "paragraphsVi": [
+        "Đợt kiểm kê kho thực tế hằng năm của chúng ta sẽ diễn ra vào Thứ Sáu, ngày 27 tháng 12, và Thứ Bảy, ngày 28 tháng 12. Hoạt động xuất kho bưu kiện [5] trong cả hai ngày để đội ngũ kho có thể đối chiếu từng kệ hàng với cơ sở dữ liệu trung tâm.",
+        "Sẽ không có đơn hàng vận tải thông thường nào rời khỏi kho [6] các hợp đồng vật tư y tế khẩn cấp đã được ban lãnh đạo cấp cao phê duyệt trước. [7]",
+        "Nhân viên chăm sóc khách hàng được yêu cầu rà soát [8] danh sách đơn hàng chờ xử lý trước ngày 23 tháng 12 và thông báo trước cho khách hàng về đợt tạm dừng hai ngày này."
       ]
     }
   ],
@@ -47,11 +58,18 @@
       "passageId": "p1",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [1]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [1] trong đoạn văn.",
       "opts": [
         "impress",
         "impressive",
         "impression",
         "impressively"
+      ],
+      "optsVi": [
+        "gây ấn tượng (động từ)",
+        "ấn tượng / xuất sắc (tính từ)",
+        "sự ấn tượng (danh từ)",
+        "một cách ấn tượng (trạng từ)"
       ],
       "ans": 1,
       "exp": "Giữa tính từ sở hữu \"your\" và danh từ \"research\" cần một tính từ bổ nghĩa. Chọn \"impressive\" (B - ấn tượng). Loại (A) động từ, (C) danh từ, (D) trạng từ."
@@ -61,11 +79,18 @@
       "passageId": "p1",
       "tag": "Từ vựng",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [2]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [2] trong đoạn văn.",
       "opts": [
         "address",
         "manufacture",
         "purchase",
         "postpone"
+      ],
+      "optsVi": [
+        "diễn thuyết / phát biểu trước",
+        "sản xuất",
+        "mua sắm",
+        "hoãn lại"
       ],
       "ans": 0,
       "exp": "Cấu trúc \"address + đối tượng khán giả\" (more than 600 industry leaders) mang nghĩa \"phát biểu trước ai\". Chọn \"address\" (A). Loại (B) sản xuất, (C) mua sắm, (D) trì hoãn."
@@ -75,11 +100,18 @@
       "passageId": "p1",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [3]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [3].",
       "opts": [
         "All airline reservations must be paid personally by each invited speaker.",
         "The conference venue does not provide microphones or projection screens.",
         "The forum will cover round-trip business-class airfare and three nights of hotel accommodation.",
         "Delegates should submit their passport applications at least six months ago."
+      ],
+      "optsVi": [
+        "Toàn bộ vé máy bay phải do từng diễn giả khách mời tự thanh toán cá nhân.",
+        "Địa điểm tổ chức hội nghị không cung cấp micro hay màn hình máy chiếu.",
+        "Diễn đàn sẽ chi trả vé máy bay khứ hồi hạng thương gia và ba đêm lưu trú khách sạn.",
+        "Các đại biểu nên nộp đơn xin hộ chiếu cách đây ít nhất sáu tháng."
       ],
       "ans": 2,
       "exp": "Trong thư mời diễn giả chính (keynote speaker), sau phần mô tả thời lượng bài phát biểu là phần quyền lợi tài trợ di chuyển & lưu trú. Câu (C) cực kỳ trang trọng và đúng chuẩn thực tế ETS. Loại (A), (B) thiếu lịch sự/phi lý; (D) sai ngữ pháp (\"must... ago\")."
@@ -89,11 +121,18 @@
       "passageId": "p1",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [4]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [4] trong đoạn văn.",
       "opts": [
         "respond",
         "responsive",
         "responsively",
         "response"
+      ],
+      "optsVi": [
+        "phản hồi (động từ)",
+        "nhạy bén / phản hồi nhanh (tính từ)",
+        "một cách nhanh nhạy (trạng từ)",
+        "phản hồi / thư trả lời (danh từ)"
       ],
       "ans": 3,
       "exp": "Sau tính từ sở hữu \"your\" cần một danh từ (\"your response by September 15\" = phản hồi của ông/bà trước ngày 15/9). Chọn \"response\" (D). Loại (A) động từ, (B) tính từ, (C) trạng từ."
@@ -103,11 +142,18 @@
       "passageId": "p2",
       "tag": "Bị động & Thì",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [5]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [5] trong đoạn văn.",
       "opts": [
         "will be suspended",
         "has suspended",
         "was suspending",
         "suspended"
+      ],
+      "optsVi": [
+        "sẽ bị tạm đình chỉ (tương lai bị động)",
+        "đã tạm đình chỉ (hiện tại hoàn thành chủ động)",
+        "đang tạm đình chỉ (quá khứ tiếp diễn chủ động)",
+        "đã tạm đình chỉ (quá khứ đơn chủ động)"
       ],
       "ans": 0,
       "exp": "Sự kiện diễn ra trong tương lai (\"December 27–28\", ngày gửi memo là 11/12) và chủ ngữ \"Outbound parcel shipping\" (việc xuất gửi bưu kiện) mang nghĩa bị động (\"sẽ bị tạm ngưng\"). Chọn \"will be suspended\" (A). Loại (B), (C), (D) đều chủ động hoặc sai thì."
@@ -117,11 +163,18 @@
       "passageId": "p2",
       "tag": "Giới từ",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [6]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [6] trong đoạn văn.",
       "opts": [
         "unless",
         "except for",
         "although",
         "because"
+      ],
+      "optsVi": [
+        "trừ khi (+ mệnh đề)",
+        "ngoại trừ (+ cụm danh từ)",
+        "mặc dù (+ mệnh đề)",
+        "bởi vì (+ mệnh đề)"
       ],
       "ans": 1,
       "exp": "Phía sau là cụm danh từ \"urgent medical supply contracts...\" và câu mang nghĩa loại trừ (\"Không có đơn hàng thường nào rời kho NGOẠI TRỪ các hợp đồng vật tư y tế khẩn cấp\"). Chọn cụm giới từ \"except for\" (B). Loại (A), (C), (D) đều là liên từ cần mệnh đề S + V."
@@ -131,11 +184,18 @@
       "passageId": "p2",
       "tag": "Điền câu",
       "q": "Chọn câu hoàn chỉnh phù hợp nhất điền vào vị trí [7]:",
+      "qVi": "Chọn câu hoàn chỉnh phù hợp nhất với mạch nội dung để điền vào chỗ trống [7].",
       "opts": [
         "The cafeteria will serve holiday desserts on Friday afternoon.",
         "New employees should pick up their uniforms at the front gate.",
         "Our accounting software was recently translated into four languages.",
         "Standard dispatch operations will resume promptly at 6:00 A.M. on Monday, December 30."
+      ],
+      "optsVi": [
+        "Căn-tin sẽ phục vụ món tráng miệng lễ hội vào chiều Thứ Sáu.",
+        "Nhân viên mới cần nhận đồng phục tại cổng chính.",
+        "Phần mềm kế toán của chúng tôi gần đây đã được dịch sang bốn ngôn ngữ.",
+        "Hoạt động điều phối giao hàng tiêu chuẩn sẽ nối lại đúng 6:00 sáng Thứ Hai, ngày 30 tháng 12."
       ],
       "ans": 3,
       "exp": "Sau khi nêu lịch tạm ngưng xuất hàng trong 2 ngày 27–28/12 và ngoại lệ y tế, câu (D) cung cấp thông tin quan trọng nhất tiếp theo: thời điểm hoạt động giao nhận bình thường hoạt động trở lại (Thứ Hai 30/12). Loại (A), (B), (C) lạc đề."
@@ -145,11 +205,18 @@
       "passageId": "p2",
       "tag": "Từ loại",
       "q": "Chọn từ/cụm phù hợp điền vào vị trí [8]:",
+      "qVi": "Chọn từ hoặc cụm từ phù hợp nhất điền vào chỗ trống [8] trong đoạn văn.",
       "opts": [
         "thorough",
         "thoroughness",
         "thoroughly",
         "more thorough"
+      ],
+      "optsVi": [
+        "kỹ lưỡng (tính từ)",
+        "sự kỹ lưỡng (danh từ)",
+        "một cách kỹ lưỡng (trạng từ)",
+        "kỹ lưỡng hơn (tính từ so sánh hơn)"
       ],
       "ans": 2,
       "exp": "Bổ nghĩa cho cụm động từ \"review open order queues\" (rà soát hàng đợi đơn hàng đang mở) cần trạng từ chỉ cách thức. Chọn \"thoroughly\" (C - một cách kỹ lưỡng). Loại (A) tính từ, (B) danh từ, (D) tính từ so sánh hơn."

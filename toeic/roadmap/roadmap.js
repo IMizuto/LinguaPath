@@ -40,6 +40,7 @@
       version: 1,
       startLevel: "zero",
       pace: "standard",
+      includeSW: false,
       skipped: {},
       updatedAt: ""
     };
@@ -55,6 +56,7 @@
       version: 1,
       startLevel: typeof raw.startLevel === "string" ? raw.startLevel : def.startLevel,
       pace: typeof raw.pace === "string" ? raw.pace : def.pace,
+      includeSW: Boolean(raw.includeSW),
       skipped: (raw.skipped && typeof raw.skipped === "object" && !Array.isArray(raw.skipped)) ? raw.skipped : {},
       updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : ""
     };
@@ -64,6 +66,7 @@
     var data = getData();
     var key = (data && data.STORAGE_KEY) || "lp_toeic_roadmap_v1";
     var clean = Object.assign(getDefaultState(), nextState || {}, {
+      includeSW: Boolean(nextState && nextState.includeSW),
       updatedAt: new Date().toISOString()
     });
     safeWriteJson(key, clean);
@@ -83,6 +86,12 @@
     var valid = (data && data.PACES || []).some(function (x) { return x.id === paceId; });
     var st = loadState();
     st.pace = valid ? paceId : "standard";
+    return saveState(st);
+  }
+
+  function setIncludeSW(val) {
+    var st = loadState();
+    st.includeSW = Boolean(val);
     return saveState(st);
   }
 
@@ -363,6 +372,7 @@
     if (!data) return null;
 
     var state = loadState();
+    var includeSW = Boolean(state.includeSW);
     var caches = buildStorageCaches(opts.nowMs);
     var urlPrefix = (typeof opts.urlPrefix === "string") ? opts.urlPrefix : "../../";
     var readyMap = data.READY_MODULES || {};
@@ -382,12 +392,37 @@
     var completedTasksAll = 0;
     var totalTasksAll = 0;
 
+    var swDoneSets = 0;
+    var swTotalSets = 0;
+    var swDoneTasks = 0;
+    var swTotalTasks = 0;
+    var swFirstUrlFromStart = "";
+    var swFirstUrlAny = "";
+
     for (var s = 0; s < data.STAGES.length; s++) {
       var stg = data.STAGES[s];
       var preCompletedByLevel = s < startIdx;
       var tasksOut = [];
+      var swTasksOut = [];
       var sumTaskPct = 0;
       var doneTaskCount = 0;
+
+      var rawSwList = Array.isArray(stg.swTasks) ? stg.swTasks : [];
+      for (var swi = 0; swi < rawSwList.length; swi++) {
+        var swEv = evaluateTask(rawSwList[swi], state, caches, data, urlPrefix);
+        if (preCompletedByLevel && !swEv.isCompleted) {
+          swEv.isInheritedByLevel = true;
+        }
+        swTasksOut.push(swEv);
+        swTotalSets += swEv.total;
+        swDoneSets += swEv.done;
+        swTotalTasks += 1;
+        if (swEv.isEffectiveDone) swDoneTasks++;
+        if (!swEv.isCompleted) {
+          if (!swFirstUrlAny) swFirstUrlAny = swEv.nextUrl;
+          if (!preCompletedByLevel && !swFirstUrlFromStart) swFirstUrlFromStart = swEv.nextUrl;
+        }
+      }
 
       for (var t = 0; t < stg.tasks.length; t++) {
         var ev = evaluateTask(stg.tasks[t], state, caches, data, urlPrefix);
@@ -397,6 +432,15 @@
         tasksOut.push(ev);
         sumTaskPct += (ev.isEffectiveDone ? 100 : ev.rawPct);
         if (ev.isEffectiveDone) doneTaskCount++;
+      }
+
+      if (includeSW) {
+        for (var swk = 0; swk < swTasksOut.length; swk++) {
+          var swTk = swTasksOut[swk];
+          tasksOut.push(swTk);
+          sumTaskPct += (swTk.isEffectiveDone ? 100 : swTk.rawPct);
+          if (swTk.isEffectiveDone) doneTaskCount++;
+        }
       }
 
       var stagePct = Math.min(100, Math.round(sumTaskPct / Math.max(1, tasksOut.length)));
@@ -410,6 +454,8 @@
         badge: stg.badge,
         title: stg.title,
         levelRange: stg.levelRange,
+        targetBenchmark: stg.targetBenchmark,
+        swTarget: stg.swTarget || "",
         estWeeks: formatWeeksRange(stg.baseWeeksMin, stg.baseWeeksMax, paceCfg.factor),
         goal: stg.goal,
         tip: stg.tip,
@@ -420,7 +466,8 @@
         totalTaskCount: tasksOut.length,
         isCompleted: isStageDone,
         status: "pending",
-        tasks: tasksOut
+        tasks: tasksOut,
+        swTasks: swTasksOut
       };
 
       if (!preCompletedByLevel) {
@@ -470,29 +517,36 @@
       var pendingTasks = activeStage.tasks.filter(function (tk) {
         return !tk.isEffectiveDone && tk.evalType !== "due_review";
       });
+      var maxFocus = includeSW ? (dueWordsTotal > 0 ? 6 : 5) : 4;
+      var orderedPending = includeSW
+        ? pendingTasks.filter(function (tk) { return tk.module !== "mock"; }).concat(pendingTasks.filter(function (tk) { return tk.module === "mock"; }))
+        : pendingTasks;
       var seenModules = {};
-      for (var p1 = 0; p1 < pendingTasks.length && dailyFocus.length < 4; p1++) {
-        var tk1 = pendingTasks[p1];
+      for (var p1 = 0; p1 < orderedPending.length && dailyFocus.length < maxFocus; p1++) {
+        var tk1 = orderedPending[p1];
         if (!seenModules[tk1.module]) {
           seenModules[tk1.module] = true;
           dailyFocus.push(tk1);
         }
       }
-      for (var p2 = 0; p2 < pendingTasks.length && dailyFocus.length < 4; p2++) {
-        var tk2 = pendingTasks[p2];
+      for (var p2 = 0; p2 < orderedPending.length && dailyFocus.length < maxFocus; p2++) {
+        var tk2 = orderedPending[p2];
         if (dailyFocus.indexOf(tk2) === -1) {
           dailyFocus.push(tk2);
         }
       }
     }
 
-    function computeSkillBreakdown(stagesList) {
+    function computeSkillBreakdown(stagesList, withSW) {
       var defs = [
         { key: "vocab", label: "Từ vựng", icon: "vocab", color: "#2563eb" },
         { key: "grammar", label: "Ngữ pháp", icon: "grammar", color: "#0d9488" },
         { key: "listening", label: "Nghe P1–4", icon: "listening", color: "#d97706" },
         { key: "reading", label: "Đọc P5–7", icon: "reading", color: "#16a34a" }
       ];
+      if (withSW) {
+        defs.push({ key: "sw", label: "Nói–Viết S&W", icon: "sw", color: "#e11d48" });
+      }
       var activeList = stagesList.filter(function (s) { return !s.preCompletedByLevel; });
       if (!activeList.length) activeList = stagesList;
       var items = defs.map(function (d) {
@@ -525,7 +579,16 @@
       return { items: items, laggingKey: laggingKey, laggingLabel: laggingLabel, spread: spread };
     }
 
-    var skillBreakdown = computeSkillBreakdown(stagesOut);
+    var skillBreakdown = computeSkillBreakdown(stagesOut, includeSW);
+    var swPct = swTotalSets > 0 ? Math.min(100, Math.round((swDoneSets / swTotalSets) * 100)) : 0;
+    var swSummary = {
+      doneSets: swDoneSets,
+      totalSets: swTotalSets,
+      pct: swPct,
+      doneTasks: swDoneTasks,
+      totalTasks: swTotalTasks,
+      nextUrl: swFirstUrlFromStart || swFirstUrlAny || applyUrlPrefix(appendFromRoadmap("toeic/speaking-writing/index.html"), urlPrefix)
+    };
 
     return {
       state: state,
@@ -536,6 +599,7 @@
       totalTasks: totalTasksAll,
       dueWordsTotal: dueWordsTotal,
       dueTargetUrl: dueTargetUrl,
+      swSummary: swSummary,
       skillBreakdown: skillBreakdown,
       activeStage: activeStage,
       dailyFocus: dailyFocus,
@@ -548,6 +612,7 @@
     saveState: saveState,
     setStartLevel: setStartLevel,
     setPace: setPace,
+    setIncludeSW: setIncludeSW,
     toggleSkipTask: toggleSkipTask,
     resetPrefs: resetPrefs,
     expandIds: expandIds,

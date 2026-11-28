@@ -1,0 +1,558 @@
+{
+  "id": "tsw_w_full_01",
+  "skill": "writing",
+  "taskType": "wr_full",
+  "code": "Full 8Q",
+  "level": 4,
+  "targetBand": "170–200",
+  "title": "Full Writing Test #1 — Đề thi chuẩn ETS (8 câu • 60 phút)",
+  "topic": "Đề thi thật trọn bộ 8 câu ETS (8p Q1–5 • 20p Q6–7 • 30p Q8)",
+  "estMinutes": 60,
+  "guideVi": "Đề thi TOEIC Writing chuẩn ETS trọn bộ 8 câu trong đúng 60 phút: Q1–Q5 dùng chung một đồng hồ 8 phút liên tục (viết câu theo tranh và 2 từ khóa), Q6 và Q7 mỗi email 10 phút (80–170 từ), và Q8 viết bài luận quan điểm trong 30 phút (tối thiểu 300 từ).",
+  "rubric": [
+    {
+      "id": "r1",
+      "label": "Hoàn thành đủ 5 câu tranh (đúng 2 từ khóa), 2 email thương mại (đủ 3 nhiệm vụ/email) và bài luận >= 300 từ",
+      "weight": 40
+    },
+    {
+      "id": "r2",
+      "label": "Bố cục rõ ràng, lập luận chặt chẽ, liên kết câu mạch lạc và giữ đúng giọng văn công sở chuẩn ETS",
+      "weight": 30
+    },
+    {
+      "id": "r3",
+      "label": "Độ chính xác ngữ pháp, thì câu, dấu câu và vốn từ vựng thương mại mục tiêu Band 170–200",
+      "weight": 30
+    }
+  ],
+  "items": [
+    {
+      "itemId": "w_full_01_1",
+      "itemType": "wr_q15",
+      "shortCode": "Q1",
+      "label": "Q1 • Thuyết trình biểu đồ cột tăng trưởng",
+      "sharedTimerGroup": "q15",
+      "sharedTimerMin": 8,
+      "durationMin": 8,
+      "image": "../listening/media/p1_01_3.svg",
+      "imageAlt": "Một người đàn ông mặc vest xám đậm đeo cà vạt đỏ đứng bên trái, giơ tay cầm bút chỉ xanh chỉ vào biểu đồ cột màu xanh dương tăng dần kèm đường xu hướng màu cam trên bảng trắng treo tường",
+      "keywords": [
+        {
+          "word": "point",
+          "pos": "v",
+          "forms": [
+            "point",
+            "points",
+            "pointed",
+            "pointing"
+          ]
+        },
+        {
+          "word": "chart",
+          "pos": "n",
+          "forms": [
+            "chart",
+            "charts"
+          ]
+        }
+      ],
+      "grammarFocusVi": "Hiện tại tiếp diễn với giới từ: point at/to + a bar chart on a whiteboard",
+      "tipVi": "Kết hợp động từ 'pointing at/to' với danh từ cụ thể 'a bar chart' hoặc 'a rising chart on the whiteboard' và chi tiết trang phục ('wearing a dark suit and a red tie').",
+      "keyPhrases": [
+        {
+          "en": "point at a bar chart",
+          "vi": "chỉ vào biểu đồ cột"
+        },
+        {
+          "en": "mounted on the wall",
+          "vi": "được gắn trên tường"
+        },
+        {
+          "en": "wearing a red tie",
+          "vi": "đeo chiếc cà vạt đỏ"
+        },
+        {
+          "en": "rising trend line",
+          "vi": "đường xu hướng đi lên"
+        }
+      ],
+      "sample": "A businessman wearing a red tie is pointing at a rising bar chart on a whiteboard.",
+      "sampleAlt": "The presenter stands beside a whiteboard and points to a blue chart with a marker.",
+      "sampleVi": "Một nam doanh nhân đeo cà vạt đỏ đang chỉ vào biểu đồ cột tăng dần trên bảng trắng."
+    },
+    {
+      "itemId": "w_full_01_2",
+      "itemType": "wr_q15",
+      "shortCode": "Q2",
+      "label": "Q2 • Công nhân leo thang bảo trì tòa nhà gạch",
+      "sharedTimerGroup": "q15",
+      "sharedTimerMin": 8,
+      "durationMin": 8,
+      "image": "../listening/media/p1_04_1.svg",
+      "imageAlt": "Một công nhân đội mũ bảo hộ màu vàng, mặc áo bảo hộ màu cam có hai vạch phản quang vàng đang leo lên chiếc thang kim loại tựa vào tường gạch đỏ có cửa sổ kính xanh, dưới đất bên trái có cọc tiêu giao thông màu cam",
+      "keywords": [
+        {
+          "word": "climb",
+          "pos": "v",
+          "forms": [
+            "climb",
+            "climbs",
+            "climbed",
+            "climbing"
+          ]
+        },
+        {
+          "word": "ladder",
+          "pos": "n",
+          "forms": [
+            "ladder",
+            "ladders"
+          ]
+        }
+      ],
+      "grammarFocusVi": "Ngoại động từ hành động + Cụm phân từ miêu tả: wearing a yellow helmet ... climbing a metal ladder",
+      "tipVi": "Có thể viết trực tiếp 'climbing a metal ladder' (hoặc 'climbing up a ladder leaning against a brick building') và bổ sung chi tiết 'wearing a yellow helmet and a safety vest'.",
+      "keyPhrases": [
+        {
+          "en": "climb a metal ladder",
+          "vi": "leo lên chiếc thang kim loại"
+        },
+        {
+          "en": "leaning against a brick wall",
+          "vi": "tựa vào bức tường gạch"
+        },
+        {
+          "en": "yellow hard hat",
+          "vi": "mũ bảo hộ màu vàng"
+        },
+        {
+          "en": "orange safety vest",
+          "vi": "áo bảo hộ phản quang màu cam"
+        }
+      ],
+      "sample": "A worker wearing a yellow helmet is climbing a metal ladder leaning against a brick building.",
+      "sampleAlt": "A maintenance worker in an orange vest climbs a tall ladder near a traffic cone.",
+      "sampleVi": "Một công nhân đội mũ bảo hộ màu vàng đang leo lên chiếc thang kim loại tựa vào tòa nhà gạch."
+    },
+    {
+      "itemId": "w_full_01_3",
+      "itemType": "wr_q15",
+      "shortCode": "Q3",
+      "label": "Q3 • Người làm vườn tưới ba chậu hoa nở rộ",
+      "sharedTimerGroup": "q15",
+      "sharedTimerMin": 8,
+      "durationMin": 8,
+      "image": "../listening/media/p1_04_4.svg",
+      "imageAlt": "Một người làm vườn đội mũ rộng vành màu vàng mặc áo xanh lá cây đứng bên phải cầm bình tưới màu xanh lá tưới nước cho hàng ba chậu hoa gốm đang nở hoa hồng, cam và tím ngoài trời",
+      "keywords": [
+        {
+          "word": "water",
+          "pos": "v",
+          "forms": [
+            "water",
+            "waters",
+            "watered",
+            "watering"
+          ]
+        },
+        {
+          "word": "flower",
+          "pos": "n",
+          "forms": [
+            "flower",
+            "flowers"
+          ]
+        }
+      ],
+      "grammarFocusVi": "Động từ 'water' (tưới nước) + Cụm chỉ công cụ: watering potted flowers with a green watering can",
+      "tipVi": "Chú ý từ khóa 'water' ở đây là động từ (v), chia 'is watering'. Dùng 'potted flowers' (số nhiều) khớp chính xác 3 chậu hoa trong tranh.",
+      "keyPhrases": [
+        {
+          "en": "water potted flowers",
+          "vi": "tưới nước cho các chậu hoa"
+        },
+        {
+          "en": "green watering can",
+          "vi": "chiếc bình tưới màu xanh lá"
+        },
+        {
+          "en": "wide-brimmed sun hat",
+          "vi": "chiếc mũ rộng vành che nắng"
+        },
+        {
+          "en": "lined up outdoors",
+          "vi": "xếp thành hàng ngoài trời"
+        }
+      ],
+      "sample": "A gardener wearing a yellow sun hat is watering potted flowers with a green watering can.",
+      "sampleAlt": "Standing outdoors, the gardener waters a row of colorful flowers in clay pots.",
+      "sampleVi": "Một người làm vườn đội mũ che nắng màu vàng đang tưới các chậu hoa bằng chiếc bình tưới màu xanh lá."
+    },
+    {
+      "itemId": "w_full_01_4",
+      "itemType": "wr_q15",
+      "shortCode": "Q4",
+      "label": "Q4 • Chậu cây xanh đặt cân xứng hai bên cửa đôi",
+      "sharedTimerGroup": "q15",
+      "sharedTimerMin": 8,
+      "durationMin": 8,
+      "image": "../listening/media/p1_05_4.svg",
+      "imageAlt": "Hành lang trong nhà không có người với bộ cửa gỗ đôi màu nâu có hai tay nắm vàng ở chính giữa, phía trên treo chiếc đồng hồ tường mặt trắng, hai bên cửa đặt cân xứng hai chậu cây xanh lớn trong chậu đất nung và góc trái có chiếc ghế băng màu xám đậm",
+      "keywords": [
+        {
+          "word": "place",
+          "pos": "v",
+          "forms": [
+            "place",
+            "places",
+            "placed",
+            "placing"
+          ]
+        },
+        {
+          "word": "door",
+          "pos": "n",
+          "forms": [
+            "door",
+            "doors"
+          ]
+        }
+      ],
+      "grammarFocusVi": "Bị động tả trạng thái tranh không người: Two potted plants are placed on both sides of the wooden double doors",
+      "tipVi": "Với tranh không có người, dùng câu bị động trạng thái 'have been placed' hoặc 'are placed beside/on either side of the wooden double doors' là mẫu câu ăn điểm 3/3 chuẩn ETS.",
+      "keyPhrases": [
+        {
+          "en": "placed on either side of",
+          "vi": "được đặt ở hai bên của"
+        },
+        {
+          "en": "wooden double doors",
+          "vi": "cánh cửa gỗ hai cánh"
+        },
+        {
+          "en": "round wall clock above",
+          "vi": "đồng hồ treo tường mặt tròn phía trên"
+        },
+        {
+          "en": "terracotta planters",
+          "vi": "chậu trồng cây bằng đất nung"
+        }
+      ],
+      "sample": "Two large potted plants have been placed on either side of the wooden double doors.",
+      "sampleAlt": "Potted green plants are placed beside the closed brown doors beneath a round wall clock.",
+      "sampleVi": "Hai chậu cây xanh lớn được đặt cân xứng ở hai bên cánh cửa gỗ đôi."
+    },
+    {
+      "itemId": "w_full_01_5",
+      "itemType": "wr_q15",
+      "shortCode": "Q5",
+      "label": "Q5 • Ba chiếc thuyền buồm neo dọc cầu cảng gỗ",
+      "sharedTimerGroup": "q15",
+      "sharedTimerMin": 8,
+      "durationMin": 8,
+      "image": "../listening/media/p1_06_2.svg",
+      "imageAlt": "Khung cảnh bến cảng ngoài trời có bầu trời xanh nhạt và đồi núi xa phía sau; ba chiếc thuyền buồm trắng có sọc đỏ, xanh ngọc và xanh dương đang được buộc dây neo vào chiếc cầu cảng bằng gỗ dài bắc ngang mặt nước xanh",
+      "keywords": [
+        {
+          "word": "tie",
+          "pos": "v",
+          "forms": [
+            "tie",
+            "ties",
+            "tied",
+            "tying"
+          ]
+        },
+        {
+          "word": "dock",
+          "pos": "n",
+          "forms": [
+            "dock",
+            "docks"
+          ]
+        }
+      ],
+      "grammarFocusVi": "Bị động + Cụm giới từ mô tả bối cảnh: Three white sailboats are tied to a long wooden dock",
+      "tipVi": "Động từ 'tie' chia quá khứ phân từ là 'tied' và thường đi với giới từ 'to' hoặc 'along' ('tied to a wooden dock'). Bổ sung 'with distant hills in the background' để đạt cấu trúc câu phức Band 180+.",
+      "keyPhrases": [
+        {
+          "en": "tied to a wooden dock",
+          "vi": "được buộc dây vào cầu cảng bằng gỗ"
+        },
+        {
+          "en": "white sailboats",
+          "vi": "những chiếc thuyền buồm màu trắng"
+        },
+        {
+          "en": "along the harbor",
+          "vi": "dọc theo bến cảng"
+        },
+        {
+          "en": "in the calm blue water",
+          "vi": "trên mặt nước xanh phẳng lặng"
+        }
+      ],
+      "sample": "Three white sailboats are tied to a long wooden dock in a quiet coastal harbor.",
+      "sampleAlt": "Several boats with raised sails have been tied along the wooden dock beneath a clear sky.",
+      "sampleVi": "Ba chiếc thuyền buồm màu trắng được buộc dây vào chiếc cầu cảng gỗ dài tại bến cảng ven biển yên bình."
+    },
+    {
+      "itemId": "w_full_01_6",
+      "itemType": "wr_q67",
+      "shortCode": "Q6",
+      "label": "Q6 • Xác nhận đặt phòng hội nghị & lưu trú cho đoàn quản lý",
+      "durationMin": 10,
+      "emailMeta": {
+        "from": "Riverfront Grand Hotel Events <events@riverfrontgrand.com>",
+        "to": "Events Coordinator <retreat@meridianlogistics.com>",
+        "subject": "Follow-Up: Meridian Logistics Regional Managers' Retreat",
+        "sent": "Monday, October 12, 9:40 A.M."
+      },
+      "emailBody": "Dear Events Coordinator,\n\nThank you for inquiring about hosting the Meridian Logistics Regional Managers' Retreat at the Riverfront Grand Hotel next month. We currently have availability in our Harbor Conference Room and guest suites for either November 12–13 or November 19–20.\n\nPlease confirm your preferred dates and room requirements, and let us know if you have any questions about our meeting facilities or special hospitality requests.\n\nWarm regards,\nNadia Patel\nGroup Sales Manager, Riverfront Grand Hotel",
+      "directionsEn": "Respond to the e-mail as if you are the events coordinator at Meridian Logistics. In your e-mail, confirm your preferred dates and room needs, ask ONE question about audiovisual equipment or airport shuttle service, and make ONE request regarding refreshments or dietary options.",
+      "directionsVi": "Trả lời email với tư cách Điều phối viên sự kiện tại Meridian Logistics. Trong email, hãy xác nhận ngày tổ chức mong muốn cùng nhu cầu phòng, đặt MỘT câu hỏi về thiết bị nghe nhìn hoặc xe đưa đón sân bay, và nêu MỘT yêu cầu về tiệc trà hoặc thực đơn ăn kiêng.",
+      "tasks": [
+        {
+          "id": "t1",
+          "labelVi": "Xác nhận chọn ngày tổ chức (12–13/11 hoặc 19–20/11) và số lượng phòng/khách cần đặt",
+          "checkType": "info",
+          "hintEn": "We would like to reserve the Harbor Conference Room and 35 single guest rooms for November 19–20.",
+          "signals": [
+            "november",
+            "confirm",
+            "reserve",
+            "book",
+            "conference",
+            "rooms",
+            "suites",
+            "managers",
+            "attendees"
+          ]
+        },
+        {
+          "id": "t2",
+          "labelVi": "Hỏi 1 câu về thiết bị trình chiếu/âm thanh (AV) hoặc dịch vụ xe trung chuyển sân bay",
+          "checkType": "question",
+          "hintEn": "Could you let us know whether a dual projector setup and complimentary airport shuttle are included in the corporate package?",
+          "signals": [
+            "?",
+            "projector",
+            "audiovisual",
+            "equipment",
+            "microphone",
+            "shuttle",
+            "airport",
+            "included"
+          ]
+        },
+        {
+          "id": "t3",
+          "labelVi": "Yêu cầu thực đơn ăn chay/không gluten hoặc chuẩn bị tiệc trà chào mừng",
+          "checkType": "request",
+          "hintEn": "We would also like to request vegetarian and gluten-free lunch options along with morning coffee service.",
+          "signals": [
+            "request",
+            "vegetarian",
+            "dietary",
+            "gluten",
+            "refreshments",
+            "coffee",
+            "catering",
+            "menu"
+          ]
+        }
+      ],
+      "minWords": 80,
+      "maxWords": 170,
+      "tipVi": "Chia đúng 3 đoạn ngắn tương ứng 3 yêu cầu đề bài (Xác nhận đặt phòng -> Câu hỏi thiết bị/xe đưa đón -> Yêu cầu thực đơn/tiệc trà) và kiểm soát độ dài gọn gàng trong khoảng 115–155 từ trong 10 phút.",
+      "keyPhrases": [
+        {
+          "en": "confirm our preferred dates",
+          "vi": "xác nhận các ngày tổ chức mong muốn"
+        },
+        {
+          "en": "corporate group package",
+          "vi": "gói dịch vụ đoàn doanh nghiệp"
+        },
+        {
+          "en": "audiovisual equipment",
+          "vi": "thiết bị nghe nhìn và trình chiếu"
+        },
+        {
+          "en": "complimentary airport shuttle",
+          "vi": "xe trung chuyển sân bay miễn phí"
+        },
+        {
+          "en": "dietary accommodations",
+          "vi": "sắp xếp thực đơn theo chế độ ăn riêng"
+        }
+      ],
+      "sample": "Dear Ms. Patel,\n\nThank you for your prompt response regarding our upcoming retreat. Meridian Logistics would like to confirm November 19–20 as our preferred dates. Please reserve the Harbor Conference Room for both full days along with thirty-five single guest rooms for our regional managers arriving on the evening of November 18.\n\nBefore we finalize the booking, could you let us know whether wireless microphones, a high-definition projector, and complimentary airport shuttle transfers are included in your corporate group package?\n\nIn addition, several attendees have specific dietary needs, so we would like to request vegetarian and gluten-free meal options during lunch as well as morning coffee and pastry refreshments outside the conference room.\n\nPlease send an itemized quote so our finance team can process the deposit this week.\n\nBest regards,\nHannah Brooks\nEvents Coordinator, Meridian Logistics",
+      "sampleVi": "Kính gửi cô Patel,\n\nCảm ơn phản hồi nhanh chóng của cô về chuyến hội nghị sắp tới. Meridian Logistics xin xác nhận chọn hai ngày 19–20/11. Vui lòng giữ chỗ Phòng Hội nghị Harbor trọn hai ngày cùng ba mươi lăm phòng đơn cho các quản lý khu vực sẽ đến vào tối ngày 18/11.\n\nTrước khi chốt đặt chỗ, cô có thể cho biết micro không dây, máy chiếu độ nét cao và dịch vụ xe đưa đón sân bay miễn phí đã nằm trong gói đoàn doanh nghiệp hay chưa?\n\nNgoài ra, một số thành viên có chế độ ăn riêng nên chúng tôi đề nghị khách sạn bố trí thêm suất ăn chay và không chứa gluten vào bữa trưa, đồng thời chuẩn bị cà phê và bánh ngọt buổi sáng bên ngoài phòng họp.\n\nVui lòng gửi bảng báo giá chi tiết để bộ phận tài chính chuyển tiền đặt cọc trong tuần này.\n\nTrân trọng,\nHannah Brooks\nĐiều phối viên Sự kiện, Meridian Logistics"
+    },
+    {
+      "itemId": "w_full_01_7",
+      "itemType": "wr_q67",
+      "shortCode": "Q7",
+      "label": "Q7 • Phản hồi thông báo chuyển văn phòng & chính sách đi lại",
+      "durationMin": 10,
+      "emailMeta": {
+        "from": "Facilities & Human Resources <facilities@crestviewmedia.com>",
+        "to": "All Crestview Media Staff <allstaff@crestviewmedia.com>",
+        "subject": "Upcoming Office Relocation to Midtown Tower — Staff Feedback",
+        "sent": "Wednesday, October 14, 2:15 P.M."
+      },
+      "emailBody": "Dear Colleagues,\n\nAs announced earlier this quarter, Crestview Media will relocate our headquarters to Floors 14 and 15 of Midtown Tower during the final week of November. The new space features larger editing studios, soundproof meeting pods, and immediate access to the Central Metro Line.\n\nTo ensure a smooth transition for everyone, please reply with any commuting concerns, facility questions, or practical suggestions for moving week.\n\nBest regards,\nFacilities & Human Resources Team",
+      "directionsEn": "Respond to the e-mail as if you are an employee at Crestview Media. In your e-mail, explain ONE concern about commuting or parking at Midtown Tower, ask ONE question about transit subsidies or bicycle storage, and make ONE practical suggestion for moving week.",
+      "directionsVi": "Trả lời email với tư cách nhân viên tại Crestview Media. Trong email, hãy trình bày MỘT băn khoăn về việc đi lại hoặc đỗ xe tại tòa nhà mới, hỏi MỘT câu về hỗ trợ vé tàu điện hoặc bãi gửi xe đạp, và đưa ra MỘT đề xuất thiết thực cho tuần chuyển văn phòng.",
+      "tasks": [
+        {
+          "id": "t1",
+          "labelVi": "Nêu 1 băn khoăn cụ thể về chi phí/chỗ đỗ xe hoặc lộ trình di chuyển đến Midtown Tower",
+          "checkType": "info",
+          "hintEn": "Although the new studios sound wonderful, several teammates who drive from the suburbs are concerned about limited and expensive downtown parking.",
+          "signals": [
+            "concern",
+            "commut",
+            "parking",
+            "traffic",
+            "garage",
+            "suburb",
+            "expensive",
+            "drive"
+          ]
+        },
+        {
+          "id": "t2",
+          "labelVi": "Đặt 1 câu hỏi về hỗ trợ thẻ tàu điện công cộng (transit subsidy) hoặc khu để xe đạp an toàn",
+          "checkType": "question",
+          "hintEn": "Will the company offer monthly metro pass subsidies or provide indoor bicycle racks in the basement garage?",
+          "signals": [
+            "?",
+            "transit",
+            "metro",
+            "subsidy",
+            "subsidies",
+            "pass",
+            "bicycle",
+            "bike",
+            "storage"
+          ]
+        },
+        {
+          "id": "t3",
+          "labelVi": "Đề xuất 1 giải pháp cụ thể giúp tuần chuyển đồ cuối tháng 11 diễn ra suôn sẻ",
+          "checkType": "request",
+          "hintEn": "I suggest delivering labeled packing crates one week early and allowing employees to work remotely for two days while movers set up workstations.",
+          "signals": [
+            "suggest",
+            "recommend",
+            "moving",
+            "remote",
+            "crates",
+            "boxes",
+            "packing",
+            "schedule",
+            "work from home"
+          ]
+        }
+      ],
+      "minWords": 80,
+      "maxWords": 170,
+      "tipVi": "Với email nội bộ gửi bộ phận Nhân sự & Cơ sở vật chất, mở đầu bằng thái độ tích cực khen không gian mới trước khi nêu băn khoăn giúp giọng văn chuyên nghiệp và mang tính xây dựng cao.",
+      "keyPhrases": [
+        {
+          "en": "smooth office transition",
+          "vi": "quá trình chuyển văn phòng suôn sẻ"
+        },
+        {
+          "en": "monthly transit pass subsidy",
+          "vi": "khoản hỗ trợ vé giao thông công cộng hằng tháng"
+        },
+        {
+          "en": "secure indoor bicycle storage",
+          "vi": "khu vực gửi xe đạp trong nhà an toàn"
+        },
+        {
+          "en": "labeled packing crates",
+          "vi": "thùng đóng đồ có dán nhãn sẵn"
+        },
+        {
+          "en": "temporary remote work",
+          "vi": "làm việc từ xa tạm thời"
+        }
+      ],
+      "sample": "Dear Facilities and HR Team,\n\nThank you for sharing the exciting details about our move to Midtown Tower. The new editing studios and soundproof meeting pods will definitely improve our team's daily production work.\n\nMy main concern involves commuting and parking. Because public parking garages in Midtown are costly and often fill up before eight-thirty, staff who currently drive from outside the city may face significant added expenses and delays.\n\nSince the tower connects directly to the Central Metro Line, will Crestview Media introduce a monthly transit pass subsidy or provide secure indoor bicycle storage for employees switching away from driving?\n\nFinally, for moving week itself, I suggest delivering color-coded packing crates five days in advance and permitting staff to work remotely on Thursday and Friday while movers install our monitors and network cables.\n\nThank you for inviting our feedback.\n\nWarm regards,\nDaniel Park\nSenior Video Editor",
+      "sampleVi": "Kính gửi Đội ngũ Cơ sở vật chất và Nhân sự,\n\nCảm ơn anh chị đã chia sẻ những thông tin hào hứng về việc chuyển trụ sở sang Midtown Tower. Các phòng dựng phim mới và khoang họp cách âm chắc chắn sẽ nâng cao hiệu quả sản xuất hằng ngày của cả nhóm.\n\nBăn khoăn chính của tôi liên quan đến việc di chuyển và chỗ đỗ xe. Do các bãi đỗ xe công cộng khu vực Midtown có phí cao và thường kín chỗ trước 8 giờ 30 sáng, những đồng nghiệp lái xe từ ngoại ô có thể gặp thêm nhiều chi phí và chậm trễ.\n\nVì tòa nhà kết nối trực tiếp với Tuyến Tàu điện Trung tâm, công ty có dự định hỗ trợ vé tàu hằng tháng hoặc bố trí bãi gửi xe đạp trong nhà an toàn cho nhân viên chuyển sang phương tiện công cộng không?\n\nCuối cùng, trong tuần chuyển văn phòng, tôi đề xuất phát thùng đóng đồ phân màu trước năm ngày và cho phép nhân viên làm việc từ xa vào thứ Năm và thứ Sáu trong lúc đội vận chuyển lắp đặt màn hình và cáp mạng.\n\nCảm ơn anh chị đã lắng nghe góp ý.\n\nTrân trọng,\nDaniel Park\nBiên tập viên Video cấp cao"
+    },
+    {
+      "itemId": "w_full_01_8",
+      "itemType": "wr_q8",
+      "shortCode": "Q8",
+      "label": "Q8 • Tuần làm việc 4 ngày (giờ dài hơn) hay 5 ngày truyền thống?",
+      "durationMin": 30,
+      "promptEn": "Some businesses are adopting a four-day workweek with longer daily hours, while others prefer keeping a traditional five-day workweek with standard daily hours. Which schedule do you think is better for employees and companies? Support your opinion with specific reasons and examples.",
+      "promptVi": "Một số doanh nghiệp đang áp dụng tuần làm việc 4 ngày với số giờ mỗi ngày dài hơn, trong khi nhiều nơi vẫn giữ tuần làm việc 5 ngày truyền thống với khung giờ tiêu chuẩn. Bạn cho rằng lịch làm việc nào tốt hơn cho nhân viên và doanh nghiệp? Hãy nêu lý do và ví dụ cụ thể.",
+      "minWords": 300,
+      "outline": [
+        {
+          "part": "Mở bài (Introduction • ~55 từ)",
+          "guideVi": "Giới thiệu xu hướng thử nghiệm tuần làm việc 4 ngày so với lịch 5 ngày tiêu chuẩn, sau đó khẳng định lập trường rõ ràng (ví dụ: ủng hộ tuần làm việc 4 ngày nén giờ).",
+          "starterEn": "As organizations rethink how to balance employee well-being with business output, the debate between a compressed four-day workweek and a traditional five-day schedule has gained widespread attention..."
+        },
+        {
+          "part": "Thân bài 1 (Lý do 1 • Phục hồi sức khỏe & Giảm chi phí đi lại • ~110 từ)",
+          "guideVi": "Có thêm trọn một ngày nghỉ mỗi tuần giúp nhân viên giảm kiệt sức, tiết kiệm 20% chi phí và thời gian di chuyển, đồng thời giải quyết việc cá nhân mà không phải xin nghỉ phép.",
+          "starterEn": "Firstly, a compressed four-day schedule dramatically improves employee recovery and reduces daily commuting burdens..."
+        },
+        {
+          "part": "Thân bài 2 (Lý do 2 • Tăng tập trung cho doanh nghiệp & Phản biện góc nhìn dịch vụ khách hàng • ~115 từ)",
+          "guideVi": "Khung làm việc 4 ngày thúc đẩy tinh giản họp hành vô ích và tăng năng suất thực tế; phản biện nỗi lo thiếu người trực thứ Sáu bằng mô hình chia ca luân phiên (staggered shifts).",
+          "starterEn": "Furthermore, companies themselves gain higher focus, stronger talent retention, and lower facility operating costs..."
+        },
+        {
+          "part": "Kết bài (Conclusion • ~55 từ)",
+          "guideVi": "Khẳng định lại lợi ích song phương cho cả nhân viên lẫn doanh nghiệp, kết lại bằng nhận định hướng tới tương lai công sở bền vững.",
+          "starterEn": "In conclusion, although five-day workweeks remain deeply familiar, a thoughtfully managed four-day schedule delivers superior well-being and sustainable productivity..."
+        }
+      ],
+      "targetKeywords": [
+        "schedule",
+        "productivity",
+        "burnout",
+        "commuting",
+        "focus",
+        "retention",
+        "balance",
+        "efficiency",
+        "employees"
+      ],
+      "tipVi": "Phân bổ chuẩn 30 phút cho Q8: 4 phút lập dàn ý 4 đoạn, 22 phút gõ thẳng đạt 320–360 từ với tối thiểu 5 từ nối học thuật (Firstly, Furthermore, For example, However, In conclusion) và 4 phút cuối rà lỗi thì câu, mạo từ và chính tả.",
+      "keyPhrases": [
+        {
+          "en": "compressed four-day workweek",
+          "vi": "tuần làm việc nén gọn còn 4 ngày"
+        },
+        {
+          "en": "commuting fatigue and expenses",
+          "vi": "sự mệt mỏi và chi phí đi lại"
+        },
+        {
+          "en": "eliminate unnecessary meetings",
+          "vi": "loại bỏ những cuộc họp không cần thiết"
+        },
+        {
+          "en": "staggered team schedules",
+          "vi": "lịch chia ca luân phiên giữa các nhóm"
+        },
+        {
+          "en": "sustainable long-term productivity",
+          "vi": "năng suất bền vững trong dài hạn"
+        }
+      ],
+      "sample": "As modern organizations look for practical ways to improve workplace satisfaction without sacrificing business results, the choice between a compressed four-day workweek with longer daily hours and a traditional five-day schedule has sparked lively debate. While a standard eight-hour workday feels familiar and predictable, I strongly believe that a four-day workweek is ultimately better for both employees and companies because it reduces burnout, lowers commuting costs, and encourages sharper daily efficiency.\n\nFirstly, gaining an extra full day off every week substantially improves work-life balance and cuts commuting stress. Under a traditional five-day schedule, employees frequently spend their Saturday catching up on household errands and medical appointments, leaving little time for genuine rest before Monday arrives. By contrast, working four slightly longer days provides a three-day weekend in which staff can recharge physically, spend meaningful time with family, and handle personal obligations without requesting paid leave. In addition, eliminating one round-trip commute each week immediately saves workers twenty percent on fuel or transit fares while reducing urban traffic congestion. For example, after a regional design agency in my city switched to four ten-hour days, employee absenteeism dropped sharply and staff reported much higher energy levels on Mondays.\n\nFurthermore, a compressed four-day schedule benefits companies through greater focus, stronger talent retention, and lower overhead expenses. When teams know they have four days to meet weekly targets, managers naturally eliminate unnecessary meetings and streamline digital workflows, which boosts overall productivity. Critics often argue that longer daily shifts cause late-afternoon fatigue or leave clients without Friday coverage. However, businesses can easily prevent these issues by scheduling collaborative tasks in the morning and using staggered shifts—having half the staff take Monday off and the other half take Friday off—so customer support remains uninterrupted five days a week. Meanwhile, firms save noticeably on office electricity and attract skilled applicants who value schedule flexibility.\n\nIn conclusion, although the traditional five-day routine still suits certain industries, a well-planned four-day workweek offers far greater long-term value. By giving employees meaningful rest while prompting organizations to operate with sharper focus and efficiency, this modern schedule builds healthier teams and stronger business performance.",
+      "sampleVi": "Khi các tổ chức hiện đại tìm kiếm giải pháp thiết thực để nâng cao sự hài lòng tại nơi làm việc mà không đánh đổi kết quả kinh doanh, lựa chọn giữa tuần làm việc nén gọn bốn ngày với số giờ mỗi ngày dài hơn và lịch năm ngày truyền thống đang tạo ra nhiều cuộc tranh luận sôi nổi. Dù khung giờ tám tiếng tiêu chuẩn rất quen thuộc, tôi hoàn toàn tin rằng tuần làm việc bốn ngày mang lại lợi ích vượt trội hơn cho cả nhân viên lẫn doanh nghiệp vì giúp giảm kiệt sức, tiết kiệm chi phí đi lại và thúc đẩy hiệu suất tập trung cao hơn.\n\nThứ nhất, có thêm trọn một ngày nghỉ mỗi tuần cải thiện đáng kể sự cân bằng giữa công việc và cuộc sống, đồng thời cắt giảm áp lực đi lại. Với lịch năm ngày truyền thống, người lao động thường phải dành cả thứ Bảy cho việc nhà và khám chữa bệnh nên hầu như không còn thời gian nghỉ ngơi thực sự trước khi thứ Hai quay lại. Ngược lại, làm bốn ngày dài hơn một chút đem lại kỳ nghỉ cuối tuần ba ngày để nhân viên tái tạo năng lượng và giải quyết việc cá nhân mà không phải xin nghỉ phép. Ngoài ra, bỏ bớt một ngày di chuyển mỗi tuần giúp tiết kiệm ngay hai mươi phần trăm chi phí xăng xe hoặc vé tàu. Chẳng hạn, sau khi một công ty thiết kế trong thành phố chuyển sang làm bốn ngày mỗi ngày mười tiếng, tỷ lệ nghỉ đột xuất giảm mạnh và năng lượng làm việc đầu tuần tăng rõ rệt.\n\nHơn nữa, tuần làm việc bốn ngày còn mang lại cho doanh nghiệp mức độ tập trung cao hơn, khả năng giữ chân nhân tài tốt hơn và chi phí vận hành thấp hơn. Khi có quỹ bốn ngày để hoàn thành mục tiêu tuần, quản lý buộc phải cắt bỏ các cuộc họp rườm rà và tinh gọn quy trình. Nhiều ý kiến lo ngại ca làm dài dễ gây mệt cuối ngày hoặc thiếu người hỗ trợ khách hàng thứ Sáu, nhưng doanh nghiệp hoàn toàn có thể khắc phục bằng cách chia ca luân phiên giữa nhóm nghỉ thứ Hai và nhóm nghỉ thứ Sáu để dịch vụ vẫn thông suốt năm ngày mỗi tuần.\n\nTóm lại, dù lịch năm ngày vẫn phù hợp với một số ngành đặc thù, tuần làm việc bốn ngày được tổ chức khoa học sẽ mang lại giá trị lâu dài vượt trội cho cả sức khỏe đội ngũ lẫn hiệu quả kinh doanh."
+    }
+  ]
+}

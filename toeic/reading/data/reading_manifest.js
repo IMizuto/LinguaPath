@@ -1,13 +1,13 @@
-/* LinguaPath TOEIC Reading Manifest — Danh mục 42 bộ Luyện Đọc TOEIC Part 5–7 (4 Chặng • 0–990)
- * Tổng chính xác: 42 bộ đọc • 264 câu hỏi (nạp lười từng bộ từ data/drills/*.json)
+/* LinguaPath TOEIC Reading Manifest — Danh mục 46 bộ Luyện Đọc TOEIC Part 5–7 (4 Chặng • 0–990)
+ * Tổng chính xác: 46 bộ đọc • 286 câu hỏi (nạp lười từng bộ từ data/drills/*.json)
  */
 (function (root) {
   "use strict";
 
   var manifest = {
     "version": 1,
-    "totalLessons": 42,
-    "totalQuestions": 264,
+    "totalLessons": 46,
+    "totalQuestions": 286,
     "levels": [
       {
         "level": 1,
@@ -22,24 +22,24 @@
         "id": "lv2",
         "range": "350–550",
         "title": "Part 6 Điền đoạn văn & Part 7 Đoạn đơn",
-        "lessonCount": 14,
-        "questionCount": 106
+        "lessonCount": 16,
+        "questionCount": 118
       },
       {
         "level": 3,
         "id": "lv3",
         "range": "550–750",
         "title": "Part 7 • Đoạn kép (Double Passages)",
-        "lessonCount": 10,
-        "questionCount": 50
+        "lessonCount": 11,
+        "questionCount": 55
       },
       {
         "level": 4,
         "id": "lv4",
         "range": "750–990",
         "title": "Part 7 • Đoạn ba (Triple Passages) & Suy luận",
-        "lessonCount": 12,
-        "questionCount": 60
+        "lessonCount": 13,
+        "questionCount": 65
       }
     ],
     "parts": [
@@ -58,20 +58,20 @@
       {
         "id": "part7s",
         "label": "Part 7 • Đoạn đơn",
-        "lessonCount": 6,
-        "questionCount": 42
+        "lessonCount": 8,
+        "questionCount": 54
       },
       {
         "id": "part7d",
         "label": "Part 7 • Đoạn kép",
-        "lessonCount": 10,
-        "questionCount": 50
+        "lessonCount": 11,
+        "questionCount": 55
       },
       {
         "id": "part7t",
         "label": "Part 7 • Đoạn ba",
-        "lessonCount": 12,
-        "questionCount": 60
+        "lessonCount": 13,
+        "questionCount": 65
       }
     ],
     "lessons": [
@@ -782,6 +782,75 @@
           "email"
         ],
         "file": "data/drills/tr_p7t_12.json"
+      },
+      {
+        "id": "tr_p7s_07",
+        "order": 43,
+        "level": 2,
+        "part": "part7s",
+        "partLabel": "Part 7 • Đoạn đơn",
+        "title": "Part 7 Đơn • Bộ 07: Chuỗi Tin nhắn Chat nhóm 3 người & Suy luận Ngụ ý",
+        "subtitle": "Luyện chuỗi tin nhắn nhóm 3 người nói (7 tin nhắn) kèm câu hỏi ý định trong ngoặc kép, suy luận và phiếu dịch vụ thiết bị.",
+        "timeLimitMin": 9,
+        "questionCount": 6,
+        "passageCount": 2,
+        "genres": [
+          "chat",
+          "table"
+        ],
+        "file": "data/drills/tr_p7s_07.json"
+      },
+      {
+        "id": "tr_p7s_08",
+        "order": 44,
+        "level": 2,
+        "part": "part7s",
+        "partLabel": "Part 7 • Đoạn đơn",
+        "title": "Part 7 Đơn • Bộ 08: Chèn câu [1]..[4], Từ vựng Ngữ cảnh & Câu hỏi NOT",
+        "subtitle": "Chinh phục trọn bộ dạng khó Part 7 Đoạn đơn: Chèn câu vào vị trí [1]..[4], Từ vựng ngữ cảnh, Câu hỏi NOT và Suy luận.",
+        "timeLimitMin": 9,
+        "questionCount": 6,
+        "passageCount": 2,
+        "genres": [
+          "notice",
+          "article"
+        ],
+        "file": "data/drills/tr_p7s_08.json"
+      },
+      {
+        "id": "tr_p7d_11",
+        "order": 45,
+        "level": 3,
+        "part": "part7d",
+        "partLabel": "Part 7 • Đoạn kép",
+        "title": "Part 7 Kép • Bộ 11: Tin nhắn Chat nhóm & Lịch điều phối Sự kiện (Inference)",
+        "subtitle": "Kết nối chuỗi tin nhắn 3 người điều phối sự kiện phút chót với bảng lịch hội nghị để suy luận phòng, giờ và diễn giả mới.",
+        "timeLimitMin": 10,
+        "questionCount": 5,
+        "passageCount": 2,
+        "genres": [
+          "chat",
+          "table"
+        ],
+        "file": "data/drills/tr_p7d_11.json"
+      },
+      {
+        "id": "tr_p7t_13",
+        "order": 46,
+        "level": 4,
+        "part": "part7t",
+        "partLabel": "Part 7 • Đoạn ba",
+        "title": "Part 7 Ba • Bộ 13: Bài báo, Email Khách hàng & Biên lai Đặt hàng (Suy luận 850–990)",
+        "subtitle": "Tổng hợp nối chéo 3 văn bản thương mại chuyên sâu: Bài báo ra mắt loa kiểm âm, Email khiếu nại hoàn tiền và Biên lai điện tử.",
+        "timeLimitMin": 13,
+        "questionCount": 5,
+        "passageCount": 3,
+        "genres": [
+          "article",
+          "email",
+          "table"
+        ],
+        "file": "data/drills/tr_p7t_13.json"
       }
     ]
   };

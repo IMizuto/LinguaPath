@@ -22,32 +22,38 @@
         {
           "sender": "Daniela Ortiz (Guest)",
           "time": "2:10 P.M.",
-          "text": "Hello! I have a reservation under Ortiz for tomorrow night. My flight lands at 9:15 A.M., and I was wondering if early check-in is possible."
+          "text": "Hello! I have a reservation under Ortiz for tomorrow night. My flight lands at 9:15 A.M., and I was wondering if early check-in is possible.",
+          "textVi": "Xin chào! Tôi có đặt phòng dưới tên Ortiz cho tối mai. Chuyến bay của tôi hạ cánh lúc 9:15 sáng, không biết liệu có thể nhận phòng sớm được không?"
         },
         {
           "sender": "Samir Patel (Concierge)",
           "time": "2:12 P.M.",
-          "text": "Welcome, Ms. Ortiz! Standard check-in starts at 3:00 P.M., but I have noted your early arrival. If a deluxe room is ready by 10:30 A.M., we will gladly check you in at no extra charge."
+          "text": "Welcome, Ms. Ortiz! Standard check-in starts at 3:00 P.M., but I have noted your early arrival. If a deluxe room is ready by 10:30 A.M., we will gladly check you in at no extra charge.",
+          "textVi": "Chào mừng bà Ortiz! Giờ nhận phòng tiêu chuẩn bắt đầu từ 3:00 chiều, nhưng tôi đã ghi chú giờ đến sớm của bà. Nếu phòng hạng sang sẵn sàng trước 10:30 sáng, chúng tôi sẵn lòng làm thủ tục nhận phòng miễn phí cho bà."
         },
         {
           "sender": "Daniela Ortiz (Guest)",
           "time": "2:14 P.M.",
-          "text": "Thank you! And what if the room isn’t ready yet? I have a client lunch nearby at noon."
+          "text": "Thank you! And what if the room isn’t ready yet? I have a client lunch nearby at noon.",
+          "textVi": "Cảm ơn anh! Vậy nếu phòng vẫn chưa sẵn sàng thì sao? Tôi có buổi ăn trưa với khách hàng gần đó vào lúc 12 giờ trưa."
         },
         {
           "sender": "Samir Patel (Concierge)",
           "time": "2:15 P.M.",
-          "text": "Our bell desk can securely store your luggage for free, and you are welcome to freshen up in the third-floor fitness lounge."
+          "text": "Our bell desk can securely store your luggage for free, and you are welcome to freshen up in the third-floor fitness lounge.",
+          "textVi": "Quầy hành lý của chúng tôi có thể cất giữ hành lý an toàn miễn phí cho bà, và bà có thể thoải mái thay trang phục, nghỉ ngơi tại khu sảnh phòng gym trên tầng ba."
         },
         {
           "sender": "Daniela Ortiz (Guest)",
           "time": "2:17 P.M.",
-          "text": "Perfect! One last question—does the hotel run an airport shuttle?"
+          "text": "Perfect! One last question—does the hotel run an airport shuttle?",
+          "textVi": "Tuyệt vời! Một câu hỏi cuối nhé — khách sạn có xe trung chuyển sân bay không?"
         },
         {
           "sender": "Samir Patel (Concierge)",
           "time": "2:18 P.M.",
-          "text": "Yes, our complimentary shuttle departs Terminal B every thirty minutes on the hour and half-hour. Just show your booking confirmation to the driver."
+          "text": "Yes, our complimentary shuttle departs Terminal B every thirty minutes on the hour and half-hour. Just show your booking confirmation to the driver.",
+          "textVi": "Có thưa bà, xe trung chuyển miễn phí của chúng tôi khởi hành từ Nhà ga B mỗi ba mươi phút vào đúng giờ chẵn và phút 30. Bà chỉ cần xuất trình xác nhận đặt phòng cho tài xế là được."
         }
       ]
     },
@@ -63,6 +69,11 @@
         "Beginning April 1, the historic Glass Palm Dome at Willow Creek Botanical Conservatory will undergo roof restoration to replace aging iron frames and upgrade humidity controls. For visitor safety, the Palm Dome will be closed to the public through May 15.",
         "All other areas of the conservatory—including the Orchid Pavilion, the Desert Succulent House, the outdoor Rose Gardens, and the gift shop—will remain open during regular hours (9:00 A.M. to 6:00 P.M. daily). Guided walking tours of the Rose Gardens will depart from the West Gate at 11:00 A.M. and 2:00 P.M.",
         "Because the main dome is temporarily unavailable, general admission tickets are discounted by 25 percent throughout the restoration period. Annual conservatory members will receive two complimentary guest passes valid through August 31 as a thank-you for their continued support."
+      ],
+      "paragraphsVi": [
+        "Bắt đầu từ ngày 1 tháng 4, Nhà vòm Kính Cọ lịch sử tại Vườn Bách thảo Willow Creek sẽ tiến hành trùng tu phần mái để thay thế các khung sắt đã cũ và nâng cấp hệ thống điều chỉnh độ ẩm. Vì sự an toàn của khách tham quan, Nhà vòm Cọ sẽ đóng cửa đón khách đến hết ngày 15 tháng 5.",
+        "Tất cả các khu vực khác của vườn bách thảo — bao gồm Khu trưng bày Hoa lan, Nhà Xương rồng Sa mạc, Vườn Hồng ngoài trời và cửa hàng quà tặng — vẫn mở cửa bình thường theo khung giờ hằng ngày (9:00 sáng đến 6:00 chiều). Các chuyến tham quan đi bộ có hướng dẫn tại Vườn Hồng sẽ khởi hành từ Cổng Tây lúc 11:00 sáng và 2:00 chiều.",
+        "Do khu nhà vòm chính tạm thời không mở cửa, vé vào cổng phổ thông sẽ được giảm 25 phần trăm trong suốt thời gian trùng tu. Hội viên thường niên của vườn bách thảo sẽ nhận hai vé mời khách miễn phí có hiệu lực đến hết ngày 31 tháng 8 như lời tri ân cho sự đồng hành lâu dài."
       ]
     }
   ],
@@ -72,11 +83,18 @@
       "passageId": "p1",
       "tag": "Ý chính",
       "q": "Why did Ms. Ortiz contact the hotel concierge?",
+      "qVi": "Tại sao bà Ortiz liên hệ với nhân viên lễ tân hỗ trợ khách sạn?",
       "opts": [
         "To change the dates of her hotel reservation",
         "To ask about early arrival arrangements and airport transport",
         "To book a private dining room for a client lunch",
         "To report a lost suitcase at Terminal B"
+      ],
+      "optsVi": [
+        "Để thay đổi ngày nhận và trả phòng khách sạn",
+        "Để hỏi về việc nhận phòng sớm và phương tiện di chuyển từ sân bay",
+        "Để đặt phòng ăn riêng cho buổi ăn trưa với khách hàng",
+        "Để báo mất va-li tại Nhà ga B"
       ],
       "ans": 1,
       "exp": "Ms. Ortiz nhắn hỏi 2 nội dung chính: khả năng nhận phòng sớm (\"if early check-in is possible\") và xe đưa đón sân bay (\"does the hotel run an airport shuttle?\"). Chọn (B). Loại (A), (C), (D)."
@@ -86,11 +104,18 @@
       "passageId": "p1",
       "tag": "Ý định người viết",
       "q": "At 2:17 P.M., what does Ms. Ortiz imply by writing \"Perfect!\"?",
+      "qVi": "Lúc 2:17 chiều, bà Ortiz ngụ ý điều gì khi viết \"Perfect!\"?",
       "opts": [
         "She is satisfied with the backup options for storing luggage and getting ready.",
         "She has decided to cancel her noon lunch with her client.",
         "She prefers to pay extra for a suite on the third floor.",
         "She has already boarded the hotel shuttle at Terminal B."
+      ],
+      "optsVi": [
+        "Bà hài lòng với phương án dự phòng để gửi hành lý và chuẩn bị trước giờ hẹn.",
+        "Bà đã quyết định hủy buổi ăn trưa lúc 12 giờ với khách hàng.",
+        "Bà muốn trả thêm tiền để ở phòng suite trên tầng ba.",
+        "Bà đã lên xe trung chuyển của khách sạn tại Nhà ga B."
       ],
       "ans": 0,
       "exp": "Ngay trước lúc 2:17 P.M., Samir gợi ý giải pháp nếu phòng chưa sẵn sàng: quầy hành lý giữ đồ miễn phí và khách có thể chỉnh trang tại phòng chờ tầng 3 trước bữa trưa với khách hàng. Ms. Ortiz đáp \"Perfect!\" thể hiện sự hài lòng với phương án dự phòng này. Chọn (A)."
@@ -100,11 +125,18 @@
       "passageId": "p1",
       "tag": "Chi tiết",
       "q": "What must Ms. Ortiz show to use the airport shuttle?",
+      "qVi": "Bà Ortiz phải xuất trình giấy tờ gì để đi xe trung chuyển sân bay?",
       "opts": [
         "Her flight boarding pass",
         "A fitness lounge membership card",
         "Her hotel booking confirmation",
         "A paper ticket purchased at Terminal B"
+      ],
+      "optsVi": [
+        "Thẻ lên máy bay của bà",
+        "Thẻ thành viên khu sảnh phòng gym",
+        "Xác nhận đặt phòng khách sạn của bà",
+        "Vé giấy mua tại Nhà ga B"
       ],
       "ans": 2,
       "exp": "Tin nhắn cuối lúc 2:18 P.M. nêu rõ: \"Just show your booking confirmation to the driver\" (chỉ cần xuất trình xác nhận đặt phòng cho tài xế, xe hoàn toàn miễn phí). Chọn (C). Loại (A), (B), (D)."
@@ -114,11 +146,18 @@
       "passageId": "p2",
       "tag": "Ý chính",
       "q": "What is the main purpose of the notice?",
+      "qVi": "Mục đích chính của thông báo là gì?",
       "opts": [
         "To inform visitors about partial closures and discounted entry during repairs",
         "To recruit volunteers to plant new roses along the West Gate",
         "To announce permanent changes to daily closing hours",
         "To advertise a private charity concert inside the Palm Dome"
+      ],
+      "optsVi": [
+        "Thông báo cho khách tham quan về việc đóng cửa một phần và ưu đãi giảm giá vé trong thời gian sửa chữa",
+        "Tuyển tình nguyện viên trồng hoa hồng mới dọc theo Cổng Tây",
+        "Thông báo thay đổi vĩnh viễn giờ đóng cửa hằng ngày",
+        "Quảng bá buổi hòa nhạc từ thiện riêng tư bên trong Nhà vòm Cọ"
       ],
       "ans": 0,
       "exp": "Thông báo nêu khu Glass Palm Dome đóng cửa cải tạo mái (1/4–15/5), các khu khác vẫn mở bình thường và vé vào cổng được giảm giá 25% trong suốt thời gian sửa chữa. Chọn (A). Loại (B), (C), (D)."
@@ -128,11 +167,18 @@
       "passageId": "p2",
       "tag": "NOT / Ngoại trừ",
       "q": "Which area of the conservatory will be CLOSED from April 1 through May 15?",
+      "qVi": "Khu vực nào của vườn bách thảo sẽ ĐÓNG CỬA từ ngày 1 tháng 4 đến hết ngày 15 tháng 5?",
       "opts": [
         "The Orchid Pavilion",
         "The Glass Palm Dome",
         "The Desert Succulent House",
         "The outdoor Rose Gardens"
+      ],
+      "optsVi": [
+        "Khu trưng bày Hoa lan",
+        "Nhà vòm Kính Cọ",
+        "Nhà Xương rồng Sa mạc",
+        "Vườn Hồng ngoài trời"
       ],
       "ans": 1,
       "exp": "Đoạn 1 ghi rõ: \"the Palm Dome will be closed to the public through May 15\", còn đoạn 2 xác nhận Orchid Pavilion, Desert Succulent House và Rose Gardens đều mở cửa bình thường. Chọn (B)."
@@ -142,11 +188,18 @@
       "passageId": "p2",
       "tag": "Chi tiết",
       "q": "Where do guided tours of the Rose Gardens begin?",
+      "qVi": "Các chuyến tham quan có hướng dẫn tại Vườn Hồng bắt đầu ở đâu?",
       "opts": [
         "At the gift shop entrance",
         "Inside the Orchid Pavilion",
         "At the West Gate",
         "Outside the Palm Dome"
+      ],
+      "optsVi": [
+        "Tại lối vào cửa hàng quà tặng",
+        "Bên trong Khu trưng bày Hoa lan",
+        "Tại Cổng Tây",
+        "Bên ngoài Nhà vòm Cọ"
       ],
       "ans": 2,
       "exp": "Câu cuối đoạn 2 nêu: \"Guided walking tours of the Rose Gardens will depart from the West Gate at 11:00 A.M. and 2:00 P.M.\" Chọn (C)."
@@ -156,11 +209,18 @@
       "passageId": "p2",
       "tag": "Chi tiết",
       "q": "What special benefit is being offered to annual conservatory members?",
+      "qVi": "Quyền lợi đặc biệt nào được dành cho hội viên thường niên của vườn bách thảo?",
       "opts": [
         "Free access to the Palm Dome during roof repairs",
         "A 25 percent discount at the conservatory gift shop",
         "A complimentary six-month membership extension",
         "Two free guest passes usable until the end of August"
+      ],
+      "optsVi": [
+        "Vào tham quan miễn phí Nhà vòm Cọ trong quá trình sửa mái",
+        "Giảm giá 25 phần trăm tại cửa hàng quà tặng của vườn bách thảo",
+        "Gia hạn thẻ hội viên miễn phí thêm sáu tháng",
+        "Hai vé mời khách miễn phí có thể sử dụng đến hết tháng Tám"
       ],
       "ans": 3,
       "exp": "Câu cuối đoạn 3 viết: \"Annual conservatory members will receive two complimentary guest passes valid through August 31\" (\"complimentary\" ↔ \"free\", \"through August 31\" ↔ \"until the end of August\"). Chọn (D). Lưu ý mức giảm 25% áp dụng cho vé vào cổng thường (general admission), không phải cửa hàng quà tặng."
