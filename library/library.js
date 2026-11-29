@@ -1,9 +1,12 @@
 /**
- * LinguaPath — Tủ Sách & Tài Liệu Controller (library.js v2)
+ * LinguaPath — Tủ Sách & Tài Liệu Controller (library.js v3)
  * - Bookshelf view (IndexedDB), Multi-format upload/paste modal, Auto/Manual Language & Course selection.
  * - Full-Screen Immersive Reader (Apple Books / Kindle / Readwise / WeRead style):
  *   100vw x 100vh text-only canvas, single-tap chrome toggle, 4 full-bleed paper themes,
  *   Aa appearance popover, slide-out TOC drawer, Scroll & Horizontal Paged modes, browser Fullscreen API.
+ * - Step 2 Smart Reader Integration:
+ *   Tap-to-lookup EN & ZH words via LPDict/S4Dict, Longest-Match HSK + Intl.Segmenter("zh") segmentation,
+ *   toggleable Pinyin <ruby> (Off / HSK 3+ / All), AWL & HSK underlines, 1-click 2-way SRS collector & Book Vocab Drawer.
  */
 (function () {
   "use strict";
@@ -35,25 +38,51 @@
     wide: "840px"
   };
 
+  // Curated high-value IELTS/Academic AWL highlight stems for subtle reading cues
+  const AWL_WORDS = new Set([
+    "urbanization", "fundamentally", "transformed", "permeable", "metropolitan", "significantly",
+    "radiation", "disparity", "phenomenon", "empirical", "observations", "consequently",
+    "municipal", "unprecedented", "accelerates", "emissions", "exacerbates", "respiratory",
+    "vulnerable", "mitigation", "infrastructure", "evapotranspiration", "ambient", "resilience",
+    "biodiversity", "subsidize", "ecological", "sustainable", "methodology", "hypothesis",
+    "paradigm", "correlation", "prevalence", "fluctuation", "conservation", "legislation",
+    "contemporary", "synthesis", "cognitive", "demographic", "socioeconomic", "theoretical",
+    "inevitable", "substantial", "deteriorate", "allocate", "implement", "comprehensive",
+    "innovation", "efficiency", "productivity", "procurement", "reimbursement", "subsidiary",
+    "compliance", "incentive", "persuasive", "coherent", "profound", "intricate", "magnificent",
+    "cascading", "treasures", "sacrificed", "chronicle", "instigated", "depreciate"
+  ]);
+
   let books = [];
   let activeFilter = "all";
   let searchQuery = "";
   let activeBook = null;
   let activeChapterIdx = 0;
+  let activeChapterParagraphs = [];
   let pendingParsedFile = null;
   let activeAddTab = "file";
   let scrollSaveTimer = null;
   let hintTimer = null;
+  let hskBridgePromise = null;
+  let zhSegmenter = null;
 
   // Reader UI state
   let chromeVisible = false;
   let aaOpen = false;
   let tocOpen = false;
+  let vocabOpen = false;
+  let vocabScope = "book";
   let pagedIdx = 0;
   let pagedTotal = 1;
   let pagedStride = 0;
   let touchStartX = 0;
   let touchStartY = 0;
+
+  try {
+    if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+      zhSegmenter = new Intl.Segmenter("zh", { granularity: "word" });
+    }
+  } catch (e) {}
 
   let readerPrefs = (() => {
     const defaultPaper = document.documentElement.classList.contains("dark") ? "amoled" : "paper";
@@ -63,7 +92,9 @@
       font: "serif",
       lineHeight: 1.9,
       width: "medium",
-      mode: "scroll"
+      mode: "scroll",
+      pinyin: "hsk3",
+      highlight: true
     };
     try {
       const o = JSON.parse(localStorage.getItem(PREFS_KEY));
@@ -93,6 +124,7 @@
   }
 
   function countHarvestedWords() {
+    if (window.LPVocabCollector) return window.LPVocabCollector.count();
     try {
       const raw = JSON.parse(localStorage.getItem(VOCAB_KEY) || "{}");
       if (Array.isArray(raw)) return raw.length;
@@ -106,6 +138,189 @@
   function isReaderOpen() {
     const rv = getEl("readerView");
     return Boolean(rv && !rv.classList.contains("hidden"));
+  }
+
+  function hasHanzi(s) {
+    return /[\u4e00-\u9fff]/.test(String(s || ""));
+  }
+
+  // Lazy-load HSK Bridge once when reading Chinese or Bilingual books
+  function ensureHskBridgeForReader() {
+    if (window.LP_DICT_HSK_BRIDGE && window.LP_DICT_HSK_BRIDGE.zh) {
+      return Promise.resolve(true);
+    }
+    if (hskBridgePromise) return hskBridgePromise;
+    hskBridgePromise = new Promise((resolve) => {
+      try {
+        const s = document.createElement("script");
+        s.src = "../assets/s4-dict-hsk-bridge.js?v=1";
+        s.async = true;
+        s.onload = () => resolve(Boolean(window.LP_DICT_HSK_BRIDGE));
+        s.onerror = () => { hskBridgePromise = null; resolve(false); };
+        document.head.appendChild(s);
+      } catch (e) {
+        hskBridgePromise = null;
+        resolve(false);
+      }
+    });
+    return hskBridgePromise;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Smart EN + ZH Tokenizer (Longest-Match HSK + Intl.Segmenter + Pinyin Ruby)
+  // ---------------------------------------------------------------------------
+  function segmentChineseRun(runText) {
+    const bridge = window.LP_DICT_HSK_BRIDGE && window.LP_DICT_HSK_BRIDGE.zh;
+    const out = [];
+    let i = 0;
+    const len = runText.length;
+
+    while (i < len) {
+      let matched = null;
+      if (bridge) {
+        const maxTry = Math.min(4, len - i);
+        for (let l = maxTry; l >= 2; l--) {
+          const cand = runText.slice(i, i + l);
+          if (bridge[cand]) {
+            matched = { text: cand, entry: bridge[cand] };
+            break;
+          }
+        }
+      }
+
+      if (matched) {
+        out.push(matched);
+        i += matched.text.length;
+        continue;
+      }
+
+      // Try Intl.Segmenter for multi-char non-HSK words
+      if (zhSegmenter) {
+        let segWord = "";
+        const iter = zhSegmenter.segment(runText.slice(i, i + 12));
+        for (const seg of iter) {
+          segWord = seg.segment;
+          break;
+        }
+        if (segWord && segWord.length >= 2) {
+          const hit = bridge && bridge[segWord];
+          out.push({ text: segWord, entry: hit || null });
+          i += segWord.length;
+          continue;
+        }
+      }
+
+      const ch = runText[i];
+      out.push({ text: ch, entry: (bridge && bridge[ch]) || null });
+      i += 1;
+    }
+
+    return out;
+  }
+
+  function renderChineseTokenHtml(tok, savedSet, pinyinMode) {
+    const w = tok.text;
+    const entry = tok.entry;
+    const py = Array.isArray(entry) ? (entry[0] || "") : "";
+    const lvl = Array.isArray(entry) ? Number(entry[1] || 0) : 0;
+    const isSaved = savedSet.has(w);
+    const isAdv = lvl >= 4;
+
+    let cls = "lp-word-tok is-zh";
+    if (isAdv) cls += " is-hsk-adv";
+    if (isSaved) cls += " is-saved";
+
+    const showPy = Boolean(py) && (pinyinMode === "all" || (pinyinMode === "hsk3" && (lvl >= 3 || isSaved)));
+    const inner = showPy
+      ? `<ruby class="lp-zh-ruby">${esc(w)}<rt>${esc(py)}</rt></ruby>`
+      : esc(w);
+
+    return `<span class="${cls}" data-dict-word="${esc(w)}" data-dict-lang="zh" data-norm="${esc(w)}">${inner}</span>`;
+  }
+
+  function tokenizeParagraphHtml(rawPara, paraIdx, savedSet, pinyinMode) {
+    // Split into Chinese Hanzi runs, English words, or other characters/punctuation
+    const re = /([\u4e00-\u9fff]+|[A-Za-z][A-Za-z'-]*)/g;
+    let html = "";
+    let last = 0;
+    let m;
+
+    while ((m = re.exec(rawPara)) !== null) {
+      if (m.index > last) {
+        html += esc(rawPara.slice(last, m.index)).replace(/\n/g, "<br>");
+      }
+      const chunk = m[0];
+      const offset = m.index;
+
+      if (hasHanzi(chunk)) {
+        const segs = segmentChineseRun(chunk);
+        let segOff = offset;
+        for (let i = 0; i < segs.length; i++) {
+          const tHtml = renderChineseTokenHtml(segs[i], savedSet, pinyinMode);
+          html += tHtml.replace("<span ", `<span data-pidx="${paraIdx}" data-off="${segOff}" `);
+          segOff += segs[i].text.length;
+        }
+      } else {
+        const cleanWord = chunk.replace(/^['-]+|['-]+$/g, "");
+        const norm = cleanWord.toLowerCase();
+        if (cleanWord.length >= 2) {
+          let cls = "lp-word-tok is-en";
+          if (AWL_WORDS.has(norm)) cls += " is-awl";
+          if (savedSet.has(norm)) cls += " is-saved";
+          html += `<span class="${cls}" data-dict-word="${esc(cleanWord)}" data-dict-lang="en" data-norm="${esc(norm)}" data-pidx="${paraIdx}" data-off="${offset}">${esc(chunk)}</span>`;
+        } else {
+          html += esc(chunk);
+        }
+      }
+
+      last = re.lastIndex;
+    }
+
+    if (last < rawPara.length) {
+      html += esc(rawPara.slice(last)).replace(/\n/g, "<br>");
+    }
+    return html;
+  }
+
+  function extractSentenceAt(paraText, offset) {
+    const s = String(paraText || "");
+    if (!s) return "";
+    const pos = Math.max(0, Math.min(s.length - 1, Number(offset || 0)));
+    const stopRe = /[.!?。！？\n]/;
+
+    let start = pos;
+    while (start > 0 && !stopRe.test(s[start - 1])) start--;
+    let end = pos;
+    while (end < s.length && !stopRe.test(s[end])) end++;
+    if (end < s.length && stopRe.test(s[end])) end++;
+
+    const sentence = s.slice(start, end).replace(/\s+/g, " ").trim();
+    if (sentence.length > 260) {
+      const lo = Math.max(0, pos - 110);
+      const hi = Math.min(s.length, pos + 130);
+      return s.slice(lo, hi).replace(/\s+/g, " ").trim();
+    }
+    return sentence;
+  }
+
+  function refreshSavedHighlightsInDom() {
+    const savedSet = window.LPVocabCollector ? window.LPVocabCollector.getSavedNormSet() : new Set();
+    document.querySelectorAll("#readerContent .lp-word-tok").forEach((el) => {
+      const norm = el.getAttribute("data-norm") || "";
+      el.classList.toggle("is-saved", savedSet.has(norm));
+    });
+    updateVocabCounterUi();
+  }
+
+  function updateVocabCounterUi() {
+    const badge = getEl("readerVocabCount");
+    const shelfStat = getEl("statWordsCount");
+    if (window.LPVocabCollector) {
+      const bookCnt = activeBook ? window.LPVocabCollector.listByBook(activeBook.id).length : 0;
+      const totalCnt = window.LPVocabCollector.count();
+      if (badge) badge.textContent = String(bookCnt || totalCnt);
+      if (shelfStat) shelfStat.textContent = String(totalCnt);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -122,26 +337,30 @@
     const font = ["serif", "sans", "cjk"].includes(readerPrefs.font) ? readerPrefs.font : "serif";
     const widthKey = WIDTH_MAP[readerPrefs.width] ? readerPrefs.width : "medium";
     const mode = readerPrefs.mode === "paged" ? "paged" : "scroll";
+    const pinyin = ["off", "hsk3", "all"].includes(readerPrefs.pinyin) ? readerPrefs.pinyin : "hsk3";
+    const hl = readerPrefs.highlight !== false;
 
     stage.setAttribute("data-paper", paper);
     stage.setAttribute("data-font", font);
     stage.setAttribute("data-mode", mode);
+    stage.setAttribute("data-pinyin", pinyin);
+    stage.setAttribute("data-hl", hl ? "1" : "0");
     stage.style.setProperty("--r-size", size + "px");
     stage.style.setProperty("--r-lh", String(lh));
     stage.style.setProperty("--r-measure", WIDTH_MAP[widthKey]);
 
-    // Sync browser theme-color to full-screen paper
     if (isReaderOpen()) {
       const metaTheme = getEl("metaThemeColor");
       const themeHex = { white: "#ffffff", paper: "#f8f4e8", sage: "#e3ede4", amoled: "#0c0e10" }[paper];
       if (metaTheme && themeHex) metaTheme.setAttribute("content", themeHex);
     }
 
-    // Update Aa controls active state
     const sizeVal = getEl("readerFontSizeVal");
     const sizeSlider = getEl("readerFontSlider");
+    const hlToggle = getEl("readerHighlightToggle");
     if (sizeVal) sizeVal.textContent = size + "px";
     if (sizeSlider) sizeSlider.value = String(size);
+    if (hlToggle) hlToggle.checked = hl;
 
     document.querySelectorAll("#readerPaperRow [data-paper]").forEach((b) => {
       b.classList.toggle("active", b.dataset.paper === paper);
@@ -158,6 +377,16 @@
     document.querySelectorAll("#readerWidthRow [data-width]").forEach((b) => {
       b.classList.toggle("active", b.dataset.width === widthKey);
     });
+    document.querySelectorAll("#readerPinyinRow [data-pinyin]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.pinyin === pinyin);
+    });
+
+    // Show Pinyin setting only when reading Chinese or Bilingual books
+    const pySec = getEl("readerPinyinSection");
+    if (pySec && activeBook) {
+      const isZhBook = activeBook.course === "hsk" || activeBook.course === "bilingual" || activeBook.detectedLang === "zh" || activeBook.detectedLang === "bilingual";
+      pySec.classList.toggle("hidden", !isZhBook);
+    }
 
     if (isReaderOpen()) {
       layoutPagedTrack(false);
@@ -183,6 +412,10 @@
     const btn = getEl("btnToggleAa");
     if (panel) panel.classList.toggle("hidden", !aaOpen);
     if (btn) btn.setAttribute("aria-expanded", aaOpen ? "true" : "false");
+    if (aaOpen) {
+      setTocOpen(false);
+      setVocabOpen(false);
+    }
   }
 
   function setTocOpen(open) {
@@ -191,7 +424,67 @@
     const backdrop = getEl("readerTocBackdrop");
     if (drawer) drawer.classList.toggle("hidden", !tocOpen);
     if (backdrop) backdrop.classList.toggle("hidden", !tocOpen);
-    if (tocOpen) setAaOpen(false);
+    if (tocOpen) {
+      setAaOpen(false);
+      setVocabOpen(false);
+    }
+  }
+
+  function setVocabOpen(open) {
+    vocabOpen = Boolean(open);
+    const drawer = getEl("readerVocabDrawer");
+    const backdrop = getEl("readerVocabBackdrop");
+    if (drawer) drawer.classList.toggle("hidden", !vocabOpen);
+    if (backdrop) backdrop.classList.toggle("hidden", !vocabOpen);
+    if (vocabOpen) {
+      setAaOpen(false);
+      setTocOpen(false);
+      renderVocabDrawerList();
+    }
+  }
+
+  function renderVocabDrawerList() {
+    const listEl = getEl("readerVocabList");
+    const metaEl = getEl("vocabDrawerMeta");
+    if (!listEl || !window.LPVocabCollector) return;
+
+    const items = (vocabScope === "book" && activeBook)
+      ? window.LPVocabCollector.listByBook(activeBook.id)
+      : window.LPVocabCollector.listAll();
+
+    if (metaEl) {
+      metaEl.textContent = items.length
+        ? `${items.length} từ đã thu hoạch • Tự động nối vào hàng đợi SRS`
+        : "Chạm vào bất kỳ từ nào trong trang đọc để tra và lưu SRS";
+    }
+
+    if (!items.length) {
+      listEl.innerHTML = `<div style="padding:26px 14px;text-align:center;font-size:13px;color:var(--r-muted);line-height:1.6;">Chưa có từ vựng nào được lưu.<br>Hãy <strong>chạm trực tiếp vào bất kỳ từ tiếng Anh hoặc chữ Hán</strong> nào trong trang sách để tra từ điển và bấm <strong>+ Lưu vào SRS</strong>.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map((item) => {
+      const cLabel = (COURSE_LABELS[item.targetCourse] || "SRS");
+      const meaning = item.meaningVi || item.meaningEn || "(Chạm vào từ để xem chi tiết)";
+      const ctx = item.contextSentence
+        ? `<div class="lp-r-vocab-ctx">“${esc(item.contextSentence)}”</div>`
+        : "";
+      return `
+        <div class="lp-r-vocab-item">
+          <div class="lp-r-vocab-item-top">
+            <div>
+              <button type="button" class="lp-r-vocab-term" data-v-open="${esc(item.id)}">${esc(item.term)}</button>
+              ${item.phonetic ? `<span class="lp-r-vocab-phon">${esc(item.phonetic)}</span>` : ""}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="lp-r-course-pill">${esc(cLabel)}</span>
+              <button type="button" class="lp-r-vocab-del" data-v-del="${esc(item.id)}" title="Bỏ lưu">Xóa</button>
+            </div>
+          </div>
+          <div class="lp-r-vocab-meaning">${esc(meaning)}</div>
+          ${ctx}
+        </div>`;
+    }).join("");
   }
 
   function showTapHintOnce() {
@@ -207,11 +500,11 @@
     hintTimer = setTimeout(() => {
       el.style.opacity = "0";
       setTimeout(() => el.classList.add("hidden"), 380);
-    }, 2600);
+    }, 2800);
   }
 
   // ---------------------------------------------------------------------------
-  // Paginated Horizontal Layout Engine (Zero External Dependencies)
+  // Paginated Horizontal Layout Engine
   // ---------------------------------------------------------------------------
   function unwrapPagedTrack() {
     const canvas = getEl("readerCanvas");
@@ -254,7 +547,6 @@
     track.style.columnGap = gap + "px";
     track.style.transform = "translateX(0px)";
 
-    // Measure total columns rendered
     const totalScrollW = track.scrollWidth;
     pagedTotal = Math.max(1, Math.round((totalScrollW + gap) / pagedStride));
     if (resetToStart) pagedIdx = 0;
@@ -278,7 +570,6 @@
         persistReadingProgress();
         return;
       }
-      // Cross chapter boundary
       if (delta > 0 && activeChapterIdx < totalCh - 1) {
         activeChapterIdx++;
         await renderActiveChapter(false, false);
@@ -289,7 +580,6 @@
       return;
     }
 
-    // Scroll mode: switch chapter directly
     if (delta > 0 && activeChapterIdx < totalCh - 1) {
       activeChapterIdx++;
       await renderActiveChapter(false, false);
@@ -507,6 +797,17 @@
     if (sel) sel.value = c;
   }
 
+  function renderChapterContentDom() {
+    const bodyEl = getEl("readerContent");
+    if (!bodyEl) return;
+    const savedSet = window.LPVocabCollector ? window.LPVocabCollector.getSavedNormSet() : new Set();
+    const pyMode = readerPrefs.pinyin || "hsk3";
+
+    bodyEl.innerHTML = activeChapterParagraphs.length
+      ? activeChapterParagraphs.map((p, idx) => `<p data-para-idx="${idx}">${tokenizeParagraphHtml(p, idx, savedSet, pyMode)}</p>`).join("")
+      : `<p style="color:var(--r-muted);">(Chương này không có nội dung văn bản)</p>`;
+  }
+
   async function openBook(bookId) {
     const book = await DB.getBook(bookId);
     if (!book) return;
@@ -518,11 +819,13 @@
     setChromeVisible(false);
     setAaOpen(false);
     setTocOpen(false);
+    setVocabOpen(false);
     applyReaderPrefs();
 
     const bookTitleEl = getEl("readerBookTitle");
     if (bookTitleEl) bookTitleEl.textContent = book.title || "Đọc sách";
     updateReaderCourseBadge();
+    updateVocabCounterUi();
     renderTocList();
 
     await renderActiveChapter(true, false);
@@ -535,18 +838,16 @@
     if (!activeBook) return;
     const ch = await DB.getChapter(activeBook.id, activeChapterIdx);
     const titleEl = getEl("readerChapterTitle");
-    const bodyEl = getEl("readerContent");
     const vp = getEl("readerViewport");
 
     if (titleEl) titleEl.textContent = (ch && ch.title) || ("Chương " + (activeChapterIdx + 1));
 
     const rawText = (ch && ch.text) ? ch.text : "";
-    const paragraphs = rawText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-    if (bodyEl) {
-      bodyEl.innerHTML = paragraphs.length
-        ? paragraphs.map((p, idx) => `<p data-para-idx="${idx}">${esc(p).replace(/\n/g, "<br>")}</p>`).join("")
-        : `<p style="color:var(--r-muted);">(Chương này không có nội dung văn bản)</p>`;
-    }
+    activeChapterParagraphs = rawText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+
+    // If chapter has Chinese characters & HSK bridge isn't loaded yet, render immediately then enrich with HSK segmentation + Pinyin
+    const needZhBridge = hasHanzi(rawText) && !(window.LP_DICT_HSK_BRIDGE && window.LP_DICT_HSK_BRIDGE.zh);
+    renderChapterContentDom();
 
     renderTocList();
 
@@ -578,6 +879,18 @@
     }
 
     updateReadingIndicators();
+
+    if (needZhBridge) {
+      const bookIdSnap = activeBook.id;
+      const chSnap = activeChapterIdx;
+      ensureHskBridgeForReader().then((ok) => {
+        if (!ok || !activeBook || activeBook.id !== bookIdSnap || activeChapterIdx !== chSnap || !isReaderOpen()) return;
+        const keepTop = vp ? vp.scrollTop : 0;
+        renderChapterContentDom();
+        if (readerPrefs.mode === "paged") layoutPagedTrack(false);
+        else if (vp) vp.scrollTop = keepTop;
+      });
+    }
   }
 
   function closeReader() {
@@ -588,9 +901,9 @@
     setChromeVisible(false);
     setAaOpen(false);
     setTocOpen(false);
+    setVocabOpen(false);
     getEl("readerView").classList.add("hidden");
     document.body.classList.remove("lp-reading-active");
-    // Restore shell theme-color
     try {
       const isDark = document.documentElement.classList.contains("dark");
       const isGhibli = document.documentElement.classList.contains("theme-ghibli");
@@ -610,19 +923,42 @@
     }
   }
 
+  // Open Dictionary for a tapped word in the book (without toggling reader chrome!)
+  function openDictForWordToken(tokEl) {
+    const dict = window.LPDict || window.S4Dict;
+    if (!dict || !tokEl || !activeBook) return;
+    const word = tokEl.getAttribute("data-dict-word") || tokEl.textContent || "";
+    const lang = tokEl.getAttribute("data-dict-lang") || (hasHanzi(word) ? "zh" : "en");
+    const pIdx = Number(tokEl.getAttribute("data-pidx") || 0);
+    const off = Number(tokEl.getAttribute("data-off") || 0);
+    const paraText = activeChapterParagraphs[pIdx] || "";
+    const contextSentence = extractSentenceAt(paraText, off);
+
+    const bookCourse = activeBook.course || "ielts";
+    const targetCourse = lang === "zh"
+      ? "hsk"
+      : (bookCourse === "toeic" ? "toeic" : "ielts");
+
+    dict.open(word, {
+      source: "library",
+      lang: lang,
+      course: targetCourse,
+      targetCourse: targetCourse,
+      bookId: activeBook.id,
+      bookTitle: activeBook.title || "",
+      chapterIdx: activeChapterIdx,
+      contextSentence: contextSentence
+    });
+  }
+
   // Single-Tap Handler on Full-Screen Reading Surface
   function onReaderViewportClick(ev) {
     if (!isReaderOpen()) return;
-    // Ignore if user selected text
+    // Ignore if user dragged to highlight/select text
     const sel = window.getSelection && window.getSelection();
     if (sel && String(sel.toString() || "").trim().length > 0) return;
 
-    // Ignore clicks on interactive buttons, links, or future tappable dictionary words
-    if (ev.target.closest("button, a, input, select, .lp-word-tok, [data-dict-word], .lp-r-end-nav")) {
-      return;
-    }
-
-    // If Aa panel or TOC is open, close it cleanly first
+    // 1. If a drawer/popover is open, first tap closes it cleanly
     if (aaOpen) {
       setAaOpen(false);
       setChromeVisible(false);
@@ -632,8 +968,24 @@
       setTocOpen(false);
       return;
     }
+    if (vocabOpen) {
+      setVocabOpen(false);
+      return;
+    }
 
-    // Paged mode: 3-zone Kindle/Apple Books tap when chrome is hidden
+    // 2. If user tapped a word token AND chrome is hidden -> open Dictionary immediately!
+    const wordTok = ev.target.closest(".lp-word-tok");
+    if (wordTok && !chromeVisible) {
+      openDictForWordToken(wordTok);
+      return;
+    }
+
+    // 3. Ignore clicks on buttons/links/inputs inside reading area
+    if (ev.target.closest("button, a, input, select, .lp-r-end-nav")) {
+      return;
+    }
+
+    // 4. Paged mode: 3-zone Kindle/Apple Books tap when chrome is hidden
     if (readerPrefs.mode === "paged" && !chromeVisible) {
       const rect = getEl("readerViewport").getBoundingClientRect();
       const relX = (ev.clientX - rect.left) / Math.max(1, rect.width);
@@ -647,7 +999,7 @@
       }
     }
 
-    // Single tap toggles Top & Bottom chrome
+    // 5. Single tap on blank margin/whitespace/chrome-open toggles Top & Bottom chrome
     setChromeVisible(!chromeVisible);
   }
 
@@ -877,7 +1229,6 @@
       persistReadingProgress();
     }, { passive: true });
 
-    // Mobile swipe support for Paged mode
     vp.addEventListener("touchstart", (ev) => {
       if (!ev.touches || !ev.touches[0]) return;
       touchStartX = ev.touches[0].clientX;
@@ -897,6 +1248,44 @@
     getEl("btnOpenToc").onclick = () => setTocOpen(true);
     getEl("btnCloseToc").onclick = () => setTocOpen(false);
     getEl("readerTocBackdrop").onclick = () => setTocOpen(false);
+
+    getEl("btnOpenVocabDrawer").onclick = () => setVocabOpen(true);
+    getEl("btnCloseVocabDrawer").onclick = () => setVocabOpen(false);
+    getEl("readerVocabBackdrop").onclick = () => setVocabOpen(false);
+
+    document.querySelectorAll("[data-vocab-scope]").forEach((btn) => {
+      btn.onclick = () => {
+        vocabScope = btn.dataset.vocabScope || "book";
+        document.querySelectorAll("[data-vocab-scope]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderVocabDrawerList();
+      };
+    });
+
+    getEl("readerVocabList").addEventListener("click", (ev) => {
+      const delBtn = ev.target.closest("[data-v-del]");
+      if (delBtn && window.LPVocabCollector) {
+        window.LPVocabCollector.removeWord(delBtn.dataset.vDel);
+        return;
+      }
+      const openBtn = ev.target.closest("[data-v-open]");
+      if (openBtn && window.LPVocabCollector) {
+        const all = window.LPVocabCollector.listAll();
+        const found = all.find((x) => x.id === openBtn.dataset.vOpen);
+        const dict = window.LPDict || window.S4Dict;
+        if (found && dict) {
+          dict.open(found.term, {
+            source: "library",
+            lang: found.lang,
+            course: found.targetCourse,
+            targetCourse: found.targetCourse,
+            bookId: found.bookId,
+            bookTitle: found.bookTitle,
+            chapterIdx: found.chapterIdx,
+            contextSentence: found.contextSentence
+          });
+        }
+      }
+    });
 
     getEl("readerTocList").addEventListener("click", async (ev) => {
       const item = ev.target.closest("[data-toc-idx]");
@@ -969,6 +1358,24 @@
       savePrefs();
     });
 
+    getEl("readerPinyinRow").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-pinyin]");
+      if (!b) return;
+      readerPrefs.pinyin = b.dataset.pinyin;
+      applyReaderPrefs();
+      savePrefs();
+      if (isReaderOpen() && activeChapterParagraphs.length) {
+        renderChapterContentDom();
+        if (readerPrefs.mode === "paged") layoutPagedTrack(false);
+      }
+    });
+
+    getEl("readerHighlightToggle").addEventListener("change", (ev) => {
+      readerPrefs.highlight = !!ev.target.checked;
+      applyReaderPrefs();
+      savePrefs();
+    });
+
     getEl("readerCourseSelect").onchange = async (ev) => {
       if (!activeBook) return;
       const nextCourse = ev.target.value;
@@ -979,10 +1386,18 @@
         levelBadge: (COURSE_LABELS[nextCourse] || nextCourse) + " (Chọn thủ công)"
       })) || activeBook;
       updateReaderCourseBadge();
+      applyReaderPrefs();
     };
+
+    // React to vocabulary harvest events from LPDict / Vocab Drawer
+    window.addEventListener("lp-library-vocab-changed", () => {
+      refreshSavedHighlightsInDom();
+      if (vocabOpen) renderVocabDrawerList();
+    });
 
     // Keyboard shortcuts
     document.addEventListener("keydown", (ev) => {
+      if (window.LPDict && window.LPDict.isOpen && window.LPDict.isOpen()) return;
       if (!getEl("addBookModal").classList.contains("hidden")) {
         if (ev.key === "Escape") closeAddModal();
         return;
@@ -992,6 +1407,7 @@
 
       if (ev.key === "Escape") {
         if (tocOpen) setTocOpen(false);
+        else if (vocabOpen) setVocabOpen(false);
         else if (aaOpen) setAaOpen(false);
         else setChromeVisible(!chromeVisible);
       } else if (ev.key === "ArrowRight") {

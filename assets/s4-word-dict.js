@@ -19,7 +19,7 @@
       if (found && found.src) return new URL("../", found.src).href;
       const p = String((global.location && global.location.pathname) || "");
       if (/\/(ielts|toeic|hsk)\/[^/]+\//i.test(p)) return new URL("../../", global.location.href).href;
-      if (/\/(ielts|toeic|hsk|tedtalks)\//i.test(p)) return new URL("../", global.location.href).href;
+      if (/\/(ielts|toeic|hsk|tedtalks|library)\//i.test(p)) return new URL("../", global.location.href).href;
     } catch (e) {}
     return "./";
   })();
@@ -38,6 +38,7 @@
   // State
   let isOpen = false;
   let currentEntry = null; // { term, opts }
+  let lastResolvedPayload = null;
   let historyStack = [];
   let renderToken = 0;
   let releaseFocus = null;
@@ -832,11 +833,17 @@
         const targetKind = jumpBtn.getAttribute("data-dict-kind") || "";
         const targetParent = jumpBtn.getAttribute("data-dict-parent") || "";
         if (targetTerm) {
+          const prevOpts = (currentEntry && currentEntry.opts) || {};
           navigateTo(targetTerm, {
             lang: targetLang,
             kind: targetKind,
             parentWord: targetParent,
-            course: targetLang === "zh" ? "hsk" : ((currentEntry && currentEntry.opts && currentEntry.opts.course === "toeic") ? "toeic" : "ielts")
+            course: targetLang === "zh" ? "hsk" : ((prevOpts.course === "toeic") ? "toeic" : "ielts"),
+            source: prevOpts.source || "",
+            bookId: prevOpts.bookId || "",
+            bookTitle: prevOpts.bookTitle || "",
+            chapterIdx: prevOpts.chapterIdx || 0,
+            contextSentence: ""
           });
         }
         return;
@@ -868,6 +875,21 @@
         }
         return;
       }
+
+      const saveSrsBtn = e.target.closest("#lpDictSaveSrsBtn");
+      if (saveSrsBtn && global.LPVocabCollector && lastResolvedPayload) {
+        const col = global.LPVocabCollector;
+        const courseSel = bodyEl.querySelector("#lpDictSrsCourseSel");
+        const chosenCourse = (courseSel && courseSel.value) || lastResolvedPayload.targetCourse || "ielts";
+        const already = col.findByTerm(lastResolvedPayload.term, lastResolvedPayload.lang);
+        if (already) {
+          col.removeWord(already.id);
+        } else {
+          col.saveWord(Object.assign({}, lastResolvedPayload, { targetCourse: chosenCourse }));
+        }
+        if (currentEntry) renderCurrent(false);
+        return;
+      }
     });
 
     bodyEl.addEventListener("change", (e) => {
@@ -879,6 +901,17 @@
       if (e.target && e.target.id === "lpDictHskEnFirstToggle") {
         setBoolPref(KEYS.hskEnFirst, !!e.target.checked);
         if (currentEntry) renderCurrent(false);
+        return;
+      }
+      if (e.target && e.target.id === "lpDictSrsCourseSel" && global.LPVocabCollector && lastResolvedPayload) {
+        const nextC = e.target.value;
+        lastResolvedPayload.targetCourse = nextC;
+        if (currentEntry && currentEntry.opts) currentEntry.opts.targetCourse = nextC;
+        const already = global.LPVocabCollector.findByTerm(lastResolvedPayload.term, lastResolvedPayload.lang);
+        if (already) {
+          global.LPVocabCollector.saveWord(Object.assign({}, lastResolvedPayload, { targetCourse: nextC }));
+          if (currentEntry) renderCurrent(false);
+        }
       }
     });
 
@@ -1179,6 +1212,93 @@
       ${enFirst ? (enSection + exampleSection + charsSection + viSection) : (viSection + enSection + exampleSection + charsSection)}`;
   }
 
+  // Library Context & 1-Click SRS Collector Bar (Rendered only when opened from Library / reading context)
+  function buildResolvedPayload(modeLang, obj, cleanInput, opts) {
+    if (modeLang === "zh") {
+      const h = obj || {};
+      const term = h.word || cleanInput;
+      return {
+        term: term,
+        lang: "zh",
+        targetCourse: (opts && opts.targetCourse) || "hsk",
+        bookCourse: (opts && opts.course) || "hsk",
+        phonetic: h.pinyin || "",
+        pos: h.pos || "",
+        meaningVi: h.vi || "",
+        meaningEn: h.en || "",
+        hanViet: h.hanViet || "",
+        hskLevel: Number(h.level || 0),
+        contextSentence: (opts && opts.contextSentence) || "",
+        bookId: (opts && opts.bookId) || "",
+        bookTitle: (opts && opts.bookTitle) || "",
+        chapterIdx: Number((opts && opts.chapterIdx) || 0)
+      };
+    }
+    const d = obj || {};
+    const term = d.word || stripPosTag(cleanInput);
+    const defaultC = (opts && opts.targetCourse) || ((opts && opts.course === "toeic") ? "toeic" : "ielts");
+    return {
+      term: term,
+      lang: "en",
+      targetCourse: defaultC,
+      bookCourse: (opts && opts.course) || defaultC,
+      phonetic: d.ipa || "",
+      pos: d.pos || "",
+      meaningVi: d.vi || "",
+      meaningEn: d.defEn || "",
+      hanViet: "",
+      hskLevel: 0,
+      contextSentence: (opts && opts.contextSentence) || "",
+      bookId: (opts && opts.bookId) || "",
+      bookTitle: (opts && opts.bookTitle) || "",
+      chapterIdx: Number((opts && opts.chapterIdx) || 0)
+    };
+  }
+
+  function highlightTermInContext(sentence, term) {
+    const safeSent = esc(sentence || "");
+    const t = String(term || "").trim();
+    if (!safeSent || !t) return safeSent;
+    try {
+      const escapedRe = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = hasHanzi(t) ? new RegExp(escapedRe, "g") : new RegExp("\\b" + escapedRe + "\\b", "gi");
+      return safeSent.replace(re, (m) => `<mark class="lp-dict-ctx-mark">${m}</mark>`);
+    } catch (e) {
+      return safeSent;
+    }
+  }
+
+  function renderLibrarySrsBarHtml(payload, opts) {
+    if (!global.LPVocabCollector || !payload) return "";
+    if (!opts || (opts.source !== "library" && !opts.bookId && !opts.contextSentence)) return "";
+
+    const col = global.LPVocabCollector;
+    const saved = col.findByTerm(payload.term, payload.lang);
+    const course = (saved && saved.targetCourse) || payload.targetCourse || col.resolveDefaultCourse(payload.term, opts.course);
+    const courseNames = { ielts: "IELTS SRS", hsk: "HSK SRS", toeic: "TOEIC SRS" };
+    const ctxHtml = payload.contextSentence
+      ? `<div class="lp-dict-lib-ctx">
+           <div class="lp-dict-lib-ctx-lbl">Ngữ cảnh trong sách${opts.bookTitle ? " • " + esc(opts.bookTitle) : ""}</div>
+           <div class="lp-dict-lib-ctx-text">${highlightTermInContext(payload.contextSentence, payload.term)}</div>
+         </div>`
+      : "";
+
+    return `
+      <div class="lp-dict-lib-box">
+        ${ctxHtml}
+        <div class="lp-dict-lib-actions">
+          <select id="lpDictSrsCourseSel" class="lp-dict-lib-select" aria-label="Chọn khóa học SRS">
+            <option value="ielts"${course === "ielts" ? " selected" : ""}>IELTS SRS</option>
+            <option value="hsk"${course === "hsk" ? " selected" : ""}>HSK SRS</option>
+            <option value="toeic"${course === "toeic" ? " selected" : ""}>TOEIC SRS</option>
+          </select>
+          <button type="button" id="lpDictSaveSrsBtn" class="lp-dict-lib-save-btn ${saved ? "is-saved" : ""}">
+            ${saved ? ("✓ Đã lưu vào " + esc(courseNames[course] || "SRS") + " • Bỏ lưu") : ("+ Lưu vào " + esc(courseNames[course] || "SRS"))}
+          </button>
+        </div>
+      </div>`;
+  }
+
   // ---------------------------------------------------------------------------
   // 9. Controller: Open / Navigate / Render / Close
   // ---------------------------------------------------------------------------
@@ -1207,21 +1327,24 @@
       const hskPromise = ensureHskBridgeLoaded();
       const fastHsk = resolveHskOffline(cleanInput, opts);
       if (fastHsk) {
-        bodyEl.innerHTML = renderHskHtml(fastHsk, enFirst, global.LP_DICT_HSK_BRIDGE);
+        lastResolvedPayload = buildResolvedPayload("zh", fastHsk, cleanInput, opts);
+        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderHskHtml(fastHsk, enFirst, global.LP_DICT_HSK_BRIDGE);
         bodyEl.scrollTop = 0;
       }
       if (!global.LP_DICT_HSK_BRIDGE) {
         await hskPromise;
         if (myToken !== renderToken) return;
         const fullHsk = resolveHskOffline(cleanInput, opts);
-        bodyEl.innerHTML = renderHskHtml(fullHsk, enFirst, global.LP_DICT_HSK_BRIDGE);
+        lastResolvedPayload = buildResolvedPayload("zh", fullHsk, cleanInput, opts);
+        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderHskHtml(fullHsk, enFirst, global.LP_DICT_HSK_BRIDGE);
         if (!fastHsk) bodyEl.scrollTop = 0;
       }
       if (!global.LP_DICT_LOCAL_INDEX) {
         await enIdxPromise;
         if (myToken !== renderToken) return;
         const hsk2 = resolveHskOffline(cleanInput, opts);
-        bodyEl.innerHTML = renderHskHtml(hsk2, enFirst, global.LP_DICT_HSK_BRIDGE);
+        lastResolvedPayload = buildResolvedPayload("zh", hsk2, cleanInput, opts);
+        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderHskHtml(hsk2, enFirst, global.LP_DICT_HSK_BRIDGE);
       }
       return;
     }
@@ -1237,7 +1360,8 @@
     let hskMatches = crossHskOn ? (global.LP_DICT_HSK_BRIDGE ? resolveHskMatchesForEnglish(cleanInput, opts) : null) : [];
     const needGlossWait = !!(global.__LP_EXPANDED_GLOSS_SRC && !global.LP_VOCAB_EXPANDED_GLOSS);
     const stillLoadingLocal = (!global.LP_DICT_LOCAL_INDEX || needGlossWait) && (!data.vi || !data.exEn);
-    bodyEl.innerHTML = renderEnglishHtml(data, hskMatches, crossHskOn, stillLoadingLocal ? "local" : false);
+    lastResolvedPayload = buildResolvedPayload("en", data, cleanInput, opts);
+    bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderEnglishHtml(data, hskMatches, crossHskOn, stillLoadingLocal ? "local" : false);
     bodyEl.scrollTop = 0;
 
     // Wait for background indexes if needed
@@ -1249,7 +1373,8 @@
     }
 
     const needsOnline = allowOnline && (!data.vi || !data.exEn) && (typeof navigator === "undefined" || navigator.onLine !== false);
-    bodyEl.innerHTML = renderEnglishHtml(data, hskMatches, crossHskOn, needsOnline ? "online" : false);
+    lastResolvedPayload = buildResolvedPayload("en", data, cleanInput, opts);
+    bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderEnglishHtml(data, hskMatches, crossHskOn, needsOnline ? "online" : false);
 
     if (needsOnline) {
       const online = await fetchOnlineEnglishEnrichment(cleanInput, data, opts);
@@ -1263,9 +1388,11 @@
         if (!merged.ctx && online.ctx) merged.ctx = online.ctx;
         if (!merged.exEn && online.exEn) merged.exEn = online.exEn;
         if (!merged.exVi && online.exVi) merged.exVi = online.exVi;
-        bodyEl.innerHTML = renderEnglishHtml(merged, hskMatches, crossHskOn, false);
+        lastResolvedPayload = buildResolvedPayload("en", merged, cleanInput, opts);
+        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderEnglishHtml(merged, hskMatches, crossHskOn, false);
       } else {
-        bodyEl.innerHTML = renderEnglishHtml(data, hskMatches, crossHskOn, false);
+        lastResolvedPayload = buildResolvedPayload("en", data, cleanInput, opts);
+        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderEnglishHtml(data, hskMatches, crossHskOn, false);
       }
     }
   }
@@ -1343,4 +1470,5 @@
     isHskEnFirstEnabled: () => getBoolPref(KEYS.hskEnFirst, true),
     setHskEnFirstEnabled: (v) => setBoolPref(KEYS.hskEnFirst, !!v)
   };
+  global.LPDict = global.S4Dict;
 })(window);
