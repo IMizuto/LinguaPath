@@ -1741,3 +1741,801 @@ body.dark mark.s4-hl {
   .lp-tk-body { padding: 12px 14px 16px; }
   .lp-study-pill-btn.tactics .lp-tk-btn-lbl { display: none; }
 }
+
+/* ============================================================================
+ * S4Dict — Liquid Glass Tap-to-Lookup Dictionary (Desktop Modal / Mobile Sheet)
+ * ============================================================================ */
+body.lp-dict-open {
+  overflow: hidden !important;
+}
+.lp-dict-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10450;
+  background: var(--lg-modal-backdrop, rgba(15, 23, 42, 0.54));
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.lp-dict-backdrop.open {
+  display: flex;
+}
+.lp-dict-sheet {
+  width: 100%;
+  max-width: 640px;
+  max-height: 86vh;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background: var(--lg-modal-surface, var(--lg-surface-strong, rgba(255, 255, 255, 0.92)));
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.28));
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.34), inset 0 1px 0 var(--lg-rim-top, rgba(255, 255, 255, 0.32));
+  color: var(--lg-ink, var(--text, #0f172a));
+  overflow: hidden;
+  animation: lpDictPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes lpDictPopIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.lp-dict-handle {
+  display: none;
+  justify-content: center;
+  padding: 8px 0 2px;
+  flex-shrink: 0;
+}
+.lp-dict-handle span {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--lg-hairline, rgba(148, 163, 184, 0.45));
+}
+.lp-dict-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--lg-divider, rgba(148, 163, 184, 0.18));
+  flex-shrink: 0;
+}
+.lp-dict-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.28));
+  background: var(--lg-wash, rgba(148, 163, 184, 0.12));
+  color: var(--lg-ink, var(--text));
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.lp-dict-back-btn:hover {
+  border-color: var(--lg-accent, var(--primary, #10b981));
+  color: var(--lg-accent, var(--primary, #10b981));
+}
+.lp-dict-search-form {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.28));
+  background: var(--lg-wash, rgba(148, 163, 184, 0.1));
+}
+.lp-dict-search-ico {
+  color: var(--lg-ink-muted, var(--muted, #64748b));
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.lp-dict-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--lg-ink, var(--text));
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+  padding: 4px 2px;
+}
+.lp-dict-search-input::placeholder {
+  color: var(--lg-ink-muted, var(--muted, #64748b));
+  font-weight: 500;
+}
+.lp-dict-search-go {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: var(--lg-accent, var(--primary, #10b981));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lp-dict-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.26));
+  background: var(--lg-wash, rgba(148, 163, 184, 0.12));
+  color: var(--lg-ink, var(--text));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lp-dict-close-btn:hover {
+  background: rgba(239, 68, 68, 0.16);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.lp-dict-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 20px 20px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.lp-dict-hero {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lg-divider, rgba(148, 163, 184, 0.18));
+}
+.lp-dict-head-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lp-dict-word {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--lg-accent, var(--primary, #10b981));
+  line-height: 1.2;
+}
+.lp-dict-word.is-zh {
+  font-size: 30px;
+  font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+}
+.lp-dict-trad {
+  font-size: 18px;
+  color: var(--lg-ink-muted, var(--muted));
+  font-weight: 600;
+}
+.lp-dict-pos {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--lg-ink-muted, var(--muted));
+}
+.lp-dict-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+.lp-dict-badge.is-dom {
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.14));
+  color: var(--lg-accent, var(--primary, #10b981));
+}
+.lp-dict-badge.is-hsk {
+  background: rgba(239, 68, 68, 0.14);
+  color: #dc2626;
+}
+html.dark .lp-dict-badge.is-hsk {
+  background: rgba(248, 113, 113, 0.2);
+  color: #fca5a5;
+}
+.lp-dict-pron-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.lp-dict-ipa {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14.5px;
+  color: var(--lg-rose, #dc2626);
+  font-weight: 600;
+}
+html.dark .lp-dict-ipa {
+  color: #fda4af;
+}
+.lp-dict-ipa.is-py {
+  font-family: inherit;
+  color: var(--lg-amber, #d97706);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+html.dark .lp-dict-ipa.is-py {
+  color: #fcd34d;
+}
+.lp-dict-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.28));
+  background: var(--lg-wash, rgba(148, 163, 184, 0.1));
+  color: var(--lg-ink, var(--text));
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lp-dict-audio-btn:hover {
+  border-color: var(--lg-accent, var(--primary, #10b981));
+  color: var(--lg-accent, var(--primary, #10b981));
+}
+.lp-dict-sec {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--lg-divider, rgba(148, 163, 184, 0.14));
+}
+.lp-dict-sec:last-of-type {
+  border-bottom: none;
+}
+.lp-dict-sec-hd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--lg-ink-muted, var(--muted, #64748b));
+  margin-bottom: 8px;
+}
+.lp-dict-sec-hd svg {
+  color: var(--lg-accent, var(--primary, #10b981));
+  flex-shrink: 0;
+}
+.lp-dict-meaning-vi {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--lg-ink, var(--text));
+}
+.lp-dict-meaning-en {
+  margin-top: 4px;
+  font-size: 13.8px;
+  line-height: 1.5;
+  color: var(--lg-ink-sub, var(--muted));
+}
+.lp-dict-meaning-en.is-primary {
+  margin-top: 6px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--lg-ink, var(--text));
+}
+.lp-dict-ctx-text {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.55;
+  color: var(--lg-ink-sub, var(--text));
+}
+.lp-dict-morph-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.lp-dict-morph {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: var(--lg-wash, rgba(148, 163, 184, 0.12));
+  line-height: 1.25;
+}
+.lp-dict-morph b {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.lp-dict-morph small {
+  font-size: 11px;
+  color: var(--lg-ink-muted, var(--muted));
+  margin-top: 2px;
+}
+.lp-dict-morph.is-prefix {
+  background: rgba(59, 130, 246, 0.13);
+}
+.lp-dict-morph.is-prefix b { color: #2563eb; }
+html.dark .lp-dict-morph.is-prefix b { color: #93c5fd; }
+.lp-dict-morph.is-root {
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.16));
+}
+.lp-dict-morph.is-root b { color: var(--lg-accent, #059669); }
+html.dark .lp-dict-morph.is-root b { color: #6ee7b7; }
+.lp-dict-morph.is-suffix {
+  background: rgba(245, 158, 11, 0.13);
+}
+.lp-dict-morph.is-suffix b { color: #b45309; }
+html.dark .lp-dict-morph.is-suffix b { color: #fcd34d; }
+.lp-dict-plus {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--lg-ink-muted, var(--muted));
+}
+.lp-dict-root-logic {
+  margin: 8px 0 0;
+  font-size: 13.2px;
+  line-height: 1.5;
+  color: var(--lg-ink-sub, var(--text));
+}
+.lp-dict-phrase-root {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+.lp-dict-phrase-root:last-child { margin-bottom: 0; }
+.lp-dict-phrase-kw {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--lg-accent, var(--primary));
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lp-dict-cog-row, .lp-dict-en-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.lp-dict-en-chips { margin-top: 0; margin-bottom: 6px; }
+.lp-dict-sub-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lg-ink-muted, var(--muted));
+}
+.lp-dict-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.28));
+  background: var(--lg-wash, rgba(148, 163, 184, 0.1));
+  color: var(--lg-ink, var(--text));
+  font-size: 12.8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.lp-dict-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--lg-accent, var(--primary, #10b981));
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.14));
+}
+.lp-dict-chip.is-en-bridge {
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.15));
+  border-color: rgba(16, 185, 129, 0.36);
+  color: var(--lg-ink, var(--text));
+  font-size: 13.5px;
+  padding: 6px 12px;
+}
+.lp-dict-chip-tag {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--lg-accent, #10b981);
+  color: #fff;
+}
+.lp-dict-ex-card {
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: var(--lg-wash, rgba(16, 185, 129, 0.08));
+  line-height: 1.6;
+}
+.lp-dict-ex-en {
+  font-size: 14.2px;
+  color: var(--lg-ink, var(--text));
+}
+.lp-dict-ex-vi {
+  margin-top: 5px;
+  font-size: 13.2px;
+  color: var(--lg-ink-sub, var(--muted));
+}
+.lp-dict-ex-zh {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--lg-ink, var(--text));
+  line-height: 1.65;
+}
+.lp-dict-ex-py {
+  font-size: 12.8px;
+  color: var(--lg-amber, #d97706);
+  margin: 2px 0 6px;
+}
+html.dark .lp-dict-ex-py { color: #fcd34d; }
+.lp-dict-ex-tok {
+  display: inline;
+  background: transparent;
+  border: none;
+  padding: 0 1px;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.lp-dict-ex-tok:hover {
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.18));
+  color: var(--lg-accent, var(--primary));
+}
+.lp-dict-ex-tok.is-hl, .lp-dict-hl {
+  background: transparent;
+  color: var(--lg-accent, var(--primary, #10b981));
+  font-weight: 800;
+}
+.lp-dict-mini-spk {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.26));
+  background: var(--lg-wash, rgba(148, 163, 184, 0.1));
+  color: var(--lg-ink, var(--text));
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.lp-dict-mini-spk:hover {
+  border-color: var(--lg-accent, var(--primary));
+  color: var(--lg-accent, var(--primary));
+}
+
+/* iOS / ColorOS Toggle Switch inside Dictionary */
+.lp-dict-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lp-dict-toggle-row.is-compact {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--lg-divider, rgba(148, 163, 184, 0.18));
+}
+.lp-dict-pref-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lg-ink-sub, var(--muted));
+}
+.lp-dict-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lp-dict-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+.lp-dict-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--lg-hairline, rgba(148, 163, 184, 0.36));
+  transition: background 0.18s ease;
+}
+.lp-dict-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lp-dict-switch input:checked + .lp-dict-switch-track {
+  background: var(--lg-accent, var(--primary, #10b981));
+}
+.lp-dict-switch input:checked + .lp-dict-switch-track::after {
+  transform: translateX(20px);
+}
+
+/* Cross-Learning HSK Cards inside EN Dictionary */
+.lp-dict-hsk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.lp-dict-hsk-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--lg-wash, rgba(148, 163, 184, 0.1));
+  transition: background 0.15s ease;
+}
+.lp-dict-hsk-card:hover {
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.14));
+}
+.lp-dict-hsk-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lp-dict-hsk-zh {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--lg-ink, var(--text));
+}
+.lp-dict-hsk-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lp-dict-hsk-py {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lg-amber, #d97706);
+}
+html.dark .lp-dict-hsk-py { color: #fcd34d; }
+.lp-dict-hsk-en {
+  font-size: 12px;
+  color: var(--lg-ink-sub, var(--muted));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lp-dict-hsk-spk {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.25));
+  background: var(--lg-surface, rgba(255, 255, 255, 0.1));
+  color: var(--lg-ink, var(--text));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Hanzi Decomposition Grid inside HSK Dictionary */
+.lp-dict-hanzi-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.lp-dict-hanzi-item {
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: var(--lg-wash, rgba(148, 163, 184, 0.09));
+}
+.lp-dict-hanzi-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.lp-dict-hanzi-char {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.28));
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.12));
+  color: var(--lg-ink, var(--text));
+  font-size: 22px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.lp-dict-hanzi-info { flex: 1; min-width: 0; }
+.lp-dict-hanzi-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lp-dict-hv-pill, .lp-dict-rad-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--lg-wash, rgba(148, 163, 184, 0.14));
+  color: var(--lg-ink-sub, var(--muted));
+}
+.lp-dict-hanzi-def {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--lg-ink-sub, var(--muted));
+}
+.lp-dict-hanzi-comps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.lp-dict-chip.is-zh-comp {
+  padding: 3px 9px;
+  font-size: 12.5px;
+}
+
+/* Collapsible Vietnamese section in HSK English-First mode */
+.lp-dict-reveal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.28));
+  background: var(--lg-wash, rgba(148, 163, 184, 0.1));
+  color: var(--lg-ink-sub, var(--muted));
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lp-dict-reveal-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.lp-dict-vi-collapse {
+  display: none;
+  margin-top: 10px;
+}
+.lp-dict-vi-collapse.is-open {
+  display: block;
+}
+.lp-dict-vi-hv {
+  font-size: 12.8px;
+  color: var(--lg-ink-muted, var(--muted));
+  margin-bottom: 4px;
+}
+.lp-dict-loading, .lp-dict-empty-note {
+  font-size: 13.2px;
+  color: var(--lg-ink-muted, var(--muted));
+  line-height: 1.5;
+}
+.lp-dict-foot {
+  padding-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+.lp-dict-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lg-accent, var(--primary));
+  text-decoration: none;
+}
+.lp-dict-ext-link:hover { text-decoration: underline; }
+
+/* Interactive Trigger Styles for Vocab Cards (Steps 3-4) */
+button.lp-dict-trigger {
+  font-family: inherit;
+  text-align: left;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lp-dict-trigger {
+  cursor: pointer !important;
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.lp-dict-trigger:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+}
+.lp-dict-trigger:active {
+  transform: scale(0.97);
+}
+.lp-dict-trigger:focus-visible {
+  outline: 2px solid var(--lg-accent, #10b981);
+  outline-offset: 2px;
+}
+.lp-headword-tap {
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.14s ease, opacity 0.14s ease;
+}
+.lp-headword-tap:hover {
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 4px;
+}
+.lp-dict-hint-lbl {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  text-transform: none;
+  color: var(--lg-ink-muted, var(--muted));
+  opacity: 0.85;
+}
+.audio-pill.is-dict {
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.13)) !important;
+  color: var(--lg-accent, #059669) !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+html.dark .audio-pill.is-dict {
+  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+.lp-ex-tap-word {
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.12s ease;
+}
+.lp-ex-tap-word:hover {
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.18));
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 2px;
+}
+
+/* Mobile Bottom Sheet (< 640px) */
+@media (max-width: 640px) {
+  .lp-dict-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .lp-dict-sheet {
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 24px 24px 0 0;
+    border-bottom: none;
+    animation: lpDictSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes lpDictSheetUp {
+    from { opacity: 0.4; transform: translateY(48px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .lp-dict-handle { display: flex; }
+  .lp-dict-topbar { padding: 8px 12px 10px; }
+  .lp-dict-body {
+    padding: 12px 14px max(18px, env(safe-area-inset-bottom, 0px));
+  }
+  .lp-dict-word { font-size: 21px; }
+  .lp-dict-word.is-zh { font-size: 26px; }
+  .lp-dict-hsk-grid { grid-template-columns: 1fr; }
+}

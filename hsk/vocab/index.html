@@ -41,7 +41,7 @@
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
   <title>Từ vựng HSK 1–6 &amp; HSK 3.0 SRS Thông minh (5,212 từ) | LinguaPath</title>
-  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=72">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
@@ -455,6 +455,7 @@
   </div>
 
   <script src="../../assets/s4-ui.js?v=69"></script>
+  <script src="../../assets/s4-word-dict.js?v=1"></script>
   <script src="../hsk-tts.js?v=3"></script>
   <script src="../hanzi-writer.min.js"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
@@ -1342,6 +1343,7 @@
           <label>Ôn tối đa <select class="limit-select" onchange="setOpt('reviewCap',Number(this.value))">${caps}</select></label>
           <label>Thứ tự <select class="limit-select" onchange="setOpt('queueOrder',this.value)">${orders}</select></label>
           <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" ${userSettings.autoAudio ? "checked" : ""} onchange="setOpt('autoAudio',this.checked)"> ${vIcon("volume", 13)} Tự phát âm</label>
+          <label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;"><input type="checkbox" ${(!window.S4Dict || window.S4Dict.isHskEnFirstEnabled()) ? "checked" : ""} onchange="toggleHskDictEnFirst(this.checked)"> ${vIcon("book", 13)} Từ điển HSK ưu tiên Tiếng Anh</label>
         </div>` : ""}
         ${paceCardHtml}
       `;
@@ -1390,6 +1392,15 @@
       </div>`;
     }
 
+    function formatHskEnTappable(text, parentZh) {
+      const safe = esc(text || "");
+      if (!safe) return "";
+      if (window.S4Dict && typeof window.S4Dict.formatTappableEnglishHtml === "function") {
+        return window.S4Dict.formatTappableEnglishHtml(safe, { parentWord: parentZh || "" });
+      }
+      return safe;
+    }
+
     function renderExamplesBlock(w) {
       const rows = [];
       if (w.exVi && w.exVi.z) rows.push(w.exVi);
@@ -1408,7 +1419,7 @@
             <div style="min-width:0;flex:1;">
               <div class="ex-zh">${highlightWordInSentence(r.z, cleanWord)}</div>
               ${r.p ? `<div class="ex-py py-el">${esc(r.p)}</div>` : ""}
-              ${r.v ? `<div class="ex-en" style="color:var(--text);font-weight:500;">${esc(r.v)}</div>` : (r.e ? `<div class="ex-en">${esc(r.e)}</div>` : "")}
+              ${r.v ? `<div class="ex-en" style="color:var(--text);font-weight:500;">${esc(r.v)}</div>` : (r.e ? `<div class="ex-en">${formatHskEnTappable(r.e, cleanWord)}</div>` : "")}
             </div>
             <button class="pill-toggle" onclick="event.stopPropagation();speakZh('${escJsAttr(r.z)}')" title="Nghe câu ví dụ" aria-label="Nghe câu ví dụ">${vIcon("volume", 13)}</button>
           </div>
@@ -1419,10 +1430,13 @@
     function renderWordFullDetail(w) {
       return `<div class="detail-box">
         <div class="def-panel">
-          <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">Giải nghĩa &amp; Hán-Việt</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <span style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;">Giải nghĩa &amp; Hán-Việt</span>
+            ${w.defEn ? `<span class="lp-dict-hint-lbl">Chạm từ Anh để mở Root Dict</span>` : ""}
+          </div>
           ${w.hanViet ? `<div style="margin-bottom:6px;"><span class="meta-tag hv">Hán-Việt: ${esc(w.hanViet)}</span></div>` : ""}
           <div class="def-vi-main">${esc(w.defVi)}</div>
-          ${w.defEn ? `<div class="def-en-sub">${esc(w.defEn)}</div>` : ""}
+          ${w.defEn ? `<div class="def-en-sub">${formatHskEnTappable(w.defEn, w.word)}</div>` : ""}
         </div>
         ${renderExamplesBlock(w)}
       </div>`;
@@ -1450,8 +1464,8 @@
 
       return `
         ${renderCardHeader(w)}
-        <div class="fc-box ${isIntro ? "" : "clickable"}" ${isIntro ? "" : 'onclick="isFlipped=!isFlipped;renderStage();"'}>
-          <div class="fc-hanzi">${esc(w.word)}</div>
+        <div class="fc-box ${isIntro ? "" : "clickable"}" ${isIntro ? "" : 'onclick="if(!event.target.closest(\'[data-dict-term]\')){isFlipped=!isFlipped;renderStage();}"'}>
+          <div class="fc-hanzi lp-headword-tap" role="button" tabindex="0" data-dict-term="${esc(w.word)}" data-dict-lang="zh" data-hsk-id="${esc(w.id)}" title="Chạm chữ Hán để mở Từ điển Trung–Anh &amp; Bộ thủ">${esc(w.word)}</div>
           ${w.trad ? `<div class="fc-trad">Phồn thể: ${esc(w.trad)}</div>` : ""}
           <div class="fc-pinyin">${renderPinyinHtml(w, isIntro)}</div>
           <div class="fc-meta">
@@ -1459,8 +1473,9 @@
             ${w.hsk3 ? `<span class="meta-tag">HSK 3.0: Cấp ${Number(w.hsk3) >= 7 ? "7–9" : w.hsk3}</span>` : ""}
             ${w.radical ? `<span class="meta-tag">Bộ thủ: ${esc(w.radical)}</span>` : ""}
             ${w.pos ? `<span class="meta-tag">${esc(w.pos)}</span>` : ""}
-            <button class="pill-toggle" onclick="event.stopPropagation();speakWordById('${escJsAttr(w.id)}',false)">${vIcon("volume", 13)}<span>Nghe</span></button>
-            <button class="pill-toggle" onclick="event.stopPropagation();speakWordById('${escJsAttr(w.id)}',true)">${vIcon("clock", 13)}<span>Chậm</span></button>
+            <button type="button" class="pill-toggle" onclick="event.stopPropagation();speakWordById('${escJsAttr(w.id)}',false)">${vIcon("volume", 13)}<span>Nghe</span></button>
+            <button type="button" class="pill-toggle" onclick="event.stopPropagation();speakWordById('${escJsAttr(w.id)}',true)">${vIcon("clock", 13)}<span>Chậm</span></button>
+            <button type="button" class="pill-toggle lp-dict-trigger" data-dict-term="${esc(w.word)}" data-dict-lang="zh" data-hsk-id="${esc(w.id)}" title="Mở Từ điển Trung–Anh &amp; Bộ thủ (ưu tiên Tiếng Anh)">${vIcon("book", 13)}<span>Từ điển EN</span></button>
             <a class="pill-toggle" style="text-decoration:none;" href="${writingHref(w)}" onclick="event.stopPropagation()" title="Tập viết &amp; chấm nét chữ Hán này">${vIcon("edit", 13)}<span>Tập viết</span></a>
           </div>
           ${showBack ? renderWordFullDetail(w) : `<div style="margin-top:16px;font-size:13px;color:var(--muted);">Chạm thẻ (hoặc Space) để lật xem nghĩa</div>`}
@@ -1804,7 +1819,7 @@
           return `<div class="list-row">
             <div style="min-width:0;flex:1;">
               <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-                <span style="font-size:21px;font-weight:800;">${highlightHskText(w.word, qList)}</span>
+                <span class="lp-headword-tap" role="button" tabindex="0" data-dict-term="${esc(w.word)}" data-dict-lang="zh" data-hsk-id="${esc(w.id)}" title="Chạm để mở Từ điển Trung–Anh &amp; Bộ thủ" style="font-size:21px;font-weight:800;">${highlightHskText(w.word, qList)}</span>
                 <span style="font-size:14.5px;font-weight:700;">${renderPinyinHtml(w)}</span>
                 ${w.hanViet ? `<span class="meta-tag hv">${highlightHskText(w.hanViet, qList)}</span>` : ""}
                 ${renderLevelTag(w)}
@@ -1813,11 +1828,13 @@
                 ${statusHtml}
               </div>
               <div style="font-size:14px;margin-top:5px;line-height:1.45;">${highlightHskText(w.defVi || "", qList)}</div>
+              ${w.defEn ? `<div style="font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4;">EN: ${formatHskEnTappable(w.defEn, w.word)}</div>` : ""}
               ${ex ? `<div style="margin-top:6px;font-size:13.5px;color:var(--ok);line-height:1.5;">• ${highlightWordInSentence(ex.z, w.word)}${ex.p ? ` <span class="py-el" style="color:var(--muted);font-size:12px;">(${esc(ex.p)})</span>` : ""}${ex.v ? `<div style="color:var(--muted);font-size:12.5px;margin-top:2px;">${esc(ex.v)}</div>` : ""}</div>` : ""}
             </div>
             <div class="ctrl-group" style="flex-shrink:0;">
+              <button type="button" class="pill-toggle lp-dict-trigger" data-dict-term="${esc(w.word)}" data-dict-lang="zh" data-hsk-id="${esc(w.id)}" title="Từ điển Trung–Anh &amp; Bộ thủ" aria-label="Từ điển Trung–Anh">${vIcon("book", 14)}</button>
               <a class="pill-toggle" style="text-decoration:none;" href="${writingHref(w)}" title="Tập viết chữ Hán" aria-label="Tập viết chữ Hán">${vIcon("edit", 14)}</a>
-              <button class="pill-toggle" onclick="speakWordById('${escJsAttr(w.id)}',false)" title="Nghe phát âm" aria-label="Nghe phát âm">${vIcon("volume", 14)}</button>
+              <button type="button" class="pill-toggle" onclick="speakWordById('${escJsAttr(w.id)}',false)" title="Nghe phát âm" aria-label="Nghe phát âm">${vIcon("volume", 14)}</button>
             </div>
           </div>`;
         }).join("")}</div>
@@ -2209,7 +2226,46 @@
       if (btn) switchMode(btn.dataset.mode);
     });
 
+    window.toggleHskDictEnFirst = function (checked) {
+      if (window.S4Dict) window.S4Dict.setHskEnFirstEnabled(!!checked);
+    };
+    function openHskDictFromTrigger(el) {
+      if (!el || !window.S4Dict) return;
+      const term = el.getAttribute("data-dict-term");
+      if (!term) return;
+      const explicitLang = el.getAttribute("data-dict-lang");
+      const lang = explicitLang || (/[\u4e00-\u9fff]/.test(term) ? "zh" : "en");
+      const hskId = el.getAttribute("data-hsk-id") || "";
+      const entry = hskId ? WORD_BY_ID.get(hskId) : null;
+      window.S4Dict.open(term, {
+        lang: lang,
+        course: lang === "zh" ? "hsk" : "ielts",
+        kind: el.getAttribute("data-dict-kind") || (lang === "zh" ? "hsk" : "example"),
+        parentWord: el.getAttribute("data-parent-word") || "",
+        hskEntry: entry || undefined
+      });
+    }
+    const stageEl = document.getElementById("stage");
+    if (stageEl) {
+      stageEl.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-dict-term]");
+        if (!trigger) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openHskDictFromTrigger(trigger);
+      });
+      stageEl.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const trigger = e.target.closest("[data-dict-term]");
+        if (!trigger || trigger.tagName === "BUTTON") return;
+        e.preventDefault();
+        e.stopPropagation();
+        openHskDictFromTrigger(trigger);
+      });
+    }
+
     document.addEventListener("keydown", (e) => {
+      if (window.S4Dict && window.S4Dict.isOpen()) return;
       if (e.key === "Escape" && document.body.classList.contains("drawer-open")) {
         toggleDrawer(false);
         return;

@@ -39,7 +39,7 @@
   <title>LinguaPath Vocab Master — Free for Community</title>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
-  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=72">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
@@ -439,6 +439,8 @@
 
   <audio id="audioPlayer"></audio>
   <script src="../../assets/s4-ui.js?v=69"></script>
+  <script>window.__LP_EXPANDED_GLOSS_SRC = "ielts/vocab/vocab_expanded_gloss.js?v=1";</script>
+  <script src="../../assets/s4-word-dict.js?v=1"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
   <script src="../../auth.js?v=39"></script>
   <script src="vocab_data.js"></script>
@@ -1480,11 +1482,15 @@
       const limits = [10, 15, 20, 30, 50, 100, 9999].map(l => opt(l, l === 9999 ? "Không giới hạn" : l + " từ", userSettings.dailyNewLimit)).join("");
       const caps = [30, 50, 100, 200, 9999].map(l => opt(l, l === 9999 ? "Không giới hạn" : l + " từ", userSettings.reviewCap)).join("");
       const orders = [["mix", "Trộn ngẫu nhiên"], ["due_first", "Ôn trước, mới sau"], ["new_first", "Mới trước, ôn sau"]].map(o => opt(o[0], o[1], userSettings.queueOrder)).join("");
+      const exTapOn = !window.S4Dict || window.S4Dict.isExampleTapEnabled();
+      const crossHskOn = !!(window.S4Dict && window.S4Dict.isCrossHskEnabled());
       return `<div class="panel v-settings-panel">
         <label class="v-set-item"><span>Từ mới/ngày</span><select class="limit-select" onchange="setOpt('dailyNewLimit',this.value)">${limits}</select></label>
         <label class="v-set-item"><span>Ôn tối đa</span><select class="limit-select" onchange="setOpt('reviewCap',this.value)">${caps}</select></label>
         <label class="v-set-item"><span>Thứ tự</span><select class="limit-select" onchange="setOpt('queueOrder',this.value)">${orders}</select></label>
         <label class="v-set-chk"><input type="checkbox" ${userSettings.autoAudio ? "checked" : ""} onchange="setOpt('autoAudio',this.checked)"> ${vIcon("volume", 14)} Tự phát âm</label>
+        <label class="v-set-chk"><input type="checkbox" ${exTapOn ? "checked" : ""} onchange="toggleDictExampleTap(this.checked)"> ${vIcon("search", 14)} Chạm từ ví dụ để tra</label>
+        <label class="v-set-chk"><input type="checkbox" ${crossHskOn ? "checked" : ""} onchange="toggleDictCrossHsk(this.checked)"> ${vIcon("layers", 14)} Học chéo HSK (中文)</label>
       </div>`;
     }
 
@@ -1518,7 +1524,14 @@
     }
 
     /* ---------- Giao diện thẻ ---------- */
-    function exampleHtml(list) { return (list || []).map(e => "• " + e).join("<br>"); }
+    function exampleHtml(list, parentWord) {
+      return (list || []).map(e => {
+        const body = (window.S4Dict && typeof window.S4Dict.formatTappableEnglishHtml === "function")
+          ? window.S4Dict.formatTappableEnglishHtml(e, { parentWord: parentWord || "" })
+          : e;
+        return "• " + body;
+      }).join("<br>");
+    }
     function tagHtml(v) {
       return (v._new ? `<span class="tag new">${vIcon("sparkle", 12)} Từ mới</span>` : `<span class="tag rev">${vIcon("refresh", 12)} Ôn lại</span>`) +
         `<span style="margin-left:8px;">${shortTopic(v.topic)}</span>`;
@@ -1561,7 +1574,8 @@
     }
     function audioRowHtml(v) {
       const safeId = escJsAttr(v.id);
-      return `<div class="audio-row"><button class="audio-pill" onclick="playVocab('${safeId}','uk')">${vIcon("volume", 14)} UK</button><button class="audio-pill" onclick="playVocab('${safeId}','us')">${vIcon("volume", 14)} US</button></div>`;
+      const safeWord = escHtml(v.word || "");
+      return `<div class="audio-row"><button type="button" class="audio-pill" onclick="playVocab('${safeId}','uk')">${vIcon("volume", 14)} UK</button><button type="button" class="audio-pill" onclick="playVocab('${safeId}','us')">${vIcon("volume", 14)} US</button><button type="button" class="audio-pill is-dict lp-dict-trigger" data-dict-term="${safeWord}" data-dict-kind="headword" data-dict-course="ielts" title="Xem gốc từ, nghĩa &amp; ví dụ trong Từ điển">${vIcon("layers", 13)} Gốc từ</button></div>`;
     }
     function collocationHtml(v, compact) {
       if (!v || !v.word) return "";
@@ -1572,30 +1586,33 @@
       const wf = Array.isArray(info.wordFamily) && info.wordFamily.length ? info.wordFamily : (Array.isArray(v.wordFamily) ? v.wordFamily : []);
       const conf = info.confusable ? String(info.confusable) : "";
       if (!syns.length && !cols.length && !wf.length && !conf) return "";
+      const pWord = escHtml(v.word);
+      const pVi = escHtml(String(v.defVi || v.defRaw || "").split(/\r?\n/)[0].slice(0, 80));
+      const pillBtn = (cls, term, kind) => `<button type="button" class="${cls} lp-dict-trigger" data-dict-term="${escHtml(term)}" data-dict-kind="${kind}" data-parent-word="${pWord}" data-parent-vi="${pVi}" data-dict-course="ielts" title="Chạm để tra gốc từ, nghĩa &amp; ví dụ">${escHtml(term)}</button>`;
       const synRow = syns.length
-        ? `<div class="fc-colloc-row"><span class="fc-colloc-lbl">Đồng nghĩa:</span>${syns.map(s => `<span class="fc-pill-syn">${escHtml(s)}</span>`).join("")}</div>`
+        ? `<div class="fc-colloc-row"><span class="fc-colloc-lbl">Đồng nghĩa:</span>${syns.map(s => pillBtn("fc-pill-syn", s, "syn")).join("")}</div>`
         : "";
       const colRow = cols.length
-        ? `<div class="fc-colloc-row"><span class="fc-colloc-lbl">Collocations:</span>${cols.map(c => `<span class="fc-pill-col">${escHtml(c)}</span>`).join("")}</div>`
+        ? `<div class="fc-colloc-row"><span class="fc-colloc-lbl">Collocations:</span>${cols.map(c => pillBtn("fc-pill-col", c, "col")).join("")}</div>`
         : "";
       const wfRow = wf.length
-        ? `<div class="fc-colloc-row"><span class="fc-colloc-lbl">Word Family:</span>${wf.map(w => `<span class="fc-pill-wf">${escHtml(w)}</span>`).join("")}</div>`
+        ? `<div class="fc-colloc-row"><span class="fc-colloc-lbl">Word Family:</span>${wf.map(w => pillBtn("fc-pill-wf", w, "wf")).join("")}</div>`
         : "";
       const confRow = conf
         ? `<div class="fc-colloc-row"><span class="fc-colloc-lbl">Dễ nhầm:</span><span class="fc-pill-conf">${escHtml(conf)}</span><button type="button" class="fc-conf-link" onclick="window.S4UI?.openTacticsModal(window.LP_VOCAB_CONFUSABLES_MODAL)">Xem 32 cặp</button></div>`
         : "";
-      return `<div class="fc-colloc-box${compact ? " is-compact" : ""}"><div class="fc-colloc-hd">${vIcon("sparkle", 13)}<span>Band 7.0+ Academic Usage</span></div>${synRow}${colRow}${wfRow}${confRow}</div>`;
+      return `<div class="fc-colloc-box${compact ? " is-compact" : ""}"><div class="fc-colloc-hd">${vIcon("sparkle", 13)}<span>Band 7.0+ Academic Usage</span><span class="lp-dict-hint-lbl">Chạm từ để tra</span></div>${synRow}${colRow}${wfRow}${confRow}</div>`;
     }
     function backHtml(v) {
       return `<div class="fc-back"><div class="def-box"><b>Định nghĩa:</b><br>${(v.defRaw || "").replace(/\n/g, "<br>")}</div>
-        ${v.examples && v.examples.length ? `<div class="ex-box"><b>Ví dụ:</b><br>${exampleHtml(v.examples)}</div>` : ""}${collocationHtml(v)}</div>`;
+        ${v.examples && v.examples.length ? `<div class="ex-box"><b>Ví dụ:</b><br>${exampleHtml(v.examples, v.word)}</div>` : ""}${collocationHtml(v)}</div>`;
     }
     function flashcardHtml(v, extraBody, actionFooter) {
       return `<div class="flashcard-wrap">
         ${headerHtml(v)}
         <div class="fc-scroll-body">
           <div class="fc-front">${v.localImg ? `<img class="fc-front-img" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : ""}
-            <div><span class="fc-word">${v.word}</span> <span class="fc-pos">${v.pos}</span></div>
+            <div><span class="fc-word lp-headword-tap" role="button" tabindex="0" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="ielts" title="Chạm để mở Từ điển &amp; Gốc từ">${escHtml(v.word)}</span> <span class="fc-pos">${escHtml(v.pos)}</span></div>
             <div class="fc-ipa">${v.ipa}</div>${audioRowHtml(v)}
           </div>
           ${extraBody || ""}
@@ -1655,7 +1672,12 @@
       const pac = $("postAnsColloc");
       if (pac) pac.style.display = "block";
       const serial = cardSerial;
-      setTimeout(() => { if (serial === cardSerial) handleResult(ok); }, ok ? 1100 : 2200);
+      const deferAdvance = () => {
+        if (serial !== cardSerial) return;
+        if (window.S4Dict && window.S4Dict.isOpen()) { setTimeout(deferAdvance, 450); return; }
+        handleResult(ok);
+      };
+      setTimeout(deferAdvance, ok ? 1100 : 2200);
     }
 
     function normalizeAns(s) { return s.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim(); }
@@ -1747,7 +1769,12 @@
         if (w) playVocab(w.id, "uk");
         const passSrs = inp.dataset.hadWrong !== "1";
         const serial = cardSerial;
-        setTimeout(() => { if (serial === cardSerial) handleResult(passSrs); }, 1100);
+        const deferTextAdv = () => {
+          if (serial !== cardSerial) return;
+          if (window.S4Dict && window.S4Dict.isOpen()) { setTimeout(deferTextAdv, 450); return; }
+          handleResult(passSrs);
+        };
+        setTimeout(deferTextAdv, 1100);
       } else {
         // Không tự động chuyển câu khi sai: tô đỏ nhẹ + hiện đáp án đúng để người học quan sát
         inp.dataset.hadWrong = "1";
@@ -1888,13 +1915,14 @@
           : `<button class="skip-known-btn" style="padding:3px 8px;font-size:11.5px;" onclick="markKnown('${safeId}')">${vIcon("check", 12)} Đã biết</button>`;
         return `<div class="word-card"><div style="flex:1;min-width:230px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:20px;font-weight:800;color:var(--primary);">${highlightVocabText(v.word, q)}</span><span style="color:var(--muted);">${escHtml(v.pos)}</span>
+            <span class="lp-headword-tap" role="button" tabindex="0" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="ielts" title="Chạm để mở Từ điển &amp; Gốc từ" style="font-size:20px;font-weight:800;color:var(--primary);">${highlightVocabText(v.word, q)}</span><span style="color:var(--muted);">${escHtml(v.pos)}</span>
             <span style="color:var(--danger);font-family:monospace;">${escHtml(v.ipa)}</span>
-            <button class="audio-pill" style="padding:3px 9px;font-size:12px;" onclick="playVocab('${safeId}','uk')">${vIcon("volume", 12)} UK</button>
-            <button class="audio-pill" style="padding:3px 9px;font-size:12px;" onclick="playVocab('${safeId}','us')">${vIcon("volume", 12)} US</button>${status}
+            <button type="button" class="audio-pill" style="padding:3px 9px;font-size:12px;" onclick="playVocab('${safeId}','uk')">${vIcon("volume", 12)} UK</button>
+            <button type="button" class="audio-pill" style="padding:3px 9px;font-size:12px;" onclick="playVocab('${safeId}','us')">${vIcon("volume", 12)} US</button>
+            <button type="button" class="audio-pill is-dict lp-dict-trigger" style="padding:3px 9px;font-size:12px;" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="ielts" title="Mở Từ điển &amp; Gốc từ">${vIcon("layers", 12)} Gốc từ</button>${status}
           </div>
           <div style="margin-top:8px;line-height:1.5;">${highlightVocabMultiline(v.defRaw || "", q)}</div>
-          ${v.examples && v.examples.length ? `<div style="margin-top:8px;font-size:14.5px;color:var(--success);line-height:1.55;">${exampleHtml(v.examples)}</div>` : ""}
+          ${v.examples && v.examples.length ? `<div style="margin-top:8px;font-size:14.5px;color:var(--success);line-height:1.55;">${exampleHtml(v.examples, v.word)}</div>` : ""}
           ${collocationHtml(v, true)}
         </div>${v.localImg ? `<img class="word-card-img" loading="lazy" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : ""}</div>`;
       }).join("");
@@ -2199,6 +2227,44 @@
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => applyVocabSearchChange(false), 180);
       };
+    }
+
+    window.toggleDictExampleTap = function (checked) {
+      if (window.S4Dict) window.S4Dict.setExampleTapEnabled(!!checked);
+      renderMain();
+    };
+    window.toggleDictCrossHsk = function (checked) {
+      if (window.S4Dict) window.S4Dict.setCrossHskEnabled(!!checked);
+    };
+    function openDictFromTrigger(el) {
+      if (!el || !window.S4Dict) return;
+      const term = el.getAttribute("data-dict-term");
+      if (!term) return;
+      window.S4Dict.open(term, {
+        kind: el.getAttribute("data-dict-kind") || "",
+        parentWord: el.getAttribute("data-parent-word") || "",
+        parentDefVi: el.getAttribute("data-parent-vi") || "",
+        course: el.getAttribute("data-dict-course") || "ielts",
+        lang: "en"
+      });
+    }
+    const cardHostEl = $("cardHost");
+    if (cardHostEl) {
+      cardHostEl.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-dict-term]");
+        if (!trigger) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openDictFromTrigger(trigger);
+      });
+      cardHostEl.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const trigger = e.target.closest("[data-dict-term]");
+        if (!trigger || trigger.tagName === "BUTTON") return;
+        e.preventDefault();
+        e.stopPropagation();
+        openDictFromTrigger(trigger);
+      });
     }
 
     (function bootVocabDeepLink() {

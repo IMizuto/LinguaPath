@@ -42,7 +42,7 @@
   <title>Từ vựng Thương mại TOEIC SRS (UK • US • AU) | LinguaPath</title>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
-  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=72">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
@@ -598,6 +598,7 @@
 
   <audio id="audioPlayer"></audio>
   <script src="../../assets/s4-ui.js?v=69"></script>
+  <script src="../../assets/s4-word-dict.js?v=1"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
   <script src="../../auth.js?v=39"></script>
   <script src="data/vocab_manifest.js?v=2"></script>
@@ -2025,6 +2026,8 @@
       const caps = [30, 50, 100, 200, 9999].map(l => opt(l, l === 9999 ? "Không giới hạn" : l + " từ", userSettings.reviewCap)).join("");
       const orders = [["mix", "Trộn ngẫu nhiên"], ["due_first", "Ôn trước, mới sau"], ["new_first", "Mới trước, ôn sau"]].map(o => opt(o[0], o[1], userSettings.queueOrder)).join("");
       const accents = [["us", "US (Mỹ)"], ["uk", "UK (Anh)"], ["au", "AU (Úc)"], ["mix", "Xoay vòng US/UK/AU"]].map(a => opt(a[0], a[1], userSettings.defaultAccent)).join("");
+      const exTapOn = !window.S4Dict || window.S4Dict.isExampleTapEnabled();
+      const crossHskOn = !!(window.S4Dict && window.S4Dict.isCrossHskEnabled());
       return `<div class="panel v-settings-panel">
         <label class="v-set-item"><span>Từ mới/ngày</span><select class="limit-select" onchange="setOpt('dailyNewLimit',this.value)">${limits}</select></label>
         <label class="v-set-item"><span>Ôn tối đa</span><select class="limit-select" onchange="setOpt('reviewCap',this.value)">${caps}</select></label>
@@ -2033,6 +2036,14 @@
         <label class="v-set-chk">
           <span class="lp-switch"><input type="checkbox" ${userSettings.autoAudio ? "checked" : ""} onchange="setOpt('autoAudio',this.checked)"><span class="lp-switch-slider"></span></span>
           <span>${vIcon("volume", 14)} Tự phát âm khi mở thẻ</span>
+        </label>
+        <label class="v-set-chk">
+          <span class="lp-switch"><input type="checkbox" ${exTapOn ? "checked" : ""} onchange="toggleDictExampleTap(this.checked)"><span class="lp-switch-slider"></span></span>
+          <span>${vIcon("search", 14)} Chạm từ ví dụ để tra</span>
+        </label>
+        <label class="v-set-chk">
+          <span class="lp-switch"><input type="checkbox" ${crossHskOn ? "checked" : ""} onchange="toggleDictCrossHsk(this.checked)"><span class="lp-switch-slider"></span></span>
+          <span>${vIcon("layers", 14)} Học chéo HSK (中文)</span>
         </label>
       </div>`;
     }
@@ -2127,35 +2138,53 @@
       return `<div class="fc-media-wrap">${visualSceneCardHtml(v, false)}</div>`;
     }
 
-    function audioRowHtml(v, large) {
+    function audioRowHtml(v, large, showDictBtn) {
       const safeId = escJsAttr(v.id);
       const st = large ? ' style="font-size:14.5px;padding:8px 16px;"' : "";
       const icoSz = large ? 15 : 13;
+      const dictBtn = showDictBtn
+        ? `<button type="button" class="audio-pill is-dict lp-dict-trigger"${st} data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="toeic" title="Xem gốc từ, nghĩa &amp; ví dụ trong Từ điển">${vIcon("layers", icoSz)} Gốc từ</button>`
+        : "";
       return `<div class="audio-row">
         <button type="button" class="audio-pill"${st} onclick="playVocab('${safeId}','uk')" title="Phát âm giọng Anh (UK)">${vIcon("volume", icoSz)} UK</button>
         <button type="button" class="audio-pill"${st} onclick="playVocab('${safeId}','us')" title="Phát âm giọng Mỹ (US)">${vIcon("volume", icoSz)} US</button>
         <button type="button" class="audio-pill is-au"${st} onclick="playVocab('${safeId}','au')" title="Phát âm giọng Úc (AU)">${vIcon("volume", icoSz)} AU</button>
+        ${dictBtn}
       </div>`;
     }
 
-    function exampleHtml(list) { return (list || []).map(e => "• " + e).join("<br>"); }
+    function exampleHtml(list, parentWord) {
+      return (list || []).map(e => {
+        const body = (window.S4Dict && typeof window.S4Dict.formatTappableEnglishHtml === "function")
+          ? window.S4Dict.formatTappableEnglishHtml(e, { parentWord: parentWord || "" })
+          : e;
+        return "• " + body;
+      }).join("<br>");
+    }
+
+    function toeicDictChipHtml(cls, term, kind, v) {
+      const pWord = escHtml((v && v.word) || "");
+      const pVi = escHtml(String((v && v.defVi) || "").slice(0, 80));
+      return `<button type="button" class="${cls} lp-dict-trigger" data-dict-term="${escHtml(term)}" data-dict-kind="${kind}" data-parent-word="${pWord}" data-parent-vi="${pVi}" data-dict-course="toeic" title="Chạm để tra gốc từ, nghĩa &amp; ví dụ">${escHtml(term)}</button>`;
+    }
 
     function toeicAnalysisHtml(v) {
       const books = (v.books || []).map(b => bookBadgeHtml(b, "fc-book-badge")).join("");
       const wf = (v.wf || []).length
-        ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Word Family:</span>${v.wf.map(x => `<span class="fc-pill-wf">${escHtml(x)}</span>`).join("")}</div>`
+        ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Word Family:</span>${v.wf.map(x => toeicDictChipHtml("fc-pill-wf", x, "wf", v)).join("")}</div>`
         : "";
       const col = (v.col || []).length
-        ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Collocations:</span>${v.col.map(x => `<span class="fc-pill-col">${escHtml(x)}</span>`).join("")}</div>`
+        ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Collocations:</span>${v.col.map(x => toeicDictChipHtml("fc-pill-col", x, "col", v)).join("")}</div>`
         : "";
       const syn = (v.syn || []).length
-        ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Paraphrase P7:</span>${v.syn.map(x => `<span class="fc-pill-syn">${escHtml(x)}</span>`).join("")}</div>`
+        ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Paraphrase P7:</span>${v.syn.map(x => toeicDictChipHtml("fc-pill-syn", x, "syn", v)).join("")}</div>`
         : "";
       if (!books && !wf && !col && !syn) return "";
+      const hasChips = !!(wf || col || syn);
       return `<div class="fc-toeic-box">
         <div class="fc-toeic-hd">
           <span class="fc-toeic-title">${vIcon("briefcase", 13)} Phân tích TOEIC</span>
-          ${books ? `<div class="fc-book-badges">${books}</div>` : ""}
+          ${books ? `<div class="fc-book-badges">${books}</div>` : (hasChips ? `<span class="lp-dict-hint-lbl">Chạm từ để tra</span>` : "")}
         </div>
         ${wf}${col}${syn}
       </div>`;
@@ -2178,7 +2207,7 @@
           <div class="def-vi-main">${escHtml(v.defVi)}</div>
           ${v.defEn ? `<div class="def-en-sub">${escHtml(v.defEn)}</div>` : ""}
         </div>
-        ${v.examples && v.examples.length ? `<div class="ex-box"><b>Ví dụ ngữ cảnh:</b><br>${exampleHtml(v.examples)}</div>` : ""}
+        ${v.examples && v.examples.length ? `<div class="ex-box"><b>Ví dụ ngữ cảnh:</b><br>${exampleHtml(v.examples, v.word)}</div>` : ""}
         ${toeicAnalysisHtml(v)}
         ${trapBoxHtml(v)}
       </div>`;
@@ -2205,9 +2234,9 @@
         <div class="fc-scroll-body">
           <div class="fc-front">
             ${mediaTierHtml(v)}
-            <div><span class="fc-word">${escHtml(v.word)}</span> <span class="fc-pos">${escHtml(v.pos)}</span></div>
+            <div><span class="fc-word lp-headword-tap" role="button" tabindex="0" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="toeic" title="Chạm để mở Từ điển &amp; Gốc từ">${escHtml(v.word)}</span> <span class="fc-pos">${escHtml(v.pos)}</span></div>
             <div class="fc-ipa">${escHtml(v.ipa)}</div>
-            ${audioRowHtml(v, false)}
+            ${audioRowHtml(v, false, true)}
           </div>
           ${extraBody || ""}
         </div>
@@ -2499,23 +2528,24 @@
           : `<button type="button" class="skip-known-btn" style="padding:3px 8px;font-size:11px;" onclick="markKnown('${safeId}')">${vIcon("check", 12)} Đã biết</button>`;
         const bookBadges = (v.books || []).map(b => bookBadgeHtml(b, "fc-book-badge")).join("");
         const metaChips = [
-          (v.wf && v.wf.length) ? `<div class="fc-toeic-row" style="margin-top:6px;"><span class="fc-toeic-lbl">WF:</span>${v.wf.slice(0, 4).map(x => `<span class="fc-pill-wf">${escHtml(x)}</span>`).join("")}</div>` : "",
-          (v.col && v.col.length) ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Col:</span>${v.col.slice(0, 3).map(x => `<span class="fc-pill-col">${escHtml(x)}</span>`).join("")}</div>` : "",
-          (v.syn && v.syn.length) ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">P7:</span>${v.syn.slice(0, 3).map(x => `<span class="fc-pill-syn">${escHtml(x)}</span>`).join("")}</div>` : ""
+          (v.wf && v.wf.length) ? `<div class="fc-toeic-row" style="margin-top:6px;"><span class="fc-toeic-lbl">WF:</span>${v.wf.slice(0, 4).map(x => toeicDictChipHtml("fc-pill-wf", x, "wf", v)).join("")}</div>` : "",
+          (v.col && v.col.length) ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">Col:</span>${v.col.slice(0, 3).map(x => toeicDictChipHtml("fc-pill-col", x, "col", v)).join("")}</div>` : "",
+          (v.syn && v.syn.length) ? `<div class="fc-toeic-row"><span class="fc-toeic-lbl">P7:</span>${v.syn.slice(0, 3).map(x => toeicDictChipHtml("fc-pill-syn", x, "syn", v)).join("")}</div>` : ""
         ].join("");
         return `<div class="word-card"><div style="flex:1;min-width:220px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span style="font-size:19px;font-weight:800;color:var(--primary);">${highlightText(v.word, q)}</span>
+            <span class="lp-headword-tap" role="button" tabindex="0" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="toeic" title="Chạm để mở Từ điển &amp; Gốc từ" style="font-size:19px;font-weight:800;color:var(--primary);">${highlightText(v.word, q)}</span>
             <span style="color:var(--lg-ink-muted,var(--muted));font-weight:600;">${escHtml(v.pos)}</span>
             <span style="color:var(--danger);font-family:monospace;font-size:13.5px;">${escHtml(v.ipa)}</span>
             <button type="button" class="audio-pill" style="padding:2px 8px;font-size:11.5px;" onclick="playVocab('${safeId}','uk')">${vIcon("volume", 11)} UK</button>
             <button type="button" class="audio-pill" style="padding:2px 8px;font-size:11.5px;" onclick="playVocab('${safeId}','us')">${vIcon("volume", 11)} US</button>
             <button type="button" class="audio-pill is-au" style="padding:2px 8px;font-size:11.5px;" onclick="playVocab('${safeId}','au')">${vIcon("volume", 11)} AU</button>
+            <button type="button" class="audio-pill is-dict lp-dict-trigger" style="padding:2px 8px;font-size:11.5px;" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="toeic" title="Mở Từ điển &amp; Gốc từ">${vIcon("layers", 11)} Gốc từ</button>
             ${status}
           </div>
           ${bookBadges ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">${bookBadges}<span class="fc-scene-stage">Chặng ${v.level}</span></div>` : ""}
           <div style="margin-top:7px;line-height:1.48;"><b>${highlightText(v.defVi, q)}</b>${v.defEn ? `<div style="font-size:12.5px;color:var(--lg-ink-muted,var(--muted));margin-top:2px;">${highlightText(v.defEn, q)}</div>` : ""}</div>
-          ${v.examples && v.examples.length ? `<div style="margin-top:6px;font-size:13.2px;color:var(--success);line-height:1.5;">${exampleHtml(v.examples.slice(0, 1))}</div>` : ""}
+          ${v.examples && v.examples.length ? `<div style="margin-top:6px;font-size:13.2px;color:var(--success);line-height:1.5;">${exampleHtml(v.examples.slice(0, 1), v.word)}</div>` : ""}
           ${metaChips}
           ${v.trap ? `<div class="fc-trap-box" style="margin-top:7px;padding:6px 9px;font-size:12px;"><span class="fc-trap-ico">${vIcon("alert", 14)}</span><div><b>Bẫy TOEIC:</b> ${escHtml(v.trap)}</div></div>` : ""}
         </div>${v.localImg ? `<img class="word-card-img" loading="lazy" decoding="async" src="${escHtml(v.localImg)}" alt="" onerror="this.style.display='none'">` : ""}</div>`;
@@ -2558,10 +2588,14 @@
       const items = list || getConfusablesList();
       return items.filter(it => it && confusablesDone[it.id] && confusablesDone[it.id].passed).length;
     }
-    function formatBoldExample(str) {
-      return escHtml(str || "")
+    function formatBoldExample(str, parentWord) {
+      const html = escHtml(str || "")
         .replace(/&lt;b&gt;/gi, "<b>")
         .replace(/&lt;\/b&gt;/gi, "</b>");
+      if (window.S4Dict && typeof window.S4Dict.formatTappableEnglishHtml === "function") {
+        return window.S4Dict.formatTappableEnglishHtml(html, { parentWord: parentWord || "" });
+      }
+      return html;
     }
     function getFilteredConfusables() {
       let list = getConfusablesList();
@@ -2603,7 +2637,7 @@
         const safeW = escJsAttr(w.word || "");
         return `<div class="cf-word-col">
           <div class="cf-w-top">
-            <span class="cf-w-word">${escHtml(w.word || "")}</span>
+            <span class="cf-w-word lp-headword-tap" role="button" tabindex="0" data-dict-term="${escHtml(w.word || "")}" data-dict-kind="headword" data-dict-course="toeic" title="Chạm để mở Từ điển &amp; Gốc từ">${escHtml(w.word || "")}</span>
             <span class="cf-w-pos">${escHtml(w.pos || "")}</span>
           </div>
           <div class="cf-w-phonetic-row">
@@ -2616,7 +2650,7 @@
           </div>
           <div class="cf-w-meaning">${escHtml(w.meaningVi || "")}</div>
           ${w.cueVi ? `<div class="cf-w-cue">${vIcon("sparkle", 12)}<span>${escHtml(w.cueVi)}</span></div>` : ""}
-          ${w.example ? `<div class="cf-w-ex">${formatBoldExample(w.example)}</div>` : ""}
+          ${w.example ? `<div class="cf-w-ex">${formatBoldExample(w.example, w.word)}</div>` : ""}
         </div>`;
       }).join("");
 
@@ -3210,6 +3244,44 @@
           explicitUrlMode = true;
         }
       } catch (e) {}
+
+      window.toggleDictExampleTap = function (checked) {
+        if (window.S4Dict) window.S4Dict.setExampleTapEnabled(!!checked);
+        renderMain();
+      };
+      window.toggleDictCrossHsk = function (checked) {
+        if (window.S4Dict) window.S4Dict.setCrossHskEnabled(!!checked);
+      };
+      function openDictFromTrigger(el) {
+        if (!el || !window.S4Dict) return;
+        const term = el.getAttribute("data-dict-term");
+        if (!term) return;
+        window.S4Dict.open(term, {
+          kind: el.getAttribute("data-dict-kind") || "",
+          parentWord: el.getAttribute("data-parent-word") || "",
+          parentDefVi: el.getAttribute("data-parent-vi") || "",
+          course: el.getAttribute("data-dict-course") || "toeic",
+          lang: "en"
+        });
+      }
+      const cardHostEl = $("cardHost");
+      if (cardHostEl) {
+        cardHostEl.addEventListener("click", (e) => {
+          const trigger = e.target.closest("[data-dict-term]");
+          if (!trigger) return;
+          e.preventDefault();
+          e.stopPropagation();
+          openDictFromTrigger(trigger);
+        });
+        cardHostEl.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          const trigger = e.target.closest("[data-dict-term]");
+          if (!trigger || trigger.tagName === "BUTTON") return;
+          e.preventDefault();
+          e.stopPropagation();
+          openDictFromTrigger(trigger);
+        });
+      }
 
       syncModeUi(currentMode);
       renderSidebar();
