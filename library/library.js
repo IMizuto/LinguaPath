@@ -958,7 +958,7 @@
     whisperPromise = new Promise((resolve) => {
       try {
         const s = document.createElement("script");
-        s.src = "../assets/s4-whisper.js?v=1";
+        s.src = "../assets/s4-whisper.js?v=8";
         s.async = true;
         s.onload = () => resolve(Boolean(window.S4Whisper));
         s.onerror = () => { whisperPromise = null; resolve(false); };
@@ -1039,6 +1039,7 @@
 
         const lang = hasHanzi(targetText) ? "zh" : "en";
         const res = await window.S4Whisper.transcribeBlob(blob, {
+          lang: lang,
           language: lang,
           onProgress: (p) => {
             if (resBox) {

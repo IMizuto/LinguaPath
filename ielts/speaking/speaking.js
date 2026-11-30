@@ -931,6 +931,7 @@
       var utter = new global.SpeechSynthesisUtterance(cleanText);
       utter.rate = Number(o.rate || 0.96);
       utter.pitch = profile.pitch || 1.0;
+      utter.volume = 1.0;
 
       if (profile.voice) {
         utter.voice = profile.voice;
@@ -960,11 +961,24 @@
         if (!finished && token === activeToken) utter.onerror();
       }, maxWait);
 
-      try {
-        if (o.onStart) o.onStart();
-        global.speechSynthesis.speak(utter);
-      } catch (e) {
-        utter.onerror();
+      // Giải phóng luồng micro đang mở trên Android/iOS trước khi Giám khảo đọc để hệ điều hành thoát MODE_IN_COMMUNICATION (loa thoại bé) về loa ngoài Media to rõ!
+      var releasedMic = false;
+      if (typeof MicEngine !== 'undefined' && MicEngine && !MicEngine.isActive() && typeof MicEngine.isWarmStreamActive === 'function' && MicEngine.isWarmStreamActive()) {
+        try { MicEngine.releaseWarmStream(); releasedMic = true; } catch (e) {}
+      }
+      var startSpeakNow = function () {
+        if (finished || token !== activeToken) return;
+        try {
+          if (o.onStart) o.onStart();
+          global.speechSynthesis.speak(utter);
+        } catch (e) {
+          utter.onerror();
+        }
+      };
+      if (releasedMic) {
+        setTimeout(startSpeakNow, 150);
+      } else {
+        startSpeakNow();
       }
       return token;
     }
@@ -997,8 +1011,12 @@
       };
 
       try {
+        if (typeof MicEngine !== 'undefined' && MicEngine && !MicEngine.isActive() && typeof MicEngine.isWarmStreamActive === 'function' && MicEngine.isWarmStreamActive()) {
+          try { MicEngine.releaseWarmStream(); } catch (e) {}
+        }
         var el = new Audio(resolved);
         activeAudioEl = el;
+        el.volume = 1.0;
         el.playbackRate = Math.max(0.6, Math.min(1.5, Number(o.rate || 1.0)));
         if (o.onStart) o.onStart();
         activeMediaTimeoutId = setTimeout(function () {
@@ -1081,6 +1099,8 @@
     var mediaRecorder = null;
     var audioChunks = [];
     var recognition = null;
+    var liveCloudBridge = null;
+    var usedLiveCloudBridge = false;
     var analyser = null;
     var audioCtx = null;
     var sourceNode = null;
@@ -1362,12 +1382,17 @@
         } catch (e) {}
         recognition = null;
       }
+      if (liveCloudBridge) {
+        try { liveCloudBridge.stop(); } catch (e) {}
+        liveCloudBridge = null;
+      }
       if (sourceNode) {
         try { sourceNode.disconnect(); } catch (e) {}
         sourceNode = null;
       }
       analyser = null;
-      if (fullRelease) {
+      // Trên Android/iOS: giải phóng phần cứng Micro ngay khi dừng thu âm để OS thoát chế độ loa thoại (MODE_IN_COMMUNICATION) giúp giọng Giám khảo & audio mẫu phát to rõ ra loa ngoài!
+      if (fullRelease || isAndroidMobile() || isIosSafariLike()) {
         releaseWarmStream();
       } else if (stream) {
         scheduleWarmIdleRelease();
@@ -1433,6 +1458,7 @@
       audioChunks = [];
       sttFatal = false;
       hasSpeechResult = false;
+      usedLiveCloudBridge = false;
       emptyRestartCount = 0;
       lastWarnedCode = '';
       peakSessionRms = 0;
@@ -1529,8 +1555,11 @@
           try {
             recognition = new SttCtor();
             recognition.lang = o.lang || prefs.voiceAccent || 'en-GB';
-            recognition.continuous = true;
+            recognition.continuous = !isAndroidMobile(); // Android Chrome lặp từ & tự ngắt với continuous=true
             recognition.interimResults = true;
+            var joinSpeech = (global.S4Whisper && typeof global.S4Whisper.mergeSpeechOverlap === 'function')
+              ? global.S4Whisper.mergeSpeechOverlap
+              : function (a, b) { return [a, b].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(); };
             recognition.onresult = function (ev) {
               hasSpeechResult = true;
               emptyRestartCount = 0;
@@ -1538,14 +1567,15 @@
               var interims = '';
               for (var i = 0; i < ev.results.length; i++) {
                 var r = ev.results[i];
-                if (r.isFinal) finals += r[0].transcript + ' ';
-                else interims += r[0].transcript + ' ';
+                var seg = (r && r[0] && r[0].transcript) ? r[0].transcript : '';
+                if (r.isFinal) finals = joinSpeech(finals, seg);
+                else interims = joinSpeech(interims, seg);
               }
               sessionFinalTranscript = finals.trim();
-              finalTranscript = [committedTranscript, sessionFinalTranscript].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+              finalTranscript = joinSpeech(committedTranscript, sessionFinalTranscript);
               interimTranscript = interims.trim();
               if (currentCallbacks && currentCallbacks.onTranscript) {
-                var combined = [finalTranscript, interimTranscript].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+                var combined = joinSpeech(finalTranscript, interimTranscript);
                 currentCallbacks.onTranscript(combined, Math.max(1, Math.round((Date.now() - startTs) / 1000)));
               }
             };
@@ -1583,7 +1613,7 @@
             };
             recognition.onend = function () {
               if (sessionFinalTranscript) {
-                committedTranscript = [committedTranscript, sessionFinalTranscript].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+                committedTranscript = joinSpeech(committedTranscript, sessionFinalTranscript);
                 finalTranscript = committedTranscript;
                 sessionFinalTranscript = '';
               }
@@ -1659,7 +1689,39 @@
         }, 500);
 
         if (o.onStart) o.onStart();
-        if (!SttCtor) {
+        // Streaming Live STT (Deepgram Nova-3 WebSocket ~250ms trên Android/iOS từ 0.0s; dự phòng sau 1.8s trên Desktop nếu Web Speech kẹt)
+        if (stream && global.S4Whisper && typeof global.S4Whisper.createLiveCloudSttBridge === 'function') {
+          var notifiedLiveBridge = false;
+          liveCloudBridge = global.S4Whisper.createLiveCloudSttBridge(stream, {
+            lang: (o.lang || prefs.voiceAccent || 'en').split('-')[0].toLowerCase(),
+            nativeWaitMs: SttCtor ? 1800 : 0,
+            chunkIntervalMs: 2000,
+            isNativeActiveFn: function () { return hasSpeechResult; },
+            onEngaged: function () {
+              if (!isRecording || hasSpeechResult || notifiedLiveBridge) return;
+              notifiedLiveBridge = true;
+              usedLiveCloudBridge = true;
+              if (recognition) {
+                sttFatal = true;
+                try { recognition.onresult = null; recognition.onend = null; recognition.onerror = null; recognition.stop(); } catch (e) {}
+                recognition = null;
+              }
+              if (SttCtor) {
+                showToast('⚡ Đang chuyển giọng nói trực tiếp qua Edge Streaming AI...', 'info', 2200);
+              }
+            },
+            onTranscript: function (edgeTxt) {
+              if (!isRecording || hasSpeechResult || !edgeTxt) return;
+              usedLiveCloudBridge = true;
+              committedTranscript = edgeTxt;
+              finalTranscript = committedTranscript;
+              if (currentCallbacks && currentCallbacks.onTranscript) {
+                currentCallbacks.onTranscript(finalTranscript, Math.max(1, Math.round((Date.now() - startTs) / 1000)));
+              }
+            }
+          });
+        }
+        if (!SttCtor && !liveCloudBridge) {
           sttFatal = true;
           if (!mediaRecorder) emitSttWarning('not-supported');
         }
@@ -1699,7 +1761,11 @@
 
           var elapsedMs = Math.max(0, Date.now() - startTs);
           var elapsed = Math.max(1, Math.round(elapsedMs / 1000));
-          var transcript = (finalTranscript + ' ' + interimTranscript).replace(/\s+/g, ' ').trim();
+          var liveBridgeSnap = Boolean(usedLiveCloudBridge);
+          var bridgeTailTxt = (liveCloudBridge && typeof liveCloudBridge.getTranscript === 'function')
+            ? String(liveCloudBridge.getTranscript() || '').trim()
+            : '';
+          var transcript = (finalTranscript + ' ' + interimTranscript).replace(/\s+/g, ' ').trim() || bridgeTailTxt;
           var hadSttError = Boolean(sttFatal);
           var recorderRef = mediaRecorder;
           var chunksRef = audioChunks.slice();
@@ -1743,6 +1809,7 @@
                 durationSec: elapsed,
                 transcript: transcript,
                 sttErrored: hadSttError,
+                usedLiveCloudStt: liveBridgeSnap,
                 turnGen: stopGen,
                 wpm: computeWpm(transcript, elapsed)
               };
@@ -4060,6 +4127,7 @@
         var needStudioFallback = Boolean(
           res && res.blob && (
             !String(studioState.recTranscript || '').trim()
+            || Boolean(res.usedLiveCloudStt)
             || (global.S4Whisper && global.S4Whisper.isTranscriptIncomplete && global.S4Whisper.isTranscriptIncomplete(studioState.recTranscript, {
               durationSec: studioState.recordingSec,
               sttErrored: Boolean(res.sttErrored)
@@ -4067,18 +4135,21 @@
           )
         );
         if (needStudioFallback) {
+          var studioDraftSnap = studioState.recTranscript;
           autoTranscribeRecordingIfEmpty(res, function (txt, r, wRes) {
             if (!activeLesson || activeLesson.id !== lessonIdSnap) return;
             if (wRes && wRes.acoustic) {
               studioState.recAcoustic = wRes.acoustic;
               studioState.lastGradedKey = '';
             }
-            if (txt) {
+            if (txt && (studioState.recTranscript === studioDraftSnap || !String(studioState.recTranscript || '').trim())) {
               studioState.recTranscript = txt;
               studioState.recWpm = computeWpm(txt, studioState.recordingSec);
               renderModeRecord(activeLesson);
               if (studioState.mode === 'review') renderModeReview(activeLesson);
-              showToast('🤖 Whisper đã tự chép lời từ bản ghi âm của bạn!', 'success');
+              if (!studioDraftSnap) {
+                showToast('🤖 Whisper AI đã tự chép lời từ bản ghi âm của bạn!', 'success');
+              }
               return;
             }
             if (wRes && wRes.acoustic && studioState.mode === 'review') {
@@ -4091,6 +4162,7 @@
             }
           }, {
             allowUpgrade: needStudioFallback,
+            preferCloudRefine: Boolean(res && res.usedLiveCloudStt),
             contextHint: ctxPrompt ? ctxPrompt.promptText : '',
             onStart: function () {
               var inp = document.getElementById('studioTranscriptInput');
@@ -4184,10 +4256,15 @@
       ? '<div style="font-size:12px;color:var(--lg-amber);background:var(--lg-amber-soft);border:1px solid rgba(245,158,11,0.28);padding:7px 10px;border-radius:8px;"><b>Giới hạn theo bằng chứng:</b> ' + escHtml(evidenceReasons.join(' • ')) + '</div>'
       : '';
 
+    var verifierStripHtml = (!grade.notRated && global.LPAIVerifier && grade.verification)
+      ? global.LPAIVerifier.renderVerificationStripHtml(grade.verification, grade.verifierMetrics || grade.metrics, { skill: 'speaking' })
+      : '';
+
     var upgradesHtml = (grade.vocabUpgrades || []).length
       ? '<div class="sp-autograde-box"><strong>Nâng cấp Từ vựng (Band 7.0–8.5)</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">'
         + grade.vocabUpgrades.map(function (v) {
-          return '<div class="sp-upgrade-row"><div><span style="color:var(--lg-ink-muted);">' + escHtml(v.from || 'Gợi ý') + '</span> → <b style="color:var(--lg-green);">' + escHtml(v.upgrade) + '</b></div>'
+          var badgeHtml = (global.LPAIVerifier && typeof v.verified === 'boolean') ? global.LPAIVerifier.renderQuoteBadgeHtml(v) : '';
+          return '<div class="sp-upgrade-row' + (v.verified === false ? ' lp-v-item is-flagged' : '') + '"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;"><div><span style="color:var(--lg-ink-muted);">' + escHtml(v.from || 'Gợi ý') + '</span> → <b style="color:var(--lg-green);">' + escHtml(v.upgrade) + '</b></div>' + badgeHtml + '</div>'
             + (v.meaningVi ? '<div style="font-size:11.5px;color:var(--lg-ink-muted);">' + escHtml(v.meaningVi) + '</div>' : '')
             + '</div>';
         }).join('')
@@ -4197,7 +4274,8 @@
     var grammarHtml = (grade.grammarFixes || []).length
       ? '<div class="sp-autograde-box"><strong>Sửa &amp; Nâng cấp Ngữ pháp</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">'
         + grade.grammarFixes.map(function (g) {
-          return '<div class="sp-upgrade-row"><div><span style="color:var(--lg-rose);">' + escHtml(g.original) + '</span> → <b style="color:var(--lg-green);">' + escHtml(g.corrected) + '</b></div>'
+          var badgeHtml = (global.LPAIVerifier && typeof g.verified === 'boolean') ? global.LPAIVerifier.renderQuoteBadgeHtml(g) : '';
+          return '<div class="sp-upgrade-row' + (g.verified === false ? ' lp-v-item is-flagged' : '') + '"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;"><div><span style="color:var(--lg-rose);">' + escHtml(g.original) + '</span> → <b style="color:var(--lg-green);">' + escHtml(g.corrected) + '</b></div>' + badgeHtml + '</div>'
             + (g.noteVi ? '<div style="font-size:11.5px;color:var(--lg-ink-muted);">' + escHtml(g.noteVi) + '</div>' : '')
             + '</div>';
         }).join('')
@@ -4237,6 +4315,7 @@
       + '  </div>'
       + quickKeyRow
       + '  <div class="sp-tip-callout" style="margin:0;"><b>Nhận xét tổng quan:</b> ' + escHtml(grade.summaryVi || '') + '</div>'
+      + verifierStripHtml
       + evidenceBarHtml
       + '  <div class="sp-autograde-criteria">'
       + '    <div class="sp-autograde-crit-item"><b>FC (' + fmtCrit('fc') + '):</b> ' + escHtml(cf.fc || '') + '</div>'
@@ -4289,6 +4368,12 @@
 
   function shouldDisableNativeStt() {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+    // Trên Android & iOS khi đang online: tắt webkitSpeechRecognition để tránh 100% xung đột phần cứng với getUserMedia
+    // (gây mất tiếng 13s trên OPPO ColorOS / đứt quãng trên iOS), dùng trực tiếp Nova-3 Live WebSocket + Whisper v3 Turbo (.webm)!
+    if (global.S4Whisper && typeof global.S4Whisper.createLiveCloudSttBridge === 'function' && typeof global.S4Whisper.getDeviceDiagnostics === 'function') {
+      var diag = global.S4Whisper.getDeviceDiagnostics();
+      if (diag && diag.isMobile) return true;
+    }
     var whisperReady = Boolean(global.S4Whisper && typeof global.S4Whisper.isReady === 'function' && global.S4Whisper.isReady());
     if (whisperReady && !prefs.pzCloudAudio) return true;
     return false;
@@ -4326,10 +4411,11 @@
     }
     var whisperReady = Boolean(global.S4Whisper && typeof global.S4Whisper.isReady === 'function' && global.S4Whisper.isReady());
     var hasNativeStt = Boolean(global.SpeechRecognition || global.webkitSpeechRecognition);
+    var isOnlineNow = !(typeof navigator !== 'undefined' && navigator.onLine === false);
     var canWhisper = Boolean(
       global.S4Whisper
       && global.S4Whisper.isSupported()
-      && (whisperReady || !existing || !hasNativeStt)
+      && (whisperReady || !existing || !hasNativeStt || (isOnlineNow && o.preferCloudRefine))
     );
     var allowCloudAudio = canSendSpeakingAudio();
     var apiKey = allowCloudAudio ? getStoredGeminiKey() : '';
@@ -4341,7 +4427,9 @@
     var prom;
     if (canWhisper) {
       prom = global.S4Whisper.transcribeBlob(res.blob, {
-        forceLocal: !allowCloudAudio,
+        forceLocal: typeof navigator !== 'undefined' && navigator.onLine === false,
+        useCloudStt: allowCloudAudio,
+        contextHint: o.contextHint || '',
         onProgress: typeof o.onProgress === 'function' ? function (info) {
           if (isStaleTurn()) return;
           o.onProgress(info);
@@ -4395,9 +4483,14 @@
       var rawTxt = (tr && tr.ok && tr.transcript) ? String(tr.transcript).trim() : '';
       var outTxt = rawTxt;
       if (rawTxt && existing) {
-        outTxt = o.pickBetterFn
-          ? o.pickBetterFn(existing, rawTxt)
-          : (countWords(rawTxt) >= countWords(existing) ? rawTxt : existing);
+        if (o.pickBetterFn) {
+          outTxt = o.pickBetterFn(existing, rawTxt);
+        } else if (o.preferCloudRefine && tr && tr.source === 'proxy_whisper' && countWords(rawTxt) >= Math.max(1, Math.floor(countWords(existing) * 0.6))) {
+          // Ưu tiên bản chuẩn hóa toàn câu từ Whisper Large v3 Turbo (.webm) thay thế từ nhầm tạm thời của luồng Live!
+          outTxt = rawTxt;
+        } else {
+          outTxt = countWords(rawTxt) >= countWords(existing) ? rawTxt : existing;
+        }
       }
       if (outTxt) res.transcript = outTxt;
       if (!outTxt && tr && tr.reason === 'repetitive_transcript') {
@@ -4526,8 +4619,9 @@
   global._spRunStudioAiGrade = function () {
     if (!activeLesson || studioState.gradingBusy) return;
     var apiKey = getStoredGeminiKey();
-    if (!apiKey) {
-      showToast('Hãy dán Gemini API Key cá nhân (Free Tier) vào ô trên để chấm bằng ' + getActiveAiModelLabel() + '.', 'warn', 4200);
+    var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
+    if (!apiKey && !(proxyCfg && proxyCfg.proxyUrl)) {
+      showToast('Hãy dán Gemini API Key cá nhân (Free Tier) hoặc cấu hình Judge Proxy để chấm bằng ' + getActiveAiModelLabel() + '.', 'warn', 4200);
       return;
     }
     var targetLessonId = activeLesson.id;
@@ -5634,8 +5728,8 @@
   // =========================================================================
   var PzAiExaminer = (function () {
     var API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models/';
-    var TIMEOUT_MS = 12000;
-    var LIVE_TIMEOUT_MS = 4200;
+    var TIMEOUT_MS = 18000;
+    var LIVE_TIMEOUT_MS = 12000;
     var GOOGLE_FALLBACK_CHAIN = [
       'gemini-3.5-flash-lite',
       'gemini-3.1-flash-lite',
@@ -5649,10 +5743,6 @@
       'gemini-4-hydrogen',
       'gemini-4-neon',
       'gemini-4-argon',
-      'gemini-4-carbon',
-      'gpt-6-sol',
-      'gpt-6.1-sol',
-      'gpt-6-luna',
       'gpt-4o-mini',
       'gpt-4o',
       'llama-3.3-70b-versatile'
@@ -5692,13 +5782,6 @@
         if (chosenModel && !isGoogleModelName(chosenModel) && !/^gpt-/i.test(chosenModel)) pushUnique(chosenModel);
         pushUnique('llama-3.3-70b-versatile');
         pushUnique('llama-3.1-8b-instant');
-        return list;
-      }
-      if (/fosta\.app/i.test(baseUrl)) {
-        if (chosenModel && !isGoogleModelName(chosenModel)) pushUnique(chosenModel);
-        pushUnique('gpt-6-sol');
-        pushUnique('gpt-6.1-sol');
-        pushUnique('gpt-6-luna');
         return list;
       }
       if (/openrouter\.ai/i.test(baseUrl)) {
@@ -5907,14 +5990,52 @@
       return tryCandidate(0);
     }
 
+    function callProxyFallback(opts) {
+      if (!global.LPAIVerifier || typeof global.LPAIVerifier.callLlmJson !== 'function') {
+        return Promise.reject(new Error('Không có Proxy dự phòng'));
+      }
+      var pCfg = global.LPAIVerifier.getConfig ? global.LPAIVerifier.getConfig() : {};
+      if (!pCfg || !pCfg.proxyUrl) {
+        return Promise.reject(new Error('Chưa cấu hình Proxy URL'));
+      }
+      return global.LPAIVerifier.callLlmJson({
+        apiKey: '',
+        proxyUrl: pCfg.proxyUrl,
+        judgePasskey: pCfg.judgePasskey || '',
+        model: opts.model || 'gemini-3.5-flash-lite',
+        liveTurn: Boolean(opts.liveTurn),
+        systemPrompt: opts.systemPrompt || '',
+        userPrompt: opts.userPrompt || '',
+        temperature: typeof opts.temperature === 'number' ? opts.temperature : 0.4,
+        maxOutputTokens: opts.maxOutputTokens || 1024,
+        timeoutMs: opts.timeoutMs || (opts.liveTurn ? LIVE_TIMEOUT_MS : TIMEOUT_MS)
+      }).then(function (res) {
+        var raw = String((res && res.rawText) || '').trim();
+        if (!raw) throw new Error('Empty Proxy AI response');
+        if (opts.jsonMode !== false) {
+          JSON.parse(stripCodeFenceJson(raw));
+        }
+        if (typeof opts._onResolvedModel === 'function' && res.model) {
+          try { opts._onResolvedModel(res.model); } catch (e) {}
+        }
+        return raw;
+      });
+    }
+
     function callGeminiJson(opts) {
       var apiKey = String(opts.apiKey || '').trim();
-      if (!apiKey || typeof fetch !== 'function') {
-        return Promise.reject(new Error('Thiếu API Key hoặc trình duyệt không hỗ trợ fetch'));
+      if (typeof fetch !== 'function') {
+        return Promise.reject(new Error('Trình duyệt không hỗ trợ fetch'));
+      }
+      // Zero-Key mode -> route straight to Tier 2 Cloudflare Workers AI Proxy
+      if (!apiKey) {
+        return callProxyFallback(opts);
       }
       var customBase = String(opts.baseUrl !== undefined ? opts.baseUrl : getStoredAiBaseUrl()).trim();
       if (isOpenAiStyleKey(apiKey) || (!/^(AIza|AQ\.)/i.test(apiKey) && customBase)) {
-        return callOpenAiCompatibleJson(opts, apiKey, customBase);
+        return callOpenAiCompatibleJson(opts, apiKey, customBase).catch(function (err) {
+          return callProxyFallback(opts).catch(function () { throw err; });
+        });
       }
 
       var candidates = buildGoogleCandidates(opts.model);
@@ -6002,7 +6123,7 @@
           clearTimeout(timerId);
           var errMsg = String((err && err.message) || err || '');
           var st = err && err.httpStatus ? err.httpStatus : 0;
-          if (!timedOut && !opts.liveTurn && idx + 1 < candidates.length && ((err && err.retryableOutput) || shouldRetryGoogleStatus(st, errMsg))) {
+          if (!timedOut && idx + 1 < candidates.length && ((err && err.retryableOutput) || shouldRetryGoogleStatus(st, errMsg))) {
             return tryGoogleCandidate(idx + 1);
           }
           if (timedOut || (err && err.name === 'AbortError') || /aborted/i.test(errMsg)) {
@@ -6014,7 +6135,10 @@
         });
       }
 
-      return tryGoogleCandidate(0);
+      return tryGoogleCandidate(0).catch(function (googleErr) {
+        // Automatic failover to Tier 2 Cloudflare Workers AI Proxy when BYOK fails/times out
+        return callProxyFallback(opts).catch(function () { throw googleErr; });
+      });
     }
 
     function parseAndValidateAiDecision(rawText, input, offlineDecision) {
@@ -6101,9 +6225,10 @@
       var baseOffline = Object.assign({}, offlineDecision, { source: 'offline' });
       var transcript = String(o.transcript || '').trim();
 
+      var hasProxy = Boolean(global.LPAIVerifier && global.LPAIVerifier.getConfig && global.LPAIVerifier.getConfig().proxyUrl);
       if (
         o.mode !== 'gemini_hybrid'
-        || !o.apiKey
+        || (!o.apiKey && !hasProxy)
         || typeof fetch !== 'function'
         || offlineDecision.intent === 'repeat'
         || (!transcript && o.phase !== 'warmup')
@@ -6185,7 +6310,8 @@
     function buildPart2StopReactionHybrid(input, offlinePart2) {
       var o = input || {};
       var wordLen = String(o.transcript || '').trim().split(/\s+/).filter(Boolean).length;
-      if (o.mode !== 'gemini_hybrid' || !o.apiKey || typeof fetch !== 'function' || wordLen < 12) {
+      var hasProxy2 = Boolean(global.LPAIVerifier && global.LPAIVerifier.getConfig && global.LPAIVerifier.getConfig().proxyUrl);
+      if (o.mode !== 'gemini_hybrid' || (!o.apiKey && !hasProxy2) || typeof fetch !== 'function' || wordLen < 12) {
         return Promise.resolve(Object.assign({}, offlinePart2, { source: 'offline' }));
       }
       var styleProfile = PzDialogueEngine.getStyleProfile(o.style || 'adaptive', o.sessionSeed || 0);
@@ -6512,16 +6638,35 @@
       var perfPassCount = (s.match(/\b(?:has|have|had|is|are|was|were|been)\s+[a-z]+(?:ed|en)\b/gi) || []).length;
 
       var fixes = [];
-      for (var i = 0; i < SPOKEN_GRAMMAR_CHECKS.length && fixes.length < 4; i++) {
+      var seenOrig = new Set();
+      for (var i = 0; i < SPOKEN_GRAMMAR_CHECKS.length && fixes.length < 6; i++) {
         var chk = SPOKEN_GRAMMAR_CHECKS[i];
         var m = chk.rx.exec(s);
         if (m) {
-          fixes.push({
-            original: m[0],
-            corrected: chk.fix(m[0]),
-            noteVi: chk.noteVi
-          });
+          var k = m[0].toLowerCase();
+          if (!seenOrig.has(k)) {
+            seenOrig.add(k);
+            fixes.push({
+              original: m[0],
+              corrected: chk.fix(m[0]),
+              noteVi: chk.noteVi
+            });
+          }
         }
+      }
+      if (global.LPAIVerifier && typeof global.LPAIVerifier.analyzeDeterministicMetrics === 'function') {
+        var det = global.LPAIVerifier.analyzeDeterministicMetrics(s, { skill: 'speaking' });
+        (det && det.grammarFindings || []).forEach(function (gf) {
+          if (fixes.length >= 6 || !gf || !gf.original) return;
+          var gk = String(gf.original).toLowerCase();
+          if (seenOrig.has(gk)) return;
+          seenOrig.add(gk);
+          fixes.push({
+            original: gf.original,
+            corrected: gf.corrected,
+            noteVi: gf.noteVi
+          });
+        });
       }
       return {
         subCount: subCount,
@@ -6656,7 +6801,9 @@
       var totalComplex = gramSig.subCount + gramSig.relCount + gramSig.condCount + gramSig.perfPassCount;
       var graRaw = 3.3 + Math.min(2.0, structDiversity * 0.5) + Math.min(1.4, totalComplex * 0.22);
       if (wc >= (isFullExam ? 140 : 60)) graRaw += 0.45;
-      graRaw -= Math.min(1.0, gramSig.fixes.length * 0.4);
+      var errDensity = wc > 0 ? (gramSig.fixes.length / Math.max(25, wc)) * 100 : 0;
+      graRaw -= Math.min(2.6, gramSig.fixes.length * 0.45 + Math.max(0, errDensity - 5) * 0.12);
+      if (errDensity >= 8.0) graRaw = Math.min(graRaw, 4.0);
       var graScore = clampIeltsBand(graRaw, 2.5);
 
       // 4. Pronunciation (tích hợp đặc trưng âm học thực tế từ s4-core.wasm nếu có, ngược lại ước lượng gián tiếp)
@@ -6750,6 +6897,18 @@
         ? ('Đã phân tích trực tiếp sóng âm qua Wasm DSP: Cao độ TB ~' + (ac.pitchMeanHz || 0) + ' Hz (±' + (ac.pitchStdSemitones || 0) + ' ST), độ liền mạch ' + Math.round((ac.articulationRatio || 0) * 100) + '%, ' + (ac.pauseCount || 0) + ' nhịp nghỉ, SNR ' + (ac.snrDb || 0) + ' dB.')
         : '';
 
+      var offlineVerify = (global.LPAIVerifier && typeof global.LPAIVerifier.verifyLlmRubricResponse === 'function')
+        ? global.LPAIVerifier.verifyLlmRubricResponse({
+          scores: { fc: fcScore, lr: lrScore, gra: graScore, pr: prScore },
+          vocabUpgrades: vocabUpgrades,
+          grammarFixes: grammarFixes
+        }, transcript, {
+          skill: 'speaking',
+          evidence: evidence,
+          rawScores: { fc: fcScore, lr: lrScore, gra: graScore, pr: prScore }
+        })
+        : null;
+
       return {
         source: 'offline',
         model: 'offline-rubric-v2',
@@ -6758,6 +6917,8 @@
         acoustic: ac,
         notRated: false,
         metrics: metrics,
+        verifierMetrics: offlineVerify ? offlineVerify.metrics : null,
+        verification: offlineVerify ? offlineVerify.verification : null,
         evidence: evidence,
         scores: { fc: fcScore, lr: lrScore, gra: graScore, pr: prScore },
         overallBand: overallBand,
@@ -6770,8 +6931,8 @@
         },
         strengths: strengths.slice(0, 3),
         improvements: improvements.slice(0, 4),
-        vocabUpgrades: vocabUpgrades,
-        grammarFixes: grammarFixes,
+        vocabUpgrades: offlineVerify ? offlineVerify.vocabUpgrades : vocabUpgrades,
+        grammarFixes: offlineVerify ? offlineVerify.grammarFixes : grammarFixes,
         prEstimatedNote: prNote,
         gradedAt: Date.now()
       };
@@ -6794,12 +6955,13 @@
       var offS = offlineResult.scores;
       var evCaps = (offlineResult.evidence && offlineResult.evidence.caps) || { fc: 9, lr: 9, gra: 9, pr: 9 };
       var hasAudio = Boolean(o.hasRealAudio);
-      var aiCapped = applyCaps({
+      var rawLlmScores = {
         fc: clampIeltsBand(s.fc, offS.fc),
         lr: clampIeltsBand(s.lr, offS.lr),
         gra: clampIeltsBand(s.gra, offS.gra),
         pr: clampIeltsBand(s.pr, offS.pr)
-      }, evCaps, hasAudio);
+      };
+      var aiCapped = applyCaps(rawLlmScores, evCaps, hasAudio);
       var fc = aiCapped.fc;
       var lr = aiCapped.lr;
       var gra = aiCapped.gra;
@@ -6828,6 +6990,18 @@
         })
         : offlineResult.grammarFixes;
 
+      var aiVerify = (global.LPAIVerifier && typeof global.LPAIVerifier.verifyLlmRubricResponse === 'function' && o.sourceTranscript)
+        ? global.LPAIVerifier.verifyLlmRubricResponse({
+          scores: { fc: fc, lr: lr, gra: gra, pr: pr },
+          vocabUpgrades: vocabUpgrades,
+          grammarFixes: grammarFixes
+        }, o.sourceTranscript, {
+          skill: 'speaking',
+          evidence: offlineResult.evidence,
+          rawScores: rawLlmScores
+        })
+        : null;
+
       var usedModel = PzAiExaminer.normalizeModel(parsed.model || o.model || (prefs && prefs.pzGeminiModel) || 'gemini-3.5-flash-lite');
       return {
         source: 'gemini',
@@ -6836,6 +7010,8 @@
         hasRealAudio: hasAudio,
         notRated: false,
         metrics: offlineResult.metrics,
+        verifierMetrics: aiVerify ? aiVerify.metrics : offlineResult.verifierMetrics,
+        verification: aiVerify ? aiVerify.verification : offlineResult.verification,
         evidence: offlineResult.evidence,
         scores: { fc: fc, lr: lr, gra: gra, pr: pr },
         overallBand: overallBand,
@@ -6848,8 +7024,8 @@
         },
         strengths: sanitizeStringArray(parsed.strengths, 3, offlineResult.strengths),
         improvements: sanitizeStringArray(parsed.improvements, 4, offlineResult.improvements),
-        vocabUpgrades: vocabUpgrades,
-        grammarFixes: grammarFixes,
+        vocabUpgrades: aiVerify ? aiVerify.vocabUpgrades : vocabUpgrades,
+        grammarFixes: aiVerify ? aiVerify.grammarFixes : grammarFixes,
         prEstimatedNote: hasAudio
           ? ('AI đánh giá Phát âm từ một mẫu thu: ' + (o.audioSampleLabel || 'bài nói này') + '.')
           : offlineResult.prEstimatedNote,
@@ -6876,9 +7052,12 @@
       var o = opts || {};
       var offlineResult = evaluateOffline(payload);
       var apiKey = String(o.apiKey || '').trim();
-      if (!offlineResult.hasTranscript || !apiKey || typeof fetch !== 'function') {
+      var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
+      var hasProxy = Boolean(proxyCfg && proxyCfg.proxyUrl);
+      if (!offlineResult.hasTranscript || (!apiKey && !hasProxy) || typeof fetch !== 'function') {
         return Promise.resolve(offlineResult);
       }
+      var combinedTranscript = buildCombinedExamTranscript(payload);
 
       var p = payload || {};
       var model = PzAiExaminer.normalizeModel(o.model);
@@ -6905,6 +7084,7 @@
           'You are a Senior Certified IELTS Speaking Examiner grading a candidate fairly and strictly against the official IELTS public band descriptors (FC, LR, GRA, PR) on the full 1.0–9.0 scale in 0.5 steps.',
           'Calibration: Band 9 = fully fluent, precise, natural; Band 7 = speaks at length without noticeable effort, flexible vocabulary, frequent error-free complex sentences; Band 5 = keeps going but with repetition/self-correction, limited vocabulary, basic sentence forms; Band 4 = cannot respond without noticeable pauses, simple sentences, frequent errors; Band 3 = long pauses, very limited language, little communication; Band 2 = only isolated words; Band 1 = no rateable language.',
           'Evidence rules: grade ONLY what was actually spoken. Questions marked [NO ANSWER] count as unanswered and must lower FC (and overall). Very short or undeveloped answers cannot earn more than the evidenceCap provided. Never exceed evidenceCap. Do NOT penalize missing capitalization/punctuation artifacts from speech-to-text.',
+          'CRITICAL ANTI-HALLUCINATION RULE: Every grammarFixes[].original and vocabUpgrades[].from MUST be copied VERBATIM from the candidate answers above (unless clearly prefixed with "(Chưa dùng trong bài)"). Never fabricate quotes.',
           prInstruction,
           'Respond in strict JSON with exact keys:',
           '{"scores":{"fc":6.5,"lr":6.5,"gra":6.5,"pr":6.5},"summaryVi":"2-3 concise Vietnamese sentences","criteriaFeedback":{"fc":"Vietnamese feedback","lr":"Vietnamese feedback","gra":"Vietnamese feedback","pr":"Vietnamese feedback"},"strengths":["..."],"improvements":["..."],"vocabUpgrades":[{"from":"...","upgrade":"...","meaningVi":"..."}],"grammarFixes":[{"original":"...","corrected":"...","noteVi":"..."}],"prEstimatedNote":"..."}'
@@ -6931,18 +7111,36 @@
           responses: turnsCompact
         });
 
-        return PzAiExaminer.callGeminiJson({
-          apiKey: apiKey,
-          model: model,
-          systemPrompt: systemPrompt,
-          userPrompt: userPrompt,
-          extraParts: hasRealAudio ? [audioPart] : null,
-          thinkingLevel: 'medium',
-          maxOutputTokens: 4096,
-          temperature: 0.35,
-          timeoutMs: o.timeoutMs || 30000
-        }).then(function (rawText) {
-          return parseGeminiGrade(rawText, offlineResult, { hasRealAudio: hasRealAudio, model: model, audioSampleLabel: p.audioSampleLabel });
+        var callPromise = (!apiKey && hasProxy && global.LPAIVerifier)
+          ? global.LPAIVerifier.callLlmJson({
+            proxyUrl: proxyCfg.proxyUrl,
+            judgePasskey: proxyCfg.judgePasskey,
+            model: model,
+            systemPrompt: systemPrompt,
+            userPrompt: userPrompt,
+            maxOutputTokens: 3072,
+            temperature: 0.3,
+            timeoutMs: o.timeoutMs || 30000
+          }).then(function (r) { return r.rawText; })
+          : PzAiExaminer.callGeminiJson({
+            apiKey: apiKey,
+            model: model,
+            systemPrompt: systemPrompt,
+            userPrompt: userPrompt,
+            extraParts: hasRealAudio ? [audioPart] : null,
+            thinkingLevel: 'medium',
+            maxOutputTokens: 4096,
+            temperature: 0.35,
+            timeoutMs: o.timeoutMs || 30000
+          });
+
+        return callPromise.then(function (rawText) {
+          return parseGeminiGrade(rawText, offlineResult, {
+            hasRealAudio: hasRealAudio,
+            model: model,
+            audioSampleLabel: p.audioSampleLabel,
+            sourceTranscript: combinedTranscript
+          });
         });
       }).catch(function (err) {
         return Object.assign({}, offlineResult, {
@@ -7541,6 +7739,9 @@
   function speakExaminerLines(lines, onComplete) {
     if (MicEngine.isActive()) {
       MicEngine.cancel();
+    }
+    if (typeof MicEngine.releaseWarmStream === 'function' && MicEngine.isWarmStreamActive && MicEngine.isWarmStreamActive()) {
+      MicEngine.releaseWarmStream();
     }
     var cleanLines = (lines || []).filter(Boolean);
     var sessionStamp = pzExam.startedAt;
@@ -8459,6 +8660,7 @@
           needPzFallback = Boolean(
             res.blob && (
               !curPzTxt
+              || Boolean(res.usedLiveCloudStt)
               || (global.S4Whisper && global.S4Whisper.isTranscriptIncomplete && global.S4Whisper.isTranscriptIncomplete(curPzTxt, {
                 durationSec: dur,
                 sttErrored: Boolean(res.sttErrored)
@@ -8492,6 +8694,7 @@
             }
           }, {
             allowUpgrade: needPzFallback,
+            preferCloudRefine: Boolean(res && res.usedLiveCloudStt),
             contextHint: meta.qText,
             onStart: function () {
               var inp = document.getElementById('pzCandidateTranscriptInput');
@@ -8632,15 +8835,16 @@
     advancePzToNextCanonicalPhase(L, decision.examinerReaction || '', src);
   }
 
-  function waitForPzTranscript(result) {
+  function waitForPzTranscript(result, maxWaitMs) {
     var sessionStartedAt = pzExam.startedAt;
+    var capMs = Number(maxWaitMs) > 0 ? Number(maxWaitMs) : 6000;
     return new Promise(function (resolve) {
       var timer = setTimeout(function () {
-        if (pzExam.active && pzExam.startedAt === sessionStartedAt) {
+        if (capMs >= 5000 && pzExam.active && pzExam.startedAt === sessionStartedAt) {
           showToast('Vẫn đang chép lời. Có thể tiếp tục phần thi và nghe lại bản thu trong báo cáo.', 'info', 3500);
         }
         resolve();
-      }, 6000);
+      }, capMs);
       function complete(value) {
         clearTimeout(timer);
         resolve(value);
@@ -8663,26 +8867,29 @@
       var curBefore = activeTurn ? activeTurn.getTranscript() : '';
       var targetRes = micRes || (slot && slot._lastMicRes);
 
+      var hasPendingRefine = Boolean(targetRes && targetRes._transcribePromise && !targetRes._transcribeDone);
       var needAudioStt = Boolean(
         targetRes
-        && !String(curBefore || '').trim()
+        && (!String(curBefore || '').trim() || Boolean(targetRes.usedLiveCloudStt))
         && targetRes.blob
         && ((global.S4Whisper && global.S4Whisper.isSupported()) || getStoredGeminiKey())
       );
-      if (needAudioStt) {
+      if (needAudioStt || hasPendingRefine) {
         pzExam.aiThinking = true;
         renderPzStage();
       }
-      var ensureTx = needAudioStt
-        ? autoTranscribeRecordingIfEmpty(targetRes, function (txt) {
-          if (txt && activeTurn && activeTurn.getTranscript() === curBefore) {
-            activeTurn.setTranscript(txt);
-            activeTurn.setMetrics(targetRes.durationSec || pzExam.turnElapsedSec, computeWpm(txt, targetRes.durationSec || pzExam.turnElapsedSec));
-          }
-        }, { contextHint: meta ? meta.qText : '' })
-        : Promise.resolve(curBefore);
+      var ensureTx = hasPendingRefine
+        ? targetRes._transcribePromise
+        : (needAudioStt
+          ? autoTranscribeRecordingIfEmpty(targetRes, function (txt) {
+            if (txt && activeTurn && activeTurn.getTranscript() === curBefore) {
+              activeTurn.setTranscript(txt);
+              activeTurn.setMetrics(targetRes.durationSec || pzExam.turnElapsedSec, computeWpm(txt, targetRes.durationSec || pzExam.turnElapsedSec));
+            }
+          }, { preferCloudRefine: Boolean(targetRes && targetRes.usedLiveCloudStt), contextHint: meta ? meta.qText : '' })
+          : Promise.resolve(curBefore));
 
-      waitForPzTranscript(ensureTx).then(function () {
+      waitForPzTranscript(ensureTx, String(curBefore || '').trim() ? 2600 : 6000).then(function () {
         if (!pzExam.active || pzExam.startedAt !== sessionStartedAt) return;
         var curTranscript = activeTurn ? activeTurn.getTranscript() : '';
         if (curTranscript) {

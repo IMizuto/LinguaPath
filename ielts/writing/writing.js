@@ -489,6 +489,199 @@
     renderLobbyHistory();
   }
 
+  function getActiveReviewEssayContext() {
+    const list = getWritingSubmissions();
+    const sub = currentActiveSubId ? list.find(r => r.id === currentActiveSubId) : null;
+    let taskObj = null;
+    let taskType = 'task2';
+    if (sub) {
+      if (sub.type === 'practice_full' && currentReviewPzTask === 'task2' && sub.task2) {
+        taskObj = sub.task2;
+        taskType = 'task2';
+      } else if (sub.task1) {
+        taskObj = sub.task1;
+        taskType = (sub.task1.minWords === 150 || /task\s*1/i.test(String(sub.testCode || sub.task1.title || ''))) ? 'task1' : 'task2';
+      }
+    }
+    const domEssay = document.getElementById('reviewUserEssay')?.textContent || '';
+    const essayText = (taskObj && taskObj.userText) ? taskObj.userText : (domEssay === '(Chưa có nội dung bài viết)' ? '' : domEssay);
+    const minWords = (taskObj && taskObj.minWords) ? Number(taskObj.minWords) : (taskType === 'task1' ? 150 : 250);
+    const prompt = (taskObj && taskObj.prompt) ? taskObj.prompt : (document.getElementById('reviewPromptText')?.textContent || '');
+    return { sub, taskObj, taskType, minWords, essayText: String(essayText || '').trim(), prompt: String(prompt || '').trim() };
+  }
+
+  function applyWritingVerifierReportToForm(report, opts) {
+    const o = opts || {};
+    const reportEl = document.getElementById('writingVerifierReport');
+    if (reportEl && window.LPAIVerifier) {
+      reportEl.innerHTML = window.LPAIVerifier.renderWritingReportHtml(report);
+    }
+    if (!report || report.notRated || o.renderOnly) return;
+
+    const overallEl = document.getElementById('aiScoreOverall');
+    const trEl = document.getElementById('aiScoreTR');
+    const ccEl = document.getElementById('aiScoreCC');
+    const lrEl = document.getElementById('aiScoreLR');
+    const graEl = document.getElementById('aiScoreGRA');
+    const fbEl = document.getElementById('aiFeedbackText');
+    const corEl = document.getElementById('aiCorrectionsText');
+
+    if (overallEl) overallEl.value = report.overallBand ? Number(report.overallBand).toFixed(1) : '';
+    if (trEl && report.scores) trEl.value = report.scores.tr ? Number(report.scores.tr).toFixed(1) : '';
+    if (ccEl && report.scores) ccEl.value = report.scores.cc ? Number(report.scores.cc).toFixed(1) : '';
+    if (lrEl && report.scores) lrEl.value = report.scores.lr ? Number(report.scores.lr).toFixed(1) : '';
+    if (graEl && report.scores) graEl.value = report.scores.gra ? Number(report.scores.gra).toFixed(1) : '';
+
+    if (fbEl) {
+      const fbLines = [
+        `[${report.tierLabel || 'AI Verifier'} · Band ${Number(report.overallBand || 0).toFixed(1)}]`,
+        report.summaryVi || ''
+      ];
+      if (report.strengths && report.strengths.length) {
+        fbLines.push('• Điểm mạnh: ' + report.strengths.join(' | '));
+      }
+      if (report.improvements && report.improvements.length) {
+        fbLines.push('• Cần cải thiện: ' + report.improvements.join(' | '));
+      }
+      fbEl.value = fbLines.filter(Boolean).join('\n');
+    }
+    if (corEl) {
+      const corLines = [];
+      (report.grammarFixes || []).forEach(g => {
+        const tag = g.verified ? '[Xác thực]' : '[Cảnh báo trích dẫn lệch]';
+        corLines.push(`• ${tag} '${g.evidenceQuote || g.original}' → '${g.corrected}' (${g.noteVi || ''})`);
+      });
+      (report.lexicalUpgrades || []).forEach(u => {
+        const tag = u.verified ? '[Xác thực]' : '[Cảnh báo trích dẫn lệch]';
+        corLines.push(`• ${tag} '${u.evidenceQuote || u.from}' → '${u.upgrade}' (${u.meaningVi || ''})`);
+      });
+      if (corLines.length) corEl.value = corLines.join('\n');
+    }
+    global.updateAiScoreBadge();
+  }
+
+  function hydrateWritingAiConfigInputs() {
+    if (!window.LPAIVerifier) return;
+    const cfg = window.LPAIVerifier.getConfig();
+    const kEl = document.getElementById('lpWritingApiKey');
+    const pEl = document.getElementById('lpWritingProxyUrl');
+    const jEl = document.getElementById('lpWritingJudgeKey');
+    if (kEl) kEl.value = cfg.apiKey || '';
+    if (pEl) pEl.value = cfg.proxyUrl || '';
+    if (jEl) jEl.value = cfg.judgePasskey || '';
+  }
+
+  global.toggleWritingAiConfig = function () {
+    const box = document.getElementById('writingAiConfigBox');
+    if (!box) return;
+    const nextOpen = box.style.display === 'none' || !box.style.display;
+    box.style.display = nextOpen ? 'block' : 'none';
+    if (nextOpen) hydrateWritingAiConfigInputs();
+  };
+
+  global.saveWritingAiConfig = function () {
+    if (!window.LPAIVerifier) return;
+    window.LPAIVerifier.saveConfig({
+      apiKey: document.getElementById('lpWritingApiKey')?.value || '',
+      proxyUrl: document.getElementById('lpWritingProxyUrl')?.value || '',
+      judgePasskey: document.getElementById('lpWritingJudgeKey')?.value || ''
+    });
+    const box = document.getElementById('writingAiConfigBox');
+    if (box) box.style.display = 'none';
+    if (window.S4UI) window.S4UI.toast('success', 'Đã lưu cấu hình Proxy / API Key cục bộ trên trình duyệt.');
+  };
+
+  let isWritingVerifierBusy = false;
+  global.runVerifiedWritingGrade = async function (mode) {
+    if (!window.LPAIVerifier || isWritingVerifierBusy) return;
+    const ctx = getActiveReviewEssayContext();
+    if (!ctx.essayText) {
+      if (window.S4UI) window.S4UI.toast('warn', 'Chưa có nội dung bài viết để chấm kiểm chứng.');
+      return;
+    }
+
+    const btnHybrid = document.getElementById('btnWritingHybridVerify');
+    const btnLocal = document.getElementById('btnWritingLocalVerify');
+    isWritingVerifierBusy = true;
+    if (btnHybrid) btnHybrid.disabled = true;
+    if (btnLocal) btnLocal.disabled = true;
+
+    try {
+      const report = await window.LPAIVerifier.evaluateWritingHybrid({
+        essayText: ctx.essayText,
+        prompt: ctx.prompt,
+        taskType: ctx.taskType,
+        minWords: ctx.minWords
+      }, { mode: mode === 'local' ? 'local' : 'hybrid' });
+
+      applyWritingVerifierReportToForm(report, { renderOnly: false });
+
+      if (ctx.sub) {
+        ctx.sub.aiEvaluation = {
+          bandOverall: report.notRated ? '' : Number(report.overallBand || 0).toFixed(1),
+          bandTR: report.notRated ? '' : Number(report.scores.tr || 0).toFixed(1),
+          bandCC: report.notRated ? '' : Number(report.scores.cc || 0).toFixed(1),
+          bandLR: report.notRated ? '' : Number(report.scores.lr || 0).toFixed(1),
+          bandGRA: report.notRated ? '' : Number(report.scores.gra || 0).toFixed(1),
+          feedback: document.getElementById('aiFeedbackText')?.value.trim() || '',
+          corrections: document.getElementById('aiCorrectionsText')?.value.trim() || '',
+          verification: report.verification || null,
+          verifierReport: report,
+          updatedAt: new Date().toISOString()
+        };
+        saveWritingSubmissionRecord(ctx.sub);
+      }
+
+      const statusEl = document.getElementById('aiSaveStatus');
+      if (statusEl) {
+        const v = report.verification || {};
+        statusEl.innerHTML = `<span style="color:var(--hl-green,#10b981);font-weight:700;display:inline-flex;align-items:center;gap:4px;">${wIcon('check', 13)}<span>${escHtml(report.tierLabel || 'Đã kiểm chứng')} · Band ${report.notRated ? '--' : Number(report.overallBand).toFixed(1)} · Xác thực trích dẫn ${v.groundingRatePct != null ? v.groundingRatePct : 100}%</span></span>`;
+      }
+      if (window.S4UI) {
+        window.S4UI.toast(report.fallbackReason ? 'info' : 'success', report.notRated ? 'Bài viết quá ngắn để chấm Band.' : `Đã chấm & kiểm chứng: Band ${Number(report.overallBand).toFixed(1)} (Xác thực ${report.verification ? report.verification.groundingRatePct : 100}%).`);
+      }
+    } finally {
+      isWritingVerifierBusy = false;
+      if (btnHybrid) btnHybrid.disabled = false;
+      if (btnLocal) btnLocal.disabled = false;
+    }
+  };
+
+  global.verifyPastedWritingFeedback = function () {
+    if (!window.LPAIVerifier) return;
+    const ctx = getActiveReviewEssayContext();
+    const pasted = [
+      document.getElementById('aiFeedbackText')?.value || '',
+      document.getElementById('aiCorrectionsText')?.value || ''
+    ].join('\n').trim();
+    if (!pasted) {
+      if (window.S4UI) window.S4UI.toast('warn', 'Hãy dán nhận xét AI vào ô bên dưới trước khi kiểm chứng.');
+      return;
+    }
+    const audit = window.LPAIVerifier.verifyPastedFeedbackText(pasted, ctx.essayText, {
+      skill: 'writing',
+      taskType: ctx.taskType,
+      minWords: ctx.minWords,
+      scores: {
+        tr: parseFloat(document.getElementById('aiScoreTR')?.value) || 0,
+        cc: parseFloat(document.getElementById('aiScoreCC')?.value) || 0,
+        lr: parseFloat(document.getElementById('aiScoreLR')?.value) || 0,
+        gra: parseFloat(document.getElementById('aiScoreGRA')?.value) || 0
+      }
+    });
+    const reportEl = document.getElementById('writingVerifierReport');
+    if (reportEl) {
+      const itemsHtml = audit.items.length
+        ? `<div class="lp-v-list-card"><h5>Đối Khớp Trích Dẫn Từ Nhận Xét AI Đã Dán (${audit.items.length} mục)</h5><div class="lp-v-items">${audit.items.map(it => `<div class="lp-v-item ${it.verified ? '' : 'is-flagged'}"><div class="lp-v-item-top"><div class="lp-v-diff"><span class="lp-v-orig">"${escHtml(it.evidenceQuote)}"</span></div>${window.LPAIVerifier.renderQuoteBadgeHtml(it)}</div><div class="lp-v-note">${escHtml(it.noteVi)}</div></div>`).join('')}</div></div>`
+        : `<div class="lp-v-summary">Không phát hiện cụm trích dẫn dạng <code>'cụm từ' → ...</code> trong văn bản đã dán. Bộ kiểm định đã hoàn tất đối chiếu Band Sanity Guard theo độ dài thực tế (${audit.metrics.wordCount} từ).</div>`;
+      reportEl.innerHTML = `<div class="lp-v-report">${window.LPAIVerifier.renderVerificationStripHtml(audit.verification, audit.metrics, { skill: 'writing' })}${itemsHtml}</div>`;
+    }
+    if (window.S4UI) {
+      const v = audit.verification;
+      window.S4UI.toast(v.unverifiedCount > 0 ? 'warn' : 'success', `Kiểm chứng trích dẫn: ${v.verifiedCount}/${v.totalChecked} khớp nguyên văn (${v.groundingRatePct}%).`);
+    }
+  };
+
   function renderAiEvaluationForm(subRecord) {
     const overallInput = document.getElementById('aiScoreOverall');
     const trInput = document.getElementById('aiScoreTR');
@@ -510,13 +703,33 @@
     if (corText) corText.value = evalData.corrections || '';
 
     global.updateAiScoreBadge();
+    hydrateWritingAiConfigInputs();
+
+    // Tự động hiển thị báo cáo kiểm định 0ms ngay khi mở màn hình Đối chiếu
+    const reportEl = document.getElementById('writingVerifierReport');
+    if (reportEl && window.LPAIVerifier) {
+      if (evalData.verifierReport) {
+        applyWritingVerifierReportToForm(evalData.verifierReport, { renderOnly: true });
+      } else {
+        const ctx = getActiveReviewEssayContext();
+        if (ctx.essayText) {
+          const autoLocal = window.LPAIVerifier.buildDeterministicWritingReport(ctx.essayText, {
+            taskType: ctx.taskType,
+            minWords: ctx.minWords
+          });
+          applyWritingVerifierReportToForm(autoLocal, { renderOnly: Boolean(evalData.bandOverall) });
+        } else {
+          reportEl.innerHTML = '';
+        }
+      }
+    }
 
     if (statusEl) {
       if (evalData.updatedAt) {
         const d = new Date(evalData.updatedAt);
         statusEl.innerHTML = `<span style="color:var(--hl-green,#10b981);font-weight:700;display:inline-flex;align-items:center;gap:4px;">${wIcon('check', 13)}<span>Đã lưu điểm số ${evalData.bandOverall ? `Band ${escHtml(evalData.bandOverall)}` : ''} (${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')})</span></span>`;
       } else {
-        statusEl.innerHTML = `<span>Nhập điểm hoặc dán nhận xét AI rồi bấm Lưu đánh giá.</span>`;
+        statusEl.innerHTML = `<span>Đã chạy kiểm định định lượng 0ms — bạn có thể bấm Chấm Sâu AI hoặc Lưu đánh giá.</span>`;
       }
     }
   }
@@ -620,7 +833,8 @@
         }
       }
       global.updateAiScoreBadge();
-      if (window.S4UI) window.S4UI.toast('success', 'Đã dán và tự động nhận diện điểm số từ Clipboard!');
+      if (typeof global.verifyPastedWritingFeedback === 'function') global.verifyPastedWritingFeedback();
+      if (window.S4UI) window.S4UI.toast('success', 'Đã dán, nhận diện điểm số và tự động kiểm chứng trích dẫn!');
       else alert('Đã dán và tự động nhận diện điểm số từ Clipboard!');
     } catch (e) {
       if (window.S4UI) window.S4UI.alert('Trình duyệt yêu cầu quyền đọc Clipboard hoặc hãy dán thủ công bằng Ctrl+V vào ô nhận xét.', { title: 'Không đọc được Clipboard', tone: 'warn' });

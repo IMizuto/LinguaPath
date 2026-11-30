@@ -747,7 +747,7 @@
       try {
         const ctxHint = opts && opts.parentWord ? ` (liên quan đến từ "${opts.parentWord}" trong ${opts.course === "toeic" ? "TOEIC" : "IELTS"})` : "";
         const prompt = `Trả về DUY NHẤT 1 JSON hợp lệ (không markdown) cho từ/cụm tiếng Anh "${term}"${ctxHint}: {"pos":"(n)/(v)/(adj)/(phrase)","ipa":"/.../","vi":"nghĩa tiếng Việt ngắn chuẩn xác","ctx":"ngữ cảnh dùng 1 câu ngắn tiếng Việt","exEn":"1 câu ví dụ chuẩn IELTS/TOEIC","exVi":"dịch tiếng Việt câu ví dụ"}`;
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
         const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
         const tm = ctl ? setTimeout(() => ctl.abort(), 7000) : null;
         const r = await fetch(url, {

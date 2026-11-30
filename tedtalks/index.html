@@ -649,7 +649,7 @@
   <!-- YouTube API lazy-loaded on demand when user switches to YouTube engine -->
   <script src="../assets/s4-ui.js?v=69"></script>
   <script src="../assets/s4-search-engine.js?v=1"></script>
-  <script src="../assets/s4-whisper.js?v=6"></script>
+  <script src="../assets/s4-whisper.js?v=8"></script>
   <script src="../auth.js?v=39"></script>
   <script>
     const ITEMS = window.STUDY4_TED_DATA || [];
@@ -1991,6 +1991,8 @@
 
     /* ---------- Chế độ 3: Shadowing (Real-time SpeechRecognition + MediaRecorder Voice Playback) ---------- */
     let activeRec = null;
+    let tedLiveCloudBridge = null;
+    let tedUsedLiveCloud = false;
     let mediaRecorder = null;
     let mediaStream = null;
     let recordedChunks = [];
@@ -2029,6 +2031,14 @@
         const ua = String((typeof navigator !== "undefined" && navigator.userAgent) || "");
         const maxTouch = (typeof navigator !== "undefined" && navigator.maxTouchPoints) || 0;
         return /iPad|iPhone|iPod/i.test(ua) || (/Macintosh/i.test(ua) && maxTouch > 1);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isAndroidMobile() {
+      try {
+        return /Android/i.test(String((typeof navigator !== "undefined" && navigator.userAgent) || ""));
       } catch (e) {
         return false;
       }
@@ -2134,7 +2144,7 @@
       const s = (window.S4Whisper && typeof window.S4Whisper.acquireVoiceStream === "function")
         ? await window.S4Whisper.acquireVoiceStream()
         : await navigator.mediaDevices.getUserMedia({
-            audio: { channelCount: { ideal: 1 }, echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true } }
+            audio: { channelCount: { ideal: 1 }, echoCancellation: { ideal: false }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true } }
           }).catch(() => navigator.mediaDevices.getUserMedia({ audio: true }));
       if (myGen !== warmAcquireGen) {
         try { if (s) s.getTracks().forEach(t => t.stop()); } catch (e) {}
@@ -2689,6 +2699,13 @@
         } catch (e) {}
         activeRec = null;
       }
+      if (tedLiveCloudBridge) {
+        try {
+          const bridgeTxt = String(tedLiveCloudBridge.stop() || "").trim();
+          if (bridgeTxt && !shadAccumFinal.trim()) shadAccumFinal = bridgeTxt;
+        } catch (e) {}
+        tedLiveCloudBridge = null;
+      }
       const recorderRef = mediaRecorder;
       mediaRecorder = null;
       const hasRecordedAudio = !!(recorderRef && recorderRef.state !== "inactive");
@@ -2698,6 +2715,7 @@
       const recDurSec = shadStartTs ? Math.max(0.5, (Date.now() - shadStartTs) / 1000) : 0;
       const liveEval = (finalizeScore && shadAccumFinal.trim()) ? evaluateShadowTranscript(shadAccumFinal.trim(), true) : null;
       const incompleteStt = !shadAccumFinal.trim()
+        || tedUsedLiveCloud
         || (liveEval && liveEval.pct < 65)
         || (window.S4Whisper && window.S4Whisper.isTranscriptIncomplete && window.S4Whisper.isTranscriptIncomplete(shadAccumFinal, {
           targetText: targetEn,
@@ -2724,9 +2742,13 @@
         } catch (e) {}
         try { recorderRef.stop(); } catch (e) {}
       }
-      // Keep Warm Mic Stream alive across consecutive sentences to prevent iOS turn-2 freeze
+      // Trên Android/iOS: giải phóng Micro ngay sau khi dừng nói để OS thoát MODE_IN_COMMUNICATION, giữ loa ngoài video TED to rõ 100%
       if (mediaStream) {
-        scheduleWarmMicIdleRelease();
+        if (isAndroidMobile() || isIosSafariLike()) {
+          releaseWarmMicStream();
+        } else {
+          scheduleWarmMicIdleRelease();
+        }
       }
       const btn = document.getElementById("btnStartShadow");
       if (btn) {
@@ -2804,9 +2826,11 @@
       lastShadowAcoustic = null;
       pendingWhisperTranscribe = false;
       shadSttErrored = false;
+      tedUsedLiveCloud = false;
       shadStartTs = Date.now();
 
       const sessId = ++shadowSessionGen;
+      const useMobileEdgeStt = Boolean((isAndroidMobile() || isIosSafariLike()) && navigator.onLine !== false && window.S4Whisper && typeof window.S4Whisper.createLiveCloudSttBridge === "function");
 
       // Khởi tạo / tái sử dụng Warm Mic Stream cho MediaRecorder (cho phép nghe lại giọng mình & hybrid STT)
       if (canMedia) {
@@ -2817,7 +2841,7 @@
           }
           recordedChunks = [];
           const mr = (window.S4Whisper && typeof window.S4Whisper.createVoiceRecorder === "function")
-            ? window.S4Whisper.createVoiceRecorder(activeStream, { audioBitsPerSecond: 48000 })
+            ? window.S4Whisper.createVoiceRecorder(activeStream, { audioBitsPerSecond: 64000 })
             : new MediaRecorder(activeStream);
           mediaRecorder = mr;
           mr.ondataavailable = (e) => {
@@ -2844,7 +2868,8 @@
 
               if (shouldWhisper && window.S4Whisper) {
                 window.S4Whisper.transcribeBlob(blob, {
-                  forceLocal: true,
+                  forceLocal: typeof navigator !== "undefined" && navigator.onLine === false,
+                  lang: "en",
                   onProgress: (info) => {
                     if (stopGen !== shadowSessionGen || stopActiveId !== activeId || stopSubIdx !== currentSubIdx || currentMode !== "shadowing") return;
                     if (info && info.status === "progress" && typeof info.progress === "number" && !shadAccumFinal.trim()) {
@@ -2912,6 +2937,21 @@
             }
           };
           mr.start(250);
+          if (useMobileEdgeStt) {
+            tedUsedLiveCloud = true;
+            tedLiveCloudBridge = window.S4Whisper.createLiveCloudSttBridge(activeStream, {
+              lang: "en",
+              nativeWaitMs: 0,
+              onTranscript: (liveTxt) => {
+                if (sessId !== shadowSessionGen || !isShadowRecording || !liveTxt) return;
+                shadAccumFinal = liveTxt;
+                const evRes = evaluateShadowTranscript(liveTxt, false);
+                if (evRes.total > 0 && evRes.matched >= evRes.total) {
+                  stopShadowRecording(true);
+                }
+              }
+            });
+          }
         } catch (err) {
           mediaRecorder = null;
           releaseWarmMicStream();
@@ -2925,6 +2965,15 @@
       }
 
       isShadowRecording = true;
+
+      if (useMobileEdgeStt && tedLiveCloudBridge) {
+        if (btn) {
+          btn.classList.add("recording");
+          btn.innerHTML = svgIcon("stop", 15) + "<span>Đang nghe trực tiếp... (Dừng &amp; chấm)</span>";
+        }
+        setTedShadowStatus("⚡ Đang nhận diện giọng nói trực tiếp — hãy đọc to câu tiếng Anh ở trên...", "var(--primary)");
+        return;
+      }
 
       // Fallback chỉ thu âm bằng MediaRecorder khi trình duyệt/WebView thiếu SpeechRecognition
       if (!SR) {

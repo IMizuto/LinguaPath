@@ -83,6 +83,9 @@
         </div>
       </section>
 
+      <!-- ADAPTIVE AI STUDY COACH (VÒNG LẶP READ -> HARVEST -> ACTIVE PRODUCTION) -->
+      <div id="lpLibraryAiCoachHost" style="margin-bottom:16px;"></div>
+
       <section class="lp-lib-controls">
         <div class="lp-lib-filters" id="courseFilters" role="tablist" aria-label="Lọc theo khóa học">
           <button type="button" class="lp-filter-chip active" data-filter="all">Tất cả</button>
@@ -126,6 +129,9 @@
       </div>
 
       <div class="lp-r-bar-group">
+        <button type="button" class="lp-r-icon-btn" id="btnReaderActiveCoach" title="Luyện Viết/Nói 3 Phút với Từ Đã Gặt (AI Coach)" aria-label="Luyện Viết/Nói 3 Phút với Từ Đã Gặt" onclick="window.LPAICoach && window.LPAICoach.openMicroDrillModal({ mode: 'write' })">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        </button>
         <button type="button" class="lp-r-icon-btn" id="btnToggleAudioDock" title="Sách nói (Audio), Lặp A–B &amp; Shadowing" aria-label="Mở bảng Âm thanh và Shadowing" aria-expanded="false">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
         </button>
@@ -451,10 +457,18 @@
   <script src="../assets/s4-ui.js?v=27"></script>
   <script src="../auth.js?v=40"></script>
   <script src="../assets/lp-vocab-collector.js?v=1"></script>
-  <script src="../assets/s4-word-dict.js?v=2"></script>
+  <script src="../assets/s4-word-dict.js?v=3"></script>
   <script src="../assets/lp-library-db.js?v=2"></script>
   <script src="../assets/lp-library-parsers.js?v=1"></script>
-  <script src="library.js?v=4"></script>
+  <script src="../assets/s4-whisper.js?v=8"></script>
+  <script src="../assets/lp-ai-verifier.js?v=3"></script>
+  <script src="../assets/lp-ai-coach.js?v=3"></script>
+  <script src="library.js?v=5"></script>
+  <script>
+    if (window.LPAICoach && typeof window.LPAICoach.mountCoachWidget === "function") {
+      window.LPAICoach.mountCoachWidget("lpLibraryAiCoachHost", { hideLibraryLink: true });
+    }
+  </script>
   <script src="../assets/ghibli/ghibli-theme.js?v=27"></script>
 </body>
 </html>

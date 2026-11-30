@@ -101,7 +101,6 @@
 
   function inferSttModel(baseUrl) {
     var b = String(baseUrl || '').toLowerCase();
-    if (b.indexOf('fosta.app') !== -1) return 'cx/transcribe';
     if (b.indexOf('api.groq.com') !== -1) return 'whisper-large-v3-turbo';
     return DEFAULT_CLOUD_CONFIG.sttModel;
   }
@@ -197,7 +196,7 @@
 
   var VOICE_AUDIO_CONSTRAINTS = {
     channelCount: { ideal: 1 },
-    echoCancellation: { ideal: true },
+    echoCancellation: { ideal: false }, // Tắt VoIP Speakerphone AEC để tránh lọc cắt tần số cao >3.4kHz & nén méo tiếng trên Android
     noiseSuppression: { ideal: true },
     autoGainControl: { ideal: true },
     sampleRate: { ideal: 48000 }
@@ -245,7 +244,7 @@
     if (typeof global.MediaRecorder !== 'function') {
       throw new Error('MediaRecorder unsupported');
     }
-    var bits = (opts && opts.audioBitsPerSecond) || 48000;
+    var bits = (opts && opts.audioBitsPerSecond) || 64000;
     var mime = (opts && opts.mimeType) || pickSupportedAudioMime();
     var rec = null;
     try {
@@ -810,6 +809,123 @@
     return result;
   }
 
+  var DEFAULT_PROXY_URL = 'https://linguapath-ai-proxy.hoangtheanh398.workers.dev';
+
+  function resolveProxySttConfig(opts) {
+    var o = opts || {};
+    var proxyUrl = o.proxyUrl != null ? String(o.proxyUrl).trim() : '';
+    var judgePasskey = o.judgePasskey != null ? String(o.judgePasskey).trim() : '';
+    if (!proxyUrl && global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') {
+      try {
+        var vc = global.LPAIVerifier.getConfig();
+        if (vc && vc.proxyUrl !== undefined) proxyUrl = String(vc.proxyUrl || '').trim();
+        if (!judgePasskey && vc && vc.judgePasskey) judgePasskey = String(vc.judgePasskey).trim();
+      } catch (e) {}
+    }
+    if (!proxyUrl) {
+      var storedP = readStoragePref('lp_ai_proxy_url_v1');
+      proxyUrl = storedP || DEFAULT_PROXY_URL;
+    }
+    if (!judgePasskey) judgePasskey = readStoragePref('lp_ai_judge_passkey_v1');
+    return { proxyUrl: proxyUrl, judgePasskey: judgePasskey };
+  }
+
+  function blobToBase64Audio(blob) {
+    if (!blob || !blob.size) return Promise.resolve('');
+    if (typeof global.FileReader === 'function') {
+      return new Promise(function (resolve) {
+        try {
+          var r = new global.FileReader();
+          r.onloadend = function () {
+            var s = String(r.result || '');
+            var idx = s.indexOf(',');
+            resolve(idx !== -1 ? s.slice(idx + 1) : '');
+          };
+          r.onerror = function () { resolve(''); };
+          r.readAsDataURL(blob);
+        } catch (e) { resolve(''); }
+      });
+    }
+    return blob.arrayBuffer().then(function (ab) {
+      var bytes = new Uint8Array(ab);
+      var bin = [];
+      for (var i = 0; i < bytes.length; i += 0x8000) {
+        bin.push(String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)));
+      }
+      return global.btoa ? global.btoa(bin.join('')) : '';
+    }).catch(function () { return ''; });
+  }
+
+  function transcribeWithProxyWorker(audioBlob, opts) {
+    var o = opts || {};
+    var cfg = resolveProxySttConfig(o);
+    if (!cfg.proxyUrl || !audioBlob || !audioBlob.size || typeof global.fetch !== 'function') {
+      return Promise.resolve({ ok: false, transcript: '', reason: 'proxy_unavailable' });
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return Promise.resolve({ ok: false, transcript: '', reason: 'offline' });
+    }
+    var normLang = String(o.lang || o.language || 'en').slice(0, 8).split('-')[0].toLowerCase() || 'en';
+    var mimeType = String(o.mimeType || audioBlob.type || 'audio/wav').split(';')[0].trim() || 'audio/wav';
+    return blobToBase64Audio(audioBlob).then(function (b64) {
+      if (!b64) return { ok: false, transcript: '', reason: 'encode_failed' };
+      var headers = { 'Content-Type': 'application/json' };
+      if (cfg.judgePasskey) headers['X-LP-Judge-Passkey'] = cfg.judgePasskey;
+      var ctrl = typeof global.AbortController === 'function' ? new global.AbortController() : null;
+      var timedOut = false;
+      var tm = setTimeout(function () {
+        timedOut = true;
+        if (ctrl) try { ctrl.abort(); } catch (e) {}
+      }, Number(o.cloudTimeoutMs || o.timeoutMs) > 0 ? Number(o.cloudTimeoutMs || o.timeoutMs) : 15000);
+
+      var reqPayload = {
+        action: 'stt',
+        audioBase64: b64,
+        mimeType: mimeType,
+        language: normLang
+      };
+      if (o.engine) reqPayload.engine = String(o.engine);
+      // Chỉ truyền verbatimPrefix (các từ người học vừa nói liền trước) làm initialPrompt, KHÔNG truyền câu hỏi đề bài để tránh Whisper ảo giác lặp đề!
+      if (o.verbatimPrefix) reqPayload.initialPrompt = String(o.verbatimPrefix).slice(-140);
+      var bodyStr = JSON.stringify(reqPayload);
+
+      var doPost = function (attempt) {
+        return global.fetch(cfg.proxyUrl, {
+          method: 'POST',
+          headers: headers,
+          body: bodyStr,
+          signal: ctrl ? ctrl.signal : undefined
+        }).catch(function (netErr) {
+          if (timedOut || attempt >= 1) throw netErr;
+          return new Promise(function (r) { setTimeout(r, 220); }).then(function () { return doPost(attempt + 1); });
+        });
+      };
+
+      return doPost(0).then(function (resp) {
+        if (!resp.ok) throw new Error('Proxy STT HTTP ' + resp.status);
+        return resp.json();
+      }).then(function (data) {
+        var tx = cleanCloudTranscript(data && (data.text || data.transcript || ''));
+        if (!tx) return { ok: false, transcript: '', reason: 'proxy_empty' };
+        return validateTranscriptResult({
+          ok: true,
+          transcript: tx,
+          source: 'proxy_whisper',
+          engine: (data && data.model) || '@cf/openai/whisper-large-v3-turbo'
+        });
+      }).catch(function (err) {
+        return {
+          ok: false,
+          transcript: '',
+          reason: timedOut ? 'proxy_timeout' : 'proxy_error',
+          error: (err && err.message) ? err.message : String(err || '')
+        };
+      }).finally(function () {
+        clearTimeout(tm);
+      });
+    });
+  }
+
   function transcribeWithCloudApi(wavBlob, opts) {
     var o = opts || {};
     if (!wavBlob || !wavBlob.size || typeof global.fetch !== 'function' || typeof global.FormData !== 'function') {
@@ -1343,8 +1459,48 @@
       var isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
       var cfg = resolveTransientCloudConfig(o);
       var hasCloudCreds = Boolean(cfg.apiKey && cfg.baseUrl && !cfg.isOpenRouter);
+      var proxyCfg = resolveProxySttConfig(o);
+      var hasProxyStt = Boolean(proxyCfg.proxyUrl && !o.forceLocal && !o.forceOfflineOnly && !isOffline);
       var shouldTryCloud = !o.forceLocal && !cfg.isOpenRouter && !isOffline && (o.useCloudStt === true || hasCloudCreds || o.cloudOnly === true);
-      if (shouldTryCloud) {
+
+      var runLocalFallback = function (prevRes) {
+        return runLocalWorkerTranscribe(decoded.samples, o).then(function (r) {
+          if (prevRes && prevRes.reason === 'repetitive_transcript' && !r.ok && !r.cancelled) {
+            return wrapCancel(attachAudioTelemetry(prevRes, decoded));
+          }
+          return wrapCancel(attachAudioTelemetry(r, decoded));
+        });
+      };
+
+      var tryProxyOrLocal = function (prevRes) {
+        if (hasProxyStt) {
+          if (typeof o.onStatus === 'function') {
+            try { o.onStatus('⚡ Đang chuẩn hóa câu nói bằng Whisper Large v3 Turbo...'); } catch (e) {}
+          }
+          // Ưu tiên gửi trực tiếp blob nén gốc (.webm Opus / .mp4 / .ogg <= 2.4MB): nhẹ hơn 7 lần so với WAV và giữ nguyên dải động gốc không bị nén méo!
+          var canSendNativeBlob = Boolean(
+            blob
+            && blob.size >= 300
+            && blob.size <= 2400000
+            && /(webm|ogg|mp4|mpeg|mp3|m4a|wav)/i.test(String(blob.type || ''))
+          );
+          var uploadBlob = canSendNativeBlob ? blob : decoded.wavBlob;
+          return transcribeWithProxyWorker(uploadBlob, o).then(function (pRes) {
+            if (blobGen && blobGen !== latestBlobTranscribeGen) return cancelledResult();
+            if (pRes && pRes.ok && pRes.transcript) {
+              return attachAudioTelemetry(pRes, decoded);
+            }
+            if (o.cloudOnly === true) return attachAudioTelemetry(pRes || prevRes || { ok: false, transcript: '', reason: 'proxy_error' }, decoded);
+            return runLocalFallback(prevRes);
+          });
+        }
+        if (o.cloudOnly === true) {
+          return attachAudioTelemetry(prevRes || { ok: false, transcript: '', reason: 'no_cloud_config' }, decoded);
+        }
+        return runLocalFallback(prevRes);
+      };
+
+      if (shouldTryCloud && hasCloudCreds) {
         return transcribeWithCloudApi(decoded.wavBlob, o).then(function (cloudRes) {
           if (blobGen && blobGen !== latestBlobTranscribeGen) {
             return cancelledResult();
@@ -1352,16 +1508,11 @@
           if (cloudRes && cloudRes.ok && cloudRes.transcript) {
             return attachAudioTelemetry(cloudRes, decoded);
           }
-          if (o.cloudOnly === true) {
-            return attachAudioTelemetry(cloudRes || { ok: false, transcript: '', reason: 'cloud_error' }, decoded);
-          }
-          return runLocalWorkerTranscribe(decoded.samples, o).then(function (r) {
-            if (cloudRes && cloudRes.reason === 'repetitive_transcript' && !r.ok && !r.cancelled) {
-              return wrapCancel(attachAudioTelemetry(cloudRes, decoded));
-            }
-            return wrapCancel(attachAudioTelemetry(r, decoded));
-          });
+          return tryProxyOrLocal(cloudRes);
         });
+      }
+      if (hasProxyStt) {
+        return tryProxyOrLocal(null);
       }
       if (o.cloudOnly === true) {
         return attachAudioTelemetry({
@@ -1371,9 +1522,7 @@
         }, decoded);
       }
 
-      return runLocalWorkerTranscribe(decoded.samples, o).then(function (r) {
-        return wrapCancel(attachAudioTelemetry(r, decoded));
-      });
+      return runLocalFallback(null);
     }).catch(function (err) {
       if (blobGen && blobGen !== latestBlobTranscribeGen) {
         return cancelledResult();
@@ -1387,6 +1536,618 @@
     });
   }
 
+  function mergeSpeechOverlap(prevText, nextChunk) {
+    var base = String(prevText || '').replace(/\s+/g, ' ').trim();
+    var add = String(nextChunk || '').replace(/\s+/g, ' ').trim();
+    if (!base) return add;
+    if (!add) return base;
+    // Direct tail match for CJK/no-space or exact phrase repeat
+    if (base.slice(-add.length).toLowerCase() === add.toLowerCase()) return base;
+    if (add.toLowerCase().indexOf(base.toLowerCase()) === 0) return add;
+    var isCjk = /[\u4e00-\u9fff]/.test(add) && add.indexOf(' ') === -1;
+    if (isCjk) {
+      var maxC = Math.min(base.length, add.length, 16);
+      for (var cl = maxC; cl >= 2; cl--) {
+        if (base.slice(-cl) === add.slice(0, cl)) {
+          return (base + add.slice(cl)).trim();
+        }
+      }
+      return base + add;
+    }
+    var baseWords = base.split(' ');
+    var addWords = add.split(' ');
+    var maxW = Math.min(baseWords.length, addWords.length, 10);
+    for (var w = maxW; w >= 1; w--) {
+      var tail = baseWords.slice(-w).join(' ').toLowerCase().replace(/[.,!?;:]+$/g, '');
+      var head = addWords.slice(0, w).join(' ').toLowerCase().replace(/[.,!?;:]+$/g, '');
+      if (tail && tail === head) {
+        return baseWords.concat(addWords.slice(w)).join(' ').trim();
+      }
+    }
+    return (base + ' ' + add).trim();
+  }
+
+  function isAndroidUa() {
+    try { return /Android/i.test(String((typeof navigator !== 'undefined' && navigator.userAgent) || '')); }
+    catch (e) { return false; }
+  }
+
+  function isIosUa() {
+    try {
+      var ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+      var maxTouch = (typeof navigator !== 'undefined' && navigator.maxTouchPoints) || 0;
+      return /iPad|iPhone|iPod/i.test(ua) || (/Macintosh/i.test(ua) && maxTouch > 1);
+    } catch (e) { return false; }
+  }
+
+  function buildWsProxyUrl(httpUrl, params) {
+    var raw = String(httpUrl || '').trim();
+    if (!raw) return '';
+    try {
+      var u = new URL(raw);
+      u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:';
+      Object.keys(params || {}).forEach(function (k) {
+        if (params[k] != null && params[k] !== '') u.searchParams.set(k, String(params[k]));
+      });
+      return u.toString();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function createMobileSafeSpeechSession(opts) {
+    var o = opts || {};
+    var android = isAndroidUa();
+    var ios = isIosUa();
+    var isOnline = !(typeof navigator !== 'undefined' && navigator.onLine === false);
+    var pCfg = resolveProxySttConfig(o);
+    var langNorm = String(o.lang || 'en-US').slice(0, 8).split('-')[0].toLowerCase() || 'en';
+    var baseText = String(o.initialText || '').trim();
+
+    // Trên Android & iOS khi đang có mạng: dùng trực tiếp 1 luồng getUserMedia + Live Nova-3 WebSocket + Whisper v3 Turbo (.webm)
+    // để tránh 100% lỗi treo SpeechRecognition trên ROM thiếu Google TTS (OPPO/Xiaomi/Vivo) & tránh xung đột 2 luồng mic phần cứng!
+    if ((android || ios) && isOnline && pCfg.proxyUrl && typeof navigator !== 'undefined' && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+      var stoppedEdge = false;
+      var edgeStream = null;
+      var edgeBridge = null;
+      var edgeRec = null;
+      var edgeChunks = [];
+      var currentDisplay = baseText;
+
+      acquireVoiceStream().then(function (stream) {
+        if (stoppedEdge) {
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          return;
+        }
+        edgeStream = stream;
+        if (typeof global.MediaRecorder === 'function') {
+          try {
+            edgeRec = createVoiceRecorder(stream);
+            edgeRec.ondataavailable = function (ev) {
+              if (ev.data && ev.data.size > 0) edgeChunks.push(ev.data);
+            };
+            edgeRec.start(250);
+          } catch (e) { edgeRec = null; }
+        }
+        edgeBridge = createLiveCloudSttBridge(stream, {
+          lang: langNorm,
+          initialText: baseText,
+          nativeWaitMs: 0,
+          onTranscript: function (liveTxt) {
+            if (stoppedEdge || !liveTxt) return;
+            currentDisplay = liveTxt;
+            if (typeof o.onTranscript === 'function') o.onTranscript(liveTxt, liveTxt);
+          }
+        });
+      }).catch(function (err) {
+        stoppedEdge = true;
+        if (typeof o.onError === 'function') o.onError((err && err.name) ? err.name : 'not-allowed');
+      });
+
+      return {
+        stop: function () {
+          if (stoppedEdge) return currentDisplay;
+          stoppedEdge = true;
+          if (edgeBridge) {
+            try { currentDisplay = edgeBridge.stop() || currentDisplay; } catch (e) {}
+            edgeBridge = null;
+          }
+          var recRef = edgeRec;
+          var streamRef = edgeStream;
+          var chunksRef = edgeChunks.slice();
+          var mimeRef = (recRef && (recRef.mimeType || recRef._lpPreferredMime)) || 'audio/webm';
+          edgeRec = null;
+          edgeStream = null;
+          edgeChunks = [];
+
+          var releaseTracks = function () {
+            if (streamRef) {
+              try { streamRef.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+            }
+          };
+
+          if (recRef && recRef.state !== 'inactive') {
+            try {
+              recRef.onstop = function () {
+                releaseTracks();
+                var fullBlob = chunksRef.length ? new global.Blob(chunksRef, { type: mimeRef }) : null;
+                if (fullBlob && fullBlob.size >= 400) {
+                  transcribeWithProxyWorker(fullBlob, { lang: langNorm, cloudTimeoutMs: 10000 }).then(function (pRes) {
+                    if (pRes && pRes.ok && pRes.transcript) {
+                      var polished = mergeSpeechOverlap(baseText, pRes.transcript);
+                      currentDisplay = polished;
+                      if (typeof o.onTranscript === 'function') o.onTranscript(polished, polished);
+                      if (typeof o.onEnd === 'function') o.onEnd(polished);
+                    } else if (typeof o.onEnd === 'function') {
+                      o.onEnd(currentDisplay);
+                    }
+                  }).catch(function () {
+                    if (typeof o.onEnd === 'function') o.onEnd(currentDisplay);
+                  });
+                } else if (typeof o.onEnd === 'function') {
+                  o.onEnd(currentDisplay);
+                }
+              };
+              recRef.ondataavailable = function (ev) {
+                if (ev.data && ev.data.size > 0) chunksRef.push(ev.data);
+              };
+              recRef.stop();
+              return currentDisplay;
+            } catch (e) {}
+          }
+          releaseTracks();
+          if (typeof o.onEnd === 'function') o.onEnd(currentDisplay);
+          return currentDisplay;
+        },
+        isStopped: function () { return stoppedEdge; }
+      };
+    }
+
+    var SR = (typeof global !== 'undefined') && (global.SpeechRecognition || global.webkitSpeechRecognition);
+    if (typeof SR !== 'function') return null;
+
+    var stopped = false;
+    var rec = null;
+    var sessionFinal = '';
+    var restartTimer = null;
+
+    function startInstance() {
+      if (stopped) return;
+      try {
+        rec = new SR();
+        rec.lang = o.lang || 'en-US';
+        rec.continuous = !android;
+        rec.interimResults = true;
+        sessionFinal = '';
+
+        rec.onresult = function (ev) {
+          var finals = '';
+          var interims = '';
+          for (var i = 0; i < ev.results.length; i++) {
+            var res = ev.results[i];
+            var txt = (res && res[0] && res[0].transcript) ? String(res[0].transcript) : '';
+            if (res.isFinal) finals = mergeSpeechOverlap(finals, txt);
+            else interims = mergeSpeechOverlap(interims, txt);
+          }
+          sessionFinal = finals.trim();
+          var committed = mergeSpeechOverlap(baseText, sessionFinal);
+          var display = mergeSpeechOverlap(committed, interims);
+          if (typeof o.onTranscript === 'function') o.onTranscript(display, committed);
+        };
+
+        rec.onerror = function (err) {
+          var code = (err && err.error) ? String(err.error) : '';
+          if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
+            stopped = true;
+            if (typeof o.onError === 'function') o.onError(code);
+          }
+        };
+
+        rec.onend = function () {
+          if (sessionFinal) {
+            baseText = mergeSpeechOverlap(baseText, sessionFinal);
+            sessionFinal = '';
+          }
+          if (stopped) {
+            if (typeof o.onEnd === 'function') o.onEnd(baseText);
+            return;
+          }
+          restartTimer = setTimeout(function () {
+            if (!stopped) startInstance();
+          }, android ? 140 : 180);
+        };
+
+        rec.start();
+      } catch (e) {
+        stopped = true;
+        if (typeof o.onError === 'function') o.onError(e && e.message ? e.message : 'start-failed');
+      }
+    }
+
+    startInstance();
+
+    return {
+      stop: function () {
+        stopped = true;
+        if (restartTimer) clearTimeout(restartTimer);
+        if (rec) {
+          try { rec.onend = null; rec.stop(); } catch (e) {}
+          rec = null;
+        }
+        return mergeSpeechOverlap(baseText, sessionFinal);
+      },
+      isStopped: function () { return stopped; }
+    };
+  }
+
+  function getDeviceDiagnostics() {
+    var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    var isAndroid = /Android/i.test(ua);
+    var isIos = isIosUa();
+    var isFile = (typeof location !== 'undefined' && location.protocol === 'file:');
+    var isSecure = typeof global.isSecureContext === 'boolean' ? global.isSecureContext : (!isFile);
+    var hasMicApi = Boolean(typeof navigator !== 'undefined' && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
+    var hasMediaRec = typeof global.MediaRecorder === 'function';
+    var mime = hasMediaRec ? pickSupportedAudioMime() : '';
+    var hasSpeechRec = Boolean(global.SpeechRecognition || global.webkitSpeechRecognition);
+    return {
+      isAndroid: isAndroid,
+      isIos: isIos,
+      isMobile: isAndroid || isIos,
+      isSecureContext: isSecure,
+      protocol: typeof location !== 'undefined' ? location.protocol : '',
+      hasGetUserMedia: hasMicApi,
+      hasMediaRecorder: hasMediaRec,
+      preferredAudioMime: mime || 'browser-default',
+      hasSpeechRecognition: hasSpeechRec,
+      whisperWasmReady: modelReady,
+      audioDspReady: audioDspReady
+    };
+  }
+
+  /**
+   * Dual-Mode Real-Time Live Streaming STT Bridge:
+   *  - Mode 1 (Primary for EN): Cloudflare Workers AI `@cf/deepgram/nova-3` WebSocket (~250ms live word-by-word interim + final streaming!)
+   *  - Mode 2 (Automatic Fallback & Chinese ZH): 2.0s speech-gated WAV chunks to `@cf/openai/whisper-large-v3-turbo` (`vad_filter: false`)
+   */
+  function createLiveCloudSttBridge(stream, opts) {
+    var o = opts || {};
+    var ac = getSharedAudioContext();
+    var pCfg = resolveProxySttConfig(o);
+    if (!stream || !ac || !pCfg.proxyUrl || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      return null;
+    }
+    if ((ac.state === 'suspended' || ac.state === 'interrupted') && typeof ac.resume === 'function') {
+      try { ac.resume().catch(function () {}); } catch (e) {}
+    }
+
+    var active = true;
+    var engaged = false;
+    var inFlight = false;
+    var langNorm = String(o.lang || o.language || 'en').slice(0, 8).split('-')[0].toLowerCase() || 'en';
+    var initialBase = String(o.initialText || '').trim();
+    var wsCommitted = initialBase;
+    var wsInterim = '';
+    var mergedText = initialBase;
+    var pendingFrames = [];
+    var totalSamples = 0;
+    var wsBatchSamples = [];
+    var wsBatchLen = 0;
+    var nativeFallbackDelayMs = o.nativeWaitMs !== undefined ? Math.max(0, Number(o.nativeWaitMs) || 0) : 2000;
+    var chunkIntervalMs = Number(o.chunkIntervalMs) > 0 ? Number(o.chunkIntervalMs) : 2000;
+    var startedAt = Date.now();
+    var lastChunkAt = startedAt;
+    var lastWsSendAt = 0;
+
+    var useWsMode = Boolean(langNorm !== 'zh' && typeof global.WebSocket === 'function');
+    var ws = null;
+    var wsReady = false;
+    var wsFailed = !useWsMode;
+    var wsConnectTimer = null;
+
+    function resampleFloatTo16k(input, fromRate) {
+      if (!input || !input.length) return null;
+      if (!fromRate || fromRate === TARGET_SAMPLE_RATE) return new Float32Array(input);
+      var ratio = fromRate / TARGET_SAMPLE_RATE;
+      var outLen = Math.max(1, Math.floor(input.length / ratio));
+      var out = new Float32Array(outLen);
+      for (var i = 0; i < outLen; i++) {
+        var pos = i * ratio;
+        var idx = Math.floor(pos);
+        var frac = pos - idx;
+        var s0 = input[idx] || 0;
+        var s1 = input[Math.min(input.length - 1, idx + 1)] || s0;
+        out[i] = s0 + (s1 - s0) * frac;
+      }
+      return out;
+    }
+
+    function floatToLinear16Buffer(floatSamples) {
+      var len = floatSamples.length;
+      var i16 = new Int16Array(len);
+      for (var i = 0; i < len; i++) {
+        var s = floatSamples[i] * 0.90; // Giữ khoảng dự trữ chống clip méo tiếng
+        if (s > 1) s = 1;
+        else if (s < -1) s = -1;
+        i16[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+      }
+      return i16.buffer;
+    }
+
+    function flushWsBatch() {
+      if (!ws || !wsReady || ws.readyState !== 1 || !wsBatchLen) return;
+      var merged = new Float32Array(wsBatchLen);
+      var off = 0;
+      for (var i = 0; i < wsBatchSamples.length; i++) {
+        merged.set(wsBatchSamples[i], off);
+        off += wsBatchSamples[i].length;
+      }
+      wsBatchSamples = [];
+      wsBatchLen = 0;
+      try {
+        ws.send(floatToLinear16Buffer(merged));
+        lastWsSendAt = Date.now();
+      } catch (e) {}
+    }
+
+    function openRealtimeWs() {
+      if (!active || ws || wsFailed) return;
+      var wsUrl = buildWsProxyUrl(pCfg.proxyUrl, {
+        lang: langNorm,
+        sample_rate: 16000,
+        encoding: 'linear16',
+        endpointing: 500,
+        passkey: pCfg.judgePasskey || ''
+      });
+      if (!wsUrl) {
+        wsFailed = true;
+        return;
+      }
+      try {
+        ws = new global.WebSocket(wsUrl);
+        wsConnectTimer = setTimeout(function () {
+          if (!wsReady && ws) {
+            wsFailed = true;
+            try { ws.close(); } catch (e) {}
+            ws = null;
+          }
+        }, 2800);
+
+        ws.onopen = function () {
+          if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
+          if (!active) {
+            try { ws.close(); } catch (e) {}
+            return;
+          }
+          wsReady = true;
+          lastWsSendAt = Date.now();
+          // Gửi ngay phần âm thanh người dùng đã nói trong ~0.5–1.0s lúc bắt tay TLS WebSocket!
+          if (pendingFrames.length) {
+            for (var k = 0; k < pendingFrames.length; k++) {
+              wsBatchSamples.push(pendingFrames[k]);
+              wsBatchLen += pendingFrames[k].length;
+            }
+            pendingFrames = [];
+            totalSamples = 0;
+            flushWsBatch();
+          }
+        };
+
+        ws.onmessage = function (ev) {
+          if (!active || !ev || !ev.data) return;
+          if (typeof o.isNativeActiveFn === 'function' && o.isNativeActiveFn()) return;
+          try {
+            var j = JSON.parse(String(ev.data));
+            var alt = (j && j.channel && j.channel.alternatives && j.channel.alternatives[0])
+              || (j && j.results && j.results.channels && j.results.channels[0] && j.results.channels[0].alternatives && j.results.channels[0].alternatives[0])
+              || null;
+            var seg = alt && alt.transcript ? String(alt.transcript).trim() : '';
+            if (!seg) return;
+            if (j.is_final) {
+              wsCommitted = mergeSpeechOverlap(wsCommitted, seg);
+              wsInterim = '';
+            } else {
+              wsInterim = seg;
+            }
+            var nextDisplay = wsInterim ? mergeSpeechOverlap(wsCommitted, wsInterim) : wsCommitted;
+            if (nextDisplay && nextDisplay !== mergedText) {
+              mergedText = nextDisplay;
+              if (typeof o.onTranscript === 'function') {
+                o.onTranscript(mergedText, wsCommitted);
+              }
+            }
+          } catch (e) {}
+        };
+
+        ws.onerror = function () {
+          if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
+          wsReady = false;
+          wsFailed = true;
+          ws = null;
+        };
+
+        ws.onclose = function () {
+          if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
+          if (active && !wsCommitted && !wsInterim) {
+            wsFailed = true;
+          }
+          wsReady = false;
+          ws = null;
+        };
+      } catch (e) {
+        wsFailed = true;
+        ws = null;
+      }
+    }
+
+    function engageNow() {
+      if (engaged || !active) return;
+      engaged = true;
+      if (typeof o.onEngaged === 'function') {
+        try { o.onEngaged(); } catch (e) {}
+      }
+      if (!wsFailed) openRealtimeWs();
+    }
+
+    if (nativeFallbackDelayMs <= 0) {
+      engageNow();
+    }
+
+    var src = null;
+    var proc = null;
+    var zeroGain = null;
+    try {
+      src = ac.createMediaStreamSource(stream);
+      proc = ac.createScriptProcessor(4096, 1, 1);
+      zeroGain = ac.createGain();
+      zeroGain.gain.value = 0;
+      var inRate = ac.sampleRate || 48000;
+      proc.onaudioprocess = function (ev) {
+        if (!active || !ev || !ev.inputBuffer) return;
+        if (typeof o.isNativeActiveFn === 'function' && o.isNativeActiveFn()) {
+          pendingFrames = [];
+          totalSamples = 0;
+          wsBatchSamples = [];
+          wsBatchLen = 0;
+          return;
+        }
+        var ch = ev.inputBuffer.getChannelData(0);
+        var ds = resampleFloatTo16k(ch, inRate);
+        if (!ds || !ds.length) return;
+
+        if (engaged && wsReady && ws && ws.readyState === 1) {
+          wsBatchSamples.push(ds);
+          wsBatchLen += ds.length;
+          if (wsBatchLen >= 2400) { // ~150ms/gói cho phản hồi tức thì <300ms
+            flushWsBatch();
+          }
+          return;
+        }
+
+        pendingFrames.push(ds);
+        totalSamples += ds.length;
+        while (totalSamples > TARGET_SAMPLE_RATE * 14 && pendingFrames.length > 1) {
+          var dropped = pendingFrames.shift();
+          totalSamples -= dropped.length;
+        }
+      };
+      src.connect(proc);
+      proc.connect(zeroGain);
+      zeroGain.connect(ac.destination);
+    } catch (e) {
+      return null;
+    }
+
+    function takeFallbackWavChunk() {
+      if (!pendingFrames.length) return null;
+      var snapshotFrames = pendingFrames.slice();
+      var out = new Float32Array(totalSamples);
+      var off = 0;
+      for (var i = 0; i < snapshotFrames.length; i++) {
+        out.set(snapshotFrames[i], off);
+        off += snapshotFrames[i].length;
+      }
+      // Giữ lại 240ms đuôi gối đầu để không cắt đôi từ ở ranh giới chunk!
+      var overlapSamples = Math.min(out.length, Math.floor(TARGET_SAMPLE_RATE * 0.24));
+      var tail = overlapSamples > 0 ? out.subarray(out.length - overlapSamples) : null;
+      pendingFrames = tail && tail.length ? [new Float32Array(tail)] : [];
+      totalSamples = tail ? tail.length : 0;
+
+      var energy = analyzeAudioEnergy(out);
+      if (energy.rms < 0.0025 || energy.peak < 0.015) return null;
+      // Chuẩn hóa nhẹ nhàng giữ nguyên âm sắc gốc (không cắt VAD, không nén méo tanh 14x!)
+      var gain = (energy.peak > 0 && energy.peak < 0.55) ? Math.min(3.0, 0.65 / energy.peak) : 1.0;
+      var cleanPcm = new Float32Array(out.length);
+      for (var sIdx = 0; sIdx < out.length; sIdx++) {
+        var v = out[sIdx] * gain;
+        cleanPcm[sIdx] = v > 0.96 ? 0.96 : (v < -0.96 ? -0.96 : v);
+      }
+      return { wav: encodeWav16kMono(cleanPcm), restoreFrames: snapshotFrames };
+    }
+
+    var timer = setInterval(function () {
+      if (!active) return;
+      if (typeof o.isNativeActiveFn === 'function' && o.isNativeActiveFn()) return;
+      var now = Date.now();
+      if (!engaged) {
+        if ((now - startedAt) < nativeFallbackDelayMs) return;
+        engageNow();
+      }
+      if (wsReady && ws && ws.readyState === 1) {
+        if (wsBatchLen > 0 && (now - lastWsSendAt) >= 220) {
+          flushWsBatch();
+        } else if ((now - lastWsSendAt) >= 7500) {
+          try { ws.send(JSON.stringify({ type: 'KeepAlive' })); lastWsSendAt = now; } catch (e) {}
+        }
+        return;
+      }
+      if (!wsFailed) return;
+      if (inFlight || (now - lastChunkAt) < chunkIntervalMs) return;
+      if (totalSamples < TARGET_SAMPLE_RATE * 0.85) return;
+      var pack = takeFallbackWavChunk();
+      if (!pack) return;
+      lastChunkAt = now;
+      inFlight = true;
+      transcribeWithProxyWorker(pack.wav, {
+        lang: langNorm,
+        verbatimPrefix: mergedText ? mergedText.slice(-120) : '',
+        cloudTimeoutMs: 9000
+      }).then(function (res) {
+        if (!active) return;
+        if (!res || !res.ok || !res.transcript) {
+          // Nếu lỗi mạng tạm thời thì khôi phục lại mẫu âm thanh để không bị mất chữ!
+          if (res && (res.reason === 'proxy_error' || res.reason === 'proxy_timeout') && totalSamples < TARGET_SAMPLE_RATE * 6) {
+            pendingFrames = pack.restoreFrames.concat(pendingFrames);
+            totalSamples = 0;
+            for (var rIdx = 0; rIdx < pendingFrames.length; rIdx++) totalSamples += pendingFrames[rIdx].length;
+          }
+          return;
+        }
+        var cleanChunk = String(res.transcript || '').trim();
+        if (!cleanChunk) return;
+        mergedText = mergeSpeechOverlap(mergedText, cleanChunk);
+        if (typeof o.onTranscript === 'function') {
+          o.onTranscript(mergedText, mergedText);
+        }
+      }).finally(function () {
+        inFlight = false;
+      });
+    }, 280);
+
+    function cleanupNodes() {
+      active = false;
+      clearInterval(timer);
+      if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
+      try { if (proc) proc.disconnect(); } catch (e) {}
+      try { if (src) src.disconnect(); } catch (e) {}
+      try { if (zeroGain) zeroGain.disconnect(); } catch (e) {}
+      pendingFrames = [];
+      totalSamples = 0;
+      wsBatchSamples = [];
+      wsBatchLen = 0;
+    }
+
+    return {
+      isEngaged: function () { return engaged; },
+      getTranscript: function () { return mergedText; },
+      stop: function () {
+        if (wsReady && ws && ws.readyState === 1) {
+          flushWsBatch();
+          try { ws.send(JSON.stringify({ type: 'Finalize' })); } catch (e) {}
+          var closingWs = ws;
+          ws = null;
+          wsReady = false;
+          setTimeout(function () { try { closingWs.close(); } catch (e) {} }, 260);
+        } else if (ws) {
+          try { ws.close(); } catch (e) {}
+          ws = null;
+        }
+        cleanupNodes();
+        return mergedText;
+      }
+    };
+  }
+
   global.S4Whisper = {
     isSupported: isSupported,
     isReady: function () { return modelReady; },
@@ -1396,6 +2157,10 @@
     acquireVoiceStream: acquireVoiceStream,
     pickSupportedAudioMime: pickSupportedAudioMime,
     createVoiceRecorder: createVoiceRecorder,
+    mergeSpeechOverlap: mergeSpeechOverlap,
+    createMobileSafeSpeechSession: createMobileSafeSpeechSession,
+    createLiveCloudSttBridge: createLiveCloudSttBridge,
+    getDeviceDiagnostics: getDeviceDiagnostics,
     applyHighPass80Hz: applyHighPass80Hz,
     preprocessPcm16k: preprocessPcm16k,
     analyzeAudioPcm16k: analyzeAudioPcm16k,

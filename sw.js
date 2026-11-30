@@ -1,10 +1,12 @@
-const CACHE_NAME = "linguapath-cache-v145";
+const CACHE_NAME = "linguapath-cache-v156";
 const OFFLINE_CACHE = "linguapath-offline-packs-v1";
 const WHISPER_CACHE = "lp-whisper-runtime-v1";
 const CORE_ASSETS = [
   "./index.html",
   "./assets/s4-ui.css",
   "./assets/s4-ui.js",
+  "./assets/lp-ai-verifier.js",
+  "./assets/lp-ai-coach.js",
   "./assets/s4-word-dict.js",
   "./assets/s4-word-roots-data.js",
   "./assets/lp-vocab-collector.js",

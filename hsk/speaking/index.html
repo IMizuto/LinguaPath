@@ -376,7 +376,7 @@
   <div class="container" id="appStage"></div>
 
   <script src="../hsk-tts.js?v=3"></script>
-  <script src="../../assets/s4-whisper.js?v=6"></script>
+  <script src="../../assets/s4-whisper.js?v=8"></script>
   <script src="./speaking_data.js?v=3"></script>
   <script>
     const DONE_KEY = "lp_hsk_speaking_done_v1";
@@ -489,7 +489,7 @@
     const WARM_IDLE_MS = 180000;
     const HSK_VOICE_CONSTRAINTS = {
       channelCount: { ideal: 1 },
-      echoCancellation: { ideal: true },
+      echoCancellation: { ideal: false },
       noiseSuppression: { ideal: true },
       autoGainControl: { ideal: true },
       sampleRate: { ideal: 48000 }
@@ -1164,7 +1164,7 @@
           if (activeMediaRec.state !== "inactive") activeMediaRec.stop();
         } catch (e) {}
       }
-      if (releaseHardware) {
+      if (releaseHardware || isAndroidMobile() || isIosSafariLike()) {
         releaseWarmMicStream();
       } else if (warmMediaStream) {
         scheduleWarmMicIdleRelease();

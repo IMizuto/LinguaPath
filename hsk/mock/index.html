@@ -1410,6 +1410,7 @@
   <div id="modalRoot"></div>
 
   <script src="../hsk-tts.js?v=3"></script>
+  <script src="../../assets/s4-whisper.js?v=8"></script>
   <script src="./mock_data.js?v=1"></script>
   <script>
     (function () {
@@ -2463,7 +2464,15 @@
         }
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          const rec = new MediaRecorder(stream);
+          const pickMime = () => {
+            if (typeof MediaRecorder.isTypeSupported !== "function") return "";
+            for (const m of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/ogg;codecs=opus"]) {
+              try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (_) {}
+            }
+            return "";
+          };
+          const mime = pickMime();
+          const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
           const chunks = [];
           rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
           rec.onstop = () => {
@@ -2543,44 +2552,92 @@
 
       function beginHskkMediaCapture(item) {
         state.hskkLiveTranscript = (state.hskkResponses[item.id] && state.hskkResponses[item.id].transcript) || "";
-        // SpeechRecognition live transcript (if browser supports it)
-        try {
-          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (SR) {
-            const sr = new SR();
-            sr.lang = "zh-CN";
-            sr.continuous = true;
-            sr.interimResults = true;
-            let finalAcc = state.hskkLiveTranscript ? state.hskkLiveTranscript + " " : "";
-            sr.onresult = (ev) => {
-              let interim = "";
-              for (let i = ev.resultIndex; i < ev.results.length; i++) {
-                const txt = (ev.results[i][0] && ev.results[i][0].transcript) || "";
-                if (ev.results[i].isFinal) finalAcc += txt;
-                else interim += txt;
-              }
-              state.hskkLiveTranscript = (finalAcc + interim).trim();
-              const box = document.getElementById("hskkLiveTranscriptBox");
-              if (box) box.textContent = state.hskkLiveTranscript || "Đang thu âm giọng nói...";
-            };
-            sr.onerror = () => {};
-            sr.start();
-            hskkSpeechRec = sr;
-          }
-        } catch (e) {}
-        // MediaRecorder audio blob capture
+        const isMobileUa = /Android|iPad|iPhone|iPod/i.test(String((navigator && navigator.userAgent) || ""));
+        const useEdgeZhMobile = Boolean(isMobileUa && navigator.onLine !== false && window.S4Whisper && typeof window.S4Whisper.createLiveCloudSttBridge === "function");
+        // SpeechRecognition live transcript (chỉ bật trên Desktop hoặc khi không dùng Edge Bridge để tránh tranh chấp Micro phần cứng trên Android/iOS)
+        if (!useEdgeZhMobile) {
+          try {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SR) {
+              const isAndroid = /Android/i.test(String((navigator && navigator.userAgent) || ""));
+              let finalAcc = state.hskkLiveTranscript || "";
+              let sesFinal = "";
+              const joinZh = (a, b) => {
+                const s1 = String(a || "").trim(), s2 = String(b || "").trim();
+                if (!s1) return s2; if (!s2) return s1;
+                for (let cl = Math.min(s1.length, s2.length, 14); cl >= 2; cl--) {
+                  if (s1.slice(-cl) === s2.slice(0, cl)) return s1 + s2.slice(cl);
+                }
+                return s1 + s2;
+              };
+              const startSr = () => {
+                if (state.hskkPhase !== "recording") return;
+                const sr = new SR();
+                sr.lang = "zh-CN";
+                sr.continuous = !isAndroid;
+                sr.interimResults = true;
+                sesFinal = "";
+                sr.onresult = (ev) => {
+                  let fin = "", interim = "";
+                  for (let i = 0; i < ev.results.length; i++) {
+                    const txt = (ev.results[i][0] && ev.results[i][0].transcript) || "";
+                    if (ev.results[i].isFinal) fin = joinZh(fin, txt);
+                    else interim = joinZh(interim, txt);
+                  }
+                  sesFinal = fin;
+                  state.hskkLiveTranscript = joinZh(joinZh(finalAcc, sesFinal), interim).trim();
+                  const box = document.getElementById("hskkLiveTranscriptBox");
+                  if (box) box.textContent = state.hskkLiveTranscript || "Đang thu âm giọng nói...";
+                };
+                sr.onerror = () => {};
+                sr.onend = () => {
+                  if (sesFinal) { finalAcc = joinZh(finalAcc, sesFinal); sesFinal = ""; }
+                  if (state.hskkPhase === "recording" && hskkSpeechRec === sr) {
+                    setTimeout(startSr, 140);
+                  }
+                };
+                hskkSpeechRec = sr;
+                try { sr.start(); } catch (_) {}
+              };
+              startSr();
+            }
+          } catch (e) {}
+        }
+        // MediaRecorder audio blob capture (cross-platform iOS mp4 + Android webm) + Live Edge Whisper ZH on mobile
         if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function" && typeof window.MediaRecorder !== "undefined") {
-          navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+          const acquireFn = (window.S4Whisper && typeof window.S4Whisper.acquireVoiceStream === "function")
+            ? () => window.S4Whisper.acquireVoiceStream()
+            : () => navigator.mediaDevices.getUserMedia({ audio: true });
+          acquireFn().then((stream) => {
             if (state.hskkPhase !== "recording") {
               stream.getTracks().forEach((t) => t.stop());
               return;
             }
             hskkMediaStream = stream;
             hskkRecChunks = [];
-            const rec = new MediaRecorder(stream);
+            let mime = "";
+            if (typeof MediaRecorder.isTypeSupported === "function") {
+              for (const m of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/ogg;codecs=opus"]) {
+                try { if (MediaRecorder.isTypeSupported(m)) { mime = m; break; } } catch (_) {}
+              }
+            }
+            const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
             rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) hskkRecChunks.push(ev.data); };
-            rec.start();
+            rec.start(250);
             hskkMediaRec = rec;
+            if (useEdgeZhMobile) {
+              hskkSpeechRec = window.S4Whisper.createLiveCloudSttBridge(stream, {
+                lang: "zh",
+                initialText: state.hskkLiveTranscript || "",
+                nativeWaitMs: 0,
+                onTranscript: (liveZh) => {
+                  if (state.hskkPhase !== "recording" || !liveZh) return;
+                  state.hskkLiveTranscript = liveZh;
+                  const box = document.getElementById("hskkLiveTranscriptBox");
+                  if (box) box.textContent = state.hskkLiveTranscript || "Đang thu âm giọng nói...";
+                }
+              });
+            }
           }).catch(() => {});
         }
       }

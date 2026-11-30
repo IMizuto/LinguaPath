@@ -14,3 +14,6 @@ rust-core/target/
 *firebase-adminsdk*.json
 backup-rtdb-*.json
 backup-*.json
+
+# Cloudflare Wrangler local cache
+.wrangler/

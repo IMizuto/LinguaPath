@@ -1924,7 +1924,7 @@
 
   <script src="data/sw_manifest.js?v=2"></script>
   <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../assets/s4-whisper.js?v=6"></script>
+  <script src="../../assets/s4-whisper.js?v=8"></script>
   <script src="../../auth.js?v=39"></script>
   <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
   <script>
@@ -3063,21 +3063,48 @@
       }
 
       function startSttRecognition() {
-        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (typeof SR !== "function") {
-          showToast("info", "Trình duyệt chưa hỗ trợ nhận diện giọng nói trực tiếp. Bạn có thể ghi âm dùng Whisper hoặc gõ trực tiếp vào ô văn bản.", 3200);
-          return;
-        }
         if (isSttRunning) {
           stopSttRecognition();
           return;
         }
         var ta = document.getElementById("spTranscriptInput");
         sttBaseText = ta ? String(ta.value || "").trim() : "";
+        if (window.S4Whisper && typeof window.S4Whisper.createMobileSafeSpeechSession === "function") {
+          var ses = window.S4Whisper.createMobileSafeSpeechSession({
+            lang: accentToLang(currentAccent),
+            initialText: sttBaseText,
+            onTranscript: function (combined) {
+              var inp = document.getElementById("spTranscriptInput");
+              if (inp) {
+                inp.value = combined.trim();
+                handleSpeakingTranscriptChange(inp.value, false);
+              }
+            },
+            onError: function () { stopSttRecognition(); },
+            onEnd: function () {
+              isSttRunning = false;
+              sttRecognition = null;
+              syncRecorderButtonsUI();
+            }
+          });
+          if (ses) {
+            sttRecognition = { onend: null, stop: function () { ses.stop(); } };
+            isSttRunning = true;
+            syncRecorderButtonsUI();
+            showToast("info", "Đang nghe và chuyển giọng nói thành văn bản...", 1800);
+            return;
+          }
+        }
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (typeof SR !== "function") {
+          showToast("info", "Trình duyệt chưa hỗ trợ nhận diện giọng nói trực tiếp. Bạn có thể ghi âm dùng Whisper hoặc gõ trực tiếp vào ô văn bản.", 3200);
+          return;
+        }
+        var isAndroid = /Android/i.test(String((navigator && navigator.userAgent) || ""));
         try {
           sttRecognition = new SR();
           sttRecognition.lang = accentToLang(currentAccent);
-          sttRecognition.continuous = true;
+          sttRecognition.continuous = !isAndroid;
           sttRecognition.interimResults = true;
           sttRecognition.onresult = function (ev) {
             var finalChunk = "";
@@ -3094,10 +3121,17 @@
               handleSpeakingTranscriptChange(inp.value, false);
             }
           };
-          sttRecognition.onerror = function () {
-            stopSttRecognition();
+          sttRecognition.onerror = function (err) {
+            var code = err && err.error ? String(err.error) : "";
+            if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") stopSttRecognition();
           };
           sttRecognition.onend = function () {
+            if (isSttRunning && isAndroid) {
+              var inpNow = document.getElementById("spTranscriptInput");
+              if (inpNow) sttBaseText = String(inpNow.value || "").trim();
+              setTimeout(function () { if (isSttRunning && sttRecognition) try { sttRecognition.start(); } catch (_) { stopSttRecognition(); } }, 150);
+              return;
+            }
             isSttRunning = false;
             sttRecognition = null;
             syncRecorderButtonsUI();
