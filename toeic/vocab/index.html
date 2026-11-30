@@ -847,10 +847,50 @@
       });
     }
 
+    function ingestLibraryToeicWords() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("lp_library_vocab_v1") || "{}");
+        if (!raw || typeof raw !== "object") return;
+        const added = [];
+        Object.keys(raw).forEach(k => {
+          const item = raw[k];
+          if (!item || !item.id || item.targetCourse !== "toeic" || VOCAB_BY_ID.has(item.id)) return;
+          const norm = normalizeWordItem({
+            id: String(item.id),
+            level: 1,
+            topic: "Tủ Sách & Tài Liệu",
+            word: String(item.term || "").trim(),
+            pos: String(item.pos || "").trim(),
+            ipa: String(item.phonetic || "").trim(),
+            defVi: String(item.meaningVi || item.meaningEn || "(Từ thu hoạch từ Tủ Sách)").trim(),
+            defEn: String(item.meaningEn || "").trim(),
+            examples: item.contextSentence ? [String(item.contextSentence)] : []
+          }, 1);
+          if (!norm) return;
+          VOCAB_BY_ID.set(norm.id, norm);
+          LOADED_WORDS.push(norm);
+          WORDS_BY_LEVEL[1].push(norm);
+          added.push(norm);
+        });
+        if (added.length) {
+          const tpKey = "1::Tủ Sách & Tài Liệu";
+          const lvObj = MANIFEST && MANIFEST.levels && MANIFEST.levels[0];
+          if (lvObj && !lvObj.topics.some(t => t.key === tpKey)) {
+            const tpObj = { level: 1, name: "Tủ Sách & Tài Liệu", key: tpKey, count: added.length, books: [] };
+            lvObj.topics.unshift(tpObj);
+            if (Array.isArray(MANIFEST.topics) && !MANIFEST.topics.some(t => t.key === tpKey)) {
+              MANIFEST.topics.unshift(tpObj);
+            }
+          }
+          rebuildSearchIndex();
+        }
+      } catch (e) {}
+    }
+
     function ingestLevelChunk(lv, arr) {
       if (LOADED_LEVELS.has(lv)) return;
       const list = Array.isArray(arr) ? arr : [];
-      const bucket = [];
+      const bucket = Array.isArray(WORDS_BY_LEVEL[lv]) ? WORDS_BY_LEVEL[lv].slice() : [];
       const topicCounts = {};
       for (let i = 0; i < list.length; i++) {
         const norm = normalizeWordItem(list[i], lv);
@@ -875,6 +915,7 @@
           });
         }
       }
+      if (lv === 1) ingestLibraryToeicWords();
       rebuildSearchIndex();
     }
 
@@ -926,6 +967,10 @@
         const st = srsData[id];
         if (!st || st.ignored) return;
         if (now < Number(st.due || 0)) return;
+        if (/^libw_toeic_/.test(id)) {
+          if (levelFilter === "ALL" || Number(levelFilter) === 1) set.add(1);
+          return;
+        }
         const m = /^toeic([1-4])_/.exec(id);
         if (m) {
           const lv = Number(m[1]);
@@ -2967,7 +3012,7 @@
           if (!ok) return;
           srsData = {};
           Object.keys(obj.srsData).forEach(k => {
-            if (/^toeic[1-4]_/.test(k) && obj.srsData[k] && typeof obj.srsData[k] === "object") {
+            if ((/^toeic[1-4]_/.test(k) || /^libw_toeic_/.test(k)) && obj.srsData[k] && typeof obj.srsData[k] === "object") {
               srsData[k] = obj.srsData[k];
             }
           });
@@ -3182,6 +3227,7 @@
 
     /* ---------- 21. Khởi động & Đọc Query Params ---------- */
     (async function boot() {
+      ingestLibraryToeicWords();
       let levelsToLoad = [1];
       try {
         const sp = new URLSearchParams(window.location.search);

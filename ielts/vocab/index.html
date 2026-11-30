@@ -448,7 +448,35 @@
   <script src="vocab_expansion_v2.js?v=1"></script>
   <script>
     window.LINGUAPATH_VOCAB_DATA = window.STUDY4_VOCAB_DATA;
-    const VOCAB = window.LINGUAPATH_VOCAB_DATA || window.STUDY4_VOCAB_DATA || [];
+    const VOCAB = (window.LINGUAPATH_VOCAB_DATA || window.STUDY4_VOCAB_DATA || []).slice();
+    // Inject harvested words from Tủ Sách & Tài Liệu BEFORE VOCAB_BY_ID & sanitizeStorageOnBoot()
+    (function injectLibraryIeltsWords() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("lp_library_vocab_v1") || "{}");
+        if (!raw || typeof raw !== "object") return;
+        const seen = new Set(VOCAB.map(v => v.id));
+        Object.keys(raw).forEach(k => {
+          const item = raw[k];
+          if (!item || !item.id || seen.has(item.id)) return;
+          if (item.targetCourse !== "ielts") return;
+          const exArr = item.contextSentence ? [String(item.contextSentence)] : [];
+          VOCAB.push({
+            id: String(item.id),
+            topic: "Tủ Sách & Tài Liệu",
+            word: String(item.term || "").trim(),
+            pos: String(item.pos || "").trim(),
+            ipa: String(item.phonetic || "").trim(),
+            defVi: String(item.meaningVi || item.meaningEn || "(Từ thu hoạch từ Tủ Sách)").trim(),
+            defEn: String(item.meaningEn || "").trim(),
+            defRaw: String(item.meaningVi || item.meaningEn || "").trim(),
+            examples: exArr,
+            source: "library",
+            bookTitle: String(item.bookTitle || "")
+          });
+          seen.add(item.id);
+        });
+      } catch (e) {}
+    })();
     const VOCAB_BY_ID = new Map(VOCAB.map(v => [v.id, v]));
     if (window.S4SearchEngine) window.S4SearchEngine.initWasm("../../assets/s4-core.wasm?v=1");
     const vocabSearchIndex = (window.S4SearchEngine && typeof window.S4SearchEngine.createIndex === "function")

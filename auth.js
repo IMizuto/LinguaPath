@@ -46,6 +46,7 @@
   const P_TRDONE = "lp_toeic_reading_done_v1", P_TRLAST = "lp_toeic_reading_last_v1";
   const P_TMOCKSUBS = "lp_toeic_mock_submissions_v1";
   const P_TSWDONE = "lp_toeic_sw_done_v1", P_TSWLAST = "lp_toeic_sw_last_v1", P_TSWDRAFTS = "lp_toeic_sw_drafts_v1", P_TSWSUBS = "lp_toeic_sw_submissions_v1";
+  const P_LIBVOCAB = "lp_library_vocab_v1", P_LIBMETA = "lp_library_meta_v1";
   const PROGRESS_KEYS = [
     P_SRS, P_DAYS, P_SET, P_VSES,
     P_GDONE, P_GLAST,
@@ -61,12 +62,13 @@
     P_TOEIC_RM, P_TOEIC_PT,
     P_TVSRS, P_TVDAYS, P_TVSET, P_TVSES, P_TVCONF,
     P_TGDONE, P_TGLAST, P_TLISDONE, P_TLISLAST, P_TRDONE, P_TRLAST,
-    P_TMOCKSUBS, P_TSWDONE, P_TSWLAST, P_TSWDRAFTS, P_TSWSUBS
+    P_TMOCKSUBS, P_TSWDONE, P_TSWLAST, P_TSWDRAFTS, P_TSWSUBS,
+    P_LIBVOCAB, P_LIBMETA
   ];
   const SUBMISSION_KEYS = [P_SSUBS, P_WSUBS, P_RSUBS, P_LSUBS, P_TMOCKSUBS, P_TSWSUBS];
   const DONE_MAP_KEYS = [P_GDONE, P_TDONE, P_HLDONE, P_HWBDONE, P_HGDONE, P_HLISDONE, P_HRDONE, P_HSDONE, P_HMWDONE, P_FND_DONE, P_TVCONF, P_TGDONE, P_TLISDONE, P_TRDONE, P_TSWDONE];
   const DONE_ARR_KEYS = [P_LDONE, P_RDONE, P_WDONE, P_SDONE];
-  const DELETABLE_MAP_KEYS = [P_WESSAYS, P_HWDRAFTS, P_TSWDRAFTS, P_SNOTES, P_LNOTES, P_RNOTES, P_WNOTES, P_RPZANS, P_LPZANS, P_PZFLAGS];
+  const DELETABLE_MAP_KEYS = [P_WESSAYS, P_HWDRAFTS, P_TSWDRAFTS, P_SNOTES, P_LNOTES, P_RNOTES, P_WNOTES, P_RPZANS, P_LPZANS, P_PZFLAGS, P_LIBVOCAB];
   const isPzDraftKey = k => typeof k === "string" && /^lp_pz_draft_[A-Za-z0-9_-]+$/.test(k);
   const isToeicMockDraftKey = k => typeof k === "string" && /^lp_toeic_mock_draft_v1:[A-Za-z0-9_-]+$/.test(k);
   const isTrackedDraftKey = k => isPzDraftKey(k) || isToeicMockDraftKey(k);

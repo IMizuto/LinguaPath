@@ -686,6 +686,27 @@
             <div class="lp-prog-bar"><div class="lp-prog-fill" id="portalHskBar" style="width:0%;background:#dc2626;"></div></div>
           </div>
         </a>
+
+        <!-- 5. TỦ SÁCH & TÀI LIỆU (ĐỌC SÁCH + TỪ ĐIỂN + SRS 2 CHIỀU) -->
+        <a class="course-card lp-glass" href="library/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-emerald" aria-hidden="true" style="background:rgba(16,185,129,0.16);color:#10b981;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
+            </div>
+            <div>
+              <span class="card-tag" style="background:rgba(16,185,129,0.14);color:#059669;">EPUB • PDF • TRUYỆN • SRS</span>
+              <h3 class="card-title">Tủ Sách &amp; Tài Liệu</h3>
+              <p class="card-desc">Đọc sách toàn màn hình Anh–Trung, chạm tra từ điển &amp; lưu thẳng vào SRS.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="portalLibrarySummary">Sẵn sàng đọc • 0 từ đã thu hoạch</span>
+              <span class="prog-cta" style="color:#059669;">Mở tủ sách <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="portalLibraryBar" style="width:0%;background:#10b981;"></div></div>
+          </div>
+        </a>
       </div>
     </div>
 
@@ -1234,6 +1255,24 @@
         const toeicBarEl = document.getElementById("portalToeicBar");
         if (toeicSumEl) toeicSumEl.textContent = "Tiến độ: " + toeicPct + "% (" + toeicWords.toLocaleString("en-US") + " từ • " + toeicDoneItems + "/210 bài)";
         if (toeicBarEl) toeicBarEl.style.width = toeicPct + "%";
+
+        const libMeta = safeJson("lp_library_meta_v1", {});
+        const libBooksArr = (libMeta && Array.isArray(libMeta.books)) ? libMeta.books : [];
+        const libVocabMap = safeJson("lp_library_vocab_v1", {});
+        const libVocabCount = (libVocabMap && typeof libVocabMap === "object" && !Array.isArray(libVocabMap))
+          ? Object.keys(libVocabMap).length : 0;
+        const libSumEl = document.getElementById("portalLibrarySummary");
+        const libBarEl = document.getElementById("portalLibraryBar");
+        if (libSumEl) {
+          const bkTxt = libBooksArr.length > 0 ? (libBooksArr.length + " cuốn") : "3 sách mẫu mở";
+          libSumEl.textContent = bkTxt + " • " + libVocabCount.toLocaleString("en-US") + " từ đã thu hoạch";
+        }
+        if (libBarEl) {
+          const avgPct = libBooksArr.length
+            ? Math.round(libBooksArr.reduce((acc, b) => acc + Math.max(0, Math.min(100, Number(b && b.progressPct || 0))), 0) / libBooksArr.length)
+            : (libVocabCount > 0 ? Math.min(100, libVocabCount * 5) : 0);
+          libBarEl.style.width = avgPct + "%";
+        }
       } catch (e) {}
     }
 
@@ -1253,6 +1292,7 @@
       "lp_speaking_vocab_settings_v1", "lp_speaking_vocab_session_v1",
       "lp_hsk_vocab_srs_v1", "lp_hsk_vocab_days_v1",
       "lp_hsk_vocab_settings_v1", "lp_hsk_vocab_session_v1",
+      "lp_library_vocab_v1", "lp_library_meta_v1",
       "lp_hsk_lessons_done_v1", "lp_hsk_lessons_last_v1", "lp_hsk_workbook_done_v1",
       "lp_hsk_grammar_done_v1", "lp_hsk_grammar_last_v1", "lp_hsk_mw_done_v1",
       "lp_hsk_writing_done_v1", "lp_hsk_writing_drafts_v1",

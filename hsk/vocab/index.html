@@ -485,7 +485,37 @@
     const STEP_NAMES = ["Làm quen", "Nhận diện", "Nghe & Nhớ", "Ghi nhớ sâu"];
     const BASE_WORDS = window.LP_HSK_VOCAB_DATA || [];
     const MODERN_WORDS = window.LP_HSK3_MODERN_VOCAB || [];
-    const ALL_WORDS = BASE_WORDS.concat(MODERN_WORDS);
+    const LIBRARY_HSK_WORDS = (() => {
+      try {
+        const raw = JSON.parse(localStorage.getItem("lp_library_vocab_v1") || "{}");
+        if (!raw || typeof raw !== "object") return [];
+        const out = [];
+        Object.keys(raw).forEach((k) => {
+          const item = raw[k];
+          if (!item || !item.id || item.targetCourse !== "hsk") return;
+          const lv = (Number(item.hskLevel) >= 1 && Number(item.hskLevel) <= 6) ? Number(item.hskLevel) : 3;
+          out.push({
+            id: String(item.id),
+            word: String(item.term || "").trim(),
+            trad: "",
+            pinyin: String(item.phonetic || "").trim(),
+            pinyinNum: "",
+            hanViet: String(item.hanViet || "").trim(),
+            pos: String(item.pos || "").trim(),
+            defVi: String(item.meaningVi || item.meaningEn || "(Từ thu hoạch từ Tủ Sách)").trim(),
+            defEn: String(item.meaningEn || "").trim(),
+            level: lv,
+            topic: "Tủ Sách & Tài Liệu",
+            ex: item.contextSentence ? { z: String(item.contextSentence), p: "", e: item.bookTitle ? ("Nguồn: " + item.bookTitle) : "" } : null,
+            source: "library"
+          });
+        });
+        return out;
+      } catch (e) {
+        return [];
+      }
+    })();
+    const ALL_WORDS = BASE_WORDS.concat(MODERN_WORDS, LIBRARY_HSK_WORDS);
     const TOTAL_WORDS_FMT = ALL_WORDS.length.toLocaleString("en-US");
     const WORDS_BY_ID = new Map();
     const WORDS_BY_WORD = new Map();
