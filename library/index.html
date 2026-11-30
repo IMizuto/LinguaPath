@@ -126,6 +126,9 @@
       </div>
 
       <div class="lp-r-bar-group">
+        <button type="button" class="lp-r-icon-btn" id="btnToggleAudioDock" title="Sách nói (Audio), Lặp A–B &amp; Shadowing" aria-label="Mở bảng Âm thanh và Shadowing" aria-expanded="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+        </button>
         <button type="button" class="lp-r-vocab-btn" id="btnOpenVocabDrawer" title="Sổ từ đã thu hoạch từ sách" aria-label="Sổ từ đã thu hoạch">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           <span class="lp-r-vocab-badge" id="readerVocabCount">0</span>
@@ -300,6 +303,72 @@
       </div>
     </aside>
 
+    <!-- Floating Audio, A-B Loop & Shadowing Dock (Hidden by default -> 100% pure text reading) -->
+    <aside class="lp-r-audio-dock hidden" id="readerAudioDock" role="region" aria-label="Sách nói và Luyện đọc Shadowing">
+      <div class="lp-r-audio-head">
+        <div class="lp-r-audio-tabs">
+          <button type="button" class="lp-r-seg-btn active" data-audio-tab="player">Sách nói &amp; Lặp A–B</button>
+          <button type="button" class="lp-r-seg-btn" data-audio-tab="shadow">Shadowing (Whisper)</button>
+        </div>
+        <button type="button" class="lp-r-icon-btn" id="btnCloseAudioDock" aria-label="Thu gọn bảng âm thanh">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Pane 1: Audiobook Player + A-B Loop + Chapter TTS -->
+      <div class="lp-r-audio-pane" id="audioPanePlayer">
+        <input type="file" id="readerAttachAudioInput" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" hidden>
+        <audio id="readerHtmlAudio" preload="metadata"></audio>
+
+        <div class="lp-r-audio-empty" id="audioEmptyBox">
+          <div class="lp-r-audio-empty-txt">Chưa đính kèm tệp âm thanh cho cuốn sách này. Bạn có thể gắn tệp <strong>.mp3 / .m4a / .wav</strong> (lưu Offline 100%) hoặc nghe đọc tự động bằng giọng TTS.</div>
+          <div class="lp-r-audio-empty-acts">
+            <button type="button" class="lp-r-pill-btn is-primary" id="btnAttachBookAudio">+ Gắn tệp Audio</button>
+            <button type="button" class="lp-r-pill-btn" id="btnChapterTts">Nghe đọc chương (TTS)</button>
+          </div>
+        </div>
+
+        <div class="lp-r-audio-ready hidden" id="audioReadyBox">
+          <div class="lp-r-audio-file-row">
+            <span class="lp-r-audio-name" id="readerAudioFileName">audiobook.mp3</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="lp-r-mini-btn" id="btnReplaceBookAudio">Đổi tệp</button>
+              <button type="button" class="lp-r-mini-btn is-danger" id="btnRemoveBookAudio">Gỡ</button>
+            </div>
+          </div>
+
+          <div class="lp-r-audio-timeline">
+            <span class="lp-r-time" id="audioCurTime">0:00</span>
+            <input type="range" class="lp-r-scrubber" id="audioSeekBar" min="0" max="100" step="0.1" value="0" aria-label="Tua âm thanh">
+            <span class="lp-r-time" id="audioDurTime">0:00</span>
+          </div>
+
+          <div class="lp-r-audio-controls">
+            <button type="button" class="lp-r-pill-btn" id="btnAudioBack5" title="Lùi 5 giây">-5s</button>
+            <button type="button" class="lp-r-pill-btn is-primary" id="btnAudioPlayPause">Phát</button>
+            <button type="button" class="lp-r-pill-btn" id="btnAudioFwd5" title="Tua 5 giây">+5s</button>
+            <button type="button" class="lp-r-pill-btn" id="btnAudioRate" title="Đổi tốc độ phát">1.0×</button>
+            <button type="button" class="lp-r-pill-btn" id="btnAudioAbLoop" title="Đặt vòng lặp A–B">Lặp A–B</button>
+          </div>
+          <div class="lp-r-ab-status hidden" id="audioAbStatus"></div>
+        </div>
+      </div>
+
+      <!-- Pane 2: Shadowing & On-Device Whisper STT -->
+      <div class="lp-r-audio-pane hidden" id="audioPaneShadow">
+        <div class="lp-r-shadow-top">
+          <label class="lp-r-aa-label" for="shadowParaSelect" style="margin:0;">Đoạn luyện đọc Shadowing</label>
+          <select id="shadowParaSelect" class="lp-r-course-select" style="width:auto;padding:5px 9px;font-size:12px;"></select>
+        </div>
+        <div class="lp-r-shadow-target" id="shadowTargetText">—</div>
+        <div class="lp-r-audio-controls">
+          <button type="button" class="lp-r-pill-btn" id="btnShadowPlayModel">Nghe mẫu</button>
+          <button type="button" class="lp-r-pill-btn is-primary" id="btnShadowRecord">Bắt đầu ghi âm</button>
+        </div>
+        <div class="lp-r-shadow-result hidden" id="shadowResultBox"></div>
+      </div>
+    </aside>
+
     <!-- Subtle One-Time Hint Toast -->
     <div class="lp-r-hint hidden" id="readerTapHint">Chạm vào từ để tra Từ điển • Chạm khoảng trống để hiện/ẩn thanh chức năng</div>
   </section>
@@ -364,6 +433,11 @@
         </select>
       </div>
 
+      <div class="lp-form-row">
+        <label class="lp-field-label" for="bookAudioInput">Đính kèm Sách nói / Audio cục bộ (.mp3, .m4a, .wav — tùy chọn):</label>
+        <input type="file" id="bookAudioInput" class="lp-input" accept="audio/*,.mp3,.m4a,.wav,.ogg">
+      </div>
+
       <div class="lp-modal-err hidden" id="addBookError"></div>
 
       <div class="lp-modal-foot">
@@ -378,9 +452,9 @@
   <script src="../auth.js?v=40"></script>
   <script src="../assets/lp-vocab-collector.js?v=1"></script>
   <script src="../assets/s4-word-dict.js?v=2"></script>
-  <script src="../assets/lp-library-db.js?v=1"></script>
+  <script src="../assets/lp-library-db.js?v=2"></script>
   <script src="../assets/lp-library-parsers.js?v=1"></script>
-  <script src="library.js?v=3"></script>
+  <script src="library.js?v=4"></script>
   <script src="../assets/ghibli/ghibli-theme.js?v=27"></script>
 </body>
 </html>

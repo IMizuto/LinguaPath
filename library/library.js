@@ -59,11 +59,13 @@
   let activeBook = null;
   let activeChapterIdx = 0;
   let activeChapterParagraphs = [];
+  let activeChapterCues = null;
   let pendingParsedFile = null;
   let activeAddTab = "file";
   let scrollSaveTimer = null;
   let hintTimer = null;
   let hskBridgePromise = null;
+  let whisperPromise = null;
   let zhSegmenter = null;
 
   // Reader UI state
@@ -71,6 +73,17 @@
   let aaOpen = false;
   let tocOpen = false;
   let vocabOpen = false;
+  let audioDockOpen = false;
+  let activeAudioTab = "player";
+  let activeAudioUrl = "";
+  let abPointA = null;
+  let abPointB = null;
+  const AUDIO_RATES = [0.75, 1.0, 1.25, 1.5];
+  let audioRateIdx = 1;
+  let ttsPlaying = false;
+  let shadowRecording = false;
+  let shadowRecorder = null;
+  let shadowMediaStream = null;
   let vocabScope = "book";
   let pagedIdx = 0;
   let pagedTotal = 1;
@@ -739,7 +752,7 @@
           <div class="lp-book-cover" style="background:${esc(bg)};">
             <div class="lp-book-cover-top">
               <span class="lp-course-tag is-${esc(course)}">${esc(label)}</span>
-              <span class="lp-format-pill">${esc(b.format || "txt")}</span>
+              <span class="lp-format-pill">${esc(b.format || "txt")}${b.hasAudio ? " + AUDIO" : ""}</span>
             </div>
             <div>
               <h3 title="${esc(b.title)}">${esc(b.title)}</h3>
@@ -797,16 +810,299 @@
     if (sel) sel.value = c;
   }
 
+  function fmtAudioSec(sec) {
+    const s = Math.max(0, Math.floor(Number(sec || 0)));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ":" + (r < 10 ? "0" + r : r);
+  }
+
   function renderChapterContentDom() {
     const bodyEl = getEl("readerContent");
     if (!bodyEl) return;
     const savedSet = window.LPVocabCollector ? window.LPVocabCollector.getSavedNormSet() : new Set();
     const pyMode = readerPrefs.pinyin || "hsk3";
+    const cues = Array.isArray(activeChapterCues) ? activeChapterCues : null;
 
     bodyEl.innerHTML = activeChapterParagraphs.length
-      ? activeChapterParagraphs.map((p, idx) => `<p data-para-idx="${idx}">${tokenizeParagraphHtml(p, idx, savedSet, pyMode)}</p>`).join("")
+      ? activeChapterParagraphs.map((p, idx) => {
+          const cue = cues && cues[idx];
+          const cueBtn = cue
+            ? `<button type="button" class="lp-cue-jump" data-cue-start="${Number(cue.start || 0).toFixed(2)}" title="Phát từ ${fmtAudioSec(cue.start)}">${fmtAudioSec(cue.start)}</button>`
+            : "";
+          return `<p data-para-idx="${idx}">${cueBtn}${tokenizeParagraphHtml(p, idx, savedSet, pyMode)}</p>`;
+        }).join("")
       : `<p style="color:var(--r-muted);">(Chương này không có nội dung văn bản)</p>`;
   }
+
+  // ---------------------------------------------------------------------------
+  // Step 4: Audiobook Player, A-B Loop, SRT Sync & Whisper Shadowing STT
+  // ---------------------------------------------------------------------------
+  function stopChapterTts() {
+    ttsPlaying = false;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    const btn = getEl("btnChapterTts");
+    if (btn) btn.textContent = "Nghe đọc chương (TTS)";
+  }
+
+  function clearAbLoop() {
+    abPointA = null;
+    abPointB = null;
+    updateAbLoopUi();
+  }
+
+  function updateAbLoopUi() {
+    const btn = getEl("btnAudioAbLoop");
+    const st = getEl("audioAbStatus");
+    if (!btn || !st) return;
+    if (abPointA !== null && abPointB !== null) {
+      btn.textContent = "Tắt lặp A–B";
+      btn.classList.add("is-active");
+      st.textContent = `Đang lặp đoạn A (${fmtAudioSec(abPointA)}) → B (${fmtAudioSec(abPointB)})`;
+      st.classList.remove("hidden");
+    } else if (abPointA !== null) {
+      btn.textContent = "Đặt điểm B";
+      btn.classList.add("is-active");
+      st.textContent = `Đã đặt điểm A (${fmtAudioSec(abPointA)}) — Bấm lại nút để đặt điểm B`;
+      st.classList.remove("hidden");
+    } else {
+      btn.textContent = "Lặp A–B";
+      btn.classList.remove("is-active");
+      st.classList.add("hidden");
+      st.textContent = "";
+    }
+  }
+
+  function releaseBookAudioObjectUrl() {
+    const audio = getEl("readerHtmlAudio");
+    if (audio) {
+      try { audio.pause(); } catch (e) {}
+      audio.removeAttribute("src");
+      try { audio.load(); } catch (e) {}
+    }
+    if (activeAudioUrl) {
+      try { URL.revokeObjectURL(activeAudioUrl); } catch (e) {}
+      activeAudioUrl = "";
+    }
+    clearAbLoop();
+    const playBtn = getEl("btnAudioPlayPause");
+    if (playBtn) playBtn.textContent = "Phát";
+  }
+
+  async function loadBookAudioForReader(bookId) {
+    releaseBookAudioObjectUrl();
+    const emptyBox = getEl("audioEmptyBox");
+    const readyBox = getEl("audioReadyBox");
+    const nameEl = getEl("readerAudioFileName");
+    if (!bookId) return;
+    try {
+      const ann = await DB.getAnnotations(bookId);
+      if (ann && ann.audioBlob) {
+        activeAudioUrl = URL.createObjectURL(ann.audioBlob);
+        const audio = getEl("readerHtmlAudio");
+        if (audio) {
+          audio.src = activeAudioUrl;
+          audio.playbackRate = AUDIO_RATES[audioRateIdx] || 1.0;
+        }
+        if (nameEl) nameEl.textContent = ann.audioName || "audiobook.mp3";
+        if (emptyBox) emptyBox.classList.add("hidden");
+        if (readyBox) readyBox.classList.remove("hidden");
+        return;
+      }
+    } catch (e) {}
+    if (emptyBox) emptyBox.classList.remove("hidden");
+    if (readyBox) readyBox.classList.add("hidden");
+  }
+
+  function setAudioDockOpen(open) {
+    audioDockOpen = Boolean(open);
+    const dock = getEl("readerAudioDock");
+    const btn = getEl("btnToggleAudioDock");
+    if (dock) dock.classList.toggle("hidden", !audioDockOpen);
+    if (btn) btn.setAttribute("aria-expanded", audioDockOpen ? "true" : "false");
+    if (audioDockOpen) {
+      setAaOpen(false);
+      setTocOpen(false);
+      setVocabOpen(false);
+      refreshShadowingParaList();
+    }
+  }
+
+  function switchAudioTab(tabName) {
+    activeAudioTab = tabName === "shadow" ? "shadow" : "player";
+    document.querySelectorAll("[data-audio-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.audioTab === activeAudioTab);
+    });
+    const p1 = getEl("audioPanePlayer");
+    const p2 = getEl("audioPaneShadow");
+    if (p1) p1.classList.toggle("hidden", activeAudioTab !== "player");
+    if (p2) p2.classList.toggle("hidden", activeAudioTab !== "shadow");
+    if (activeAudioTab === "shadow") refreshShadowingParaList();
+  }
+
+  function refreshShadowingParaList() {
+    const sel = getEl("shadowParaSelect");
+    const box = getEl("shadowTargetText");
+    if (!sel || !box) return;
+    const paras = activeChapterParagraphs.length ? activeChapterParagraphs : ["(Không có đoạn văn)"];
+    sel.innerHTML = paras.map((p, idx) => `<option value="${idx}">Đoạn ${idx + 1}</option>`).join("");
+    sel.value = "0";
+    box.textContent = paras[0] || "";
+    const resBox = getEl("shadowResultBox");
+    if (resBox) resBox.classList.add("hidden");
+  }
+
+  function ensureWhisperLoaded() {
+    if (window.S4Whisper) return Promise.resolve(true);
+    if (whisperPromise) return whisperPromise;
+    whisperPromise = new Promise((resolve) => {
+      try {
+        const s = document.createElement("script");
+        s.src = "../assets/s4-whisper.js?v=1";
+        s.async = true;
+        s.onload = () => resolve(Boolean(window.S4Whisper));
+        s.onerror = () => { whisperPromise = null; resolve(false); };
+        document.head.appendChild(s);
+      } catch (e) {
+        whisperPromise = null;
+        resolve(false);
+      }
+    });
+    return whisperPromise;
+  }
+
+  function evaluateShadowingMatch(targetText, spokenText) {
+    const tgt = String(targetText || "").trim();
+    const spk = String(spokenText || "").trim();
+    const isZh = hasHanzi(tgt);
+    if (isZh) {
+      const tChars = tgt.match(/[\u4e00-\u9fff]/g) || [];
+      const sSet = new Set(spk.match(/[\u4e00-\u9fff]/g) || []);
+      let hits = 0;
+      const html = tChars.map((ch) => {
+        if (sSet.has(ch)) { hits++; return `<span class="lp-sh-hit">${esc(ch)}</span>`; }
+        return `<span class="lp-sh-miss">${esc(ch)}</span>`;
+      }).join("");
+      const pct = tChars.length ? Math.round((hits / tChars.length) * 100) : 0;
+      return { accuracy: pct, hits, total: tChars.length, html };
+    }
+    const tWords = tgt.match(/[A-Za-z][A-Za-z'-]*/g) || [];
+    const sWords = new Set((spk.toLowerCase().match(/[a-z][a-z'-]*/g) || []));
+    let hits = 0;
+    const html = tWords.map((w) => {
+      const ok = sWords.has(w.toLowerCase());
+      if (ok) hits++;
+      return `<span class="${ok ? "lp-sh-hit" : "lp-sh-miss"}">${esc(w)}</span>`;
+    }).join(" ");
+    const pct = tWords.length ? Math.round((hits / tWords.length) * 100) : 0;
+    return { accuracy: pct, hits, total: tWords.length, html };
+  }
+
+  function speakTextSmart(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    const isZh = hasHanzi(clean);
+    if (isZh && window.HskTTS && typeof window.HskTTS.speak === "function") {
+      window.HskTTS.speak(clean);
+      return;
+    }
+    if (!isZh && window.S4UI && typeof window.S4UI.speakEnglish === "function") {
+      window.S4UI.speakEnglish(clean, { lang: "en-US", rate: AUDIO_RATES[audioRateIdx] || 0.95 });
+      return;
+    }
+    if (window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = isZh ? "zh-CN" : "en-US";
+        u.rate = AUDIO_RATES[audioRateIdx] || 1.0;
+        u.onend = () => { ttsPlaying = false; const b = getEl("btnChapterTts"); if (b) b.textContent = "Nghe đọc chương (TTS)"; };
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+  }
+
+  async function toggleShadowRecording() {
+    const btn = getEl("btnShadowRecord");
+    const resBox = getEl("shadowResultBox");
+    const targetText = (getEl("shadowTargetText") && getEl("shadowTargetText").textContent) || "";
+    if (!targetText || targetText === "—") return;
+
+    if (shadowRecording) {
+      shadowRecording = false;
+      if (btn) { btn.textContent = "Đang nhận diện giọng nói..."; btn.classList.remove("is-recording"); btn.disabled = true; }
+      try {
+        const blob = shadowRecorder ? await shadowRecorder.stop() : null;
+        if (shadowMediaStream) { shadowMediaStream.getTracks().forEach((t) => t.stop()); shadowMediaStream = null; }
+        shadowRecorder = null;
+        if (!blob) throw new Error("Không thu được dữ liệu âm thanh.");
+
+        const lang = hasHanzi(targetText) ? "zh" : "en";
+        const res = await window.S4Whisper.transcribeBlob(blob, {
+          language: lang,
+          onProgress: (p) => {
+            if (resBox) {
+              resBox.classList.remove("hidden");
+              resBox.textContent = "Đang chạy Whisper On-Device... " + (p && p.status ? p.status : "");
+            }
+          }
+        });
+        const spoken = (res && res.transcript) ? String(res.transcript).trim() : "";
+        if (!spoken) {
+          if (resBox) {
+            resBox.classList.remove("hidden");
+            resBox.innerHTML = `<div style="color:#d97706;font-weight:700;">Chưa nghe rõ giọng đọc. Hãy thử nói to, rõ hơn gần micro.</div>`;
+          }
+        } else {
+          const ev = evaluateShadowingMatch(targetText, spoken);
+          if (resBox) {
+            resBox.classList.remove("hidden");
+            resBox.innerHTML = `
+              <div style="font-weight:800;margin-bottom:5px;">Độ khớp Shadowing: <span style="color:var(--r-accent);">${ev.accuracy}%</span> (${ev.hits}/${ev.total})</div>
+              <div style="margin-bottom:6px;">${ev.html}</div>
+              <div style="font-size:11.5px;color:var(--r-muted);">Bạn đã đọc: “${esc(spoken)}”</div>`;
+          }
+        }
+      } catch (e) {
+        if (resBox) {
+          resBox.classList.remove("hidden");
+          resBox.innerHTML = `<div style="color:#dc2626;font-weight:700;">${esc((e && e.message) || "Không thể chấm âm thanh.")}</div>`;
+        }
+      } finally {
+        if (btn) { btn.textContent = "Bắt đầu ghi âm"; btn.disabled = false; }
+      }
+      return;
+    }
+
+    // Start recording via S4Whisper
+    if (btn) { btn.textContent = "Đang khởi tạo micro..."; btn.disabled = true; }
+    try {
+      const ok = await ensureWhisperLoaded();
+      if (!ok || !window.S4Whisper) throw new Error("Không thể tải bộ nhận diện giọng nói S4Whisper.");
+      shadowMediaStream = await window.S4Whisper.acquireVoiceStream();
+      shadowRecorder = window.S4Whisper.createVoiceRecorder(shadowMediaStream);
+      shadowRecorder.start();
+      shadowRecording = true;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Dừng & Chấm điểm";
+        btn.classList.add("is-recording");
+      }
+      if (resBox) {
+        resBox.classList.remove("hidden");
+        resBox.textContent = "Đang ghi âm... Hãy đọc to đoạn văn mẫu phía trên rồi bấm Dừng & Chấm điểm.";
+      }
+    } catch (e) {
+      if (shadowMediaStream) { shadowMediaStream.getTracks().forEach((t) => t.stop()); shadowMediaStream = null; }
+      if (btn) { btn.disabled = false; btn.textContent = "Bắt đầu ghi âm"; btn.classList.remove("is-recording"); }
+      if (resBox) {
+        resBox.classList.remove("hidden");
+        resBox.innerHTML = `<div style="color:#dc2626;font-weight:700;">Không thể truy cập micro: ${esc((e && e.message) || "Vui lòng cấp quyền Micro trên trình duyệt.")}</div>`;
+      }
+    }
+  }
+
+  window.LPLibraryShadowing = { evaluateShadowingMatch };
 
   async function openBook(bookId) {
     const book = await DB.getBook(bookId);
@@ -820,6 +1116,7 @@
     setAaOpen(false);
     setTocOpen(false);
     setVocabOpen(false);
+    setAudioDockOpen(false);
     applyReaderPrefs();
 
     const bookTitleEl = getEl("readerBookTitle");
@@ -827,6 +1124,7 @@
     updateReaderCourseBadge();
     updateVocabCounterUi();
     renderTocList();
+    await loadBookAudioForReader(book.id);
 
     await renderActiveChapter(true, false);
     showTapHintOnce();
@@ -843,7 +1141,11 @@
     if (titleEl) titleEl.textContent = (ch && ch.title) || ("Chương " + (activeChapterIdx + 1));
 
     const rawText = (ch && ch.text) ? ch.text : "";
-    activeChapterParagraphs = rawText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+    activeChapterCues = (ch && Array.isArray(ch.cues) && ch.cues.length) ? ch.cues : null;
+    activeChapterParagraphs = activeChapterCues
+      ? activeChapterCues.map((c) => String(c.text || "").trim()).filter(Boolean)
+      : rawText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+    if (audioDockOpen) refreshShadowingParaList();
 
     // If chapter has Chinese characters & HSK bridge isn't loaded yet, render immediately then enrich with HSK segmentation + Pinyin
     const needZhBridge = hasHanzi(rawText) && !(window.LP_DICT_HSK_BRIDGE && window.LP_DICT_HSK_BRIDGE.zh);
@@ -898,10 +1200,13 @@
       document.exitFullscreen().catch(() => {});
     }
     activeBook = null;
+    stopChapterTts();
+    releaseBookAudioObjectUrl();
     setChromeVisible(false);
     setAaOpen(false);
     setTocOpen(false);
     setVocabOpen(false);
+    setAudioDockOpen(false);
     getEl("readerView").classList.add("hidden");
     document.body.classList.remove("lp-reading-active");
     try {
@@ -1030,6 +1335,8 @@
     activeAddTab = "file";
     showAddError("");
     getEl("bookFileInput").value = "";
+    const audioInp = getEl("bookAudioInput");
+    if (audioInp) audioInp.value = "";
     getEl("pasteContentInput").value = "";
     getEl("bookTitleInput").value = "";
     getEl("bookAuthorInput").value = "";
@@ -1117,6 +1424,8 @@
     btn.disabled = true;
     btn.textContent = "Đang lưu...";
     try {
+      const audioInp = getEl("bookAudioInput");
+      const audioFile = audioInp && audioInp.files && audioInp.files[0] ? audioInp.files[0] : null;
       const saved = await DB.saveBookWithChapters({
         title: finalTitle,
         author: authorInp || payload.author || "",
@@ -1128,6 +1437,9 @@
         detectedLang: payload.detectedLang || "en",
         detectedCourse: payload.detectedCourse || "ielts",
         course: finalCourse,
+        hasAudio: Boolean(audioFile),
+        audioBlob: audioFile || null,
+        audioName: audioFile ? audioFile.name : "",
         levelBadge: chosenMode === "auto"
           ? payload.levelBadge
           : (COURSE_LABELS[finalCourse] + " (Chọn thủ công)")
@@ -1388,6 +1700,142 @@
       updateReaderCourseBadge();
       applyReaderPrefs();
     };
+
+    // Step 4: Audio Dock, A-B Loop, SRT Cue Jump & Whisper Shadowing Events
+    getEl("btnToggleAudioDock").onclick = () => setAudioDockOpen(!audioDockOpen);
+    getEl("btnCloseAudioDock").onclick = () => setAudioDockOpen(false);
+    document.querySelectorAll("[data-audio-tab]").forEach((b) => {
+      b.onclick = () => switchAudioTab(b.dataset.audioTab);
+    });
+
+    const attachAudioInput = getEl("readerAttachAudioInput");
+    const triggerAttachAudio = () => { if (attachAudioInput) { attachAudioInput.value = ""; attachAudioInput.click(); } };
+    getEl("btnAttachBookAudio").onclick = triggerAttachAudio;
+    getEl("btnReplaceBookAudio").onclick = triggerAttachAudio;
+    attachAudioInput.onchange = async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f || !activeBook) return;
+      activeBook = (await DB.saveBookAudio(activeBook.id, f, f.name)) || activeBook;
+      await loadBookAudioForReader(activeBook.id);
+    };
+    getEl("btnRemoveBookAudio").onclick = async () => {
+      if (!activeBook) return;
+      activeBook = (await DB.removeBookAudio(activeBook.id)) || activeBook;
+      await loadBookAudioForReader(activeBook.id);
+    };
+
+    getEl("btnChapterTts").onclick = () => {
+      if (ttsPlaying) {
+        stopChapterTts();
+        return;
+      }
+      const txt = activeChapterParagraphs.join(" ").slice(0, 3600);
+      if (!txt) return;
+      ttsPlaying = true;
+      getEl("btnChapterTts").textContent = "Dừng đọc TTS";
+      speakTextSmart(txt);
+    };
+
+    const audioEl = getEl("readerHtmlAudio");
+    const seekEl = getEl("audioSeekBar");
+    const curTimeEl = getEl("audioCurTime");
+    const durTimeEl = getEl("audioDurTime");
+    const playPauseBtn = getEl("btnAudioPlayPause");
+
+    audioEl.addEventListener("loadedmetadata", () => {
+      const dur = Number.isFinite(audioEl.duration) ? audioEl.duration : 0;
+      if (seekEl) seekEl.max = String(dur || 100);
+      if (durTimeEl) durTimeEl.textContent = fmtAudioSec(dur);
+    });
+    audioEl.addEventListener("play", () => { if (playPauseBtn) playPauseBtn.textContent = "Tạm dừng"; });
+    audioEl.addEventListener("pause", () => { if (playPauseBtn) playPauseBtn.textContent = "Phát"; });
+    audioEl.addEventListener("timeupdate", () => {
+      const t = Number(audioEl.currentTime || 0);
+      if (abPointA !== null && abPointB !== null && t >= abPointB) {
+        audioEl.currentTime = abPointA;
+        return;
+      }
+      if (seekEl) seekEl.value = String(t);
+      if (curTimeEl) curTimeEl.textContent = fmtAudioSec(t);
+
+      // Sync SRT/VTT active subtitle highlight
+      if (Array.isArray(activeChapterCues) && activeChapterCues.length) {
+        let activeIdx = -1;
+        for (let i = 0; i < activeChapterCues.length; i++) {
+          if (t >= activeChapterCues[i].start && t <= activeChapterCues[i].end + 0.15) {
+            activeIdx = i;
+            break;
+          }
+        }
+        document.querySelectorAll("#readerContent p[data-para-idx]").forEach((p) => {
+          p.classList.toggle("is-cue-active", Number(p.dataset.paraIdx) === activeIdx);
+        });
+      }
+    });
+
+    seekEl.addEventListener("input", () => {
+      if (audioEl && audioEl.src) audioEl.currentTime = Number(seekEl.value || 0);
+    });
+    playPauseBtn.onclick = () => {
+      if (!audioEl || !audioEl.src) return;
+      if (audioEl.paused) audioEl.play().catch(() => {});
+      else audioEl.pause();
+    };
+    getEl("btnAudioBack5").onclick = () => { if (audioEl && audioEl.src) audioEl.currentTime = Math.max(0, audioEl.currentTime - 5); };
+    getEl("btnAudioFwd5").onclick = () => { if (audioEl && audioEl.src) audioEl.currentTime = Math.min(audioEl.duration || 99999, audioEl.currentTime + 5); };
+    getEl("btnAudioRate").onclick = () => {
+      audioRateIdx = (audioRateIdx + 1) % AUDIO_RATES.length;
+      const r = AUDIO_RATES[audioRateIdx];
+      if (audioEl) audioEl.playbackRate = r;
+      getEl("btnAudioRate").textContent = r.toFixed(2).replace(/\.00$/, ".0").replace(/0$/, "") + "×";
+    };
+    getEl("btnAudioAbLoop").onclick = () => {
+      if (!audioEl || !audioEl.src) return;
+      const t = Number(audioEl.currentTime || 0);
+      if (abPointA === null) {
+        abPointA = t;
+      } else if (abPointB === null) {
+        if (t > abPointA + 0.4) {
+          abPointB = t;
+          audioEl.currentTime = abPointA;
+        } else {
+          abPointB = abPointA + 5;
+          audioEl.currentTime = abPointA;
+        }
+      } else {
+        abPointA = null;
+        abPointB = null;
+      }
+      updateAbLoopUi();
+    };
+
+    // SRT cue timestamp click jumps audio to exact second
+    getEl("readerContent").addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".lp-cue-jump");
+      if (!btn) return;
+      ev.stopPropagation();
+      const startSec = Number(btn.dataset.cueStart || 0);
+      setAudioDockOpen(true);
+      switchAudioTab("player");
+      if (audioEl && audioEl.src) {
+        audioEl.currentTime = startSec;
+        audioEl.play().catch(() => {});
+      }
+    });
+
+    // Shadowing controls
+    getEl("shadowParaSelect").onchange = (ev) => {
+      const idx = Number(ev.target.value || 0);
+      const box = getEl("shadowTargetText");
+      if (box) box.textContent = activeChapterParagraphs[idx] || "";
+      const resBox = getEl("shadowResultBox");
+      if (resBox) resBox.classList.add("hidden");
+    };
+    getEl("btnShadowPlayModel").onclick = () => {
+      const txt = (getEl("shadowTargetText") && getEl("shadowTargetText").textContent) || "";
+      speakTextSmart(txt);
+    };
+    getEl("btnShadowRecord").onclick = toggleShadowRecording;
 
     // React to vocabulary harvest events from LPDict / Vocab Drawer
     window.addEventListener("lp-library-vocab-changed", () => {

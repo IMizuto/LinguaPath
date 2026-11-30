@@ -68,19 +68,21 @@
 
   function syncLightMetaSummary(books) {
     try {
-      const compact = {};
-      (books || []).forEach((b) => {
-        if (!b || !b.id) return;
-        compact[b.id] = {
-          t: String(b.title || "").slice(0, 80),
-          c: b.course || "ielts",
-          ch: Number(b.currentChapter || 0),
-          n: Number(b.chapterCount || 1),
-          p: Number(b.progressPct || 0),
-          r: Number(b.lastReadAt || b.createdAt || 0)
-        };
-      });
-      localStorage.setItem(META_SYNC_KEY, JSON.stringify(compact));
+      const list = (books || []).filter((b) => b && b.id).map((b) => ({
+        id: b.id,
+        title: String(b.title || "").slice(0, 90),
+        author: String(b.author || "").slice(0, 60),
+        course: b.course || "ielts",
+        currentChapter: Number(b.currentChapter || 0),
+        chapterCount: Number(b.chapterCount || 1),
+        progressPct: Number(b.progressPct || 0),
+        hasAudio: Boolean(b.hasAudio),
+        lastReadAt: Number(b.lastReadAt || b.createdAt || 0)
+      }));
+      localStorage.setItem(META_SYNC_KEY, JSON.stringify({
+        books: list,
+        updatedAt: Date.now()
+      }));
     } catch (e) {}
   }
 
@@ -136,6 +138,7 @@
       scrollPct: Number(bookMeta.scrollPct || 0),
       progressPct: Number(bookMeta.progressPct || 0),
       savedWordsCount: Number(bookMeta.savedWordsCount || 0),
+      hasAudio: Boolean(bookMeta.hasAudio || bookMeta.audioBlob),
       createdAt: Number(bookMeta.createdAt || now),
       lastReadAt: Number(bookMeta.lastReadAt || now)
     };
@@ -236,6 +239,21 @@
     return { usage: 0, quota: 0 };
   }
 
+  async function saveBookAudio(bookId, blob, audioName) {
+    if (!bookId || !blob) return null;
+    await saveAnnotations(bookId, {
+      audioBlob: blob,
+      audioName: String(audioName || blob.name || "audiobook.mp3").slice(0, 140)
+    });
+    return await updateBook(bookId, { hasAudio: true, audioName: String(audioName || blob.name || "").slice(0, 140) });
+  }
+
+  async function removeBookAudio(bookId) {
+    if (!bookId) return null;
+    await saveAnnotations(bookId, { audioBlob: null, audioName: "" });
+    return await updateBook(bookId, { hasAudio: false, audioName: "" });
+  }
+
   global.LPLibraryDB = {
     DB_NAME,
     META_SYNC_KEY,
@@ -247,6 +265,8 @@
     getChapter,
     getAnnotations,
     saveAnnotations,
+    saveBookAudio,
+    removeBookAudio,
     deleteBook,
     estimateStorageUsage
   };
