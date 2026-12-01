@@ -677,6 +677,207 @@
       font-weight: 700;
     }
 
+    /* Full Lecture Transcript (7-Part ETS Deep Lecture) */
+    .lp-lecture-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .lp-lecture-head-row .sec-heading { margin: 0; }
+    .lp-accent-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--lg-wash);
+      border: 1px solid var(--lg-hairline);
+    }
+    .lp-accent-btn {
+      border: none;
+      background: transparent;
+      color: var(--lg-ink-sub);
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .lp-accent-btn:hover { color: var(--lg-ink); }
+    .lp-accent-btn.active {
+      background: var(--lg-accent);
+      color: #fff;
+    }
+    .lp-lecture-hint {
+      font-size: 12.2px;
+      color: var(--lg-ink-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .lp-lecture-body {
+      background: var(--lg-wash);
+      border: 1px solid var(--lg-hairline);
+      border-radius: 16px;
+      padding: 20px 22px;
+      font-size: 14.8px;
+      line-height: 1.78;
+      color: var(--lg-ink);
+      overflow-wrap: anywhere;
+    }
+    .lp-lecture-body h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--lg-accent);
+      margin: 22px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--lg-divider);
+      line-height: 1.38;
+    }
+    .lp-lecture-body h2:first-child { margin-top: 0; }
+    .lp-lecture-body h3 {
+      font-size: 15.2px;
+      font-weight: 800;
+      color: var(--lg-ink);
+      margin: 16px 0 8px;
+      line-height: 1.4;
+    }
+    .lp-lecture-body p { margin: 0 0 11px; color: var(--lg-ink-sub); }
+    .lp-lecture-body p:last-child { margin-bottom: 0; }
+    .lp-lecture-body strong, .lp-lecture-body b { color: var(--lg-ink); }
+    .lp-lecture-body ul, .lp-lecture-body ol {
+      margin: 6px 0 13px;
+      padding-left: 20px;
+      color: var(--lg-ink-sub);
+    }
+    .lp-lecture-body li { margin-bottom: 6px; }
+    .lp-lecture-body blockquote {
+      margin: 12px 0;
+      padding: 13px 16px;
+      border-left: 3.5px solid var(--lg-accent);
+      background: var(--lg-surface);
+      border-radius: 0 12px 12px 0;
+      color: var(--lg-ink-sub);
+    }
+    .lp-lecture-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13.6px;
+      display: table;
+      background: var(--lg-surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .lp-lecture-body th, .lp-lecture-body td {
+      border: 1px solid var(--lg-divider);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .lp-lecture-body th {
+      background: var(--lg-accent-soft);
+      color: var(--lg-ink);
+      font-weight: 800;
+    }
+    .lp-lecture-body tr:nth-child(even) td {
+      background: rgba(148, 163, 184, 0.05);
+    }
+    .lp-lecture-body del {
+      color: var(--err);
+      opacity: 0.9;
+      text-decoration: line-through;
+    }
+    .lp-lecture-body code {
+      background: var(--lg-accent-soft);
+      color: var(--lg-accent);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.91em;
+      font-weight: 700;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .lp-lecture-body .lp-ex {
+      font-weight: 700;
+      color: var(--lg-ink);
+      border-bottom: 1.5px dotted var(--lg-hairline);
+    }
+    .lp-lecture-body .lp-q-prompt {
+      display: block;
+      margin: 6px 0;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--lg-wash);
+      border: 1px solid var(--lg-divider);
+      font-weight: 700;
+      color: var(--lg-ink);
+    }
+    .lp-lecture-body details {
+      margin: 14px 0 4px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-surface);
+    }
+    .lp-lecture-body summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--lg-accent);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lp-lecture-body summary::-webkit-details-marker { display: none; }
+    .lp-lecture-body summary::after {
+      content: "▸";
+      font-size: 13px;
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+    }
+    .lp-lecture-body details[open] summary::after { transform: rotate(90deg); }
+    .lp-lecture-body details[open] summary {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--lg-divider);
+    }
+    .lp-quick-recap {
+      margin-bottom: 18px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: var(--lg-wash);
+      border: 1px solid var(--lg-hairline);
+    }
+    .lp-quick-recap summary {
+      cursor: pointer;
+      font-size: 13.8px;
+      font-weight: 800;
+      color: var(--lg-ink);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lp-quick-recap summary::-webkit-details-marker { display: none; }
+    .lp-quick-recap summary::after { content: "▸"; font-size: 12px; color: var(--lg-ink-muted); }
+    .lp-quick-recap[open] summary::after { transform: rotate(90deg); }
+    .lp-quick-recap[open] summary { margin-bottom: 10px; }
+    @media (max-width: 640px) {
+      .lp-lecture-body { padding: 15px 14px; font-size: 14.3px; }
+      .lp-lecture-body table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    }
+
     /* Examples */
     .ex-list { display: flex; flex-direction: column; gap: 9px; }
     .ex-card {
@@ -1603,10 +1804,11 @@
     <div id="cheatSheetHost" style="width:100%;max-width:900px;min-width:0;"></div>
   </div>
 
-  <script src="data/grammar_part1.js?v=2"></script>
-  <script src="data/grammar_part2.js?v=2"></script>
+  <script src="data/grammar_part1.js?v=4"></script>
+  <script src="data/grammar_part2.js?v=3"></script>
   <script src="data/grammar_cheatsheets.js?v=2"></script>
   <script src="../../assets/s4-ui.js?v=69"></script>
+  <script src="../../assets/lp-ipa-audio.js?v=3"></script>
   <script src="../../auth.js?v=39"></script>
   <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
   <script>
@@ -1616,6 +1818,7 @@
       var DONE_KEY = "lp_toeic_grammar_done_v1";
       var LAST_KEY = "lp_toeic_grammar_last_v1";
       var DAYS_KEY = "lp_toeic_vocab_days_v1";
+      var LANG_KEY = "lp_toeic_lecture_lang";
 
       var LEVEL_META = {
         1: { label: "0–350", tabId: "wordforms", unitFallback: "Chặng 1 • Lấy gốc Từ loại & 6 Thì cơ bản (0–350)", shortName: "Chặng 1 • 0–350" },
@@ -1705,6 +1908,12 @@
       var quizGraded = false;
       var showQuizVi = false;
       var showPart6Vi = false;
+      var toeicLectureLang = (function () {
+        try {
+          var v = localStorage.getItem(LANG_KEY);
+          return v === "en-GB" ? "en-GB" : "en-US";
+        } catch (e) { return "en-US"; }
+      })();
 
       var listEl = document.getElementById("lessonList");
       var contentEl = document.getElementById("lessonContent");
@@ -2135,18 +2344,44 @@
           ? (svgIcon("check", 14) + '<span>Đã hoàn thành</span>')
           : (svgIcon("target", 14) + '<span>Đánh dấu hoàn thành</span>');
 
+        var lectureSecHtml = l.lectureHtml
+          ? '<section class="sec-block lp-lecture-sec">'
+            + '<div class="lp-lecture-head-row">'
+            +   '<h3 class="sec-heading">' + svgIcon("sparkles", 15) + '<span>Bài giảng Chuyên sâu (Thay thế Video)</span></h3>'
+            +   '<div class="lp-accent-toggle" role="group" aria-label="Chọn giọng đọc tiếng Anh">'
+            +     '<button type="button" class="lp-accent-btn' + (toeicLectureLang === "en-US" ? " active" : "") + '" data-lp-accent="en-US">Giọng Mỹ (ETS)</button>'
+            +     '<button type="button" class="lp-accent-btn' + (toeicLectureLang === "en-GB" ? " active" : "") + '" data-lp-accent="en-GB">Giọng Anh (UK)</button>'
+            +   '</div>'
+            + '</div>'
+            + '<div class="lp-lecture-hint">' + svgIcon("lightbulb", 13) + '<span>Bấm biểu tượng loa cạnh ví dụ công sở hoặc ký hiệu IPA để nghe phát âm chuẩn.</span></div>'
+            + '<div class="lp-lecture-body" id="toeicLectureBody">' + l.lectureHtml + '</div>'
+            + '</section>'
+          : "";
+
         var theoryHtml = theorySections.length
-          ? '<section class="sec-block">'
-            + '<h3 class="sec-heading">' + svgIcon("grammar", 15) + '<span>Lý thuyết Trọng tâm</span></h3>'
-            + '<div class="theory-grid">'
-            + theorySections.map(function (sec) {
-                var bullets = Array.isArray(sec.bullets) ? sec.bullets : [];
-                return '<div class="theory-card">'
-                  + '<h4>' + esc(sec.heading || "") + '</h4>'
-                  + '<ul>' + bullets.map(function (b) { return '<li>' + sanitizeRichInline(b) + '</li>'; }).join("") + '</ul>'
-                  + '</div>';
-              }).join("")
-            + '</div></section>'
+          ? (l.lectureHtml
+            ? '<details class="lp-quick-recap">'
+              + '<summary>Tóm tắt cốt lõi 30 giây (Ôn nhanh trước giờ thi)</summary>'
+              + '<div class="theory-grid">'
+              + theorySections.map(function (sec) {
+                  var bullets = Array.isArray(sec.bullets) ? sec.bullets : [];
+                  return '<div class="theory-card">'
+                    + '<h4>' + esc(sec.heading || "") + '</h4>'
+                    + '<ul>' + bullets.map(function (b) { return '<li>' + sanitizeRichInline(b) + '</li>'; }).join("") + '</ul>'
+                    + '</div>';
+                }).join("")
+              + '</div></details>'
+            : '<section class="sec-block">'
+              + '<h3 class="sec-heading">' + svgIcon("grammar", 15) + '<span>Lý thuyết Trọng tâm</span></h3>'
+              + '<div class="theory-grid">'
+              + theorySections.map(function (sec) {
+                  var bullets = Array.isArray(sec.bullets) ? sec.bullets : [];
+                  return '<div class="theory-card">'
+                    + '<h4>' + esc(sec.heading || "") + '</h4>'
+                    + '<ul>' + bullets.map(function (b) { return '<li>' + sanitizeRichInline(b) + '</li>'; }).join("") + '</ul>'
+                    + '</div>';
+                }).join("")
+              + '</div></section>')
           : "";
 
         var examplesHtml = examples.length
@@ -2218,6 +2453,7 @@
           +   (l.summary ? '<div class="summary-box">' + sanitizeRichInline(l.summary) + '</div>' : '')
           + '</section>'
 
+          + lectureSecHtml
           + theoryHtml
           + examplesHtml
           + pitfallsHtml
@@ -2229,6 +2465,16 @@
           +   (nextLesson ? '<button type="button" class="btn btn-primary" id="btnNextLesson" data-nav-id="' + esc(nextLesson.id) + '"><span>Bài tiếp</span>' + svgIcon("arrowRight", 14) + '</button>' : '<div></div>')
           + '</div>';
 
+        var lectureEl = document.getElementById("toeicLectureBody");
+        if (lectureEl && window.LPIpaAudio) {
+          if (typeof window.LPIpaAudio.wrapIpaTextNodes === "function") {
+            window.LPIpaAudio.wrapIpaTextNodes(lectureEl, false);
+          }
+          if (typeof window.LPIpaAudio.enhanceContainer === "function") {
+            window.LPIpaAudio.enhanceContainer(lectureEl, { lang: toeicLectureLang });
+          }
+        }
+
         if (resetScroll) {
           var scroller = document.getElementById("mainScroll");
           if (scroller) scroller.scrollTop = 0;
@@ -2238,7 +2484,9 @@
       function selectLesson(id, resetScroll) {
         var found = ALL_LESSONS.find(function (x) { return x.id === id; });
         if (!found) return;
-        if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
+        if (window.LPIpaAudio && typeof window.LPIpaAudio.stop === "function") {
+          window.LPIpaAudio.stop();
+        } else if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
           window.S4UI.stopEnglish();
         }
         activeId = found.id;
@@ -2258,12 +2506,12 @@
         var cleanText = stripHtmlTags(l.examples[exIdx].en || "");
         if (!cleanText) return;
         if (window.S4UI && typeof window.S4UI.speakEnglish === "function") {
-          window.S4UI.speakEnglish(cleanText, { lang: "en-US" });
+          window.S4UI.speakEnglish(cleanText, { lang: toeicLectureLang });
         } else if ("speechSynthesis" in window) {
           try {
             window.speechSynthesis.cancel();
             var u = new window.SpeechSynthesisUtterance(cleanText);
-            u.lang = "en-US";
+            u.lang = toeicLectureLang;
             window.speechSynthesis.speak(u);
           } catch (e) {}
         }
@@ -2504,6 +2752,24 @@
 
       if (contentEl) {
         contentEl.addEventListener("click", function (e) {
+          var accBtn = e.target.closest("[data-lp-accent]");
+          if (accBtn) {
+            var nextLang = accBtn.getAttribute("data-lp-accent") === "en-GB" ? "en-GB" : "en-US";
+            toeicLectureLang = nextLang;
+            try { localStorage.setItem(LANG_KEY, nextLang); } catch (err) {}
+            contentEl.querySelectorAll("[data-lp-accent]").forEach(function (b) {
+              b.classList.toggle("active", b.getAttribute("data-lp-accent") === nextLang);
+            });
+            var lectureEl = document.getElementById("toeicLectureBody");
+            if (lectureEl && window.LPIpaAudio && typeof window.LPIpaAudio.setContainerLang === "function") {
+              window.LPIpaAudio.setContainerLang(lectureEl, nextLang);
+            }
+            var shortLbl = nextLang === "en-US" ? "US" : "UK";
+            contentEl.querySelectorAll("[data-speak-ex]").forEach(function (sb) {
+              sb.setAttribute("title", "Nghe phát âm tiếng Anh (" + shortLbl + ")");
+            });
+            return;
+          }
           var spk = e.target.closest("[data-speak-ex]");
           if (spk) {
             speakExample(Number(spk.getAttribute("data-speak-ex")));

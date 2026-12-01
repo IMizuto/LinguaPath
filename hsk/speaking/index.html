@@ -361,9 +361,13 @@
       </div>
     </div>
     <div class="lp-top-actions">
-      <a class="lp-icon-btn lp-hide-sm" href="../lessons/index.html" title="Bài giảng HSK">
+      <button type="button" class="lp-icon-btn lp-btn-lectures" id="btnOpenLectures" title="Mở Bài giảng Chiến thuật Nói &amp; HSKK (6 chuyên đề)" aria-label="Mở Bài giảng Chiến thuật">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>Bài giảng</span>
+      </button>
+      <a class="lp-icon-btn lp-hide-sm" href="../lessons/index.html" title="Giáo trình 106 bài HSK">
         <span id="spkLessonsIcon" aria-hidden="true"></span>
-        <span class="lp-hide-xs">Bài giảng</span>
+        <span class="lp-hide-xs">Giáo trình</span>
       </a>
       <button type="button" class="lp-icon-btn donate" id="btnDonate" title="Ủng hộ duy trì LinguaPath">
         <span id="spkDonateIcon" aria-hidden="true"></span>
@@ -2462,5 +2466,8 @@
       if (typeof window.syncThemeBtn === "function") window.syncThemeBtn();
     })();
   </script>
+  <script src="../hsk-lecture-audio.js?v=2"></script>
+  <script src="./speaking_lectures.js?v=1"></script>
+  <script src="../hsk-lectures-modal.js?v=2"></script>
 </body>
 </html>

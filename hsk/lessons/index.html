@@ -684,8 +684,9 @@
   <script src="../../assets/s4-ui.js?v=69"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
   <script src="../hsk-tts.js?v=3"></script>
-  <script src="./lessons_data.js?v=3"></script>
-  <script src="./lessons-slides-workbook.js?v=4"></script>
+  <script src="../hsk-lecture-audio.js?v=2"></script>
+  <script src="./lessons_data.js?v=5"></script>
+  <script src="./lessons-slides-workbook.js?v=6"></script>
   <script>
     const DONE_KEY = "lp_hsk_lessons_done_v1";
     const LAST_KEY = "lp_hsk_lessons_last_v1";
@@ -693,11 +694,11 @@
       ? window.LP_HSK_LEVEL_META
       : [
           { lv: 1, label: "Nhập môn & HSK 1", count: 18, file: null },
-          { lv: 2, label: "HSK 2", count: 15, file: "./lessons_hsk2.js?v=2", globalVar: "LP_HSK_LESSONS_L2" },
-          { lv: 3, label: "HSK 3", count: 20, file: "./lessons_hsk3.js?v=2", globalVar: "LP_HSK_LESSONS_L3" },
-          { lv: 4, label: "HSK 4", count: 20, file: "./lessons_hsk4.js?v=2", globalVar: "LP_HSK_LESSONS_L4" },
-          { lv: 5, label: "HSK 5", count: 18, file: "./lessons_hsk5.js?v=2", globalVar: "LP_HSK_LESSONS_L5" },
-          { lv: 6, label: "HSK 6", count: 15, file: "./lessons_hsk6.js?v=2", globalVar: "LP_HSK_LESSONS_L6" }
+          { lv: 2, label: "HSK 2", count: 15, file: "./lessons_hsk2.js?v=3", globalVar: "LP_HSK_LESSONS_L2" },
+          { lv: 3, label: "HSK 3", count: 20, file: "./lessons_hsk3.js?v=3", globalVar: "LP_HSK_LESSONS_L3" },
+          { lv: 4, label: "HSK 4", count: 20, file: "./lessons_hsk4.js?v=3", globalVar: "LP_HSK_LESSONS_L4" },
+          { lv: 5, label: "HSK 5", count: 18, file: "./lessons_hsk5.js?v=3", globalVar: "LP_HSK_LESSONS_L5" },
+          { lv: 6, label: "HSK 6", count: 15, file: "./lessons_hsk6.js?v=3", globalVar: "LP_HSK_LESSONS_L6" }
         ];
     const TOTAL_LESSONS = LEVEL_META.reduce((s, m) => s + (Number(m.count) || 0), 0) || 106;
 
@@ -1501,9 +1502,17 @@
       renderLessonList();
     }
 
-    function switchLevel(lv, opts) {
+    function stopLessonAudio() {
       pyStudioStopSeq();
-      if (window.HskTTS && typeof window.HskTTS.stop === "function") window.HskTTS.stop();
+      if (window.HskLectureAudio && typeof window.HskLectureAudio.stop === "function") {
+        window.HskLectureAudio.stop();
+      } else if (window.HskTTS && typeof window.HskTTS.stop === "function") {
+        window.HskTTS.stop();
+      }
+    }
+
+    function switchLevel(lv, opts) {
+      stopLessonAudio();
       const options = opts || {};
       const numLv = Math.min(6, Math.max(1, Number(lv) || 1));
       activeLevel = numLv;
@@ -1570,8 +1579,7 @@
     }
 
     function selectLesson(id) {
-      pyStudioStopSeq();
-      if (window.HskTTS && typeof window.HskTTS.stop === "function") window.HskTTS.stop();
+      stopLessonAudio();
       activeId = id;
       activeTab = "lecture";
       quizAnswers = {};
@@ -1585,8 +1593,7 @@
     }
 
     function goTab(tabKey, scrollToTop) {
-      pyStudioStopSeq();
-      if (window.HskTTS && typeof window.HskTTS.stop === "function") window.HskTTS.stop();
+      stopLessonAudio();
       activeTab = tabKey;
       markTabVisited(activeId, tabKey);
       renderStage();
@@ -1915,8 +1922,14 @@
       function buildMainAndCharBlock(includePronInside) {
         let b = "";
         if (lecSections.length) {
+          if (lecSections.length > 1) {
+            b += `<nav class="page-toc lecture-sec-toc" aria-label="Mục lục ${lecSections.length} phần bài giảng">
+              <span class="page-toc-label" style="display:inline-flex;align-items:center;gap:5px;">${lIcon("book", 13)}<span>Mục lục bài giảng:</span></span>
+              ${lecSections.map((sec, idx) => `<button type="button" class="page-toc-btn" onclick="window.HskLessonSlidesWorkbook ? window.HskLessonSlidesWorkbook.scrollToSec('lec-sec-${idx}') : document.getElementById('lec-sec-${idx}')?.scrollIntoView({behavior:'smooth'})">${esc(sec.title)}</button>`).join("")}
+            </nav>`;
+          }
           b += lecSections.map((sec, idx) => `
-            <section class="lecture-sec-card">
+            <section class="lecture-sec-card" id="lec-sec-${idx}">
               <div class="lecture-sec-head">
                 <h3 class="lecture-sec-title" style="display:flex;align-items:center;gap:6px;">${lIcon("book", 16)}<span>${esc(sec.title)}</span></h3>
                 <span class="lecture-sec-num">Mục ${idx + 1}/${lecSections.length}</span>
@@ -2198,6 +2211,20 @@
         <div>${bodyHtml}</div>
         ${renderCtaFooter(l)}
       `;
+
+      if (window.HskLectureAudio && typeof window.HskLectureAudio.enhanceContainer === "function") {
+        const audioOpts = { getRate: () => (slowRate ? 0.72 : 0.96) };
+        const secCards = stage.querySelectorAll(".lecture-sec-card");
+        if (secCards.length) {
+          secCards.forEach((card) => window.HskLectureAudio.enhanceContainer(card, audioOpts));
+        } else {
+          const secMain = stage.querySelector("#sec-main");
+          if (secMain) window.HskLectureAudio.enhanceContainer(secMain, audioOpts);
+        }
+        stage.querySelectorAll(".gram-card").forEach((gc) => {
+          window.HskLectureAudio.enhanceContainer(gc, audioOpts);
+        });
+      }
     }
 
     document.getElementById("sbSearchInput").addEventListener("input", (e) => {
@@ -2258,7 +2285,7 @@
         document.head.appendChild(dictSc);
       }, 60);
     })();
-    window.addEventListener("pagehide", () => { pyStudioStopSeq(); if (window.HskTTS && window.HskTTS.stop) window.HskTTS.stop(); });
+    window.addEventListener("pagehide", () => { stopLessonAudio(); });
   </script>
   <script src="../../auth.js?v=39"></script>
   <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>

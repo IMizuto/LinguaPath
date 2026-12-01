@@ -321,28 +321,86 @@
     .deep-box {
       background: linear-gradient(135deg, rgba(3,105,161,0.06), rgba(201,74,56,0.04));
       border: 1px solid rgba(3,105,161,0.28);
-      border-radius: 14px; padding: 14px 16px; font-size: 14.2px; line-height: 1.72;
+      border-radius: 14px; padding: 18px 20px; font-size: 14.6px; line-height: 1.78;
       overflow-wrap: anywhere;
     }
     html.dark .deep-box {
       background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(248,113,113,0.05));
       border-color: rgba(96,165,250,0.28);
     }
-    .deep-box p { margin: 0 0 9px; }
+    .deep-box h2 {
+      font-size: 16.5px; font-weight: 800; color: var(--primary);
+      margin: 22px 0 10px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.4;
+    }
+    .deep-box h2:first-child { margin-top: 0; }
+    .deep-box h3 {
+      font-size: 15px; font-weight: 800; color: var(--accent);
+      margin: 15px 0 8px; line-height: 1.42;
+    }
+    .deep-box p { margin: 0 0 10px; }
     .deep-box p:last-child { margin-bottom: 0; }
-    .deep-box ul, .deep-box ol { margin: 6px 0 10px; padding-left: 20px; }
-    .deep-box li { margin-bottom: 5px; }
-    .deep-box h4, .deep-box h5 { margin: 10px 0 5px; font-size: 14.5px; color: var(--accent); }
-    .deep-box table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; display: block; overflow-x: auto; }
-    .deep-box th, .deep-box td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .deep-box ul, .deep-box ol { margin: 6px 0 12px; padding-left: 20px; }
+    .deep-box li { margin-bottom: 6px; }
+    .deep-box h4, .deep-box h5 { margin: 12px 0 6px; font-size: 14.5px; color: var(--accent); }
+    .deep-box blockquote {
+      margin: 12px 0; padding: 12px 15px;
+      border-left: 3.5px solid var(--primary);
+      background: var(--box-sub);
+      border-radius: 0 11px 11px 0;
+    }
+    .deep-box table {
+      width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px;
+      display: table;
+    }
+    .deep-box th, .deep-box td {
+      border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top;
+    }
+    .deep-box td:first-child { min-width: 118px; }
+    .deep-box th {
+      background: rgba(3,105,161,0.09); font-weight: 800; color: var(--text);
+    }
+    html.dark .deep-box th {
+      background: rgba(56,189,248,0.12);
+    }
+    .deep-box tr:nth-child(even) td {
+      background: rgba(148,163,184,0.05);
+    }
+    @media (max-width: 640px) {
+      .deep-box { padding: 14px 14px; font-size: 14.2px; }
+      .deep-box table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    }
+    .deep-box del {
+      color: #dc2626; opacity: 0.9; text-decoration: line-through;
+    }
+    html.dark .deep-box del { color: #f87171; }
+    .deep-box details {
+      margin: 14px 0 4px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--box-sub);
+    }
+    .deep-box summary {
+      cursor: pointer; font-weight: 800; color: var(--primary);
+      list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .deep-box summary::-webkit-details-marker { display: none; }
+    .deep-box summary::after {
+      content: "▸"; font-size: 13px; transition: transform 0.16s ease; flex-shrink: 0;
+    }
+    .deep-box details[open] summary::after { transform: rotate(90deg); }
+    .deep-box details[open] summary {
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border);
+    }
     .deep-box code {
       background: var(--code-bg); border: 1px solid var(--code-border);
       padding: 1px 6px; border-radius: 6px; font-family: inherit; font-weight: 700;
       font-size: 0.96em;
+      box-decoration-break: clone; -webkit-box-decoration-break: clone;
     }
     .deep-box code.zh-code-tts {
       cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.15s ease, color 0.15s ease;
     }
     .deep-box code.zh-code-tts::after {
       content: "";
@@ -353,6 +411,41 @@
     }
     .deep-box code.zh-code-tts:hover {
       border-color: var(--primary); transform: translateY(-1px);
+    }
+    .hsk-py-tts {
+      font-family: "Segoe UI", "Noto Sans", "Arial Unicode MS", Arial, sans-serif;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 8px; margin: 0 1px; border-radius: 999px;
+      cursor: pointer; font-weight: 700; font-size: 0.92em;
+      background: rgba(3,105,161,0.11); color: #0369a1;
+      border: 1px solid rgba(3,105,161,0.28);
+      vertical-align: baseline;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    html.dark .hsk-py-tts {
+      background: rgba(56,189,248,0.14); color: #7dd3fc; border-color: rgba(56,189,248,0.34);
+    }
+    .hsk-py-tts:hover {
+      background: #0369a1; color: #fff; border-color: transparent;
+    }
+    html.dark .hsk-py-tts:hover {
+      background: #0284c7; color: #fff;
+    }
+    .hsk-py-ico { display: inline-flex; align-items: center; opacity: 0.85; }
+    .deep-box code.zh-code-tts.hsk-audio-playing,
+    .hsk-py-tts.hsk-audio-playing {
+      background: var(--primary) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+      box-shadow: 0 0 0 3px rgba(3,105,161,0.22);
+    }
+    .hide-py .deep-box .py,
+    .hide-vi .deep-box .vi {
+      filter: blur(4px); opacity: 0.22; transition: filter 0.18s ease, opacity 0.18s ease;
+    }
+    .hide-py .deep-box .py:hover,
+    .hide-vi .deep-box .vi:hover {
+      filter: none; opacity: 1;
     }
     .deep-hint {
       font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
@@ -619,8 +712,9 @@
   <script src="../../assets/s4-ui.js?v=69"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
   <script src="../hsk-tts.js?v=3"></script>
-  <script src="./grammar_data.js?v=3"></script>
-  <script src="./grammar_data_adv.js?v=2"></script>
+  <script src="../hsk-lecture-audio.js?v=2"></script>
+  <script src="./grammar_data.js?v=5"></script>
+  <script src="./grammar_data_adv.js?v=4"></script>
   <script src="./measure_words_data.js?v=2"></script>
   <script>
     const DONE_KEY = "lp_hsk_grammar_done_v1";
@@ -782,12 +876,15 @@
         wrap.innerHTML = htmlStr;
         const codes = wrap.querySelectorAll("code");
         codes.forEach((cd) => {
+          if (cd.closest("del") || cd.closest(".no-tts")) return;
           const txt = (cd.textContent || "").trim();
-          if (/[\u4e00-\u9fff]/.test(txt)) {
-            cd.classList.add("zh-code-tts");
-            cd.setAttribute("role", "button");
-            cd.setAttribute("tabindex", "0");
-            cd.setAttribute("title", "Bấm để nghe phát âm tiếng Trung");
+          if (!/[\u4e00-\u9fff]/.test(txt)) return;
+          if (/[+…]|\.\.\./.test(txt) || /(^|\s)(A|B|S|O|V\d?|N|Adj|Adv)(\s|$)/.test(txt)) return;
+          cd.classList.add("zh-code-tts");
+          cd.setAttribute("role", "button");
+          cd.setAttribute("tabindex", "0");
+          cd.setAttribute("title", "Bấm để nghe phát âm tiếng Trung");
+          if (!window.HskLectureAudio) {
             cd.setAttribute("onclick", "speakCodeEl(this)");
             cd.setAttribute("onkeydown", "if(event.key==='Enter'||event.key===' '){event.preventDefault();speakCodeEl(this);}");
           }
@@ -1193,9 +1290,9 @@
 
         ${deepHtml ? `
           <div class="sec-block">
-            <h3 class="sec-title">${gIcon("sparkles", 15)}<span>Giảng sâu &amp; Tư duy Việt–Trung</span></h3>
-            <div class="deep-hint">${gIcon("lightbulb", 13)}<span>Bấm trực tiếp vào các thẻ chữ Hán có biểu tượng loa bên dưới để nghe phát âm bản xứ.</span></div>
-            <div class="deep-box">${deepHtml}</div>
+            <h3 class="sec-title">${gIcon("sparkles", 15)}<span>Bài giảng Chuyên sâu (Tư duy Việt–Trung &amp; Phản xạ)</span></h3>
+            <div class="deep-hint">${gIcon("lightbulb", 13)}<span>Bấm vào thẻ chữ Hán hoặc thẻ Pinyin có biểu tượng loa để nghe phát âm &amp; biến điệu chuẩn Bắc Kinh.</span></div>
+            <div class="deep-box" id="hskDeepLectureBox">${deepHtml}</div>
           </div>
         ` : ""}
 
@@ -1253,6 +1350,13 @@
           <button type="button" class="lp-nav-btn is-next" ${nextTopic ? `onclick="selectTopic('${escAttr(nextTopic.id)}')"` : "disabled"}><span>Chuyên đề tiếp</span>${gIcon("chevronRight", 15)}</button>
         </div>
       `;
+
+      const deepBoxEl = stage.querySelector("#hskDeepLectureBox");
+      if (deepBoxEl && window.HskLectureAudio && typeof window.HskLectureAudio.enhanceContainer === "function") {
+        window.HskLectureAudio.enhanceContainer(deepBoxEl, {
+          getRate: () => slowRate ? 0.72 : 0.96
+        });
+      }
 
       if (hadMobFocus) {
         const nextMob = document.getElementById("mobSearchInput");
@@ -1563,7 +1667,10 @@
       });
     }
     switchMode(activeMode);
-    window.addEventListener("pagehide", () => { if (window.HskTTS && window.HskTTS.stop) window.HskTTS.stop(); });
+    window.addEventListener("pagehide", () => {
+      if (window.HskLectureAudio && window.HskLectureAudio.stop) window.HskLectureAudio.stop();
+      if (window.HskTTS && window.HskTTS.stop) window.HskTTS.stop();
+    });
   </script>
   <script src="../../auth.js?v=39"></script>
   <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>

@@ -121,6 +121,10 @@
         padding: 15px 17px; margin: 12px 0;
         box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
         overflow-wrap: anywhere;
+        scroll-margin-top: 76px;
+        line-height: 1.74;
+        font-size: 14.6px;
+        color: var(--text);
       }
       .lecture-sec-head {
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -134,6 +138,156 @@
         background: rgba(220, 38, 38, 0.1); color: var(--primary);
       }
       html.theme-ghibli .lecture-sec-num { background: rgba(45, 106, 79, 0.12); }
+
+      /* Rich 6-Section Lecture Elements inside .lecture-sec-card (Light/Dark Default & Ghibli) */
+      .lecture-sec-card h4, .lecture-sec-card h5 {
+        margin: 14px 0 7px; font-size: 14.8px; font-weight: 800; color: var(--accent); line-height: 1.4;
+      }
+      html.theme-ghibli .lecture-sec-card h4,
+      html.theme-ghibli .lecture-sec-card h5 { color: var(--primary); }
+      .lecture-sec-card p { margin: 0 0 10px; }
+      .lecture-sec-card p:last-child { margin-bottom: 0; }
+      .lecture-sec-card ul, .lecture-sec-card ol { margin: 6px 0 12px; padding-left: 20px; }
+      .lecture-sec-card li { margin-bottom: 6px; }
+      .lecture-sec-card blockquote {
+        margin: 12px 0; padding: 12px 15px;
+        border-left: 3.5px solid var(--primary);
+        background: var(--bg);
+        border-radius: 0 12px 12px 0;
+        line-height: 1.68;
+      }
+      .lecture-sec-card blockquote p:last-child { margin-bottom: 0; }
+      .lecture-sec-card .lp-lec-table-wrap {
+        width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        margin: 12px 0; border-radius: 11px; border: 1px solid var(--border);
+        background: var(--bg);
+      }
+      .lecture-sec-card table {
+        width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.6px;
+        display: table; background: var(--bg);
+      }
+      .lecture-sec-card .lp-lec-table-wrap table { margin: 0; border: none; }
+      .lecture-sec-card th, .lecture-sec-card td {
+        border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top;
+        overflow-wrap: break-word;
+      }
+      .lecture-sec-card .lp-lec-table-wrap tr:first-child th,
+      .lecture-sec-card .lp-lec-table-wrap tr:first-child td { border-top: none; }
+      .lecture-sec-card .lp-lec-table-wrap tr:last-child td { border-bottom: none; }
+      .lecture-sec-card .lp-lec-table-wrap th:first-child,
+      .lecture-sec-card .lp-lec-table-wrap td:first-child { border-left: none; }
+      .lecture-sec-card .lp-lec-table-wrap th:last-child,
+      .lecture-sec-card .lp-lec-table-wrap td:last-child { border-right: none; }
+      .lecture-sec-card th {
+        background: rgba(3, 105, 161, 0.09); font-weight: 800; color: var(--text);
+      }
+      html.dark .lecture-sec-card th { background: rgba(56, 189, 248, 0.12); }
+      html.theme-ghibli .lecture-sec-card th { background: rgba(45, 106, 79, 0.11); }
+      html.theme-ghibli.dark .lecture-sec-card th { background: rgba(82, 183, 136, 0.15); }
+      .lecture-sec-card tr:nth-child(even) td { background: rgba(148, 163, 184, 0.05); }
+      .lecture-sec-card del {
+        color: #dc2626; opacity: 0.92; text-decoration: line-through;
+      }
+      html.dark .lecture-sec-card del { color: #f87171; }
+      .lecture-sec-card details {
+        margin: 14px 0 4px; padding: 12px 14px;
+        border: 1px solid var(--border); border-radius: 12px;
+        background: var(--bg);
+      }
+      .lecture-sec-card summary {
+        cursor: pointer; font-weight: 800; color: var(--primary);
+        list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      }
+      .lecture-sec-card summary::-webkit-details-marker { display: none; }
+      .lecture-sec-card summary::after {
+        content: "▸"; font-size: 13px; transition: transform 0.16s ease; flex-shrink: 0;
+      }
+      .lecture-sec-card details[open] summary::after { transform: rotate(90deg); }
+      .lecture-sec-card details[open] summary {
+        margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border);
+      }
+      .lecture-sec-card code, .gram-card code {
+        background: rgba(148, 163, 184, 0.14);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 1px 6px; border-radius: 6px;
+        font-family: inherit; font-size: 0.95em; font-weight: 700;
+        box-decoration-break: clone; -webkit-box-decoration-break: clone;
+      }
+      .lecture-sec-card code.zh-code-tts, .gram-card code.zh-code-tts {
+        background: rgba(37, 99, 235, 0.10);
+        border-color: rgba(37, 99, 235, 0.28);
+        color: var(--accent);
+        cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        transition: transform 0.12s ease, border-color 0.12s ease, background 0.15s ease, color 0.15s ease;
+      }
+      html.theme-ghibli .lecture-sec-card code.zh-code-tts,
+      html.theme-ghibli .gram-card code.zh-code-tts {
+        background: rgba(45, 106, 79, 0.11);
+        border-color: rgba(45, 106, 79, 0.32);
+        color: #1b4332;
+      }
+      html.dark .lecture-sec-card code.zh-code-tts,
+      html.dark .gram-card code.zh-code-tts {
+        background: rgba(56, 189, 248, 0.12);
+        border-color: rgba(56, 189, 248, 0.32);
+        color: #7dd3fc;
+      }
+      html.theme-ghibli.dark .lecture-sec-card code.zh-code-tts,
+      html.theme-ghibli.dark .gram-card code.zh-code-tts {
+        background: rgba(82, 183, 136, 0.15);
+        border-color: rgba(82, 183, 136, 0.36);
+        color: #95d5b2;
+      }
+      .lecture-sec-card code.zh-code-tts::after, .gram-card code.zh-code-tts::after {
+        content: ""; width: 12px; height: 12px; display: inline-block; flex-shrink: 0;
+        background: currentColor; opacity: 0.78;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cpath d='M15.54 8.46a5 5 0 0 1 0 7.07'/%3E%3C/svg%3E") center/contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cpath d='M15.54 8.46a5 5 0 0 1 0 7.07'/%3E%3C/svg%3E") center/contain no-repeat;
+      }
+      .lecture-sec-card code.zh-code-tts:hover, .gram-card code.zh-code-tts:hover {
+        border-color: var(--primary); transform: translateY(-1px);
+      }
+      .hsk-py-tts {
+        font-family: "Segoe UI", "Noto Sans", "Arial Unicode MS", Arial, sans-serif;
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 1px 8px; margin: 0 1px; border-radius: 999px;
+        cursor: pointer; font-weight: 700; font-size: 0.92em;
+        background: rgba(3, 105, 161, 0.11); color: #0369a1;
+        border: 1px solid rgba(3, 105, 161, 0.28);
+        vertical-align: baseline;
+        transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      html.dark .hsk-py-tts {
+        background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.34);
+      }
+      .hsk-py-tts:hover { background: #0369a1; color: #fff; border-color: transparent; }
+      html.dark .hsk-py-tts:hover { background: #0284c7; color: #fff; border-color: transparent; }
+      .hsk-py-ico { display: inline-flex; align-items: center; opacity: 0.85; }
+      .lecture-sec-card code.zh-code-tts.hsk-audio-playing,
+      .gram-card code.zh-code-tts.hsk-audio-playing,
+      .hsk-py-tts.hsk-audio-playing {
+        background: var(--primary) !important;
+        color: #fff !important;
+        border-color: transparent !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.20);
+      }
+      html.theme-ghibli .lecture-sec-card code.zh-code-tts.hsk-audio-playing,
+      html.theme-ghibli .gram-card code.zh-code-tts.hsk-audio-playing,
+      html.theme-ghibli .hsk-py-tts.hsk-audio-playing {
+        box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.24);
+      }
+      .lecture-sec-card .py { color: #0369a1; font-weight: 600; }
+      html.dark .lecture-sec-card .py { color: #7dd3fc; }
+      .lecture-sec-card .vi { color: var(--muted); }
+      .hide-py .lecture-sec-card .py,
+      .hide-vi .lecture-sec-card .vi {
+        filter: blur(4px); opacity: 0.22; transition: filter 0.18s ease, opacity 0.18s ease;
+      }
+      .hide-py .lecture-sec-card .py:hover,
+      .hide-vi .lecture-sec-card .vi:hover {
+        filter: none; opacity: 1;
+      }
 
       .fullpage-divider {
         margin: 22px 0 12px; padding: 10px 14px; border-radius: 12px;
@@ -239,8 +393,11 @@
       @media (max-width: 640px) {
         .page-toc { padding: 8px 10px; gap: 5px; }
         .page-toc-btn { font-size: 11.5px; padding: 5px 9px; }
-        .lecture-sec-card { padding: 13px; }
+        .lecture-sec-card { padding: 13px; font-size: 14.2px; }
         .lecture-sec-title { font-size: 15.5px; }
+        .lecture-sec-card th, .lecture-sec-card td { padding: 6px 8px; font-size: 12.6px; }
+        .lecture-sec-card > div > table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .lecture-sec-card details { padding: 10px 12px; }
       }
 
       /* Rich Teaching Cards, Auto-Pinyin & Word-by-Word Breakdown */
@@ -990,6 +1147,14 @@
     return /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(String(str || ""));
   }
 
+  function isFormulaCode(txt) {
+    const s = String(txt || "").trim();
+    if (!s) return true;
+    if (/[+…]|\.\.\./.test(s)) return true;
+    if (/(^|\s)(A|B|S|O|V\d?|N|Adj|Adv)(\s|$)/.test(s)) return true;
+    return false;
+  }
+
   function enhanceHtmlCodes(htmlStr, lesson) {
     if (!htmlStr) return "";
     try {
@@ -997,10 +1162,22 @@
       wrap.innerHTML = htmlStr;
       if (typeof wrap.querySelectorAll !== "function") return htmlStr;
 
-      // Also mark pure Chinese <b>...</b> spans (not inside <code>) so click-to-speak & auto-pinyin work
+      const hasLectureAudio = Boolean(global.HskLectureAudio && typeof global.HskLectureAudio.enhanceContainer === "function");
+
+      // Wrap tables in horizontal-scroll container so desktop keeps full-width & mobile <640px scrolls cleanly
+      wrap.querySelectorAll("table").forEach(function (tbl) {
+        if (tbl.parentNode && !(tbl.parentNode.classList && tbl.parentNode.classList.contains("lp-lec-table-wrap"))) {
+          const tWrap = document.createElement("div");
+          tWrap.className = "lp-lec-table-wrap";
+          tbl.parentNode.insertBefore(tWrap, tbl);
+          tWrap.appendChild(tbl);
+        }
+      });
+
+      // Mark pure Chinese <b>...</b> spans (not inside <code>, <del>, or .no-tts) so click-to-speak & auto-pinyin work
       const bolds = wrap.querySelectorAll("b");
       bolds.forEach(function (bd) {
-        if (bd.closest && bd.closest("code")) return;
+        if (bd.closest && (bd.closest("code") || bd.closest("del") || bd.closest(".no-tts"))) return;
         const txt = (bd.textContent || "").trim();
         if (!txt || /[A-Za-zÀ-ỹ]/.test(txt)) return;
         const zhChars = txt.match(/[\u4e00-\u9fff]/g);
@@ -1011,28 +1188,42 @@
         }
       });
 
+      const zhTargets = [];
+      wrap.querySelectorAll(".sl-zh-code").forEach(function (el) { zhTargets.push(el); });
+
       wrap.querySelectorAll("code").forEach(function (cd) {
-        if (/[\u4e00-\u9fff]/.test(cd.textContent || "")) {
+        if (cd.closest && (cd.closest("del") || cd.closest(".no-tts"))) return;
+        const txt = (cd.textContent || "").trim();
+        if (!/[\u4e00-\u9fff]/.test(txt) || isFormulaCode(txt)) return;
+        zhTargets.push(cd);
+        // Only attach legacy .sl-zh-code + inline onclick when HskLectureAudio is not available
+        if (!hasLectureAudio) {
           cd.classList.add("sl-zh-code");
           cd.setAttribute("onclick", "window.HskLessonSlidesWorkbook.speakCodeEl(this)");
           cd.setAttribute("title", "Bấm để nghe phát âm");
         }
       });
 
-      // Second pass: add <span class="auto-py py-text"> for any .sl-zh-code missing nearby Pinyin
-      wrap.querySelectorAll(".sl-zh-code").forEach(function (el) {
+      // Second pass: add <span class="auto-py py-text"> for any Chinese chip missing nearby Pinyin
+      zhTargets.forEach(function (el) {
         const innerTxt = el.textContent || "";
         if (hasTonePinyin(innerTxt)) return;
         let nextTxt = "";
         let cur = el.nextSibling;
+        let hasExplicitPySibling = false;
         while (cur && nextTxt.length < 22) {
           if (cur.nodeType === 1) {
+            if (cur.classList && (cur.classList.contains("py") || cur.classList.contains("hsk-py-tts"))) {
+              hasExplicitPySibling = true;
+              break;
+            }
             if (cur.classList && (cur.classList.contains("auto-py") || cur.classList.contains("sl-zh-code"))) break;
-            if (/^(BR|DIV|P|LI|UL|OL|H[1-6])$/.test(cur.tagName || "")) break;
+            if (/^(BR|DIV|P|LI|UL|OL|TD|TH|H[1-6])$/.test(cur.tagName || "")) break;
           }
           nextTxt += cur.textContent || "";
           cur = cur.nextSibling;
         }
+        if (hasExplicitPySibling) return;
         if (cur && cur.nodeType === 1 && cur.classList && cur.classList.contains("auto-py")) return;
         const headNext = nextTxt.slice(0, 22);
         if (hasTonePinyin(headNext) || /^\s*\((?:le|de|ma|ne|ba|zhe|a)\)/i.test(headNext)) return;
