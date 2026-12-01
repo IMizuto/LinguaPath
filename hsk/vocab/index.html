@@ -1242,7 +1242,7 @@
       isFlipped = false;
       if (studyQueue.length && currentMode === "smart") pickNextSmartItem(false); else bumpCard();
       saveSessionState([v.id]);
-      if (window.S4UI && window.S4UI.toast) window.S4UI.toast("success", `⏭️ Đã đánh dấu "${v.word}" là Đã biết.`);
+      if (window.S4UI && window.S4UI.toast) window.S4UI.toast("success", `Đã đánh dấu "${v.word}" là Đã biết.`);
       renderAll();
     }
 
@@ -1337,14 +1337,14 @@
       const paceCardHtml = showBeginnerPace ? `
         <div class="panel-box" style="justify-content:space-between;background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.28);border-radius:12px;padding:10px 12px;">
           <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:220px;">
-            <div style="font-weight:800;font-size:13px;">🌱 Mới học từ con số 0? Chọn nhịp độ từ mới/ngày (đổi bất cứ lúc nào):</div>
+            <div style="font-weight:800;font-size:13px;">Mới học từ con số 0? Chọn nhịp độ từ mới/ngày (đổi bất cứ lúc nào):</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="pill-toggle ${Number(userSettings.dailyNewLimit)===8?"on":""}" onclick="pickBeginnerPace(8)">🐢 Nhẹ nhàng: 8 từ/ngày (Khuyên dùng)</button>
-              <button type="button" class="pill-toggle ${Number(userSettings.dailyNewLimit)===15?"on":""}" onclick="pickBeginnerPace(15)">🚶 Đều đặn: 15 từ/ngày</button>
-              <button type="button" class="pill-toggle ${Number(userSettings.dailyNewLimit)===20?"on":""}" onclick="pickBeginnerPace(20)">🚀 Tăng tốc: 20 từ/ngày</button>
+              <button type="button" class="pill-toggle ${Number(userSettings.dailyNewLimit)===8?"on":""}" onclick="pickBeginnerPace(8)">Nhẹ nhàng: 8 từ/ngày (Khuyên dùng)</button>
+              <button type="button" class="pill-toggle ${Number(userSettings.dailyNewLimit)===15?"on":""}" onclick="pickBeginnerPace(15)">Đều đặn: 15 từ/ngày</button>
+              <button type="button" class="pill-toggle ${Number(userSettings.dailyNewLimit)===20?"on":""}" onclick="pickBeginnerPace(20)">Tăng tốc: 20 từ/ngày</button>
             </div>
           </div>
-          <button type="button" class="skip-btn" onclick="dismissBeginnerPace()" title="Ẩn gợi ý này" aria-label="Ẩn gợi ý">✕</button>
+          <button type="button" class="skip-btn" onclick="dismissBeginnerPace()" title="Ẩn gợi ý này" aria-label="Ẩn gợi ý"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>` : "";
 
       document.getElementById("statsCard").innerHTML = `

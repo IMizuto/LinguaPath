@@ -1421,7 +1421,7 @@
 
     if (typeof o.onStatus === 'function') {
       try {
-        o.onStatus('⏳ Đang chuẩn hóa & phân tích giọng nói...');
+        o.onStatus('Đang chuẩn hóa & phân tích giọng nói...');
       } catch (e) {}
     }
 
@@ -1475,7 +1475,7 @@
       var tryProxyOrLocal = function (prevRes) {
         if (hasProxyStt) {
           if (typeof o.onStatus === 'function') {
-            try { o.onStatus('⚡ Đang chuẩn hóa câu nói bằng Whisper Large v3 Turbo...'); } catch (e) {}
+            try { o.onStatus('Đang chuẩn hóa câu nói bằng Whisper Large v3 Turbo...'); } catch (e) {}
           }
           // Ưu tiên gửi trực tiếp blob nén gốc (.webm Opus / .mp4 / .ogg <= 2.4MB): nhẹ hơn 7 lần so với WAV và giữ nguyên dải động gốc không bị nén méo!
           var canSendNativeBlob = Boolean(
@@ -1890,93 +1890,125 @@
       } catch (e) {}
     }
 
+    function fetchShortWsTicket(proxyUrl, passkey) {
+      if (!proxyUrl || !passkey || typeof fetch !== 'function') return Promise.resolve('');
+      var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      var tmr = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 1200) : null;
+      return fetch(proxyUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-LP-Judge-Passkey': passkey
+        },
+        body: JSON.stringify({ action: 'ws_ticket' }),
+        signal: ctl ? ctl.signal : undefined
+      }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (d) {
+        return (d && typeof d.ticket === 'string') ? d.ticket : '';
+      }).catch(function () {
+        return '';
+      }).finally(function () {
+        if (tmr) clearTimeout(tmr);
+      });
+    }
+
     function openRealtimeWs() {
       if (!active || ws || wsFailed) return;
-      var wsUrl = buildWsProxyUrl(pCfg.proxyUrl, {
-        lang: langNorm,
-        sample_rate: 16000,
-        encoding: 'linear16',
-        endpointing: 500,
-        passkey: pCfg.judgePasskey || ''
-      });
-      if (!wsUrl) {
-        wsFailed = true;
-        return;
-      }
-      try {
-        ws = new global.WebSocket(wsUrl);
-        wsConnectTimer = setTimeout(function () {
-          if (!wsReady && ws) {
-            wsFailed = true;
-            try { ws.close(); } catch (e) {}
-            ws = null;
-          }
-        }, 2800);
-
-        ws.onopen = function () {
-          if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
-          if (!active) {
-            try { ws.close(); } catch (e) {}
-            return;
-          }
-          wsReady = true;
-          lastWsSendAt = Date.now();
-          // Gửi ngay phần âm thanh người dùng đã nói trong ~0.5–1.0s lúc bắt tay TLS WebSocket!
-          if (pendingFrames.length) {
-            for (var k = 0; k < pendingFrames.length; k++) {
-              wsBatchSamples.push(pendingFrames[k]);
-              wsBatchLen += pendingFrames[k].length;
+      var connectWithTicket = function (ticket) {
+        if (!active || ws || wsFailed) return;
+        var wsUrl = buildWsProxyUrl(pCfg.proxyUrl, {
+          lang: langNorm,
+          sample_rate: 16000,
+          encoding: 'linear16',
+          endpointing: 500,
+          ticket: ticket || ''
+        });
+        if (!wsUrl) {
+          wsFailed = true;
+          return;
+        }
+        try {
+          ws = new global.WebSocket(wsUrl);
+          wsConnectTimer = setTimeout(function () {
+            if (!wsReady && ws) {
+              wsFailed = true;
+              try { ws.close(); } catch (e) {}
+              ws = null;
             }
-            pendingFrames = [];
-            totalSamples = 0;
-            flushWsBatch();
-          }
-        };
+          }, 2800);
 
-        ws.onmessage = function (ev) {
-          if (!active || !ev || !ev.data) return;
-          if (typeof o.isNativeActiveFn === 'function' && o.isNativeActiveFn()) return;
-          try {
-            var j = JSON.parse(String(ev.data));
-            var alt = (j && j.channel && j.channel.alternatives && j.channel.alternatives[0])
-              || (j && j.results && j.results.channels && j.results.channels[0] && j.results.channels[0].alternatives && j.results.channels[0].alternatives[0])
-              || null;
-            var seg = alt && alt.transcript ? String(alt.transcript).trim() : '';
-            if (!seg) return;
-            if (j.is_final) {
-              wsCommitted = mergeSpeechOverlap(wsCommitted, seg);
-              wsInterim = '';
-            } else {
-              wsInterim = seg;
+          ws.onopen = function () {
+            if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
+            if (!active) {
+              try { ws.close(); } catch (e) {}
+              return;
             }
-            var nextDisplay = wsInterim ? mergeSpeechOverlap(wsCommitted, wsInterim) : wsCommitted;
-            if (nextDisplay && nextDisplay !== mergedText) {
-              mergedText = nextDisplay;
-              if (typeof o.onTranscript === 'function') {
-                o.onTranscript(mergedText, wsCommitted);
+            wsReady = true;
+            lastWsSendAt = Date.now();
+            // Gửi ngay phần âm thanh người dùng đã nói trong ~0.5–1.0s lúc bắt tay TLS WebSocket!
+            if (pendingFrames.length) {
+              for (var k = 0; k < pendingFrames.length; k++) {
+                wsBatchSamples.push(pendingFrames[k]);
+                wsBatchLen += pendingFrames[k].length;
               }
+              pendingFrames = [];
+              totalSamples = 0;
+              flushWsBatch();
             }
-          } catch (e) {}
-        };
+          };
 
-        ws.onerror = function () {
-          if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
-          wsReady = false;
+          ws.onmessage = function (ev) {
+            if (!active || !ev || !ev.data) return;
+            if (typeof o.isNativeActiveFn === 'function' && o.isNativeActiveFn()) return;
+            try {
+              var j = JSON.parse(String(ev.data));
+              var alt = (j && j.channel && j.channel.alternatives && j.channel.alternatives[0])
+                || (j && j.results && j.results.channels && j.results.channels[0] && j.results.channels[0].alternatives && j.results.channels[0].alternatives[0])
+                || null;
+              var seg = alt && alt.transcript ? String(alt.transcript).trim() : '';
+              if (!seg) return;
+              if (j.is_final) {
+                wsCommitted = mergeSpeechOverlap(wsCommitted, seg);
+                wsInterim = '';
+              } else {
+                wsInterim = seg;
+              }
+              var nextDisplay = wsInterim ? mergeSpeechOverlap(wsCommitted, wsInterim) : wsCommitted;
+              if (nextDisplay && nextDisplay !== mergedText) {
+                mergedText = nextDisplay;
+                if (typeof o.onTranscript === 'function') {
+                  o.onTranscript(mergedText, wsCommitted);
+                }
+              }
+            } catch (e) {}
+          };
+
+          ws.onerror = function () {
+            if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
+            wsReady = false;
+            wsFailed = true;
+            ws = null;
+          };
+
+          ws.onclose = function () {
+            if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
+            if (active && !wsCommitted && !wsInterim) {
+              wsFailed = true;
+            }
+            wsReady = false;
+            ws = null;
+          };
+        } catch (e) {
           wsFailed = true;
           ws = null;
-        };
+        }
+      };
 
-        ws.onclose = function () {
-          if (wsConnectTimer) { clearTimeout(wsConnectTimer); wsConnectTimer = null; }
-          if (active && !wsCommitted && !wsInterim) {
-            wsFailed = true;
-          }
-          wsReady = false;
-          ws = null;
-        };
-      } catch (e) {
-        wsFailed = true;
-        ws = null;
+      if (pCfg.judgePasskey) {
+        fetchShortWsTicket(pCfg.proxyUrl, pCfg.judgePasskey).then(connectWithTicket);
+      } else {
+        connectWithTicket('');
       }
     }
 

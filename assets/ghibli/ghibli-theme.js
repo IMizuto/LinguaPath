@@ -95,11 +95,11 @@
   }
 
   const GHIBLI_QUOTES = [
-    '🌿 "Mỗi từ vựng hôm nay là một hạt mầm nở hoa trong khu rừng tri thức!"',
-    '✨ "Cố lên nhé! Bồ hóng Susuwatari đang rắc kẹo sao Konpeito cổ vũ bạn!"',
-    '🍃 "Hãy cứ đi từng bước nhỏ, như Totoro đợi xe buýt mèo dưới cơn mưa."',
-    '🔥 "Calcifer truyền lửa nhiệt huyết: Hôm nay hoàn thành thêm 1 bài học nhé!"',
-    '🌸 "Dù gió có thổi mạnh thế nào, đôi cánh tri thức vẫn đưa bạn bay xa."'
+    '"Mỗi từ vựng hôm nay là một hạt mầm nở hoa trong khu rừng tri thức!"',
+    '"Cố lên nhé! Bồ hóng Susuwatari đang rắc kẹo sao Konpeito cổ vũ bạn!"',
+    '"Hãy cứ đi từng bước nhỏ, như Totoro đợi xe buýt mèo dưới cơn mưa."',
+    '"Calcifer truyền lửa nhiệt huyết: Hôm nay hoàn thành thêm 1 bài học nhé!"',
+    '"Dù gió có thổi mạnh thế nào, đôi cánh tri thức vẫn đưa bạn bay xa."'
   ];
 
   function getSavedStyle() {
@@ -380,12 +380,18 @@
     `;
   }
 
+  const GHIBLI_PARTICLE_SVGS = [
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fde047" aria-hidden="true"><path d="m12 2 2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8Z"/></svg>',
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="#f9a8d4" aria-hidden="true"><circle cx="12" cy="7" r="3.4"/><circle cx="17" cy="11" r="3.4"/><circle cx="15" cy="17" r="3.4"/><circle cx="9" cy="17" r="3.4"/><circle cx="7" cy="11" r="3.4"/><circle cx="12" cy="12" r="2.2" fill="#fef08a"/></svg>',
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="#86efac" aria-hidden="true"><path d="M12 3c4 3 6 7 6 11a6 6 0 1 1-12 0c0-4 2-8 6-11Z"/></svg>'
+  ];
+
   function spawnKonpeitoBurst(x, y, count = 8) {
-    const icons = ['⭐', '✨', '🍬', '🌸', '🍃', '🌼'];
     for (let i = 0; i < count; i++) {
       const el = document.createElement('div');
       el.className = 'konpeito-star';
-      el.textContent = icons[i % icons.length];
+      el.innerHTML = GHIBLI_PARTICLE_SVGS[i % GHIBLI_PARTICLE_SVGS.length];
       const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
       const dist = 35 + Math.random() * 45;
       const tx = Math.round(Math.cos(angle) * dist);
@@ -480,13 +486,13 @@
       const sky = document.createElement('div');
       sky.id = 'ghibliSkyLayer';
       sky.className = 'ghibli-sky-layer';
-      const particles = ['🍃', '✨', '🌿', '🌼', '✨', '🍃', '🌸', '✨'];
-      sky.innerHTML = particles.map((p, i) => {
+      const particleIdxs = [0, 1, 3, 2, 1, 0, 2, 1];
+      sky.innerHTML = particleIdxs.map((idx, i) => {
         const left = (i * 13 + 7) % 95;
         const dur = 15 + (i % 5) * 3.5;
         const delay = -(i * 2.3);
         const drift = (i % 2 === 0 ? 75 : -65) + 'px';
-        return `<span class="ghibli-leaf" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;--drift:${drift};">${p}</span>`;
+        return `<span class="ghibli-leaf" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;--drift:${drift};">${GHIBLI_PARTICLE_SVGS[idx]}</span>`;
       }).join('');
       document.body.appendChild(sky);
     }
@@ -497,7 +503,7 @@
       stage.id = 'ghibliSpritesStage';
       stage.className = 'ghibli-sprites-stage';
       stage.innerHTML = `
-        <div class="soot-speech" id="sootSpeechBubble">✨ Bấm vào Bồ Hóng nhận kẹo sao may mắn!</div>
+        <div class="soot-speech" id="sootSpeechBubble">Bấm vào Bồ Hóng nhận kẹo sao may mắn!</div>
         <div class="soot-sprite" data-idx="0">${buildSootSpriteSvg(0)}</div>
         <div class="soot-sprite" data-idx="1">${buildSootSpriteSvg(1)}</div>
         <div class="soot-sprite" data-idx="2">${buildSootSpriteSvg(2)}</div>

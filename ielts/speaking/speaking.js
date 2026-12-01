@@ -1422,7 +1422,7 @@
           if (rms > peakSessionRms) peakSessionRms = rms;
           if (!deadMicWarned && !isStopping && !hasSpeechResult && (Date.now() - startTs >= 3500) && peakSessionRms < 0.0035) {
             deadMicWarned = true;
-            showToast('⚠️ Micro chưa thu được tín hiệu âm thanh nào — hãy kiểm tra nút Mute tai nghe/mic hoặc đưa micro lại gần hơn!', 'warn', 5200);
+            showToast('Micro chưa thu được tín hiệu âm thanh nào — hãy kiểm tra nút Mute tai nghe/mic hoặc đưa micro lại gần hơn!', 'warn', 5200);
             if (currentCallbacks && typeof currentCallbacks.onInputSilent === 'function') {
               try { currentCallbacks.onInputSilent(); } catch (e) {}
             }
@@ -1707,7 +1707,7 @@
                 recognition = null;
               }
               if (SttCtor) {
-                showToast('⚡ Đang chuyển giọng nói trực tiếp qua Edge Streaming AI...', 'info', 2200);
+                showToast('Đang chuyển giọng nói trực tiếp qua Edge Streaming AI...', 'info', 2200);
               }
             },
             onTranscript: function (edgeTxt) {
@@ -2844,7 +2844,7 @@
 
     if (tagEl) tagEl.textContent = 'UNIT 5 • ' + (lesson.group || 'PHÁT ÂM & CHIẾN THUẬT');
     if (titleEl) titleEl.textContent = lesson.title;
-    if (durEl) durEl.innerHTML = spIcon('clock', 13) + '<span>' + escHtml(String(lesson.durationLabel || 'Bài giảng').replace(/^[⏱️📖🎬\s]+/, '')) + '</span>';
+    if (durEl) durEl.innerHTML = spIcon('clock', 13) + '<span>' + escHtml(String(lesson.durationLabel || 'Bài giảng').replace(/^[\u23F1\uFE0F\uD83D\uDCD6\uD83C\uDFAC\s]+/, '')) + '</span>';
 
     if (htmlBox) {
       if (lesson.subtype === 'video') {
@@ -3887,7 +3887,7 @@
             onProgress: function (info) {
               if (!activeLesson || activeLesson.id !== lessonIdSnap || studioState.shadowIdx !== idxSnap) return;
               if (info && info.status === 'progress' && typeof info.progress === 'number' && !studioState.shadowSpokenText.trim()) {
-                setShadowBanner('ready', '⏬ Đang tải bộ nhận diện giọng nói Whisper Offline lần đầu (' + Math.round(info.progress) + '%)... Bạn vẫn nghe lại giọng bên dưới được ngay.');
+                setShadowBanner('ready', 'Đang tải bộ nhận diện giọng nói Whisper Offline lần đầu (' + Math.round(info.progress) + '%)... Bạn vẫn nghe lại giọng bên dưới được ngay.');
               }
             }
           });
@@ -4148,7 +4148,7 @@
               renderModeRecord(activeLesson);
               if (studioState.mode === 'review') renderModeReview(activeLesson);
               if (!studioDraftSnap) {
-                showToast('🤖 Whisper AI đã tự chép lời từ bản ghi âm của bạn!', 'success');
+                showToast('Whisper đã tự chép lời từ bản ghi âm của bạn!', 'success');
               }
               return;
             }
@@ -4158,7 +4158,7 @@
             var inp = document.getElementById('studioTranscriptInput');
             if (inp) inp.placeholder = defaultStudioPh;
             if (wRes && wRes.reason === 'silent_audio' && !String(studioState.recTranscript || '').trim()) {
-              showToast('🎧 Đã lưu bản ghi âm (chưa phát hiện giọng nói rõ ràng, hãy nói to hơn hoặc nghe lại bên dưới).', 'warn', 4200);
+              showToast('Đã lưu bản ghi âm (chưa phát hiện giọng nói rõ ràng, hãy nói to hơn hoặc nghe lại bên dưới).', 'warn', 4200);
             }
           }, {
             allowUpgrade: needStudioFallback,
@@ -4166,7 +4166,7 @@
             contextHint: ctxPrompt ? ctxPrompt.promptText : '',
             onStart: function () {
               var inp = document.getElementById('studioTranscriptInput');
-              if (inp && !inp.value.trim()) inp.placeholder = '🤖 Đang nhận diện giọng nói từ bản thu...';
+              if (inp && !inp.value.trim()) inp.placeholder = 'Đang nhận diện giọng nói từ bản thu...';
             }
           });
         } else if (res && res.blob && global.S4Whisper && typeof global.S4Whisper.analyzeBlobAcoustics === 'function') {
@@ -5731,27 +5731,19 @@
     var TIMEOUT_MS = 18000;
     var LIVE_TIMEOUT_MS = 12000;
     var GOOGLE_FALLBACK_CHAIN = [
-      'gemini-3.5-flash-lite',
-      'gemini-3.1-flash-lite',
-      'gemini-3.8-flash',
-      'gemini-4-hydrogen'
+      'gemini-3.5-flash-lite'
     ];
     var ALLOWED_MODELS = [
       'gemini-3.5-flash-lite',
-      'gemini-3.1-flash-lite',
-      'gemini-3.8-flash',
-      'gemini-4-hydrogen',
-      'gemini-4-neon',
-      'gemini-4-argon',
-      'gpt-4o-mini',
-      'gpt-4o',
-      'llama-3.3-70b-versatile'
+      'gpt-6-luna'
     ];
     var THINKING_LEVELS = { low: 1, medium: 1, high: 1, xhigh: 1 };
 
     function normalizeModel(model) {
       var m = String(model || '').trim();
-      return ALLOWED_MODELS.indexOf(m) !== -1 ? m : ALLOWED_MODELS[0];
+      if (ALLOWED_MODELS.indexOf(m) !== -1) return m;
+      if (/^gpt-/i.test(m)) return 'gpt-6-luna';
+      return 'gemini-3.5-flash-lite';
     }
 
     function isGoogleModelName(model) {
@@ -5790,7 +5782,7 @@
         return list;
       }
       if (chosenModel && !isGoogleModelName(chosenModel)) pushUnique(chosenModel);
-      pushUnique('gpt-4o-mini');
+      pushUnique('gpt-6-luna');
       return list;
     }
 
@@ -6043,7 +6035,7 @@
 
       function tryGoogleCandidate(idx) {
         var model = candidates[idx];
-        var url = API_ROOT + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+        var url = API_ROOT + encodeURIComponent(model) + ':generateContent';
         var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
         var timedOut = false;
         var timerId = setTimeout(function () {
@@ -6081,7 +6073,10 @@
 
         return fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
           body: JSON.stringify(payload),
           signal: ctrl ? ctrl.signal : undefined
         }).then(function (resp) {
@@ -7153,25 +7148,25 @@
     function formatFeedbackText(report) {
       if (!report) return '';
       var lines = [];
-      var tag = report.source === 'gemini' ? ('🤖 AI Examiner (' + getActiveAiModelLabel(report.model) + ')') : '⚡ Tự chấm Offline';
+      var tag = report.source === 'gemini' ? ('AI Examiner (' + getActiveAiModelLabel(report.model) + ')') : 'Tự chấm Offline';
       lines.push('[' + tag + ' · ' + (isScoreUnrated(report.overallBand) ? 'Chưa đủ bằng chứng cho Overall' : 'Overall ' + Number(report.overallBand).toFixed(1)) + ']');
       if (report.summaryVi) lines.push(report.summaryVi);
       if (report.evidence && report.evidence.reasons && report.evidence.reasons.length && !report.notRated) {
-        lines.push('📏 Giới hạn theo bằng chứng: ' + report.evidence.reasons.join(' | '));
+        lines.push('Giới hạn theo bằng chứng: ' + report.evidence.reasons.join(' | '));
       }
       if (report.strengths && report.strengths.length) {
-        lines.push('✓ Điểm mạnh: ' + report.strengths.join(' | '));
+        lines.push('Điểm mạnh: ' + report.strengths.join(' | '));
       }
       if (report.improvements && report.improvements.length) {
-        lines.push('➜ Cần cải thiện: ' + report.improvements.join(' | '));
+        lines.push('Cần cải thiện: ' + report.improvements.join(' | '));
       }
       if (report.vocabUpgrades && report.vocabUpgrades.length) {
-        lines.push('💎 Nâng cấp từ vựng: ' + report.vocabUpgrades.slice(0, 3).map(function (v) {
+        lines.push('Nâng cấp từ vựng: ' + report.vocabUpgrades.slice(0, 3).map(function (v) {
           return (v.from ? v.from + ' → ' : '') + v.upgrade + (v.meaningVi ? ' (' + v.meaningVi + ')' : '');
         }).join('; '));
       }
       if (report.grammarFixes && report.grammarFixes.length) {
-        lines.push('🔧 Gợi ý ngữ pháp: ' + report.grammarFixes.slice(0, 2).map(function (g) {
+        lines.push('Gợi ý ngữ pháp: ' + report.grammarFixes.slice(0, 2).map(function (g) {
           return g.original + ' → ' + g.corrected;
         }).join('; '));
       }
@@ -8698,7 +8693,7 @@
             contextHint: meta.qText,
             onStart: function () {
               var inp = document.getElementById('pzCandidateTranscriptInput');
-              if (inp && !inp.value.trim()) inp.placeholder = '🤖 Đang nhận diện giọng nói từ bản thu...';
+              if (inp && !inp.value.trim()) inp.placeholder = 'Đang nhận diện giọng nói từ bản thu...';
             }
           });
         } else if (res && res.blob && slot && global.S4Whisper && typeof global.S4Whisper.analyzeBlobAcoustics === 'function') {
@@ -9402,7 +9397,7 @@
   function isSubmissionGraded(x) {
     if (!x) return false;
     var fb = String(x.aiFeedback || '').trim();
-    var hasCustomOrAiFb = Boolean(fb && !/^\[⚡\s*Tự chấm Offline/i.test(fb));
+    var hasCustomOrAiFb = Boolean(fb && !/^\[(?:\u26A1\s*)?Tự chấm Offline/i.test(fb));
     if (x.scoreSource === 'auto_gemini' || hasCustomOrAiFb) return true;
     if (x.notRated || x.scoreSource === 'not_rated') return false;
     return !isScoreUnrated(x.overallBand);

@@ -1585,7 +1585,7 @@
               ["low", "Ít nét (≤5)"]
             ]
           : [
-              ["stage1", "⭐ Chặng 1: 50 Bộ cốt lõi"],
+              ["stage1", "Chặng 1: 50 Bộ cốt lõi"],
               ["stage2", "Chặng 2: +50 bộ"],
               ["stage3", "Chặng 3: +50 bộ"],
               ["stage4", "Chặng 4: +64 bộ cuối"],
@@ -1628,15 +1628,15 @@
           const stageDone = stageItems.filter(function (r) { return Boolean(bucket[r.char]); }).length;
           box.innerHTML = `<div style="padding:9px 11px;border-radius:11px;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.28);font-size:12.5px;line-height:1.5;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;">
-              <span>🎯 ${esc(sm.title)}</span>
+              <span>${esc(sm.title)}</span>
               <span style="color:var(--primary);">Nhóm này: ${stageDone}/${stageItems.length} • Tổng Roadmap: ${totalDoneAll}/214</span>
             </div>
             <div style="color:var(--muted);margin-top:3px;">${esc(sm.tip)}</div>
           </div>`;
         } else {
           box.innerHTML = `<div style="padding:8px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span>💡 Mới bắt đầu từ Chặng 1 (50 bộ thủ)? Bấm lọc riêng để không bị ngợp bởi cả 214 bộ:</span>
-            <button type="button" class="f-chip active" onclick="setPickerFilter('stage1')">⭐ Lọc 50 Bộ Chặng 1</button>
+            <span>Mới bắt đầu từ Chặng 1 (50 bộ thủ)? Bấm lọc riêng để học gọn hơn:</span>
+            <button type="button" class="f-chip active" onclick="setPickerFilter('stage1')">Lọc 50 Bộ Chặng 1</button>
           </div>`;
         }
       }
@@ -2242,7 +2242,7 @@
         const clk = document.getElementById("timerClock");
         const btn = document.getElementById("timerStartBtn");
         if (clk) clk.textContent = formatClock(timerLeftSec);
-        if (btn) btn.textContent = timerRunning ? "⏸️ Tạm dừng" : (timerLeftSec === 0 ? "⏰ Hết giờ!" : "▶️ Bắt đầu");
+        if (btn) btn.textContent = timerRunning ? "Tạm dừng" : (timerLeftSec === 0 ? "Hết giờ!" : "Bắt đầu");
       }
 
       function getFilteredEssays() {

@@ -11,7 +11,7 @@
 (function (global) {
   'use strict';
 
-  var DEFAULT_MEDIA_BASE = 'https://study4.com/media/';
+  var DEFAULT_MEDIA_BASE = './media/';
 
   var UNIT_META = {
     u_1: { id: 'u_1', title: 'Từ vựng & Idioms Speaking SRS', short: 'Vocab SRS', type: 'vocab_srs' },
@@ -388,50 +388,50 @@
 
   function classifyPart1Group(quarter) {
     if (!quarter) return null;
-    if (quarter === 'Q3/2026') return '🔥 Part 1 · Q3/2026 (Mới nhất)';
-    if (quarter === 'Q2/2026') return '⚡ Part 1 · Q2/2026';
-    if (quarter === 'Q1/2026') return '⚡ Part 1 · Q1/2026';
-    if (/\/2025$/.test(quarter)) return '🗂️ Part 1 · Kho Forecast 2025';
-    return '🗄️ Part 1 · Kho Forecast 2024';
+    if (quarter === 'Q3/2026') return 'Part 1 · Q3/2026 (Mới nhất)';
+    if (quarter === 'Q2/2026') return 'Part 1 · Q2/2026';
+    if (quarter === 'Q1/2026') return 'Part 1 · Q1/2026';
+    if (/\/2025$/.test(quarter)) return 'Part 1 · Kho Forecast 2025';
+    return 'Part 1 · Kho Forecast 2024';
   }
 
   function classifyPart1CoreGroup(cleanTopic) {
     var first = String(cleanTopic || '').replace(/^[^A-Za-z]+/, '').charAt(0).toUpperCase() || 'A';
-    if (first <= 'F') return '🌱 Part 1 · Chủ đề Cơ bản (A–F)';
-    if (first <= 'O') return '🌱 Part 1 · Chủ đề Cơ bản (G–O)';
-    return '🌱 Part 1 · Chủ đề Cơ bản (P–Z)';
+    if (first <= 'F') return 'Part 1 · Chủ đề Cơ bản (A–F)';
+    if (first <= 'O') return 'Part 1 · Chủ đề Cơ bản (G–O)';
+    return 'Part 1 · Chủ đề Cơ bản (P–Z)';
   }
 
   function classifyPart23Group(quarter) {
     if (!quarter) return null;
-    if (quarter === 'Q3/2026') return '🔥 Part 2 · Q3/2026 (Mới nhất)';
-    if (quarter === 'Q2/2026') return '⚡ Part 2 · Q2/2026';
-    if (quarter === 'Q1/2026') return '⚡ Part 2 · Q1/2026';
-    if (/\/2025$/.test(quarter)) return '🗂️ Part 2 · Kho Forecast 2025';
-    return '🗄️ Part 2 · Kho Forecast 2024';
+    if (quarter === 'Q3/2026') return 'Part 2 · Q3/2026 (Mới nhất)';
+    if (quarter === 'Q2/2026') return 'Part 2 · Q2/2026';
+    if (quarter === 'Q1/2026') return 'Part 2 · Q1/2026';
+    if (/\/2025$/.test(quarter)) return 'Part 2 · Kho Forecast 2025';
+    return 'Part 2 · Kho Forecast 2024';
   }
 
   function classifyPart23CoreTheme(title, partNo) {
     var prefix = partNo === 3 ? 'Part 3' : 'Part 2';
     var t = String(title || '');
     if (/\b(person|someone|friend|family|teacher|neighbour|neighbor|old person|child|athlete|sportsperson|singer|actor|famous|colleague|leader|writer|artist)\b/i.test(t)) {
-      return '👤 ' + prefix + ' · Con người (Person)';
+      return '' + prefix + ' · Con người (Person)';
     }
     if (/\b(place|city|town|country|building|park|garden|house|home|room|restaurant|cafe|shop|library|museum|area|street|village|destination)\b/i.test(t)) {
-      return '📍 ' + prefix + ' · Địa điểm (Place)';
+      return '' + prefix + ' · Địa điểm (Place)';
     }
     if (/\b(time when|occasion|event|experience|moment|day|trip|journey|holiday|celebration|party|festival|competition|game you played|something you did|first time|changed your mind)\b/i.test(t)) {
-      return '⏳ ' + prefix + ' · Sự kiện & Trải nghiệm';
+      return '' + prefix + ' · Sự kiện & Trải nghiệm';
     }
-    return '🎁 ' + prefix + ' · Đồ vật, Hoạt động & Ý tưởng';
+    return '' + prefix + ' · Đồ vật, Hoạt động & Ý tưởng';
   }
 
   function classifyPzTopicGroup(rawGroup) {
     var g = String(rawGroup || '');
-    if (/2026/.test(g)) return '⚡ Đề Dự Đoán 2026 (Q1–Q3)';
-    if (/Sample Pack/i.test(g)) return '📚 Bộ Đề Sample Packs 1 & 2';
-    if (/2025/.test(g)) return '🗂️ Kho Dự Đoán 2025 (Q1–Q3)';
-    return '🗄️ Kho Dự Đoán 2021–2024';
+    if (/2026/.test(g)) return 'Đề Dự Đoán 2026 (Q1–Q3)';
+    if (/Sample Pack/i.test(g)) return 'Bộ Đề Sample Packs 1 & 2';
+    if (/2025/.test(g)) return 'Kho Dự Đoán 2025 (Q1–Q3)';
+    return 'Kho Dự Đoán 2021–2024';
   }
 
   function quarterRank(str) {
@@ -551,12 +551,12 @@
     // Đã xóa toàn bộ 34 bộ Phát âm (1.468 từ cơ bản) khỏi u_1 (đã có đủ ở u_5 Phát âm & CT).
     // Chỉ giữ Collocations, Idioms, Phrasal Verbs & Từ vựng C1-C2 gom gọn theo Quý / Kho.
     var bucketMeta = {
-      'Q3/2026': { rank: 6, folder: '🔥 Từ vựng & Idioms · Mới nhất 2026', title: 'Q3/2026 · Collocations & Idioms' },
-      'Q2/2026': { rank: 5, folder: '🔥 Từ vựng & Idioms · Mới nhất 2026', title: 'Q2/2026 · Collocations & Idioms' },
-      'Q1/2026': { rank: 4, folder: '🔥 Từ vựng & Idioms · Mới nhất 2026', title: 'Q1/2026 · Collocations & Idioms' },
-      'Kho 2025': { rank: 3, folder: '🗂️ Từ vựng & Idioms · Kho 2024–2025', title: 'Kho 2025 · Collocations & Idioms' },
-      'Kho 2024': { rank: 2, folder: '🗂️ Từ vựng & Idioms · Kho 2024–2025', title: 'Kho 2024 · Collocations & Idioms' },
-      'Chủ đề Cốt lõi': { rank: 1, folder: '💬 Từ vựng & Idioms · Chủ đề Cốt lõi', title: 'Chủ đề Cốt lõi · Collocations & Idioms' }
+      'Q3/2026': { rank: 6, folder: 'Từ vựng & Idioms · Mới nhất 2026', title: 'Q3/2026 · Collocations & Idioms' },
+      'Q2/2026': { rank: 5, folder: 'Từ vựng & Idioms · Mới nhất 2026', title: 'Q2/2026 · Collocations & Idioms' },
+      'Q1/2026': { rank: 4, folder: 'Từ vựng & Idioms · Mới nhất 2026', title: 'Q1/2026 · Collocations & Idioms' },
+      'Kho 2025': { rank: 3, folder: 'Từ vựng & Idioms · Kho 2024–2025', title: 'Kho 2025 · Collocations & Idioms' },
+      'Kho 2024': { rank: 2, folder: 'Từ vựng & Idioms · Kho 2024–2025', title: 'Kho 2024 · Collocations & Idioms' },
+      'Chủ đề Cốt lõi': { rank: 1, folder: 'Từ vựng & Idioms · Chủ đề Cốt lõi', title: 'Chủ đề Cốt lõi · Collocations & Idioms' }
     };
 
     var sortedBuckets = Array.from(lexBucketsMap.entries()).sort(function (a, b) {
@@ -570,7 +570,7 @@
       var bucketKey = entry[0];
       var words = entry[1];
       if (!words || !words.length) return;
-      var meta = bucketMeta[bucketKey] || { folder: '💬 Từ vựng & Idioms · Chủ đề Cốt lõi', title: bucketKey + ' · Collocations & Idioms' };
+      var meta = bucketMeta[bucketKey] || { folder: 'Từ vựng & Idioms · Chủ đề Cốt lõi', title: bucketKey + ' · Collocations & Idioms' };
 
       var decks = chunkItemsIntoDecks(
         words,
@@ -697,7 +697,7 @@
         title: v.title || ('Video ' + (idx + 1)),
         cleanTitle: stripNumberPrefix(v.title),
         group: v.group || 'Chiến thuật Speaking Video',
-        durationLabel: '🎬 Video bài giảng' + (v.pdfs && v.pdfs.length ? ' + PDF' : ''),
+        durationLabel: 'Video bài giảng' + (v.pdfs && v.pdfs.length ? ' + PDF' : ''),
         youtubeId: v.yt || '',
         pdfs: (v.pdfs || []).map(resolveMediaUrl),
         slides: (v.slides || []).map(resolveMediaUrl),
@@ -745,8 +745,8 @@
         cleanTitle: stripNumberPrefix(p.title),
         group: pronTheoryGroup,
         durationLabel: drillWordsTotal
-          ? ('🔊 ' + drills.length + ' bài luyện đọc (' + drillWordsTotal + ' từ)')
-          : '📖 Lý thuyết Phát âm',
+          ? ('' + drills.length + ' bài luyện đọc (' + drillWordsTotal + ' từ)')
+          : 'Lý thuyết Phát âm',
         htmlContent: p.theoryHtml || '',
         youtubes: Array.isArray(p.youtubes) ? p.youtubes : [],
         drills: drills,
@@ -858,14 +858,14 @@
 
     // Sắp xếp lại Part 1 theo 3 tầng: 2026 (mới nhất) -> 2025 -> 2024 -> Cơ bản A-Z
     var p1GroupOrder = {
-      '🔥 Part 1 · Q3/2026 (Mới nhất)': 1,
-      '⚡ Part 1 · Q2/2026': 2,
-      '⚡ Part 1 · Q1/2026': 3,
-      '🗂️ Part 1 · Kho Forecast 2025': 4,
-      '🗄️ Part 1 · Kho Forecast 2024': 5,
-      '🌱 Part 1 · Chủ đề Cơ bản (A–F)': 6,
-      '🌱 Part 1 · Chủ đề Cơ bản (G–O)': 7,
-      '🌱 Part 1 · Chủ đề Cơ bản (P–Z)': 8
+      'Part 1 · Q3/2026 (Mới nhất)': 1,
+      'Part 1 · Q2/2026': 2,
+      'Part 1 · Q1/2026': 3,
+      'Part 1 · Kho Forecast 2025': 4,
+      'Part 1 · Kho Forecast 2024': 5,
+      'Part 1 · Chủ đề Cơ bản (A–F)': 6,
+      'Part 1 · Chủ đề Cơ bản (G–O)': 7,
+      'Part 1 · Chủ đề Cơ bản (P–Z)': 8
     };
     part1Lessons.sort(function (a, b) {
       var ga = p1GroupOrder[a.group] || 99;
@@ -1045,15 +1045,15 @@
 
     // Sắp xếp lại Part 2 & Part 3 theo 3 tầng: 2026 -> 2025 -> 2024 -> 4 Nhóm Chủ điểm
     var p23GroupOrder = {
-      '🔥 Part 2 · Q3/2026 (Mới nhất)': 1,
-      '⚡ Part 2 · Q2/2026': 2,
-      '⚡ Part 2 · Q1/2026': 3,
-      '🗂️ Part 2 · Kho Forecast 2025': 4,
-      '🗄️ Part 2 · Kho Forecast 2024': 5,
-      '👤 Part 2 · Con người (Person)': 6,
-      '📍 Part 2 · Địa điểm (Place)': 7,
-      '⏳ Part 2 · Sự kiện & Trải nghiệm': 8,
-      '🎁 Part 2 · Đồ vật, Hoạt động & Ý tưởng': 9
+      'Part 2 · Q3/2026 (Mới nhất)': 1,
+      'Part 2 · Q2/2026': 2,
+      'Part 2 · Q1/2026': 3,
+      'Part 2 · Kho Forecast 2025': 4,
+      'Part 2 · Kho Forecast 2024': 5,
+      'Part 2 · Con người (Person)': 6,
+      'Part 2 · Địa điểm (Place)': 7,
+      'Part 2 · Sự kiện & Trải nghiệm': 8,
+      'Part 2 · Đồ vật, Hoạt động & Ý tưởng': 9
     };
     part2Lessons.sort(function (a, b) {
       var ga = p23GroupOrder[a.group] || 99;
@@ -1127,7 +1127,7 @@
         title: ft.title,
         cleanTitle: ft.title,
         series: ft.family + ' · Set #' + (ft.num || (idx + 1)),
-        group: isActual ? '🔥 Recent Actual Tests (34 Full Sets)' : '📘 Sample Speaking Tests (76 Full Sets)',
+        group: isActual ? 'Recent Actual Tests (34 Full Sets)' : 'Sample Speaking Tests (76 Full Sets)',
         examinerDefaultVoice: persona.lang,
         examinerPersona: persona,
         warmup: {
@@ -1239,12 +1239,12 @@
 
     // Sắp xếp lại Practice Zone theo thứ tự ưu tiên: Actual Tests -> Forecast 2026 -> Sample Tests -> Sample Packs -> Kho 2025 -> Kho 2021-2024
     var pzGroupOrder = {
-      '🔥 Recent Actual Tests (34 Full Sets)': 1,
-      '⚡ Đề Dự Đoán 2026 (Q1–Q3)': 2,
-      '📘 Sample Speaking Tests (76 Full Sets)': 3,
-      '📚 Bộ Đề Sample Packs 1 & 2': 4,
-      '🗂️ Kho Dự Đoán 2025 (Q1–Q3)': 5,
-      '🗄️ Kho Dự Đoán 2021–2024': 6
+      'Recent Actual Tests (34 Full Sets)': 1,
+      'Đề Dự Đoán 2026 (Q1–Q3)': 2,
+      'Sample Speaking Tests (76 Full Sets)': 3,
+      'Bộ Đề Sample Packs 1 & 2': 4,
+      'Kho Dự Đoán 2025 (Q1–Q3)': 5,
+      'Kho Dự Đoán 2021–2024': 6
     };
     pzLessons.sort(function (a, b) {
       var ga = pzGroupOrder[a.group] || 99;
@@ -1381,7 +1381,7 @@
       title: 'Random Full Exam: ' + p2.cleanTitle,
       cleanTitle: 'Random Full Exam: ' + p2.cleanTitle,
       series: 'Dynamic Practice Zone — Đề ghép chuẩn 3 Phần',
-      group: '🎲 Đề thi thử Ghép ngẫu nhiên',
+      group: 'Đề thi thử Ghép ngẫu nhiên',
       examinerDefaultVoice: persona.lang,
       examinerPersona: persona,
       warmup: {

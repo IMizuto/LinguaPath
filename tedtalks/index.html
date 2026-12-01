@@ -1919,7 +1919,7 @@
         inp.classList.add(ok ? "correct" : "wrong");
         document.getElementById("dicAnsReveal").textContent = ok ? "" : "Đáp án: " + sub.en;
         if (ok) triggerAutoAdvance();
-        else showToast(false, "✗ Chưa đúng");
+        else showToast(false, "Chưa đúng");
         return;
       }
 
@@ -1938,17 +1938,17 @@
           if (!firstWrong) firstWrong = inp;
           const hint = document.createElement("span");
           hint.className = "dic-ans-hint";
-          hint.textContent = "✓ " + ans;
+          hint.textContent = ans;
           inp.insertAdjacentElement("afterend", hint);
         }
       });
       document.getElementById("dicAnsReveal").innerHTML = allOk
-        ? `<span style="color:var(--success)">✓ Chính xác: ${escHtml(sub.en)}</span>`
-        : `<span style="color:var(--danger)">✗ Chưa đúng — Đáp án đầy đủ:</span> <span style="color:var(--success)">${escHtml(sub.en)}</span>`;
+        ? `<span style="color:var(--success)">Chính xác: ${escHtml(sub.en)}</span>`
+        : `<span style="color:var(--danger)">Chưa đúng — Đáp án đầy đủ:</span> <span style="color:var(--success)">${escHtml(sub.en)}</span>`;
       if (allOk) {
         triggerAutoAdvance();
       } else {
-        showToast(false, "✗ Xem các ô tô đỏ & đáp án đúng bên cạnh");
+        showToast(false, "Xem các ô tô đỏ & đáp án đúng bên cạnh");
         if (firstWrong) {
           firstWrong.focus();
           scrollInputIntoOptimalView(firstWrong);
@@ -2971,7 +2971,7 @@
           btn.classList.add("recording");
           btn.innerHTML = svgIcon("stop", 15) + "<span>Đang nghe trực tiếp... (Dừng &amp; chấm)</span>";
         }
-        setTedShadowStatus("⚡ Đang nhận diện giọng nói trực tiếp — hãy đọc to câu tiếng Anh ở trên...", "var(--primary)");
+        setTedShadowStatus("Đang nhận diện giọng nói trực tiếp — hãy đọc to câu tiếng Anh ở trên...", "var(--primary)");
         return;
       }
 

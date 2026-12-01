@@ -1,7 +1,8 @@
 /* LinguaPath — HSK Mandarin TTS Engine (Pinyin-Aware Multi-Tier Fallback)
  * Tier 1 (Từ đơn / Âm tiết Pinyin / Thanh mẫu / Vận mẫu / Bộ thủ):
  *   - Studio Human Beijing Mandarin Pinyin MP3 (jsDelivr davinfifield 1,632 âm tiết, CORP: cross-origin)
- *   - PurpleCulture Pinyin MP3 (bổ sung 13 âm tiết thanh nhẹ & đặc biệt + fallback)
+ *   - jsDelivr CDN Pinyin MP3 mở (davinfifield/mp3-chinese-pinyin-sound)
+ *   - Web Speech API zh-CN fallback khi ngoại tuyến hoặc âm tiết thanh nhẹ
  * Tier 2 (Từ ghép, câu dài & fallback cho từ đơn kèm khử nhập nhằng đa âm):
  *   - Google Translate TTS zh-CN (translate.googleapis.com & translate.google.com, CORS-clean)
  * Tier 3 (Offline):
@@ -15,12 +16,11 @@
   let lastDebug = { tier: "", url: "", duration: 0, error: "", resolvedPinyin: "", ttsText: "" };
 
   const JSDELIVR_PINYIN_BASE = "https://cdn.jsdelivr.net/gh/davinfifield/mp3-chinese-pinyin-sound/mp3/";
-  const PURPLECULTURE_PINYIN_BASE = "https://www.purpleculture.net/mp3/";
 
   // 5 âm thanh nhẹ có sẵn trên davinfifield/mp3-chinese-pinyin-sound
   const DAVIN_TONE5_SET = new Set(["de5", "dei5", "le5", "ma5", "ne5"]);
 
-  // Các âm tiết thanh 1-4 xác thực không có trên davinfifield (đi thẳng PurpleCulture để tránh 404)
+  // Các âm tiết thanh 1-4 không có trên davinfifield (dùng fallback Web Speech zh-CN)
   const DAVIN_MISSING_SET = new Set(["diao1", "eng1", "mou3", "o1", "o4", "xiu1", "yo1"]);
 
   // Mặc định an toàn cho từ đơn chỉ có 1 cách đọc đứng lẻ (trợ từ thanh nhẹ & bộ thủ nét rời)
@@ -409,7 +409,6 @@
     if (!skipDavin) {
       candidates.push(["pinyin_jsdelivr", JSDELIVR_PINYIN_BASE + jsdKey + ".mp3", 3200]);
     }
-    candidates.push(["pinyin_purpleculture", PURPLECULTURE_PINYIN_BASE + pcKey + ".mp3", 3600]);
     return candidates;
   }
 

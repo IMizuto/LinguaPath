@@ -26,21 +26,21 @@
     hsk: 'lp_hsk_vocab_srs_v1',
     toeic: 'lp_toeic_vocab_srs_v1'
   };
-  var WRITING_SUB_KEYS = ['s4_writing_submissions_v1', 'lp_writing_submissions_v1', 'writing_submissions'];
+  var WRITING_SUB_KEYS = ['lp_submissions_history', 's4_writing_submissions_v1', 'lp_writing_submissions_v1', 'writing_submissions'];
   var SPEAKING_SUB_KEYS = ['lp_speaking_submissions_v1', 's4_speaking_submissions_v1'];
 
   var STARTER_PACK_EN = [
-    { id: 'starter_en_1', term: 'sustainable', lang: 'en', meaningVi: 'bền vững, lâu dài', bookTitle: 'OpenStax Environmental Science (OER)', contextSentence: 'Cities must adopt sustainable energy systems to curb long-term emissions.' },
-    { id: 'starter_en_2', term: 'mitigate', lang: 'en', meaningVi: 'giảm nhẹ, làm dịu tác động', bookTitle: 'OpenStax Environmental Science (OER)', contextSentence: 'Targeted urban forestry can mitigate extreme summer heat waves.' },
-    { id: 'starter_en_3', term: 'allocate', lang: 'en', meaningVi: 'phân bổ (nguồn lực, ngân sách)', bookTitle: 'OpenStax Environmental Science (OER)', contextSentence: 'Governments should allocate more funding to public transit and research.' },
-    { id: 'starter_en_4', term: 'resilience', lang: 'en', meaningVi: 'khả năng chống chịu, phục hồi', bookTitle: 'OpenStax Environmental Science (OER)', contextSentence: 'Digital literacy strengthens economic resilience in rapidly changing job markets.' }
+    { id: 'starter_en_1', term: 'sustainable', lang: 'en', meaningVi: 'bền vững, lâu dài', bookTitle: 'OpenStax Environmental Science', contextSentence: 'Cities must adopt sustainable energy systems to curb long-term emissions.' },
+    { id: 'starter_en_2', term: 'mitigate', lang: 'en', meaningVi: 'giảm nhẹ tác động', bookTitle: 'OpenStax Environmental Science', contextSentence: 'Targeted urban forestry can mitigate extreme summer heat waves.' },
+    { id: 'starter_en_3', term: 'allocate', lang: 'en', meaningVi: 'phân bổ nguồn lực', bookTitle: 'OpenStax Environmental Science', contextSentence: 'Governments should allocate more funding to public transit and research.' },
+    { id: 'starter_en_4', term: 'resilience', lang: 'en', meaningVi: 'khả năng phục hồi', bookTitle: 'OpenStax Environmental Science', contextSentence: 'Digital literacy strengthens economic resilience in rapidly changing job markets.' }
   ];
 
   var STARTER_PACK_ZH = [
-    { id: 'starter_zh_1', term: '效率', lang: 'zh', phonetic: 'xiàolǜ', meaningVi: 'hiệu suất, hiệu quả', bookTitle: 'Truyện Đọc HSK (OER)', contextSentence: '合理安排时间可以大大提高学习效率。' },
-    { id: 'starter_zh_2', term: '坚持', lang: 'zh', phonetic: 'jiānchí', meaningVi: 'kiên trì, bền bỉ', bookTitle: 'Truyện Đọc HSK (OER)', contextSentence: '只要每天坚持阅读，语言能力就会慢慢进步。' },
-    { id: 'starter_zh_3', term: '影响', lang: 'zh', phonetic: 'yǐngxiǎng', meaningVi: 'ảnh hưởng, tác động', bookTitle: 'Truyện Đọc HSK (OER)', contextSentence: '人工智能对现代教育产生了深远的影响。' },
-    { id: 'starter_zh_4', term: '交流', lang: 'zh', phonetic: 'jiāoliú', meaningVi: 'giao lưu, trao đổi', bookTitle: 'Truyện Đọc HSK (OER)', contextSentence: '通过阅读原版书籍，我们能更好地进行跨文化交流。' }
+    { id: 'starter_zh_1', term: '效率', lang: 'zh', phonetic: 'xiàolǜ', meaningVi: 'hiệu suất, hiệu quả', bookTitle: 'Truyện Đọc HSK', contextSentence: '合理安排时间可以大大提高学习效率。' },
+    { id: 'starter_zh_2', term: '坚持', lang: 'zh', phonetic: 'jiānchí', meaningVi: 'kiên trì, bền bỉ', bookTitle: 'Truyện Đọc HSK', contextSentence: '只要每天坚持阅读，语言能力就会慢慢进步。' },
+    { id: 'starter_zh_3', term: '影响', lang: 'zh', phonetic: 'yǐngxiǎng', meaningVi: 'ảnh hưởng, tác động', bookTitle: 'Truyện Đọc HSK', contextSentence: '人工智能对现代教育产生了深远的影响。' },
+    { id: 'starter_zh_4', term: '交流', lang: 'zh', phonetic: 'jiāoliú', meaningVi: 'giao lưu, trao đổi', bookTitle: 'Truyện Đọc HSK', contextSentence: '通过阅读原版书籍，我们能更好地进行跨文化交流。' }
   ];
 
   function safeParseJson(str, fallback) {
@@ -76,6 +76,47 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function truncateClean(s, maxLen) {
+    var str = String(s == null ? '' : s).trim();
+    var limit = maxLen || 28;
+    if (str.length <= limit) return str;
+    var cut = str.slice(0, limit);
+    var sp = cut.lastIndexOf(' ');
+    if (sp >= Math.floor(limit * 0.55)) cut = cut.slice(0, sp);
+    return cut.replace(/[,;:\s(–—-]+$/, '') + '…';
+  }
+
+  function itemTimestamp(it) {
+    if (!it || typeof it !== 'object') return 0;
+    var raw = (it.aiEvaluation && it.aiEvaluation.updatedAt) || it.updatedAt || it.submittedAt || it.timestamp || it.createdAt || it.date || 0;
+    if (typeof raw === 'number' && isFinite(raw)) return raw;
+    var parsed = Date.parse(String(raw || ''));
+    return isFinite(parsed) ? parsed : 0;
+  }
+
+  function readMergedSubmissions(keys) {
+    var byKey = {};
+    var order = [];
+    for (var i = 0; i < keys.length; i++) {
+      var list = getStore(keys[i], null);
+      if (!Array.isArray(list)) continue;
+      for (var j = 0; j < list.length; j++) {
+        var it = list[j];
+        if (!it || typeof it !== 'object') continue;
+        var dedupId = it.id != null ? String(it.id) : ('idx_' + i + '_' + j + '_' + itemTimestamp(it));
+        if (!byKey[dedupId]) {
+          byKey[dedupId] = it;
+          order.push(dedupId);
+        } else if (itemTimestamp(it) > itemTimestamp(byKey[dedupId])) {
+          byKey[dedupId] = it;
+        }
+      }
+    }
+    var merged = order.map(function (k) { return byKey[k]; });
+    merged.sort(function (a, b) { return itemTimestamp(b) - itemTimestamp(a); });
+    return merged;
   }
 
   function hasHanzi(s) {
@@ -117,19 +158,26 @@
 
     var srsWeak = [];
     var srsDueCount = 0;
+    var srsDueByCourse = { ielts: 0, hsk: 0, toeic: 0 };
     var srsTotalLearned = 0;
 
     Object.keys(SRS_KEYS).forEach(function (course) {
       var srsMap = (o.srsMaps && o.srsMaps[course]) || getStore(SRS_KEYS[course], {});
       Object.keys(srsMap || {}).forEach(function (wordId) {
         var st = srsMap[wordId];
-        if (!st || typeof st !== 'object') return;
+        if (!st || typeof st !== 'object' || st.ignored) return;
         var reps = Number(st.reps) || 0;
         var lapses = Number(st.lapses) || 0;
         var ease = Number(st.ease) || 2.5;
         var due = Number(st.due) || 0;
         if (reps > 0) srsTotalLearned++;
-        if (due > 0 && due <= now) srsDueCount++;
+        var isDue = (course === 'hsk')
+          ? (reps > 0 && (!due || due <= now))
+          : ((reps > 0 || lapses > 0 || due > 0) && (!due || due <= now));
+        if (isDue) {
+          srsDueCount++;
+          srsDueByCourse[course] = (srsDueByCourse[course] || 0) + 1;
+        }
         if (lapses > 0 || (reps > 0 && ease < 2.15)) {
           var libMatch = libMap && libMap[wordId];
           srsWeak.push({
@@ -142,7 +190,7 @@
             contextSentence: (libMatch && libMatch.contextSentence) || '',
             lapses: lapses,
             ease: ease,
-            priorityScore: lapses * 3 + (ease < 2.15 ? 2 : 0) + (due <= now ? 1 : 0)
+            priorityScore: lapses * 3 + (ease < 2.15 ? 2 : 0) + (isDue ? 1 : 0)
           });
         }
       });
@@ -150,17 +198,9 @@
 
     srsWeak.sort(function (a, b) { return b.priorityScore - a.priorityScore; });
 
-    // Scan Writing & Speaking recent submissions for weak criteria
-    var writingSubs = [];
-    for (var wi = 0; wi < WRITING_SUB_KEYS.length; wi++) {
-      var ws = getStore(WRITING_SUB_KEYS[wi], null);
-      if (Array.isArray(ws) && ws.length) { writingSubs = ws; break; }
-    }
-    var speakingSubs = [];
-    for (var si = 0; si < SPEAKING_SUB_KEYS.length; si++) {
-      var ss = getStore(SPEAKING_SUB_KEYS[si], null);
-      if (Array.isArray(ss) && ss.length) { speakingSubs = ss; break; }
-    }
+    // Scan Writing & Speaking recent submissions (merged & deduplicated by ID across legacy + active keys)
+    var writingSubs = Array.isArray(o.writingSubs) ? o.writingSubs : readMergedSubmissions(WRITING_SUB_KEYS);
+    var speakingSubs = Array.isArray(o.speakingSubs) ? o.speakingSubs : readMergedSubmissions(SPEAKING_SUB_KEYS);
 
     var latestWritingBand = null;
     var weakWritingCrit = null;
@@ -248,28 +288,34 @@
     if (harvestedAll.length > 0) {
       recommendations.push({
         type: 'active_production',
-        title: 'Biến ' + Math.min(4, harvestedAll.length) + ' từ vừa gặt ở Tủ Sách thành bài viết/nói chủ động',
-        reason: 'Vận dụng ngay từ mới trong ngữ cảnh chủ động (Active Production) giúp giữ trí nhớ dài hạn tốt hơn đọc thụ động.'
+        title: 'Vận dụng ' + Math.min(4, harvestedAll.length) + ' từ vừa gặt từ Tủ Sách vào bài viết hoặc nói ngắn',
+        reason: 'Chủ động đặt câu với từ mới giúp ghi nhớ bền hơn so với đọc thụ động.'
+      });
+    } else if (weakWritingCrit && weakWritingCrit.v < 6.5) {
+      recommendations.push({
+        type: 'writing_weakness',
+        title: 'Ưu tiên cải thiện Writing ' + weakWritingCrit.k + ' (gần nhất: Band ' + weakWritingCrit.v.toFixed(1) + ')',
+        reason: 'Luyện đoạn ngắn có kiểm chứng trích dẫn để nâng điểm tiêu chí yếu nhất.'
       });
     } else {
       recommendations.push({
         type: 'harvest_first',
-        title: 'Thử Micro-Drill 3 phút với 4 từ học thuật OER (hoặc gặt từ trong Tủ Sách)',
-        reason: 'Mỗi từ bạn chạm tra trong Tủ Sách sẽ tự động chảy vào phiên luyện viết/nói 3 phút tại đây.'
+        title: 'Luyện tập nhanh với 4 từ học thuật mẫu hoặc mở Tủ Sách để gặt từ mới',
+        reason: 'Mỗi từ bạn chạm tra trong Tủ Sách sẽ tự động xuất hiện tại đây để luyện viết và nói.'
       });
     }
-    if (weakWritingCrit && weakWritingCrit.v < 6.5) {
+    if (weakWritingCrit && weakWritingCrit.v < 6.5 && recommendations[0].type !== 'writing_weakness') {
       recommendations.push({
         type: 'writing_weakness',
-        title: 'Ưu tiên cải thiện tiêu chí Writing ' + weakWritingCrit.k + ' (gần nhất: Band ' + weakWritingCrit.v.toFixed(1) + ')',
-        reason: 'Kết hợp mệnh đề phụ thuộc và kiểm chứng bằng Band Sanity Guard trong phiên viết ngắn.'
+        title: 'Ưu tiên cải thiện Writing ' + weakWritingCrit.k + ' (gần nhất: Band ' + weakWritingCrit.v.toFixed(1) + ')',
+        reason: 'Luyện đoạn ngắn có kiểm chứng trích dẫn để nâng điểm tiêu chí yếu nhất.'
       });
     }
     if (srsDueCount > 0) {
       recommendations.push({
         type: 'srs_due',
-        title: 'Đang có ' + srsDueCount + ' thẻ SRS đến hạn ôn tập hôm nay',
-        reason: 'Ôn đúng điểm rơi quên lãng SM-2 trước khi thực hành Active Production.'
+        title: 'Có ' + srsDueCount + ' từ SRS đến hạn ôn hôm nay (IELTS ' + srsDueByCourse.ielts + ' · HSK ' + srsDueByCourse.hsk + ' · TOEIC ' + srsDueByCourse.toeic + ')',
+        reason: 'Ôn đúng điểm rơi quên lãng trước khi luyện viết hoặc nói.'
       });
     }
 
@@ -279,6 +325,7 @@
       zhHarvestCount: zhHarvestCount,
       srsWeakCount: srsWeak.length,
       srsDueCount: srsDueCount,
+      srsDueByCourse: srsDueByCourse,
       srsTotalLearned: srsTotalLearned,
       drillsCompleted: drills.length,
       latestWritingBand: latestWritingBand,
@@ -570,36 +617,37 @@
       var chipsHtml = activeTargets.slice(0, 4).map(function (t) {
         return '<span class="lp-coach-chip" title="' + escHtml(t.contextSentence || t.meaningVi || t.term) + '">'
           + '<span>' + escHtml(t.term) + '</span>'
-          + (t.meaningVi ? '<small>· ' + escHtml(t.meaningVi.slice(0, 26)) + '</small>' : '')
+          + (t.meaningVi ? '<small>· ' + escHtml(truncateClean(t.meaningVi, 28)) + '</small>' : '')
           + '</span>';
       }).join('');
+      var dueTip = 'Đến hạn hôm nay — IELTS: ' + profile.srsDueByCourse.ielts + ' · HSK: ' + profile.srsDueByCourse.hsk + ' · TOEIC: ' + profile.srsDueByCourse.toeic;
 
-      host.innerHTML = '<section class="lp-coach-card lp-glass" aria-label="AI Study Coach Read Harvest Active Production">'
+      host.innerHTML = '<section class="lp-coach-card lp-glass" aria-label="AI Study Coach">'
         + '  <div class="lp-coach-head">'
         + '    <div class="lp-coach-brand">'
         + '      <span class="lp-coach-ico">' + svgIcon('spark', 19) + '</span>'
         + '      <div>'
-        + '        <div class="lp-coach-tag">' + svgIcon('shield', 12) + '<span>Adaptive AI Study Coach · Read → Harvest → Active Production</span></div>'
-        + '        <h3 class="lp-coach-title">Luyện Viết &amp; Nói Chủ Động 3 Phút Từ Từ Vựng Bạn Đã Gặt</h3>'
-        + '        <p class="lp-coach-sub">' + escHtml(profile.recommendations[0] ? profile.recommendations[0].title : 'Biến từ vựng đọc hiểu thành sản phẩm viết/nói có kiểm chứng AI.') + '</p>'
+        + '        <div class="lp-coach-tag">' + svgIcon('shield', 12) + '<span>AI Study Coach</span></div>'
+        + '        <h3 class="lp-coach-title">Luyện viết &amp; nói 3 phút</h3>'
+        + '        <p class="lp-coach-sub">' + escHtml(profile.recommendations[0] ? profile.recommendations[0].title : 'Vận dụng từ vựng mới vào bài viết và nói có kiểm chứng AI.') + '</p>'
         + '      </div>'
         + '    </div>'
         + '    <div class="lp-coach-stats">'
         + '      <span class="lp-coach-stat">Từ đã gặt: <b>' + profile.harvestedCount + '</b></span>'
-        + '      <span class="lp-coach-stat">SRS cần ôn: <b>' + (profile.srsDueCount + profile.srsWeakCount) + '</b></span>'
-        + '      <span class="lp-coach-stat">Phiên hoàn thành: <b>' + profile.drillsCompleted + '</b></span>'
+        + '      <span class="lp-coach-stat" title="' + escHtml(dueTip) + '">SRS đến hạn: <b>' + profile.srsDueCount + '</b></span>'
+        + '      <span class="lp-coach-stat">Đã luyện: <b>' + profile.drillsCompleted + '</b></span>'
         + '    </div>'
         + '  </div>'
         + '  <div class="lp-coach-chips">'
-        + '    <span style="font-size:11.5px;font-weight:700;color:var(--muted,var(--lg-ink-muted,#94a3b8));">' + (hasLibraryWords ? 'Từ ưu tiên từ Tủ Sách:' : 'Bộ từ mục tiêu OER:') + '</span>'
+        + '    <span style="font-size:11.5px;font-weight:700;color:var(--muted,var(--lg-ink-muted,#94a3b8));">' + (hasLibraryWords ? 'Từ ưu tiên từ Tủ Sách:' : 'Từ mục tiêu:') + '</span>'
         + chipsHtml
         + '  </div>'
         + '  <div class="lp-coach-actions">'
         + '    <div style="display:flex;gap:8px;flex-wrap:wrap;">'
-        + '      <button type="button" class="lp-coach-btn-primary" id="btnCoachStartWrite">' + svgIcon('pen', 14) + '<span>Luyện Viết 3 Phút (60–80 từ)</span></button>'
-        + '      <button type="button" class="lp-coach-btn-ghost" id="btnCoachStartSpeak">' + svgIcon('mic', 14) + '<span>Luyện Nói 45 Giây</span></button>'
+        + '      <button type="button" class="lp-coach-btn-primary" id="btnCoachStartWrite">' + svgIcon('pen', 14) + '<span>Viết 3 phút</span></button>'
+        + '      <button type="button" class="lp-coach-btn-ghost" id="btnCoachStartSpeak">' + svgIcon('mic', 14) + '<span>Nói 45 giây</span></button>'
         + '    </div>'
-        + (o.hideLibraryLink ? '' : '<a class="lp-coach-btn-ghost" href="' + escHtml(libraryHref) + '">' + svgIcon('book', 14) + '<span>Mở Tủ Sách gặt thêm từ</span>' + svgIcon('arrow', 13) + '</a>')
+        + (o.hideLibraryLink ? '' : '<a class="lp-coach-btn-ghost" href="' + escHtml(libraryHref) + '">' + svgIcon('book', 14) + '<span>Mở Tủ Sách</span>' + svgIcon('arrow', 13) + '</a>')
         + '  </div>'
         + '</section>';
 
@@ -683,7 +731,7 @@
         return '<span class="lp-coach-chip ' + (isHit ? 'is-hit' : '') + '" title="' + escHtml(t.contextSentence || t.meaningVi || '') + '">'
           + (isHit ? svgIcon('check', 12) : '')
           + '<span>' + escHtml(t.term) + '</span>'
-          + (t.meaningVi ? '<small>' + escHtml(t.meaningVi.slice(0, 24)) + '</small>' : '')
+          + (t.meaningVi ? '<small>' + escHtml(truncateClean(t.meaningVi, 24)) + '</small>' : '')
           + '</span>';
       }).join('');
 
@@ -698,20 +746,20 @@
         + '    <div style="display:flex;align-items:center;gap:10px;">'
         + '      <span class="lp-coach-ico" style="width:36px;height:36px;">' + svgIcon('spark', 18) + '</span>'
         + '      <div>'
-        + '        <h3 id="lpCoachModalTitle" style="margin:0;font-size:16px;font-weight:800;">AI Study Coach · Active Production</h3>'
-        + '        <div style="font-size:11.5px;color:var(--muted,var(--lg-ink-muted,#94a3b8));">Read → Harvest → Active Production (chấm kiểm chứng 3 tầng)</div>'
+        + '        <h3 id="lpCoachModalTitle" style="margin:0;font-size:16px;font-weight:800;">AI Study Coach</h3>'
+        + '        <div style="font-size:11.5px;color:var(--muted,var(--lg-ink-muted,#94a3b8));">Vận dụng từ mới và kiểm chứng đầu ra</div>'
         + '      </div>'
         + '    </div>'
         + '    <button type="button" id="lpCoachClose" class="lp-coach-btn-ghost" style="padding:6px 10px;" aria-label="Đóng">Đóng</button>'
         + '  </div>'
         + '  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">'
         + '    <div class="lp-coach-tabs">'
-        + '      <button type="button" class="lp-coach-tab ' + (state.mode === 'write' ? 'active' : '') + '" data-mode="write">' + svgIcon('pen', 13) + '<span>Viết 3 Phút</span></button>'
-        + '      <button type="button" class="lp-coach-tab ' + (state.mode === 'speak' ? 'active' : '') + '" data-mode="speak">' + svgIcon('mic', 13) + '<span>Nói 45 Giây</span></button>'
+        + '      <button type="button" class="lp-coach-tab ' + (state.mode === 'write' ? 'active' : '') + '" data-mode="write">' + svgIcon('pen', 13) + '<span>Viết 3 phút</span></button>'
+        + '      <button type="button" class="lp-coach-tab ' + (state.mode === 'speak' ? 'active' : '') + '" data-mode="speak">' + svgIcon('mic', 13) + '<span>Nói 45 giây</span></button>'
         + '    </div>'
         + '    <div class="lp-coach-tabs">'
-        + '      <button type="button" class="lp-coach-tab ' + (state.lang === 'en' ? 'active' : '') + '" data-lang="en">English (IELTS/TOEIC)</button>'
-        + '      <button type="button" class="lp-coach-tab ' + (state.lang === 'zh' ? 'active' : '') + '" data-lang="zh">Tiếng Trung (HSK)</button>'
+        + '      <button type="button" class="lp-coach-tab ' + (state.lang === 'en' ? 'active' : '') + '" data-lang="en">Tiếng Anh</button>'
+        + '      <button type="button" class="lp-coach-tab ' + (state.lang === 'zh' ? 'active' : '') + '" data-lang="zh">Tiếng Trung</button>'
         + '    </div>'
         + '  </div>'
         + '  <div class="lp-coach-chips" id="lpCoachTargetChips">' + chipsHtml + '</div>'
@@ -723,7 +771,7 @@
         + '    <div>' + escHtml(promptObj.instruction) + '</div>'
         + '  </div>'
         + (state.mode === 'speak'
-          ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" id="lpCoachMicBtn" class="lp-coach-btn-ghost">' + svgIcon('mic', 14) + '<span>' + (state.recording ? 'Dừng ghi âm STT' : 'Bắt đầu Nói (Micro STT)') + '</span></button><span style="font-size:11.5px;color:var(--muted,var(--lg-ink-muted,#94a3b8));">Hoặc gõ/chỉnh sửa trực tiếp bản ghi lời nói bên dưới.</span></div>'
+          ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button type="button" id="lpCoachMicBtn" class="lp-coach-btn-ghost">' + svgIcon('mic', 14) + '<span>' + (state.recording ? 'Dừng ghi âm' : 'Bắt đầu nói') + '</span></button><span style="font-size:11.5px;color:var(--muted,var(--lg-ink-muted,#94a3b8));">Hoặc nhập trực tiếp vào ô bên dưới.</span></div>'
           : '')
         + '  <textarea id="lpCoachInput" class="lp-coach-textarea" placeholder="' + (state.lang === 'zh' ? 'Nhập đoạn tiếng Trung của bạn (vận dụng các từ mục tiêu ở trên)...' : 'Write your 60–80 word paragraph here, weaving in the target words above...') + '">' + escHtml(prevText) + '</textarea>'
         + '  <div class="lp-coach-meter">'
@@ -731,8 +779,8 @@
         + '    <span id="lpCoachHitCounter">Từ mục tiêu đã dùng: <b>' + usage.hitCount + '/' + usage.total + '</b> (' + usage.coveragePct + '%)</span>'
         + '  </div>'
         + '  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'
-        + '    <button type="button" id="lpCoachEvalLocal" class="lp-coach-btn-primary">' + svgIcon('shield', 14) + '<span>Chấm &amp; Kiểm Chứng Ngay (0ms)</span></button>'
-        + (state.lang === 'en' ? '<button type="button" id="lpCoachEvalAi" class="lp-coach-btn-ghost">' + svgIcon('spark', 14) + '<span>Chấm Sâu AI + Kiểm Chứng</span></button>' : '')
+        + '    <button type="button" id="lpCoachEvalLocal" class="lp-coach-btn-primary">' + svgIcon('shield', 14) + '<span>Chấm nhanh</span></button>'
+        + (state.lang === 'en' ? '<button type="button" id="lpCoachEvalAi" class="lp-coach-btn-ghost">' + svgIcon('spark', 14) + '<span>Chấm sâu AI</span></button>' : '')
         + '  </div>'
         + '  <div id="lpCoachResultHost"></div>'
         + '</div>';
@@ -767,7 +815,7 @@
             return '<span class="lp-coach-chip ' + (isHit ? 'is-hit' : '') + '">'
               + (isHit ? svgIcon('check', 12) : '')
               + '<span>' + escHtml(t.term) + '</span>'
-              + (t.meaningVi ? '<small>' + escHtml(t.meaningVi.slice(0, 24)) + '</small>' : '')
+              + (t.meaningVi ? '<small>' + escHtml(truncateClean(t.meaningVi, 24)) + '</small>' : '')
               + '</span>';
           }).join('');
         }
@@ -790,7 +838,7 @@
           }
           if (state.recording) {
             stopSpeechRec();
-            micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu Nói (Micro STT)</span>';
+            micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu nói</span>';
             return;
           }
           var curBase = inputEl ? String(inputEl.value || '').trim() : '';
@@ -806,7 +854,7 @@
               },
               onError: function (code) {
                 stopSpeechRec();
-                if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu Nói (Micro STT)</span>';
+                if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu nói</span>';
                 if (window.S4UI) window.S4UI.toast('warn', 'Không nhận được Micro (' + code + ') — kiểm tra quyền Micro hoặc nhập trực tiếp vào ô văn bản.');
               },
               onEnd: function (finalTxt) {
@@ -815,7 +863,7 @@
                   updateLiveMeters();
                 }
                 state.recording = false;
-                if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu Nói (Micro STT)</span>';
+                if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu nói</span>';
               }
             })
             : null;
@@ -853,7 +901,7 @@
                 if (sesFin) { baseAcc = [baseAcc, sesFin].filter(Boolean).join(' ').trim(); sesFin = ''; }
                 if (!stoppedManually && state.recording) { setTimeout(startFallback, 150); return; }
                 state.recording = false;
-                if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu Nói (Micro STT)</span>';
+                if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu nói</span>';
               };
               state.recInstance = { stop: function () { stoppedManually = true; try { rec.onend = null; rec.stop(); } catch (_) {} } };
               try { rec.start(); } catch (_) { stopSpeechRec(); }

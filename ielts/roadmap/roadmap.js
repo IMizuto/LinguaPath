@@ -694,7 +694,7 @@
         id: "focus_due_srs",
         module: dueTarget.key,
         moduleLabel: "Ôn tập SRS hôm nay",
-        icon: "🔔",
+        icon: "bell",
         title: "Ôn " + dueWordsTotal.toLocaleString("en-US") + " từ vựng đến hạn",
         nextHint: dueTarget.hint,
         done: 0,

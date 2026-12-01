@@ -536,30 +536,10 @@
                 </div>
 
                 <div class="sp-setting-row">
-                  <label for="pzVoiceSelect"><strong>Giọng Giám khảo (Examiner Voice)</strong></label>
-                  <select id="pzVoiceSelect" class="sp-select">
-                    <option value="en-GB">British English (UK · London / Oxford)</option>
-                    <option value="en-AU">Australian English (AU · Melbourne / Sydney)</option>
-                    <option value="en-US">North American English (US / Canada)</option>
-                  </select>
-                </div>
-
-                <div class="sp-setting-row">
                   <label for="pzDialogueModeSelect"><strong>Chế độ Giám khảo (2 Phía)</strong></label>
                   <select id="pzDialogueModeSelect" class="sp-select">
-                    <option value="offline">Chuẩn 2 chiều Cục bộ (Offline NLU — Miễn phí 100%, 0ms)</option>
-                    <option value="gemini_hybrid">AI Examiner Thực thụ (Gemini/OpenAI BYOK + Lùi Offline)</option>
-                  </select>
-                </div>
-
-                <div class="sp-setting-row">
-                  <label for="pzExaminerStyleSelect"><strong>Phong cách Giám khảo</strong></label>
-                  <select id="pzExaminerStyleSelect" class="sp-select">
-                    <option value="adaptive">Đa dạng tự động — Tự đổi kịch bản mỗi lần thi</option>
-                    <option value="friendly">Thân thiện &amp; Khích lệ (Warm · Gần gũi)</option>
-                    <option value="strict_bc">Chuẩn Hội đồng Thi (Formal BC/IDP · Nghiêm túc)</option>
-                    <option value="probing">Hỏi xoáy &amp; Phản biện Sâu (Band 7.5+ · Challenge)</option>
-                    <option value="casual_coach">Tự nhiên Đời thường (Conversational · Biến hóa)</option>
+                    <option value="offline">Offline cục bộ (Miễn phí, 0ms)</option>
+                    <option value="gemini_hybrid">AI Examiner (Gemini / OpenAI BYOK + lùi Offline)</option>
                   </select>
                 </div>
 
@@ -569,7 +549,7 @@
                     <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;font-weight:700;color:var(--lg-accent,var(--primary));">Lấy Gemini Key miễn phí</a>
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <input type="password" id="pzGeminiKeyInput" class="sp-select" style="flex:1;min-width:170px;" placeholder="Dán Gemini (AIza...) hoặc OpenAI/Groq (sk- / gsk_)" autocomplete="off">
+                    <input type="password" id="pzGeminiKeyInput" class="sp-select" style="flex:1;min-width:170px;" placeholder="Dán Gemini (AIza...) hoặc OpenAI (sk-...)" autocomplete="off">
                     <button type="button" class="btn mini-btn" id="btnToggleGeminiKeyVis" onclick="window.togglePzGeminiKeyVisibility && window.togglePzGeminiKeyVisibility()" title="Hiện/ẩn tạm thời API Key" aria-label="Hiện/ẩn API Key">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
@@ -584,16 +564,8 @@
                   </label>
                   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                     <select id="pzGeminiModelSelect" class="sp-select" style="flex:1;min-width:160px;" aria-label="Chọn model AI">
-                      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite · Flash-Lite (Mặc định · Nhanh)</option>
-                      <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite · Flash-Lite (Ổn định · Nhẹ)</option>
-                      <option value="gemini-3.8-flash">gemini-3.8-flash · Gemini 3.8 Flash (Đa phương thức)</option>
-                      <option value="gemini-4-hydrogen">gemini-4-hydrogen · Gemini 4 Hydrogen (Tốc độ cao)</option>
-                      <option value="gemini-4-neon">gemini-4-neon · Gemini 4 Neon (Cân bằng sâu)</option>
-                      <option value="gemini-4-argon">gemini-4-argon · Gemini 4 Argon (Chấm kỹ)</option>
-                      <option value="gpt-6-sol">gpt-6-sol · GPT-6 Sol (OpenAI / Proxy sk-)</option>
-                      <option value="gpt-6.1-sol">gpt-6.1-sol · GPT-6.1 Sol (Proxy)</option>
-                      <option value="gpt-6-luna">gpt-6-luna · GPT-6 Luna (Proxy)</option>
-                      <option value="gpt-4o-mini">gpt-4o-mini · OpenAI / Groq / Proxy (sk- / gsk_)</option>
+                      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Gemini · Mặc định)</option>
+                      <option value="gpt-6-luna">gpt-6-luna (OpenAI / Proxy sk-)</option>
                     </select>
                     <button type="button" class="btn mini-btn" id="btnTestGeminiConn" onclick="window.testPzGeminiConnection && window.testPzGeminiConnection()">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -602,46 +574,69 @@
                   </div>
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                     <span id="pzGeminiTestStatus" style="font-size:11.8px;font-weight:600;color:var(--muted);flex:1;min-width:160px;">Lưu cục bộ BYOK · tự lùi Offline khi không có mạng.</span>
-                    <span class="sp-lobby-chip is-exam" style="font-size:10.5px;padding:3px 9px;">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
-                      <span>Tự động xoay vòng model</span>
-                    </span>
                   </div>
                 </div>
 
-                <div class="sp-setting-row sp-check-row">
-                  <label class="sp-check-label">
-                    <input type="checkbox" id="pzStrictTimersCheck" checked>
-                    <span>Khóa đồng hồ thi thật (60s nháp Part 2 + tự ngắt 02:00)</span>
-                  </label>
-                </div>
+                <details class="sp-adv-settings" style="border:1px solid var(--border);border-radius:12px;padding:8px 10px;background:rgba(148,163,184,0.04);">
+                  <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);list-style:none;display:flex;align-items:center;justify-content:space-between;">
+                    <span>Cài đặt nâng cao (Giọng đọc, Micro, Offline &amp; Whisper)</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+                    <div class="sp-setting-row">
+                      <label for="pzVoiceSelect"><strong>Giọng Giám khảo</strong></label>
+                      <select id="pzVoiceSelect" class="sp-select">
+                        <option value="en-GB">British English (UK)</option>
+                        <option value="en-AU">Australian English (AU)</option>
+                        <option value="en-US">North American English (US)</option>
+                      </select>
+                    </div>
 
-                <div class="sp-setting-row sp-check-row">
-                  <label class="sp-check-label">
-                    <input type="checkbox" id="pzAutoMicCheck">
-                    <span>Rảnh tay: Tự bật Micro sau khi Giám khảo dứt lời</span>
-                  </label>
-                </div>
+                    <div class="sp-setting-row">
+                      <label for="pzExaminerStyleSelect"><strong>Phong cách Giám khảo</strong></label>
+                      <select id="pzExaminerStyleSelect" class="sp-select">
+                        <option value="adaptive">Đa dạng tự động</option>
+                        <option value="friendly">Thân thiện &amp; Khích lệ</option>
+                        <option value="strict_bc">Chuẩn Hội đồng Thi (Formal)</option>
+                        <option value="probing">Hỏi xoáy &amp; Phản biện sâu (Band 7.5+)</option>
+                        <option value="casual_coach">Tự nhiên đời thường</option>
+                      </select>
+                    </div>
 
-                <div class="sp-mic-preflight" id="pzMicPreflightBox">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                    <span id="pzMicCheckStatus" style="font-size:12.5px;font-weight:700;color:var(--muted);">Chưa kiểm tra micro trên trình duyệt này</span>
-                    <button type="button" class="btn mini-btn" id="btnTestMicLobby" onclick="window.runLobbyMicCheck && window.runLobbyMicCheck()">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                      <span>Thử Micro &amp; Loa</span>
-                    </button>
+                    <div class="sp-setting-row sp-check-row">
+                      <label class="sp-check-label">
+                        <input type="checkbox" id="pzStrictTimersCheck" checked>
+                        <span>Khóa đồng hồ thi thật (60s nháp Part 2 + tự ngắt 02:00)</span>
+                      </label>
+                    </div>
+
+                    <div class="sp-setting-row sp-check-row">
+                      <label class="sp-check-label">
+                        <input type="checkbox" id="pzAutoMicCheck">
+                        <span>Rảnh tay: Tự bật Micro sau khi Giám khảo dứt lời</span>
+                      </label>
+                    </div>
+
+                    <div class="sp-mic-preflight" id="pzMicPreflightBox">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                        <span id="pzMicCheckStatus" style="font-size:12.5px;font-weight:700;color:var(--muted);">Chưa kiểm tra micro trên trình duyệt này</span>
+                        <button type="button" class="btn mini-btn" id="btnTestMicLobby" onclick="window.runLobbyMicCheck && window.runLobbyMicCheck()">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                          <span>Thử Micro &amp; Loa</span>
+                        </button>
+                      </div>
+                      <div class="sp-setting-row">
+                        <button type="button" class="mini-btn" data-offline-pack="speaking">Tải đề Speaking offline</button>
+                        <span data-offline-status role="status"></span>
+                      </div>
+                      <div class="sp-setting-row">
+                        <button type="button" class="mini-btn" id="pzDownloadWhisper">Tải bộ nhận diện Whisper</button>
+                        <span id="pzWhisperStatus" role="status">Mô hình tải riêng trên thiết bị.</span>
+                      </div>
+                      <div id="pzEnvBannerHost"></div>
+                    </div>
                   </div>
-              <div class="sp-setting-row">
-                <button type="button" class="mini-btn" data-offline-pack="speaking">Tải đề Speaking offline</button>
-                <span data-offline-status role="status"></span>
-              </div>
-              <div class="sp-setting-row">
-                <button type="button" class="mini-btn" id="pzDownloadWhisper">Tải bộ nhận diện Whisper</button>
-                <span id="pzWhisperStatus" role="status">Mô hình được tải riêng. Giọng giám khảo offline cần giọng tiếng Anh cài trên thiết bị.</span>
-              </div>
-
-                  <div id="pzEnvBannerHost"></div>
-                </div>
+                </details>
               </div>
             </section>
           </div>
@@ -840,16 +835,16 @@
   </div>
 
   <!-- SCRIPTS DỮ LIỆU & ENGINE (speaking_data.js nạp bất đồng bộ sau First Paint để tránh đơ trang) -->
-  <script src="speaking_parser.js?v=7"></script>
+  <script src="speaking_parser.js?v=8"></script>
   <script src="speaking_toolkit_data.js?v=2"></script>
   <script src="../../assets/s4-ui.js?v=69"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
   <script src="../../assets/s4-vocab-engine.js?v=69"></script>
-  <script src="../../auth.js?v=39"></script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
-  <script src="../../assets/s4-whisper.js?v=8"></script>
-  <script src="../../assets/lp-ai-verifier.js?v=3"></script>
-  <script src="speaking.js?v=33"></script>
+  <script src="../../auth.js?v=41"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=28"></script>
+  <script src="../../assets/s4-whisper.js?v=9"></script>
+  <script src="../../assets/lp-ai-verifier.js?v=4"></script>
+  <script src="speaking.js?v=34"></script>
 <script src="../../assets/s4-offline.js"></script>
 </body>
 </html>

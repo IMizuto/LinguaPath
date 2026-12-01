@@ -1075,7 +1075,7 @@
 
           ${(l.keywords && l.keywords.length) ? `
             <div class="kw-box">
-              <div class="kw-title">${hIcon("pin", 13)} Từ vựng trọng tâm (bấm để nghe · ✍️ tập viết)</div>
+              <div class="kw-title">${hIcon("pin", 13)} Từ vựng trọng tâm (bấm để nghe hoặc tập viết)</div>
               <div class="kw-grid">
                 ${l.keywords.map((k) => {
                   const cleanW = String(k.word || "").replace(/…/g, "").trim();
@@ -1086,7 +1086,7 @@
                       <b>${esc(k.word)}</b> <span class="py-text" style="color:#2563eb;">[${esc(k.py)}]</span>
                       ${k.hv ? `<span style="color:#d97706;">• ${esc(k.hv)}</span>` : ""} — ${esc(k.vi)}
                     </button>
-                    ${cleanW ? `<a class="kw-write-btn" href="${wUrl}" title="Tập viết từ này">✍️</a>` : ""}
+                    ${cleanW ? `<a class="kw-write-btn" href="${wUrl}" title="Tập viết từ này" aria-label="Tập viết từ này"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></a>` : ""}
                   </span>`;
                 }).join("")}
               </div>

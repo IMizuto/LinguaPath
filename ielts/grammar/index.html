@@ -1082,14 +1082,14 @@ function selectItem(id, resetScroll = true) {
 
       if (isRight) {
         el.classList.add("ans-correct");
-        if (notifyToast) showGrammarToast(true, "✓ Chính xác", 1000);
+        if (notifyToast) showGrammarToast(true, "Chính xác", 1000);
       } else {
         el.classList.add("ans-wrong");
         const hint = document.createElement("span");
         hint.className = "ans-hint";
-        hint.textContent = "✓ " + rawAns;
+        hint.textContent = "Đáp án: " + rawAns;
         el.insertAdjacentElement("afterend", hint);
-        if (notifyToast) showGrammarToast(false, "✗ Đáp án: " + rawAns, 1600);
+        if (notifyToast) showGrammarToast(false, "Đáp án: " + rawAns, 1600);
       }
       return isRight;
     }

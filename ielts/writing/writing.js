@@ -671,14 +671,41 @@
     });
     const reportEl = document.getElementById('writingVerifierReport');
     if (reportEl) {
+      const findSourceSentence = (quote) => {
+        if (!quote || !ctx.essayText) return '';
+        const qNorm = String(quote).toLowerCase().trim();
+        const sents = String(ctx.essayText).split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean);
+        return sents.find(x => x.toLowerCase().includes(qNorm)) || '';
+      };
       const itemsHtml = audit.items.length
-        ? `<div class="lp-v-list-card"><h5>Đối Khớp Trích Dẫn Từ Nhận Xét AI Đã Dán (${audit.items.length} mục)</h5><div class="lp-v-items">${audit.items.map(it => `<div class="lp-v-item ${it.verified ? '' : 'is-flagged'}"><div class="lp-v-item-top"><div class="lp-v-diff"><span class="lp-v-orig">"${escHtml(it.evidenceQuote)}"</span></div>${window.LPAIVerifier.renderQuoteBadgeHtml(it)}</div><div class="lp-v-note">${escHtml(it.noteVi)}</div></div>`).join('')}</div></div>`
-        : `<div class="lp-v-summary">Không phát hiện cụm trích dẫn dạng <code>'cụm từ' → ...</code> trong văn bản đã dán. Bộ kiểm định đã hoàn tất đối chiếu Band Sanity Guard theo độ dài thực tế (${audit.metrics.wordCount} từ).</div>`;
+        ? `<div class="lp-v-list-card"><h5>Đối khớp trích dẫn từ nhận xét đã dán (${audit.items.length} mục)</h5><div class="lp-v-items">${audit.items.map(it => {
+          const srcSent = it.verified ? (findSourceSentence(it.matchedSpan || it.evidenceQuote) || it.matchedSpan || '') : '';
+          const srcHtml = it.verified
+            ? (srcSent ? `<div class="lp-v-note"><b>Câu nguồn trong bài:</b> “${escHtml(srcSent)}”</div>` : '')
+            : `<div class="lp-v-note"><b>Đối chiếu bài làm:</b> Không tìm thấy cụm từ này trong nguyên văn (${audit.metrics.wordCount} từ) — AI bên ngoài có thể đã tự suy diễn.</div>`;
+          return `<div class="lp-v-item ${it.verified ? '' : 'is-flagged'}"><div class="lp-v-item-top"><div class="lp-v-diff"><span class="lp-v-orig">“${escHtml(it.evidenceQuote)}”</span></div>${window.LPAIVerifier.renderQuoteBadgeHtml(it)}</div>${srcHtml}</div>`;
+        }).join('')}</div></div>`
+        : `<div class="lp-v-summary">Không phát hiện cụm trích dẫn dạng <code>'cụm từ' → ...</code> trong văn bản đã dán. Đã đối chiếu Band Sanity Guard theo độ dài thực tế (${audit.metrics.wordCount} từ).</div>`;
       reportEl.innerHTML = `<div class="lp-v-report">${window.LPAIVerifier.renderVerificationStripHtml(audit.verification, audit.metrics, { skill: 'writing' })}${itemsHtml}</div>`;
+    }
+    if (ctx.sub) {
+      const prevEval = (ctx.sub.aiEvaluation && typeof ctx.sub.aiEvaluation === 'object') ? ctx.sub.aiEvaluation : {};
+      ctx.sub.aiEvaluation = Object.assign({}, prevEval, {
+        bandOverall: prevEval.bandOverall || (document.getElementById('aiScoreOverall')?.value || ''),
+        bandTR: prevEval.bandTR || (document.getElementById('aiScoreTR')?.value || ''),
+        bandCC: prevEval.bandCC || (document.getElementById('aiScoreCC')?.value || ''),
+        bandLR: prevEval.bandLR || (document.getElementById('aiScoreLR')?.value || ''),
+        bandGRA: prevEval.bandGRA || (document.getElementById('aiScoreGRA')?.value || ''),
+        feedback: document.getElementById('aiFeedbackText')?.value.trim() || prevEval.feedback || '',
+        corrections: document.getElementById('aiCorrectionsText')?.value.trim() || prevEval.corrections || '',
+        verification: audit.verification,
+        updatedAt: new Date().toISOString()
+      });
+      saveWritingSubmissionRecord(ctx.sub);
     }
     if (window.S4UI) {
       const v = audit.verification;
-      window.S4UI.toast(v.unverifiedCount > 0 ? 'warn' : 'success', `Kiểm chứng trích dẫn: ${v.verifiedCount}/${v.totalChecked} khớp nguyên văn (${v.groundingRatePct}%).`);
+      window.S4UI.toast(v.unverifiedCount > 0 ? 'warn' : 'success', `Kiểm tra trích dẫn: ${v.verifiedCount}/${v.totalChecked} khớp nguyên văn (${v.groundingRatePct}%).`);
     }
   };
 
@@ -1868,8 +1895,8 @@
       if (timerSecondsLeft <= 0) {
         clearInterval(timerInterval);
         isTimerRunning = false;
-        if (window.S4UI) window.S4UI.alert('Đã hết thời gian làm bài! Hãy nộp bài để đối chiếu bài mẫu Band 8.0+ nhé!', { title: 'Hết giờ làm bài', icon: '⏰', tone: 'warn', confirmText: 'Đã hiểu' });
-        else alert('⏰ Đã hết thời gian làm bài! Hãy nộp bài để đối chiếu bài mẫu Band 8.0+ nhé!');
+        if (window.S4UI) window.S4UI.alert('Đã hết thời gian làm bài! Hãy nộp bài để đối chiếu bài mẫu Band 8.0+ nhé!', { title: 'Hết giờ làm bài', icon: 'clock', tone: 'warn', confirmText: 'Đã hiểu' });
+        else alert('Đã hết thời gian làm bài! Hãy nộp bài để đối chiếu bài mẫu Band 8.0+ nhé!');
       }
     }, 1000);
   }
@@ -2737,7 +2764,7 @@
 
     document.body.classList.add('sidebar-collapsed', 's4-cbt-mode', 'in-cbt-mode');
     const sbLbl = document.querySelector('.s4-desk-sb-lbl');
-    if (sbLbl) sbLbl.textContent = '▶ Hiện mục lục';
+    if (sbLbl) sbLbl.textContent = 'Hiện mục lục';
 
     // 3. Cài đặt tiêu đề & cỡ chữ
     const titleEl = document.getElementById('pzTestTitle');
@@ -3298,8 +3325,8 @@
         clearInterval(pzTimerInterval);
         isPzTimerRunning = false;
         global.submitPzExamAndReview({ skipConfirm: true });
-        if (window.S4UI) window.S4UI.alert('Đã hết thời gian 60 phút thi thử Full Exam! Hệ thống đã nộp bài để bạn đối chiếu bài mẫu Band 8.0+!', { title: 'Hết giờ làm bài', icon: '⏰', tone: 'warn', confirmText: 'Xem kết quả' });
-        else alert('⏰ Đã hết thời gian 60 phút thi thử Full Exam! Hệ thống sẽ nộp bài để đối chiếu bài mẫu Band 8.0+!');
+        if (window.S4UI) window.S4UI.alert('Đã hết thời gian 60 phút thi thử Full Exam! Hệ thống đã nộp bài để bạn đối chiếu bài mẫu Band 8.0+!', { title: 'Hết giờ làm bài', icon: 'clock', tone: 'warn', confirmText: 'Xem kết quả' });
+        else alert('Đã hết thời gian 60 phút thi thử Full Exam! Hệ thống sẽ nộp bài để đối chiếu bài mẫu Band 8.0+!');
       }
     }, 1000);
   }
@@ -3323,7 +3350,7 @@
   global.togglePzTimer = function () {
     isPzTimerRunning = !isPzTimerRunning;
     const btn = document.getElementById('btnTogglePzTimer');
-    if (btn) btn.textContent = isPzTimerRunning ? '⏸' : '▶';
+    if (btn) btn.innerHTML = isPzTimerRunning ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
   };
 
   function getPzDraftKey(testId, taskKey) {

@@ -23,6 +23,8 @@ const BLOCKED_TOP_ENTRIES = new Set([
   'data_raw_backup',
   'node_modules',
   'rust-core',
+  'cloudflare-worker',
+  'docs',
   'server.js',
   'package.json',
   'package-lock.json',

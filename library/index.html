@@ -66,20 +66,16 @@
         <div class="lp-lib-stats-row" id="shelfStats">
           <div class="lp-lib-stat">
             <span class="lp-lib-stat-val" id="statBooksCount">0</span>
-            <span class="lp-lib-stat-lbl">Cuốn trong tủ</span>
+            <span class="lp-lib-stat-lbl">Sách trong tủ</span>
           </div>
           <div class="lp-lib-stat">
             <span class="lp-lib-stat-val" id="statWordsCount">0</span>
-            <span class="lp-lib-stat-lbl">Từ đã thu hoạch</span>
-          </div>
-          <div class="lp-lib-stat">
-            <span class="lp-lib-stat-val" id="statStorage">Cục bộ</span>
-            <span class="lp-lib-stat-lbl">Lưu trữ IndexedDB</span>
+            <span class="lp-lib-stat-lbl">Từ đã gặt</span>
           </div>
         </div>
         <div class="lp-lib-privacy-pill">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Tệp sách lưu riêng trên máy bạn (Offline 100%)</span>
+          <span id="statStorage">Sách lưu trên máy</span>
         </div>
       </section>
 
@@ -105,7 +101,7 @@
       <div class="lp-shelf-footer">
         <button type="button" class="lp-lib-btn lp-lib-btn-ghost" id="btnRestoreSamples">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          <span>Nạp lại 3 tác phẩm mẫu mở (OpenStax / Gutenberg / HSK)</span>
+          <span>Khôi phục sách mẫu</span>
         </button>
       </div>
     </main>
@@ -192,8 +188,8 @@
         <div class="lp-r-aa-label">Nền giấy toàn màn hình</div>
         <div class="lp-r-theme-row" id="readerPaperRow">
           <button type="button" class="lp-r-swatch is-white" data-paper="white" title="Trắng sách in"><span>Trắng</span></button>
-          <button type="button" class="lp-r-swatch is-paper" data-paper="paper" title="Giấy ấm Readwise"><span>Giấy ấm</span></button>
-          <button type="button" class="lp-r-swatch is-sage" data-paper="sage" title="Xanh dịu mắt WeRead"><span>Xanh dịu</span></button>
+          <button type="button" class="lp-r-swatch is-paper" data-paper="paper" title="Giấy ấm"><span>Giấy ấm</span></button>
+          <button type="button" class="lp-r-swatch is-sage" data-paper="sage" title="Xanh dịu mắt"><span>Xanh dịu</span></button>
           <button type="button" class="lp-r-swatch is-amoled" data-paper="amoled" title="Đêm AMOLED"><span>Đêm tối</span></button>
         </div>
       </div>
@@ -455,20 +451,20 @@
 
   <script>window.__LP_EXPANDED_GLOSS_SRC = "ielts/vocab/vocab_expanded_gloss.js?v=1";</script>
   <script src="../assets/s4-ui.js?v=27"></script>
-  <script src="../auth.js?v=40"></script>
+  <script src="../auth.js?v=41"></script>
   <script src="../assets/lp-vocab-collector.js?v=1"></script>
   <script src="../assets/s4-word-dict.js?v=3"></script>
   <script src="../assets/lp-library-db.js?v=2"></script>
   <script src="../assets/lp-library-parsers.js?v=1"></script>
-  <script src="../assets/s4-whisper.js?v=8"></script>
-  <script src="../assets/lp-ai-verifier.js?v=3"></script>
-  <script src="../assets/lp-ai-coach.js?v=3"></script>
-  <script src="library.js?v=5"></script>
+  <script src="../assets/s4-whisper.js?v=9"></script>
+  <script src="../assets/lp-ai-verifier.js?v=4"></script>
+  <script src="../assets/lp-ai-coach.js?v=4"></script>
+  <script src="library.js?v=6"></script>
   <script>
     if (window.LPAICoach && typeof window.LPAICoach.mountCoachWidget === "function") {
       window.LPAICoach.mountCoachWidget("lpLibraryAiCoachHost", { hideLibraryLink: true });
     }
   </script>
-  <script src="../assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="../assets/ghibli/ghibli-theme.js?v=28"></script>
 </body>
 </html>

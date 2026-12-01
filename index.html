@@ -1341,7 +1341,7 @@
       r.onload = () => {
         try {
           const obj = JSON.parse(r.result);
-          if (obj.app !== "study4-all" || !obj.items) throw new Error("invalid");
+          if ((obj.app !== "study4-all" && obj.app !== "linguapath-all") || !obj.items) throw new Error("invalid");
           const doRestore = async () => {
             const validItems = {};
             Object.keys(obj.items).forEach(k => {
@@ -1485,15 +1485,15 @@
   </script>
   <script src="assets/s4-global-search.js?v=5"></script>
   <script src="assets/s4-offline.js"></script>
-  <script src="assets/s4-whisper.js?v=8"></script>
-  <script src="assets/lp-ai-verifier.js?v=3"></script>
-  <script src="assets/lp-ai-coach.js?v=3"></script>
+  <script src="assets/s4-whisper.js?v=9"></script>
+  <script src="assets/lp-ai-verifier.js?v=4"></script>
+  <script src="assets/lp-ai-coach.js?v=4"></script>
   <script>
     if (window.LPAICoach && typeof window.LPAICoach.mountCoachWidget === "function") {
       window.LPAICoach.mountCoachWidget("lpHomeAiCoachHost", { libraryHref: "library/index.html" });
     }
   </script>
-  <script src="auth.js?v=39"></script>
-  <script src="assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="auth.js?v=41"></script>
+  <script src="assets/ghibli/ghibli-theme.js?v=28"></script>
 </body>
 </html>

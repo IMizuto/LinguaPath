@@ -23,17 +23,12 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:8899',
   'http://localhost:8899',
   'http://127.0.0.1:8897',
-  'http://localhost:8897',
-  'null'
+  'http://localhost:8897'
 ]);
 
 const ALLOWED_GEMINI_MODELS = new Set([
   'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-3.8-flash',
-  'gemini-4-hydrogen',
-  'gemini-4-neon',
-  'gemini-4-argon'
+  'gemini-3.1-flash-lite'
 ]);
 
 const WORKERS_AI_MODELS_GRADE = [
@@ -50,21 +45,21 @@ const WORKERS_AI_STT_WHISPER_BASE = '@cf/openai/whisper';
 const MAX_BODY_BYTES = 24 * 1024;
 const MAX_STT_BODY_BYTES = 4 * 1024 * 1024;
 const WINDOW_MS = 60 * 60 * 1000;
+const WS_TICKET_TTL_MS = 60 * 1000;
 const PUBLIC_LIMIT_PER_HOUR = 25;
 const JUDGE_LIMIT_PER_HOUR = 80;
 const STT_PUBLIC_LIMIT_PER_HOUR = 360;
 const STT_JUDGE_LIMIT_PER_HOUR = 800;
 
 const ipHits = new Map();
+const usedWsTickets = new Map();
 
 function corsHeaders(origin) {
-  const allowed = origin === 'null'
-    ? '*'
-    : (origin && ALLOWED_ORIGINS.has(origin) ? origin : 'https://imizuto.github.io');
+  const allowed = (origin && ALLOWED_ORIGINS.has(origin)) ? origin : 'https://imizuto.github.io';
   return {
     'Access-Control-Allow-Origin': allowed,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-LP-Judge-Passkey',
+    'Access-Control-Allow-Headers': 'Content-Type, X-LP-Judge-Passkey, X-LP-Action',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
   };
@@ -77,8 +72,148 @@ function jsonResp(data, status, headers) {
   });
 }
 
+function constantTimeEqual(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  const len = Math.max(sa.length, sb.length);
+  let diff = sa.length ^ sb.length;
+  for (let i = 0; i < len; i++) {
+    diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+  }
+  return diff === 0 && sa.length > 0;
+}
+
+function isValidJudgePasskey(env, passkey) {
+  return Boolean(env && env.JUDGE_PASSKEY && passkey && constantTimeEqual(passkey, env.JUDGE_PASSKEY));
+}
+
+async function hmacSignHex(secret, message) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(String(secret)),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(String(message)));
+  return Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function issueWsTicket(env, clientIp) {
+  const exp = Date.now() + WS_TICKET_TTL_MS;
+  const nonceBytes = new Uint8Array(12);
+  crypto.getRandomValues(nonceBytes);
+  const nonce = Array.from(nonceBytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const payload = `${exp}.${nonce}.${clientIp}`;
+  const sig = await hmacSignHex(env.JUDGE_PASSKEY, payload);
+  return { ticket: `${exp}.${nonce}.${sig}`, expiresInSec: Math.round(WS_TICKET_TTL_MS / 1000) };
+}
+
+async function consumeWsTicket(env, ticket, clientIp) {
+  if (!env || !env.JUDGE_PASSKEY || !ticket || typeof ticket !== 'string') return false;
+  const now = Date.now();
+  if (usedWsTickets.size > 400) {
+    for (const [k, expTs] of usedWsTickets.entries()) {
+      if (expTs <= now) usedWsTickets.delete(k);
+    }
+  }
+  const parts = ticket.split('.');
+  if (parts.length !== 3) return false;
+  const exp = Number(parts[0]);
+  const nonce = parts[1];
+  const sig = parts[2];
+  if (!Number.isFinite(exp) || exp <= now || exp > now + WS_TICKET_TTL_MS + 5000) return false;
+  if (!/^[a-f0-9]{16,32}$/i.test(nonce) || !/^[a-f0-9]{64}$/i.test(sig)) return false;
+
+  // Synchronous atomic reservation BEFORE any await (eliminates same-isolate TOCTOU race)
+  if (usedWsTickets.has(nonce)) return false;
+  usedWsTickets.set(nonce, exp);
+
+  const expected = await hmacSignHex(env.JUDGE_PASSKEY, `${exp}.${nonce}.${clientIp}`);
+  if (!constantTimeEqual(sig, expected)) {
+    usedWsTickets.delete(nonce);
+    return false;
+  }
+
+  // Cross-isolate replay guard via optional Cloudflare KV binding or POP shared cache
+  const ttlSec = Math.max(5, Math.ceil((exp - now) / 1000));
+  if (env.LP_TICKETS && typeof env.LP_TICKETS.get === 'function') {
+    const seen = await env.LP_TICKETS.get('ws:' + nonce);
+    if (seen) return false;
+    await env.LP_TICKETS.put('ws:' + nonce, '1', { expirationTtl: Math.max(60, ttlSec) });
+  } else if (typeof caches !== 'undefined' && caches.default) {
+    const cacheKey = new Request(`https://lp-ticket.internal/${nonce}`);
+    const hit = await caches.default.match(cacheKey);
+    if (hit) return false;
+    await caches.default.put(cacheKey, new Response('1', {
+      headers: { 'Cache-Control': `max-age=${ttlSec}` }
+    }));
+  }
+  return true;
+}
+
+async function readLimitedBody(request, llmMaxBytes, sttMaxBytes) {
+  const isHintedStt = request.headers.get('X-LP-Action') === 'stt';
+  const clHeader = request.headers.get('Content-Length');
+  const hardCap = sttMaxBytes || llmMaxBytes;
+  if (clHeader !== null) {
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > hardCap) {
+      return { ok: false, status: 413, error: `Payload exceeds ${Math.round(hardCap / 1024)} KB safety limit` };
+    }
+  }
+  if (!request.body) {
+    return { ok: true, text: '', byteLength: 0 };
+  }
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  const chunks = [];
+  let total = 0;
+  let effectiveLimit = isHintedStt ? hardCap : llmMaxBytes;
+  let headProbed = isHintedStt;
+  let headPreview = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!headProbed) {
+        headPreview += decoder.decode(value.subarray(0, 256), { stream: false });
+        if (headPreview.length >= 64 || total + value.byteLength >= 256) {
+          headProbed = true;
+          if (/^\s*\{[^}]{0,240}"action"\s*:\s*"stt"/i.test(headPreview)) {
+            effectiveLimit = hardCap;
+          }
+        }
+      }
+      total += value.byteLength;
+      if (total > effectiveLimit) {
+        try { await reader.cancel(); } catch (_) {}
+        return { ok: false, status: 413, error: `Payload exceeds ${Math.round(effectiveLimit / 1024)} KB safety limit` };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    try { reader.releaseLock(); } catch (_) {}
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { ok: true, text: new TextDecoder().decode(merged), byteLength: total };
+}
+
 function checkRateLimit(key, limit) {
   const now = Date.now();
+  if (ipHits.size > 500) {
+    for (const [k, arr] of ipHits.entries()) {
+      const fresh = arr.filter((ts) => now - ts < WINDOW_MS);
+      if (fresh.length) ipHits.set(k, fresh);
+      else ipHits.delete(k);
+    }
+  }
   const list = (ipHits.get(key) || []).filter((ts) => now - ts < WINDOW_MS);
   if (list.length >= limit) {
     ipHits.set(key, list);
@@ -91,11 +226,14 @@ function checkRateLimit(key, limit) {
 
 async function runGemini(env, payload) {
   const model = ALLOWED_GEMINI_MODELS.has(payload.model) ? payload.model : 'gemini-3.5-flash-lite';
-  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const upstreamRes = await fetch(geminiUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': String(env.GEMINI_API_KEY)
+    },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: String(payload.systemPrompt || '').slice(0, 2500) }] },
       contents: [{ role: 'user', parts: [{ text: String(payload.userPrompt || '').slice(0, 10000) }] }],
@@ -294,8 +432,9 @@ export default {
       }
       const wsUrl = new URL(request.url);
       const clientIpWs = request.headers.get('CF-Connecting-IP') || 'local';
-      const passkeyWs = wsUrl.searchParams.get('passkey') || request.headers.get('X-LP-Judge-Passkey') || '';
-      const isJudgeWs = Boolean(env && env.JUDGE_PASSKEY && passkeyWs && passkeyWs === env.JUDGE_PASSKEY);
+      const headerPasskeyWs = request.headers.get('X-LP-Judge-Passkey') || '';
+      const wsTicket = wsUrl.searchParams.get('ticket') || '';
+      const isJudgeWs = isValidJudgePasskey(env, headerPasskeyWs) || await consumeWsTicket(env, wsTicket, clientIpWs);
       const wsRate = checkRateLimit('stt_ws:' + (isJudgeWs ? 'judge:' : 'pub:') + clientIpWs, isJudgeWs ? 300 : 120);
       if (!wsRate.ok) {
         return new Response('Rate limit exceeded', { status: 429 });
@@ -346,26 +485,39 @@ export default {
       return jsonResp({ error: 'Origin not allowed' }, 403, headers);
     }
 
-    const rawBody = await request.text();
-    if (rawBody.length > MAX_STT_BODY_BYTES) {
-      return jsonResp({ error: 'Payload exceeds 4 MB safety limit' }, 413, headers);
+    const bodyRead = await readLimitedBody(request, MAX_BODY_BYTES, MAX_STT_BODY_BYTES);
+    if (!bodyRead.ok) {
+      return jsonResp({ error: bodyRead.error }, bodyRead.status, headers);
     }
 
     let payload;
     try {
-      payload = JSON.parse(rawBody);
+      payload = JSON.parse(bodyRead.text);
     } catch (_) {
       return jsonResp({ error: 'Invalid JSON payload' }, 400, headers);
     }
 
+    const clientIp = request.headers.get('CF-Connecting-IP') || 'local';
+    const passkey = request.headers.get('X-LP-Judge-Passkey') || '';
+    const isJudge = isValidJudgePasskey(env, passkey);
+
+    if (payload && payload.action === 'ws_ticket') {
+      if (!isJudge) {
+        return jsonResp({ error: 'Invalid judge passkey' }, 403, headers);
+      }
+      const ticketRate = checkRateLimit('ws_ticket:' + clientIp, 60);
+      if (!ticketRate.ok) {
+        return jsonResp({ error: 'Rate limit exceeded' }, 429, headers);
+      }
+      const issued = await issueWsTicket(env, clientIp);
+      return jsonResp(issued, 200, headers);
+    }
+
     const isStt = payload && payload.action === 'stt';
-    if (!isStt && rawBody.length > MAX_BODY_BYTES) {
+    if (!isStt && bodyRead.byteLength > MAX_BODY_BYTES) {
       return jsonResp({ error: 'LLM payload exceeds 24 KB safety limit' }, 413, headers);
     }
 
-    const clientIp = request.headers.get('CF-Connecting-IP') || 'local';
-    const passkey = request.headers.get('X-LP-Judge-Passkey') || '';
-    const isJudge = Boolean(env && env.JUDGE_PASSKEY && passkey && passkey === env.JUDGE_PASSKEY);
     const limit = isStt
       ? (isJudge ? STT_JUDGE_LIMIT_PER_HOUR : STT_PUBLIC_LIMIT_PER_HOUR)
       : (isJudge ? JUDGE_LIMIT_PER_HOUR : PUBLIC_LIMIT_PER_HOUR);

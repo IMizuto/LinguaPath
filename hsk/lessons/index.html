@@ -1418,13 +1418,13 @@
 
         body = `
           <div class="py-studio-tabs" style="margin-bottom:10px;">
-            <button type="button" class="ctrl-btn ${pyStudio.earMode === "tones" ? "on" : ""}" onclick="pyStudioSetEarMode('tones')">🎵 4 Thanh điệu (144 âm)</button>
-            <button type="button" class="ctrl-btn ${pyStudio.earMode === "aspirated" ? "on" : ""}" onclick="pyStudioSetEarMode('aspirated')">💨 Bật hơi (b/p, d/t, g/k...)</button>
-            <button type="button" class="ctrl-btn ${pyStudio.earMode === "tricky" ? "on" : ""}" onclick="pyStudioSetEarMode('tricky')">👅 Cặp bẫy (zh/z/j, u/ü, n/ng)</button>
+            <button type="button" class="ctrl-btn ${pyStudio.earMode === "tones" ? "on" : ""}" onclick="pyStudioSetEarMode('tones')">4 Thanh điệu (144 âm)</button>
+            <button type="button" class="ctrl-btn ${pyStudio.earMode === "aspirated" ? "on" : ""}" onclick="pyStudioSetEarMode('aspirated')">Bật hơi (b/p, d/t, g/k...)</button>
+            <button type="button" class="ctrl-btn ${pyStudio.earMode === "tricky" ? "on" : ""}" onclick="pyStudioSetEarMode('tricky')">Cặp bẫy (zh/z/j, u/ü, n/ng)</button>
           </div>
           <div class="py-ear-box">
             <div class="py-ear-stats">
-              <span>Đúng: <b>${st.correct}/${st.total}</b> (${acc}%) • Chuỗi đúng: <b>🔥 ${st.streak}</b> • Kỷ lục: <b>🏆 ${st.bestStreak}</b></span>
+              <span>Đúng: <b>${st.correct}/${st.total}</b> (${acc}%) • Chuỗi đúng: <b>${st.streak}</b> • Kỷ lục: <b>${st.bestStreak}</b></span>
               ${st.total ? `<button type="button" class="ctrl-btn" style="padding:4px 8px;font-size:11.5px;" onclick="pyStudioResetEarStats()">Đặt lại điểm</button>` : ""}
             </div>
             <div style="font-size:14px;font-weight:700;margin-bottom:12px;">${esc(qTitle)}</div>
@@ -1447,14 +1447,14 @@
             ${answered ? `
               <div class="py-ear-fb">
                 <div style="font-weight:800;margin-bottom:5px;color:${isCorrect ? "var(--ok)" : "var(--danger)"};">
-                  ${isCorrect ? "✅ Chính xác! Tai bạn nghe rất chuẩn." : `❌ Chưa đúng — Đáp án đúng là <b>${esc(q.options[q.ansIdx].label)}</b>. Hãy bấm nghe so sánh bên dưới nhé!`}
+                  ${isCorrect ? "Chính xác! Tai bạn nghe rất chuẩn." : `Chưa đúng — Đáp án đúng là <b>${esc(q.options[q.ansIdx].label)}</b>. Hãy bấm nghe so sánh bên dưới nhé!`}
                 </div>
                 <div style="color:var(--muted);margin-bottom:8px;">${esc(q.note)}</div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     ${q.options.map((o) => `<button type="button" class="ctrl-btn" onclick="pyStudioSpeak('${o.base}', ${o.tone})">${lIcon("volume", 12)}<span>${esc(o.label)}</span></button>`).join("")}
                   </div>
-                  <button type="button" class="py-st-tab active" onclick="pyStudioNextEar()">Câu tiếp theo →</button>
+                  <button type="button" class="py-st-tab active" onclick="pyStudioNextEar()">Câu tiếp theo</button>
                 </div>
               </div>
             ` : `<div style="font-size:12px;color:var(--muted);margin-top:6px;">Bấm nút xanh phía trên để nghe (có thể nghe lại bao nhiêu lần tùy thích).</div>`}
@@ -1465,13 +1465,13 @@
       return `
         <div class="py-studio-head">
           <div>
-            <h4 class="py-studio-title">🎛️ Xưởng Tập Ghép Vần Pinyin &amp; Luyện Tai Thanh Điệu</h4>
+            <h4 class="py-studio-title">Xưởng Tập Ghép Vần Pinyin &amp; Luyện Tai Thanh Điệu</h4>
             <p class="py-studio-sub">Đủ ${totalSyllables} âm tiết chuẩn Bắc Kinh × 4 thanh điệu (MP3 thu âm thật) + 3 bài luyện tai phân biệt thanh điệu &amp; âm dễ nhầm.</p>
           </div>
         </div>
         <div class="py-studio-tabs">
-          <button type="button" class="py-st-tab ${isChart ? "active" : ""}" onclick="pyStudioSetTab('chart')">🔤 Bảng Ghép Vần (${totalSyllables} âm tiết)</button>
-          <button type="button" class="py-st-tab ${!isChart ? "active" : ""}" onclick="pyStudioSetTab('ear')">🎧 Luyện Tai Thanh điệu &amp; Bật hơi</button>
+          <button type="button" class="py-st-tab ${isChart ? "active" : ""}" onclick="pyStudioSetTab('chart')">Bảng Ghép Vần (${totalSyllables} âm tiết)</button>
+          <button type="button" class="py-st-tab ${!isChart ? "active" : ""}" onclick="pyStudioSetTab('ear')">Luyện Tai Thanh điệu &amp; Bật hơi</button>
         </div>
         ${body}
       `;
@@ -1796,7 +1796,7 @@
       if (isC0) {
         if (l.situationIntro || (l.objectives && l.objectives.length)) toc.push({ id: "sec-intro", label: "1. Mở bài" });
         if (l.pronunciationTip || l.phonetics || l.tones || l.strokes) toc.push({ id: "sec-pron", label: "2. Bảng âm / Nét chữ" });
-        if (l.id === "c0_1" || l.id === "c0_2") toc.push({ id: "sec-pystudio", label: "🎛️ Ghép vần & Luyện tai" });
+        if (l.id === "c0_1" || l.id === "c0_2") toc.push({ id: "sec-pystudio", label: "Ghép vần & Luyện tai" });
         if (lecSections.length || l.lectureHtml || (l.charBreakdowns && l.charBreakdowns.length)) toc.push({ id: "sec-main", label: "3. Quy tắc trọng tâm" });
         if (fullPageMode && vLen) toc.push({ id: "sec-vocab", label: `4. Từ mẫu (${vLen})` });
         if (fullPageMode && dLen) toc.push({ id: "sec-dlg", label: "5. Đọc mẫu" });
