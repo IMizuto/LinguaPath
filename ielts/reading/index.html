@@ -61,7 +61,7 @@
 <title>LinguaPath IELTS Reading — Free for Community</title>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
-  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=73">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
@@ -1175,7 +1175,7 @@
 
 <audio id="ttsAudioPlayer" style="display:none;"></audio>
 <script src="data/reading_manifest.js"></script>
-<script src="../../assets/s4-ui.js?v=69"></script>
+<script src="../../assets/s4-ui.js?v=70"></script>
 <script src="reading_tactics_data.js?v=1"></script>
 <script src="../../assets/s4-search-engine.js?v=1"></script>
 <script src="../../assets/s4-vocab-engine.js?v=69"></script>
@@ -1269,6 +1269,9 @@ let synPracIsCorrect = false;
 let synPracOptions = [];
 let synPracCacheKey = '';
 let synChunkState = 'idle';
+let synFullLoaded = false;
+const loadedSynBuckets = {};
+const synBucketWaiters = {};
 
 let synWaiters = [];
 function flushSynWaiters() {
@@ -1276,9 +1279,44 @@ function flushSynWaiters() {
   synWaiters = [];
   queue.forEach(fn => { try { fn(); } catch (e) {} });
 }
-function ensureSynonymsLoaded(cb) {
-  if (window.__STUDY4_READ_SYNONYMS) {
+function resolveSynBucket(lessonId) {
+  const m = /^reading_u2_(\d+)$/.exec(String(lessonId || ''));
+  return m ? ('syn_' + Math.floor((Number(m[1]) - 1) / 20)) : '';
+}
+function ensureSynonymsLoaded(cb, lessonId) {
+  const targetId = lessonId || (currentLesson && currentLesson.id) || '';
+  if (!synFullLoaded && window.__STUDY4_READ_SYNONYMS && Object.keys(window.__STUDY4_READ_SYNONYMS).length >= 300) {
+    synFullLoaded = true;
+  }
+  if (synFullLoaded || (targetId && window.__STUDY4_READ_SYNONYMS && window.__STUDY4_READ_SYNONYMS[targetId])) {
     cb && cb();
+    return;
+  }
+  const isHttp = typeof location !== 'undefined' && String(location.protocol || '').startsWith('http');
+  const bucket = isHttp ? resolveSynBucket(targetId) : '';
+  if (bucket && loadedSynBuckets[bucket] !== 'error') {
+    if (loadedSynBuckets[bucket] === 'done') {
+      cb && cb();
+      return;
+    }
+    if (cb) (synBucketWaiters[bucket] || (synBucketWaiters[bucket] = [])).push(cb);
+    if (loadedSynBuckets[bucket] === 'loading') return;
+    loadedSynBuckets[bucket] = 'loading';
+    fetch('data/synonyms/' + bucket + '.json?v=1')
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(json => {
+        window.__STUDY4_READ_SYNONYMS = Object.assign(window.__STUDY4_READ_SYNONYMS || {}, json || {});
+        loadedSynBuckets[bucket] = 'done';
+        const q = synBucketWaiters[bucket] || [];
+        delete synBucketWaiters[bucket];
+        q.forEach(fn => { try { fn(); } catch (e) {} });
+      })
+      .catch(() => {
+        loadedSynBuckets[bucket] = 'error';
+        const q = synBucketWaiters[bucket] || [];
+        delete synBucketWaiters[bucket];
+        q.forEach(fn => ensureSynonymsLoaded(fn, ''));
+      });
     return;
   }
   if (cb) synWaiters.push(cb);
@@ -1288,6 +1326,7 @@ function ensureSynonymsLoaded(cb) {
   s.src = 'data/reading_synonyms.js';
   s.onload = () => {
     synChunkState = 'done';
+    synFullLoaded = true;
     flushSynWaiters();
   };
   s.onerror = () => {
@@ -1341,6 +1380,61 @@ let collapsedTests = {};
 
 const loadedChunks = {};
 const chunkLoadWaiters = {};
+const loadedU2Buckets = {};
+const u2BucketWaiters = {};
+function resolveReadingU2Bucket(lessonId) {
+  const m = /^reading_u2_(\d+)$/.exec(String(lessonId || ''));
+  return m ? ('b_' + Math.floor((Number(m[1]) - 1) / 20)) : '';
+}
+function ensureReadingU2ItemLoaded(lessonId, cb) {
+  if (window.__STUDY4_READ_CHUNK && window.__STUDY4_READ_CHUNK.u_2) {
+    ensureChunkLoaded('u_2', cb);
+    return;
+  }
+  const existing = ALL_LESSONS.find(x => x.id === lessonId);
+  if (existing && existing.problem) {
+    cb && cb(true);
+    return;
+  }
+  const isHttp = typeof location !== 'undefined' && String(location.protocol || '').startsWith('http');
+  const bucket = isHttp ? resolveReadingU2Bucket(lessonId) : '';
+  if (!bucket || loadedU2Buckets[bucket] === 'error') {
+    ensureChunkLoaded('u_2', cb);
+    return;
+  }
+  if (loadedU2Buckets[bucket] === 'done') {
+    cb && cb(true);
+    return;
+  }
+  if (cb) (u2BucketWaiters[bucket] || (u2BucketWaiters[bucket] = [])).push(cb);
+  if (loadedU2Buckets[bucket] === 'loading') return;
+  loadedU2Buckets[bucket] = 'loading';
+  fetch('data/reading_u2/' + bucket + '.json?v=1')
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(json => {
+      const targetUnit = (DATA.units || []).find(u => u.unitId === 'u_2');
+      const uName = targetUnit ? targetUnit.unitName : '';
+      const unitItems = targetUnit && Array.isArray(targetUnit.items) ? targetUnit.items : [];
+      Object.keys(json || {}).forEach(k => {
+        const it = json[k];
+        if (!it || !it.id) return;
+        const found = ALL_LESSONS.find(x => x.id === it.id);
+        if (found) Object.assign(found, it, { unitId: 'u_2', unitName: uName });
+        const uItem = unitItems.find(x => x.id === it.id);
+        if (uItem) Object.assign(uItem, it);
+      });
+      loadedU2Buckets[bucket] = 'done';
+      const q = u2BucketWaiters[bucket] || [];
+      delete u2BucketWaiters[bucket];
+      q.forEach(fn => { try { fn(true); } catch (e) {} });
+    })
+    .catch(() => {
+      loadedU2Buckets[bucket] = 'error';
+      const q = u2BucketWaiters[bucket] || [];
+      delete u2BucketWaiters[bucket];
+      ensureChunkLoaded('u_2', (ok) => q.forEach(fn => { try { fn(ok); } catch (e) {} }));
+    });
+}
 function finishChunkLoad(unitId, loaded) {
   const waiters = chunkLoadWaiters[unitId] || [];
   delete chunkLoadWaiters[unitId];
@@ -1614,14 +1708,18 @@ window.quickSwitchUnit = function(uid) {
   }
   const pzBtn = document.getElementById('topBtn_pz');
   if (pzBtn) pzBtn.classList.remove('active');
-  ensureChunkLoaded(uid, function() {
-    let targetLesson = null;
-    try {
-      const byUnit = JSON.parse(localStorage.getItem('s4_read_last_by_unit') || '{}');
-      if (byUnit[uid]) {
-        targetLesson = ALL_LESSONS.find(x => x.id === byUnit[uid] && x.unitId === uid);
-      }
-    } catch (e) {}
+  let preTarget = null;
+  try {
+    const byUnit = JSON.parse(localStorage.getItem('s4_read_last_by_unit') || '{}');
+    if (byUnit[uid]) {
+      preTarget = ALL_LESSONS.find(x => x.id === byUnit[uid] && x.unitId === uid);
+    }
+  } catch (e) {}
+  if (!preTarget) {
+    preTarget = ALL_LESSONS.find(x => x.unitId === uid);
+  }
+  const onUnitReady = function() {
+    let targetLesson = preTarget;
     if (!targetLesson) {
       targetLesson = ALL_LESSONS.find(x => x.unitId === uid);
     }
@@ -1636,7 +1734,12 @@ window.quickSwitchUnit = function(uid) {
       });
       renderSidebar();
     }
-  });
+  };
+  if (uid === 'u_2' && preTarget) {
+    ensureReadingU2ItemLoaded(preTarget.id, onUnitReady);
+  } else {
+    ensureChunkLoaded(uid, onUnitReady);
+  }
 };
 
 window.openReadingPracticeZone = function() {
@@ -1671,7 +1774,7 @@ window.openReadingPzByKey = function(key) {
 
 window.openReadingU2Lobby = function(lessonId) {
   if (!lessonId || !window.S4PracticeZone) return;
-  ensureChunkLoaded('u_2', function() {
+  ensureReadingU2ItemLoaded(lessonId, function() {
     ensureChunkLoaded('u_4', function() {
       ensureSynonymsLoaded(function() {
         const meta = ALL_LESSONS.find(x => x.id === lessonId);
@@ -1692,7 +1795,7 @@ window.openReadingU2Lobby = function(lessonId) {
           window.s4PzOpenReadingLobby(meta.id, true);
         }
         renderSidebar();
-      });
+      }, lessonId);
     });
   });
 };
@@ -2101,7 +2204,7 @@ window.selectLesson = function(id, forcedMode) {
       ensureSynonymsLoaded(() => {
         renderSidebar();
         renderMain();
-      });
+      }, found.id);
     } else {
       renderSidebar();
       renderMain();
@@ -2114,10 +2217,15 @@ window.selectLesson = function(id, forcedMode) {
     return;
   }
 
-  ensureChunkLoaded(meta.unitId, function() {
+  const afterLessonUnit = function() {
     const found = ALL_LESSONS.find(x => x.id === id);
     finalizeLessonSelection(found);
-  });
+  };
+  if (meta.unitId === 'u_2') {
+    ensureReadingU2ItemLoaded(meta.id, afterLessonUnit);
+  } else {
+    ensureChunkLoaded(meta.unitId, afterLessonUnit);
+  }
 };
 
 window.setMode = function(m) {
@@ -2647,7 +2755,7 @@ function renderMain() {
           ensureSynonymsLoaded(() => {
             window.S4PracticeZone.mountReadingDomEvents(currentLesson, ALL_LESSONS);
             if (window.applyThemeState) window.applyThemeState();
-          });
+          }, currentLesson.id);
         }
         window.S4PracticeZone.mountReadingDomEvents(currentLesson, ALL_LESSONS);
         if (window.applyThemeState) window.applyThemeState();
@@ -2857,12 +2965,12 @@ function renderMain() {
   } else if (pType === 'reading_vocab' && currentMode === 'practice_test' && window.S4PracticeZone) {
     ensureSynonymsLoaded(() => {
       window.S4PracticeZone.mountReadingDomEvents(currentLesson, ALL_LESSONS);
-    });
+    }, currentLesson.id);
     window.S4PracticeZone.mountReadingDomEvents(currentLesson, ALL_LESSONS);
   } else if (pType === 'reading_vocab' && currentMode === 'synonyms') {
     ensureSynonymsLoaded(() => {
       bindSynColumnClicks();
-    });
+    }, currentLesson.id);
     bindSynColumnClicks();
   } else if (pType !== 'video' && currentLesson.problem && window.S4VocabEngine) {
     const modeMap = { smart_learn: 'smart', srs_review: 'flashcard', flashcards: 'list', matching: 'match', spelling: 'cloze' };
@@ -2914,7 +3022,11 @@ if (reqPz || reqId.startsWith('read_pz_')) {
   renderSidebar();
   renderMain();
   scrollActiveLessonIntoView(false);
-  ensureChunkLoaded(currentLesson.unitId, function() {
+  const loadInitUnit = function(cb) {
+    if (currentLesson.unitId === 'u_2') ensureReadingU2ItemLoaded(currentLesson.id, cb);
+    else ensureChunkLoaded(currentLesson.unitId, cb);
+  };
+  loadInitUnit(function() {
     const fresh = ALL_LESSONS.find(x => x.id === currentLesson.id);
     if (fresh) {
       const needReRender = !currentLesson.problem;
@@ -2929,9 +3041,9 @@ if (reqPz || reqId.startsWith('read_pz_')) {
 }
 
 </script>
-  <script src="../../assets/s4-practice-zone.js?v=67"></script>
-  <script src="../../auth.js?v=39"></script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="../../assets/s4-practice-zone.js?v=68"></script>
+  <script src="../../auth.js?v=42"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=29"></script>
 
   <!-- MODAL LỊCH SỬ BÀI THI READING TRÊN TOPBAR -->
   <div class="w-modal-backdrop" id="readingHistoryModal" style="display:none;" onclick="if(event.target===this)window.S4PracticeZone.closeReadingHistoryModal()">

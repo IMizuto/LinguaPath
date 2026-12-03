@@ -23,6 +23,9 @@
   // Các âm tiết thanh 1-4 không có trên davinfifield (dùng fallback Web Speech zh-CN)
   const DAVIN_MISSING_SET = new Set(["diao1", "eng1", "mou3", "o1", "o4", "xiu1", "yo1"]);
 
+  // Thanh mẫu dạy Bài 0.1 (fō, tē) không tồn tại thanh 1 trong tiếng Phổ thông chuẩn -> ánh xạ sang âm gần nhất có MP3 thật
+  const NONSTANDARD_INITIAL_FALLBACK = { fo1: "fo2", te1: "te4" };
+
   // Mặc định an toàn cho từ đơn chỉ có 1 cách đọc đứng lẻ (trợ từ thanh nhẹ & bộ thủ nét rời)
   // Khi caller truyền opts.pinyin / opts.pinyinNum thì luôn ưu tiên tuyệt đối theo Pinyin của thẻ.
   const STANDALONE_DEFAULT_PINYIN = {
@@ -103,7 +106,7 @@
     "jia3": "甲",
     "jia4": "架",
     "bian4": "变",
-    "pian2": "便",
+    "pian2": "骈",
     "cha4": "岔",
     "cha1": "插",
     "chai1": "拆",
@@ -125,7 +128,7 @@
     "lv4": "绿",
     "shuai4": "帅",
     "mo2": "魔",
-    "mu2": "模",
+    // "mu2" không có đơn tự đơn âm phổ thông độc lập -> phát thẳng qua Tier 1 mu2.mp3
     "qu1": "区",
     "qu3": "取",
     "san4": "散",
@@ -146,7 +149,8 @@
     "xian3": "险",
     "xing1": "星",
     "xing4": "幸",
-    "xue4": "穴",
+    "xue2": "穴",
+    "xue4": "谑",
     "xie3": "写",
     "ying1": "英",
     "ying4": "硬",
@@ -191,9 +195,9 @@
     "bo1": "波",
     "po1": "坡",
     "mo1": "摸",
-    "fo1": "佛",
+    "fo2": "佛",
     "de1": "嘚",
-    "te1": "特",
+    "te4": "特",
     "ne1": "呢",
     "le1": "勒",
     "a1": "阿",
@@ -398,7 +402,8 @@
   }
 
   function buildPinyinMp3Candidates(canonSyl) {
-    const syl = String(canonSyl || "").toLowerCase();
+    const rawSyl = String(canonSyl || "").toLowerCase();
+    const syl = NONSTANDARD_INITIAL_FALLBACK[rawSyl] || rawSyl;
     if (!/^[a-zv]+[1-5]$/.test(syl)) return [];
     const tone = Number(syl[syl.length - 1]);
     const jsdKey = syl.replace(/v/g, "uu");
@@ -432,7 +437,8 @@
 
     if (isSingleSyllableTarget) {
       const canonSyl = syllables[0];
-      const fallbackChar = MONOPHONIC_CHAR_BY_SYLLABLE[canonSyl] || clean;
+      const lookupSyl = NONSTANDARD_INITIAL_FALLBACK[canonSyl] || canonSyl;
+      const fallbackChar = MONOPHONIC_CHAR_BY_SYLLABLE[lookupSyl] || clean;
       return {
         mode: "single_syllable",
         syllable: canonSyl,

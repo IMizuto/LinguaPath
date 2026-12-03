@@ -1,66 +1,14 @@
-const CACHE_NAME = "linguapath-cache-v166";
+const CACHE_NAME = "linguapath-cache-v167";
 const OFFLINE_CACHE = "linguapath-offline-packs-v1";
 const WHISPER_CACHE = "lp-whisper-runtime-v1";
+const MAX_RUNTIME_ENTRIES = 220;
+const OFFLINE_TTL_MS = 24 * 60 * 60 * 1000;
+const INSTALL_BATCH_SIZE = 6;
 const CORE_ASSETS = [
   "./index.html",
   "./assets/s4-ui.css",
   "./assets/s4-ui.js",
   "./assets/lp-ipa-audio.js",
-  "./assets/audio/ipa/the_weak.mp3",
-  "./assets/audio/ipa/the_strong.mp3",
-  "./assets/audio/ipa/j_glide.mp3",
-  "./assets/audio/ipa/jua.mp3",
-  "./assets/audio/ipa/w_one.mp3",
-  "./assets/audio/ipa/hour.mp3",
-  "./assets/audio/ipa/honest.mp3",
-  "./assets/audio/ipa/honourable.mp3",
-  "./assets/audio/ipa/heir.mp3",
-  "./assets/audio/ipa/mba.mp3",
-  "./assets/audio/ipa/ngo.mp3",
-  "./assets/audio/ipa/xray.mp3",
-  "./assets/audio/ipa/h_sound.mp3",
-  "./assets/audio/ipa/vowels_sample.mp3",
-  "./assets/audio/ipa/uh_short.mp3",
-  "./assets/audio/ipa/ed_id.mp3",
-  "./assets/audio/ipa/ed_t.mp3",
-  "./assets/audio/ipa/ed_d.mp3",
-  "./assets/audio/ipa/s_iz.mp3",
-  "./assets/audio/ipa/s_s.mp3",
-  "./assets/audio/ipa/s_z.mp3",
-  "./assets/audio/ipa/c_b.mp3",
-  "./assets/audio/ipa/c_bdg.mp3",
-  "./assets/audio/ipa/c_ch.mp3",
-  "./assets/audio/ipa/c_d.mp3",
-  "./assets/audio/ipa/c_dg.mp3",
-  "./assets/audio/ipa/c_g.mp3",
-  "./assets/audio/ipa/c_k.mp3",
-  "./assets/audio/ipa/c_kt.mp3",
-  "./assets/audio/ipa/c_ng.mp3",
-  "./assets/audio/ipa/c_p.mp3",
-  "./assets/audio/ipa/c_ptk.mp3",
-  "./assets/audio/ipa/c_s.mp3",
-  "./assets/audio/ipa/c_sh.mp3",
-  "./assets/audio/ipa/c_st.mp3",
-  "./assets/audio/ipa/c_t.mp3",
-  "./assets/audio/ipa/c_th_voiced.mp3",
-  "./assets/audio/ipa/c_th_voiceless.mp3",
-  "./assets/audio/ipa/c_z.mp3",
-  "./assets/audio/ipa/c_zh.mp3",
-  "./assets/audio/ipa/d_ai.mp3",
-  "./assets/audio/ipa/d_au.mp3",
-  "./assets/audio/ipa/d_ei.mp3",
-  "./assets/audio/ipa/d_oi.mp3",
-  "./assets/audio/ipa/d_ou.mp3",
-  "./assets/audio/ipa/v_a_long.mp3",
-  "./assets/audio/ipa/v_ae.mp3",
-  "./assets/audio/ipa/v_e.mp3",
-  "./assets/audio/ipa/v_er_long.mp3",
-  "./assets/audio/ipa/v_i_long.mp3",
-  "./assets/audio/ipa/v_i_short.mp3",
-  "./assets/audio/ipa/v_o_long.mp3",
-  "./assets/audio/ipa/v_schwa.mp3",
-  "./assets/audio/ipa/v_u_long.mp3",
-  "./assets/audio/ipa/v_u_short.mp3",
   "./assets/lp-ai-verifier.js",
   "./assets/lp-ai-coach.js",
   "./assets/s4-word-dict.js",
@@ -94,13 +42,8 @@ const CORE_ASSETS = [
   "./ielts/roadmap/roadmap_data.js",
   "./ielts/roadmap/roadmap.js",
   "./ielts/foundation/index.html",
-  "./ielts/foundation/foundation_data.js",
   "./ielts/vocab/index.html",
-  "./ielts/vocab/vocab_collocations.js",
-  "./ielts/vocab/vocab_expansion_v2.js",
   "./ielts/grammar/index.html",
-  "./ielts/grammar/grammar_explanations.js",
-  "./ielts/grammar/grammar_framework_v2.js",
   "./ielts/listening/index.html",
   "./ielts/reading/index.html",
   "./ielts/writing/index.html",
@@ -122,20 +65,14 @@ const CORE_ASSETS = [
   "./hsk/hsk-lectures-modal.js",
   "./hsk/hanzi-writer.min.js",
   "./hsk/lessons/index.html",
-  "./hsk/writing/radicals_214_data.js",
   "./ielts/reading/data/reading_practice_catalog.js",
   "./hsk/vocab/index.html",
-  "./hsk/vocab/vocab_hsk3_modern.js",
   "./hsk/vocab/hsk-shooter.js",
   "./hsk/grammar/index.html",
   "./hsk/writing/index.html",
-  "./hsk/writing/writing_lectures.js",
   "./hsk/listening/index.html",
-  "./hsk/listening/listening_lectures.js",
   "./hsk/reading/index.html",
-  "./hsk/reading/reading_lectures.js",
   "./hsk/speaking/index.html",
-  "./hsk/speaking/speaking_lectures.js",
   "./hsk/mock/index.html",
   "./toeic/index.html",
   "./toeic/toeic-lectures-modal.js",
@@ -144,19 +81,15 @@ const CORE_ASSETS = [
   "./toeic/roadmap/roadmap.js",
   "./toeic/vocab/index.html",
   "./toeic/vocab/data/vocab_manifest.js",
-  "./toeic/vocab/data/confusables_data.js",
   "./toeic/grammar/index.html",
   "./toeic/listening/index.html",
   "./toeic/listening/data/listening_manifest.js",
-  "./toeic/listening/data/listening_lectures.js",
   "./toeic/reading/index.html",
   "./toeic/reading/data/reading_manifest.js",
-  "./toeic/reading/data/reading_lectures.js",
   "./toeic/mock/index.html",
   "./toeic/mock/data/mock_catalog.js",
   "./toeic/speaking-writing/index.html",
-  "./toeic/speaking-writing/data/sw_manifest.js",
-  "./toeic/speaking-writing/data/sw_lectures.js"
+  "./toeic/speaking-writing/data/sw_manifest.js"
 ];
 
 const OFFLINE_PACKS = {
@@ -164,10 +97,12 @@ const OFFLINE_PACKS = {
     "./ielts/foundation/index.html", "./ielts/foundation/foundation_data.js",
     "./ielts/listening/index.html", "./ielts/listening/data/listening_manifest.js",
     "./ielts/listening/data/listening_u_2.js",
+    "./ielts/listening/data/listening_practice_catalog.js",
     "./ielts/listening/listening_tactics_data.js",
     "./ielts/reading/reading_tactics_data.js",
     "./ielts/vocab/vocab_collocations.js",
     "./ielts/vocab/vocab_expansion_v2.js",
+    "./ielts/grammar/data/manifest.js",
     "./ielts/grammar/grammar_explanations.js",
     "./ielts/grammar/grammar_framework_v2.js",
     "./ielts/writing/data/writing_toolkit_data.js"
@@ -192,7 +127,7 @@ const OFFLINE_PACKS = {
     "./ielts/speaking/index.html", "./ielts/speaking/speaking_data.js", "./ielts/speaking/speaking_toolkit_data.js",
     "./ielts/speaking/speaking.js", "./ielts/speaking/speaking_parser.js", "./ielts/speaking/speaking.css"
   ],
-  ted: ["./tedtalks/index.html", "./tedtalks/tedtalks_data.js"],
+  ted: ["./tedtalks/index.html", "./tedtalks/data/manifest.js", "./tedtalks/tedtalks_data.js"],
   toeic: [
     "./toeic/index.html", "./toeic/toeic-lectures-modal.js",
     "./toeic/roadmap/index.html", "./toeic/roadmap/roadmap_data.js", "./toeic/roadmap/roadmap.js",
@@ -234,28 +169,90 @@ async function matchCanonical(request) {
   return caches.match(request, { ignoreSearch: true });
 }
 
+let coreAssetKeySet = null;
+function getCoreAssetKeys() {
+  if (!coreAssetKeySet) {
+    coreAssetKeySet = new Set(CORE_ASSETS.map((asset) => canonicalCacheKey(asset)));
+  }
+  return coreAssetKeySet;
+}
+
+let runtimePruneChain = Promise.resolve();
+async function pruneRuntimeCache(cache) {
+  const keys = await cache.keys();
+  const coreKeys = getCoreAssetKeys();
+  const runtimeKeys = keys.filter((req) => !coreKeys.has(canonicalCacheKey(req.url)));
+  const excess = runtimeKeys.length - MAX_RUNTIME_ENTRIES;
+  if (excess <= 0) return;
+  for (let i = 0; i < excess; i++) {
+    await cache.delete(runtimeKeys[i]);
+  }
+}
+
 function storeCanonical(rawUrl, response) {
   if (!response || !response.ok || response.status !== 200) return;
   const clone = response.clone();
   const key = canonicalCacheKey(rawUrl);
-  caches.open(CACHE_NAME)
-    .then((cache) => cache.put(key, clone))
+  const coreKeys = getCoreAssetKeys();
+  runtimePruneChain = runtimePruneChain
+    .then(async () => {
+      const cache = await caches.open(CACHE_NAME);
+      if (!coreKeys.has(key)) {
+        await cache.delete(key).catch(() => {});
+      }
+      await cache.put(key, clone);
+      await pruneRuntimeCache(cache);
+    })
     .catch(() => {});
+}
+
+async function withOfflineTimestamp(response) {
+  const headers = new Headers(response.headers);
+  headers.set("X-LP-Cached-At", String(Date.now()));
+  const body = await response.arrayBuffer();
+  return new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+function getOfflineCachedAt(cached) {
+  const stamped = Number(cached.headers.get("X-LP-Cached-At"));
+  if (Number.isFinite(stamped) && stamped > 0) return stamped;
+  const dateHeader = cached.headers.get("Date");
+  if (dateHeader) {
+    const parsed = Date.parse(dateHeader);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return 0;
+}
+
+function isOfflineCacheStale(cached) {
+  const cachedAt = getOfflineCachedAt(cached);
+  if (!cachedAt) return true;
+  return (Date.now() - cachedAt) >= OFFLINE_TTL_MS;
 }
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        CORE_ASSETS.map((asset) =>
-          fetch(asset, { cache: "no-cache" }).then((resp) => {
-            if (resp && resp.ok && resp.status === 200) {
-              return cache.put(canonicalCacheKey(asset), resp);
-            }
-          })
-        )
-      )
-    ).catch(() => {})
+    (async () => {
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        for (let i = 0; i < CORE_ASSETS.length; i += INSTALL_BATCH_SIZE) {
+          const batch = CORE_ASSETS.slice(i, i + INSTALL_BATCH_SIZE);
+          await Promise.allSettled(
+            batch.map((asset) =>
+              fetch(asset, { cache: "no-cache" }).then((resp) => {
+                if (resp && resp.ok && resp.status === 200) {
+                  return cache.put(canonicalCacheKey(asset), resp);
+                }
+              })
+            )
+          );
+        }
+      } catch (error) {}
+    })()
   );
   self.skipWaiting();
 });
@@ -314,7 +311,7 @@ self.addEventListener("message", event => {
       const url = canonicalCacheKey(path);
       const response = await fetch(url, { cache: "no-cache" });
       if (!response.ok || response.status !== 200) throw new Error("Không tải được " + path);
-      await cache.put(url, response);
+      await cache.put(url, await withOfflineTimestamp(response));
       port.postMessage({ done: ++done, total: files.length });
     }
     port.postMessage({ ready: true });
@@ -378,14 +375,13 @@ self.addEventListener("fetch", event => {
   };
   const downloaded = caches.open(OFFLINE_CACHE).then(cache => cache.match(canonicalCacheKey(request.url)));
   const refresh = downloaded.then(async cached => {
-    if (!cached) return;
+    if (!cached || !isOfflineCacheStale(cached)) return;
     try {
       const updated = await fetch(request, { cache: "no-cache", redirect: "follow" });
       if (updated.ok && updated.status === 200) {
         const cache = await caches.open(OFFLINE_CACHE);
-        const core = await caches.open(CACHE_NAME);
         const key = canonicalCacheKey(request.url);
-        await Promise.all([cache.put(key, updated.clone()), core.put(key, updated)]);
+        await cache.put(key, await withOfflineTimestamp(updated));
       }
     } catch (error) {}
   }).catch(() => {});

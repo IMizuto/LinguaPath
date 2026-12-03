@@ -483,6 +483,8 @@
     "trajectory": { parts: [["tra-", "xuyên qua (trans-)", "prefix"], ["ject", "ném, phóng (Latin jacere)", "root"], ["-ory", "đường đi, quỹ đạo (n)", "suffix"]], logic: "Đường phóng xuyên qua không gian → quỹ đạo, xu hướng diễn biến.", cognates: ["project", "reject", "objective", "inject"] },
     "discrepancy": { parts: [["dis-", "tách lệch nhau", "prefix"], ["crep", "vang tiếng (Latin crepare)", "root"], ["-ancy", "tình trạng (n)", "suffix"]], logic: "Hai nguồn dữ liệu không đồng thanh, lệch nhau → sự chênh lệch, bất nhất.", cognates: ["disparity", "divergence"] },
     "equilibrium": { parts: [["equi-", "ngang bằng", "prefix"], ["libr", "cái cân (Latin libra)", "root"], ["-ium", "trạng thái (n)", "suffix"]], logic: "Hai bên cán cân ngang bằng nhau → trạng thái cân bằng.", cognates: ["equal", "equivalent", "equitable", "deliberate"] },
+    "research": { parts: [["re-", "lặp đi lặp lại, đào sâu", "prefix"], ["search", "tìm kiếm (Latin circare)", "root"]], logic: "Tìm kiếm kỹ lưỡng, đào sâu nhiều lần theo hệ thống → nghiên cứu.", cognates: ["researcher", "search", "searchable"] },
+    "dismissal": { parts: [["dis-", "tách ra, gạt bỏ", "prefix"], ["miss", "gửi đi, cho đi (Latin mittere)", "root"], ["-al", "danh từ quá trình (n)", "suffix"]], logic: "Cho rời đi hoặc gạt bỏ khỏi vị trí → sự sa thải, sự bác bỏ.", cognates: ["dismiss", "mission", "emit", "transmit", "submit"] },
     "biodiversity": { parts: [["bio-", "sự sống, sinh vật", "prefix"], ["di-", "tách ra nhiều hướng", "prefix"], ["vers", "quay, biến hóa (vertere)", "root"], ["-ity", "danh từ", "suffix"]], logic: "Sự đa dạng phong phú của các dạng sống → đa dạng sinh học.", cognates: ["diverse", "diversity", "biodegradable", "reverse"] },
     "deforestation": { parts: [["de-", "xóa bỏ, làm mất đi", "prefix"], ["forest", "rừng", "root"], ["-ation", "quá trình (n)", "suffix"]], logic: "Quá trình xóa bỏ diện tích rừng → nạn phá rừng.", cognates: ["reforestation", "afforestation", "forestry"] },
     "globalisation": { parts: [["glob", "quả địa cầu (Latin globus)", "root"], ["-al", "thuộc về", "suffix"], ["-isation", "quá trình hóa (n)", "suffix"]], logic: "Quá trình kết nối kinh tế–văn hóa trên phạm vi toàn cầu → toàn cầu hóa.", cognates: ["global", "globalization", "globe"] },
@@ -690,7 +692,7 @@
   // Strict false-positive blocklist: common non-Latin/Anglo-Saxon or deceptive words
   // that look like prefix+root+suffix by accident and MUST NOT be falsely split.
   const BLOCKLIST = new Set([
-    "understand", "understood", "industry", "industrial", "hospital", "mother", "father", "brother", "sister", "daughter",
+    "understand", "understood", "deadline", "industry", "industrial", "hospital", "mother", "father", "brother", "sister", "daughter",
     "carpet", "island", "butter", "water", "winter", "summer", "silver", "letter", "better", "matter", "number", "member",
     "finger", "dinner", "corner", "danger", "garden", "market", "master", "person", "reason", "season", "prison", "lesson",
     "button", "cotton", "bottom", "common", "custom", "system", "listen", "happen", "candle", "handle", "sample", "simple",
@@ -930,13 +932,21 @@
     // Require a verified ROOT_MAP match so we never invent bogus roots!
     const candidates = [];
 
+    const ALLOWED_OUTER_2PF = new Set([
+      "un-", "in-", "non-", "re-", "de-", "dis-", "over-", "under-",
+      "pre-", "post-", "mis-", "inter-", "sub-", "super-", "anti-", "counter-"
+    ]);
+    const NOISY_PF2_FORMS = new Set(["se", "ad", "ab", "ob", "di", "bi", "ex", "en"]);
+
     function tryRootAndSuffixes(rest, pfList) {
       if (!rest || rest.length < 3) return;
       const pfLenSum = pfList.reduce((s, p) => s + p.form.length, 0);
+      const isDoublePf = pfList.length >= 2;
+      const minDirectRootLen = isDoublePf ? 4 : 3;
 
       // Exact root with no suffix
       const direct = matchRootExactOrStem(rest);
-      if (direct && (direct.form.length >= 4 || pfLenSum >= 2)) {
+      if (direct && direct.form.length >= minDirectRootLen && (direct.form.length >= 4 || pfLenSum >= 2)) {
         candidates.push({
           score: direct.form.length * 10 + pfLenSum * 4 + 22,
           prefixes: pfList,
@@ -949,7 +959,7 @@
       const { stem, suffixes } = stripSuffixes(rest);
       if (suffixes.length && stem.length >= 3) {
         const rm = matchRootExactOrStem(stem);
-        if (rm && (rm.form.length >= 4 || (rm.form.length === 3 && pfLenSum >= 2))) {
+        if (rm && (!isDoublePf || rm.form.length >= 4) && (rm.form.length >= 4 || (rm.form.length === 3 && pfLenSum >= 2))) {
           candidates.push({
             score: rm.form.length * 10 + pfLenSum * 4 + suffixes.length * 6,
             prefixes: pfList,
@@ -969,12 +979,13 @@
 
       tryRootAndSuffixes(rest1, [pf1]);
 
-      if (rest1.length >= 6 && pf1.form.length >= 2) {
+      if (rest1.length >= 6 && pf1.form.length >= 2 && ALLOWED_OUTER_2PF.has(pf1.canon)) {
         for (const pf2 of PREFIX_LIST) {
           if (pf2.form.length < 2 || !rest1.startsWith(pf2.form)) continue;
+          if (NOISY_PF2_FORMS.has(pf2.form)) continue;
           if (pf2.canon === pf1.canon) continue;
           const rest2 = rest1.slice(pf2.form.length);
-          if (rest2.length < 3) continue;
+          if (rest2.length < 4) continue;
           tryRootAndSuffixes(rest2, [pf1, pf2]);
         }
       }

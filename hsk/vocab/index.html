@@ -41,7 +41,7 @@
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
   <title>Từ vựng HSK 1–6 &amp; HSK 3.0 SRS Thông minh (5,212 từ) | LinguaPath</title>
-  <link rel="stylesheet" href="../../assets/s4-ui.css?v=72">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=73">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
@@ -454,8 +454,8 @@
     </section>
   </div>
 
-  <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../assets/s4-word-dict.js?v=1"></script>
+  <script src="../../assets/s4-ui.js?v=70"></script>
+  <script src="../../assets/s4-word-dict.js?v=4"></script>
   <script src="../hsk-tts.js?v=3"></script>
   <script src="../hanzi-writer.min.js"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
@@ -493,7 +493,9 @@
         Object.keys(raw).forEach((k) => {
           const item = raw[k];
           if (!item || !item.id || item.targetCourse !== "hsk") return;
-          const lv = (Number(item.hskLevel) >= 1 && Number(item.hskLevel) <= 6) ? Number(item.hskLevel) : 3;
+          const lv = String(item.hskLevel || "").trim().toLowerCase() === "3m"
+            ? "3m"
+            : (Number(item.hskLevel) >= 1 && Number(item.hskLevel) <= 6) ? Number(item.hskLevel) : 3;
           out.push({
             id: String(item.id),
             word: String(item.term || "").trim(),
@@ -2267,10 +2269,16 @@
       const lang = explicitLang || (/[\u4e00-\u9fff]/.test(term) ? "zh" : "en");
       const hskId = el.getAttribute("data-hsk-id") || "";
       const entry = hskId ? WORD_BY_ID.get(hskId) : null;
+      const kind = el.getAttribute("data-dict-kind") || (lang === "zh" ? "hsk" : "example");
+      const holder = kind === "example" || el.classList.contains("lp-ex-tap-word")
+        ? el.closest("li, .ex-item, .example-item, .ex-row, .voc-ex, p, div")
+        : null;
+      const contextSentence = holder ? holder.textContent.replace(/^[\s•·\-]+/, "").replace(/\s+/g, " ").trim().slice(0, 360) : "";
       window.S4Dict.open(term, {
         lang: lang,
         course: lang === "zh" ? "hsk" : "ielts",
-        kind: el.getAttribute("data-dict-kind") || (lang === "zh" ? "hsk" : "example"),
+        kind,
+        contextSentence,
         parentWord: el.getAttribute("data-parent-word") || "",
         hskEntry: entry || undefined
       });
@@ -2280,6 +2288,8 @@
       stageEl.addEventListener("click", (e) => {
         const trigger = e.target.closest("[data-dict-term]");
         if (!trigger) return;
+        const sel = window.getSelection && window.getSelection();
+        if (sel && !sel.isCollapsed && sel.toString().trim().length >= 2) return;
         e.preventDefault();
         e.stopPropagation();
         openHskDictFromTrigger(trigger);
@@ -2425,7 +2435,7 @@
       renderAll();
     })();
   </script>
-  <script src="../../auth.js?v=39"></script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="../../auth.js?v=42"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=29"></script>
 </body>
 </html>

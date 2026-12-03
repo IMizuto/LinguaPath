@@ -985,6 +985,175 @@
     };
   }
 
+  function inferCourseFromPath() {
+    const match = location.pathname.match(/\/(hsk|toeic|ielts|library|tedtalks)(?:\/|$)/i);
+    return match ? match[1].toLowerCase() : '';
+  }
+
+  function getUiSiteRoot() {
+    const s = document.querySelector('script[src*="s4-ui.js"]');
+    if (s && s.src) return new URL('../', s.src).href;
+    const path = location.pathname.match(/\/(?:hsk|toeic|ielts|library|tedtalks)\/(.*)$/i);
+    return path ? '../'.repeat(path[1].split('/').length) : './';
+  }
+
+  let dictLoadPromise = null;
+  function ensureDictLoaded() {
+    if (window.S4Dict && typeof window.S4Dict.openContext === 'function') {
+      return Promise.resolve(window.S4Dict);
+    }
+    if (!dictLoadPromise) {
+      dictLoadPromise = new Promise(resolve => {
+        const script = document.createElement('script');
+        script.src = getUiSiteRoot() + 'assets/s4-word-dict.js?v=4';
+        script.onload = script.onerror = () => resolve(window.S4Dict || null);
+        document.head.appendChild(script);
+      });
+    }
+    return dictLoadPromise;
+  }
+
+  function detectSelectionLang(text) {
+    text = text.trim();
+    if (text.length < 2 || text.length > 600) return { ok: false };
+    if (/[\u4e00-\u9fff]/.test(text)) return { ok: true, lang: 'zh' };
+    if (/[A-Za-z]{2,}/.test(text)) {
+      const accents = text.match(/[ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/gi);
+      if ((accents || []).length / text.length <= 0.04) return { ok: true, lang: 'en' };
+    }
+    return { ok: false };
+  }
+
+  function selectionElement(sel) {
+    const node = sel.anchorNode;
+    return node && (node.nodeType === 1 ? node : node.parentElement);
+  }
+
+  function extractSelectionContext(sel, selectedText) {
+    const element = selectionElement(sel);
+    const block = element && element.closest('li, p, td, blockquote, .ex-item, .example-item, .sub-line, .passage-p, .voc-ex, .lp-r-para, div');
+    if (!block) return selectedText;
+    const text = block.textContent;
+    if (text.length > 2500) return selectedText;
+    const range = sel.getRangeAt(0);
+    if (!block.contains(range.startContainer) || !block.contains(range.endContainer)) return selectedText;
+    // Measure from the range start so repeated words and backward selections use the right sentence.
+    const prefix = document.createRange();
+    prefix.selectNodeContents(block);
+    prefix.setEnd(range.startContainer, range.startOffset);
+    const start = text.indexOf(selectedText, prefix.toString().length);
+    if (start < 0) return selectedText;
+    const boundary = /[.!?。！？\n]/;
+    let left = start;
+    let right = start + selectedText.length;
+    while (left > 0 && !boundary.test(text[left - 1])) left--;
+    if (!boundary.test(text[right - 1])) {
+      while (right < text.length && !boundary.test(text[right])) right++;
+      if (right < text.length) right++;
+    }
+    const sentence = text.slice(left, right).trim().replace(/^•\s*/, '').slice(0, 500);
+    return sentence.includes(selectedText) ? sentence : selectedText;
+  }
+
+  function initSelectionPill() {
+    const excluded = 'input, textarea, select, [contenteditable="true"], #lpDictBackdrop, #lpSelectPill, #s4GlobalSearchOverlay, #lpTacticsBackdrop';
+    let pill, state, timer;
+
+    function hide() {
+      clearTimeout(timer);
+      state = null;
+      if (pill) pill.classList.remove('is-open');
+    }
+
+    function activate(event) {
+      const button = event.target.closest('[data-pill-act]');
+      if (!button || !state) return;
+      const { text, ctx, lang, course } = state;
+      const action = button.dataset.pillAct;
+      hide();
+      if (action === 'speak') {
+        if (lang === 'en') window.S4UI.speakEnglish(text, { lang: 'en-US' });
+        else if (window.HskTTS && typeof window.HskTTS.speak === 'function') {
+          window.HskTTS.speak(text, { lang: 'zh-CN' });
+        } else if (window.speechSynthesis) {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'zh-CN';
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utterance);
+        }
+        return;
+      }
+      const method = action === 'word' ? 'open' : 'openContext';
+      ensureDictLoaded().then(dict => {
+        if (dict && typeof dict[method] === 'function') {
+          dict[method](text, { contextSentence: ctx, lang, course, source: 'selection' });
+        }
+      });
+    }
+
+    function createPill() {
+      const toolbar = document.createElement('div');
+      toolbar.id = 'lpSelectPill';
+      toolbar.className = 'lp-select-pill';
+      toolbar.setAttribute('role', 'toolbar');
+      toolbar.setAttribute('aria-label', 'Dịch & Tra cứu nhanh');
+      toolbar.innerHTML = `<button type="button" class="lp-select-pill-btn" data-pill-act="context">${icon('reading', 15)} Dịch ngữ cảnh</button>
+        <button type="button" class="lp-select-pill-btn" data-pill-act="word">${icon('search', 15)} Tra gốc từ</button>
+        <span class="lp-select-pill-sep" aria-hidden="true"></span>
+        <button type="button" class="lp-select-pill-btn" data-pill-act="speak">${icon('volume', 15)} Nghe</button>`;
+      toolbar.addEventListener('mousedown', e => e.preventDefault());
+      toolbar.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+      // Canceling touchstart suppresses the native click. Forward a tap released on the same button.
+      toolbar.addEventListener('touchend', e => {
+        e.preventDefault();
+        const touch = e.changedTouches[0];
+        const button = e.target.closest('button');
+        if (!e.touches.length && button && button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
+          button.click();
+        }
+      }, { passive: false });
+      toolbar.addEventListener('click', activate);
+      return toolbar;
+    }
+
+    function update() {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return hide();
+      if (document.activeElement?.closest('#lpSelectPill')) return;
+      if (document.activeElement?.closest(excluded) || selectionElement(sel)?.closest(excluded)) return hide();
+      const text = sel.toString().trim();
+      const { ok, lang } = detectSelectionLang(text);
+      if (!ok) return hide();
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      state = { text, ctx: extractSelectionContext(sel, text), lang, course: inferCourseFromPath() };
+      if (!pill) pill = createPill();
+      const host = getMountHost();
+      if (pill.parentNode !== host) host.appendChild(pill);
+      const shortWord = lang === 'zh' ? text.length <= 4 : text.length <= 36 && text.split(/\s+/).length <= 3;
+      pill.querySelector('[data-pill-act="word"]').hidden = !shortWord;
+      pill.classList.add('is-open');
+      const { width, height } = pill.getBoundingClientRect();
+      const left = rect.left + (rect.width - width) / 2;
+      const above = rect.top - height - 8;
+      const top = above >= 8 ? above : rect.bottom + 8;
+      pill.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8)) + 'px';
+      pill.style.top = Math.max(8, Math.min(top, window.innerHeight - height - 8)) + 'px';
+    }
+
+    function schedule(event) {
+      if (event.key === 'Escape' || pill?.contains(event.target)) return;
+      clearTimeout(timer);
+      timer = setTimeout(update, 180);
+    }
+
+    ['mouseup', 'touchend', 'keyup', 'selectionchange'].forEach(type => document.addEventListener(type, schedule));
+    window.addEventListener('scroll', hide, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+    document.addEventListener('click', e => {
+      if (state && !pill.contains(e.target) && window.getSelection()?.isCollapsed) hide();
+    });
+  }
+
   const searchScriptHref = document.currentScript && new URL('s4-global-search.js', document.currentScript.src).href;
   let searchScript;
   function openGlobalSearch() {
@@ -1160,6 +1329,8 @@
   }
 
   window.S4UI = {
+    ensureDictLoaded: ensureDictLoaded,
+    _testSelection: { detectSelectionLang, extractSelectionContext },
     keepDialogFocus: keepDialogFocus,
     openGlobalSearch: openGlobalSearch,
     openTacticsModal: openTacticsModal,
@@ -1190,4 +1361,9 @@
     stopEnglish: stopEnglish,
     getLastEnglishDebug: () => Object.assign({}, enLastDebug)
   };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSelectionPill, { once: true });
+  } else {
+    initSelectionPill();
+  }
 })();

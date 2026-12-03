@@ -30,6 +30,9 @@
     if (scriptSrc) {
       try { return new URL(fileNameWithQuery, scriptSrc).href; } catch (e) {}
     }
+    if (global && global.LP_APP_ROOT) {
+      try { return new URL('assets/' + fileNameWithQuery, global.LP_APP_ROOT).href; } catch (e) {}
+    }
     var p = (typeof location !== 'undefined' && location.pathname) ? location.pathname.replace(/\\/g, '/') : '';
     var parts = p.split('/').filter(Boolean);
     var dirParts = (parts.length && parts[parts.length - 1].indexOf('.') !== -1)
@@ -46,7 +49,9 @@
     }
     var subIdx = Math.max(
       dirParts.lastIndexOf('tedtalks'),
-      dirParts.lastIndexOf('speaking')
+      dirParts.lastIndexOf('speaking'),
+      dirParts.lastIndexOf('library'),
+      dirParts.lastIndexOf('roadmap')
     );
     if (subIdx !== -1) {
       var depth2 = dirParts.length - subIdx;
@@ -1066,7 +1071,11 @@
       throw new Error('Web Worker not supported');
     }
     if (workerInstance) return workerInstance;
-    workerInstance = new global.Worker(workerUrl);
+    try {
+      workerInstance = new global.Worker(workerUrl, { type: 'module' });
+    } catch (e) {
+      workerInstance = new global.Worker(workerUrl);
+    }
     workerInstance.addEventListener('message', handleWorkerMessage);
     workerInstance.addEventListener('error', function (err) {
       resetWorker((err && err.message) ? err.message : 'Whisper worker crashed');

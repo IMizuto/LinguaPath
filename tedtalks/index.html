@@ -41,7 +41,7 @@
   <title>TED Talks Song ngữ (202 bài) — LinguaPath</title>
   <link rel="icon" href="../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../icon-192.png">
-  <link rel="stylesheet" href="../assets/s4-ui.css?v=71">
+  <link rel="stylesheet" href="../assets/s4-ui.css?v=73">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../assets/ghibli/ghibli-theme.css?v=32">
@@ -317,7 +317,9 @@
     .pod-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; padding: 8px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer; transition: background 0.15s ease, transform 0.1s ease; }
     .pod-btn:hover { background: rgba(255,255,255,0.18); }
     .pod-btn:active { transform: scale(0.95); }
+    .pod-btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
     .pod-btn.play-main { background: #ef4444; border-color: #ef4444; padding: 9px 18px; font-size: 13.5px; box-shadow: 0 4px 12px rgba(239,68,68,0.35); }
+    .pod-no-audio-notice { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 8px 0 10px; padding: 9px 12px; border-radius: 10px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38); color: #fde68a; font-size: 12px; line-height: 1.4; }
     .pod-sub-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: #cbd5e1; flex-wrap: wrap; }
 
     .s4-toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); top: auto; left: 50%; transform: translateX(-50%) translateY(8px); z-index: 9999; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.18); pointer-events: none; opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease; }
@@ -586,22 +588,26 @@
                 <div id="podSpeaker" style="font-size:13px;color:#cbd5e1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">TED Talks</div>
               </div>
             </div>
+            <div class="pod-no-audio-notice" id="podNoAudioNotice">
+              <span>Bài này chỉ có Video YouTube, chưa hỗ trợ phát Podcast chạy nền.</span>
+              <button type="button" class="pod-btn" onclick="switchMode('transcript')" style="background:#ef4444;border-color:#ef4444;padding:5px 11px;font-size:12px;">Xem YouTube + Transcript</button>
+            </div>
             <input type="range" id="podSeek" class="podcast-seek" min="0" max="100" value="0" step="1">
             <div class="podcast-time-row">
               <span id="podCurTime">0:00</span>
               <span id="podDurTime">0:00</span>
             </div>
             <div class="podcast-ctrls">
-              <button type="button" class="pod-btn" onclick="stepLesson(-1)" title="Bài trước">
+              <button type="button" class="pod-btn" onclick="stepLesson(-1, true, true)" title="Bài trước">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
               </button>
-              <button type="button" class="pod-btn" onclick="seekPodcast(-10)" title="Lùi 10 giây">-10s</button>
+              <button type="button" class="pod-btn" id="podSeekBackBtn" onclick="seekPodcast(-10)" title="Lùi 10 giây">-10s</button>
               <button type="button" class="pod-btn play-main" id="podPlayBtn" onclick="togglePodcastPlay()">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 <span>Phát Podcast</span>
               </button>
-              <button type="button" class="pod-btn" onclick="seekPodcast(10)" title="Tua 10 giây">+10s</button>
-              <button type="button" class="pod-btn" onclick="stepLesson(1)" title="Bài tiếp theo">
+              <button type="button" class="pod-btn" id="podSeekFwdBtn" onclick="seekPodcast(10)" title="Tua 10 giây">+10s</button>
+              <button type="button" class="pod-btn" onclick="stepLesson(1, true, true)" title="Bài tiếp theo">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </button>
             </div>
@@ -644,15 +650,91 @@
     </div>
   </div>
 
-  <script src="tedtalks_data.js"></script>
+  <script src="data/manifest.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
   <!-- YouTube API lazy-loaded on demand when user switches to YouTube engine -->
-  <script src="../assets/s4-ui.js?v=69"></script>
+  <script src="../assets/s4-ui.js?v=70"></script>
   <script src="../assets/s4-search-engine.js?v=1"></script>
   <script src="../assets/s4-whisper.js?v=8"></script>
-  <script src="../auth.js?v=39"></script>
+  <script src="../auth.js?v=42"></script>
   <script>
-    const ITEMS = window.STUDY4_TED_DATA || [];
+    const ITEMS = window.STUDY4_TED_DATA || window.__LP_TED_MANIFEST || [];
+    function getTedSubCount(it) {
+      if (!it) return 0;
+      return Array.isArray(it.subs) ? it.subs.length : Number(it.subsCount || 0);
+    }
+    const tedChunkCache = {};
+    let legacyTedPromise = null;
+    function loadLegacyTedData() {
+      if (window.STUDY4_TED_DATA && Array.isArray(window.STUDY4_TED_DATA)) {
+        return Promise.resolve(window.STUDY4_TED_DATA);
+      }
+      if (legacyTedPromise) return legacyTedPromise;
+      legacyTedPromise = new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = "tedtalks_data.js";
+        s.onload = () => resolve(window.STUDY4_TED_DATA || []);
+        s.onerror = () => {
+          try { s.remove(); } catch (e) {}
+          resolve([]);
+        };
+        document.head.appendChild(s);
+      });
+      return legacyTedPromise;
+    }
+    function ensureTedSubsLoaded(it, cb) {
+      if (!it || Array.isArray(it.subs)) {
+        if (cb) cb();
+        return;
+      }
+      const chunkId = it.chunkId;
+      const doneFallback = () => {
+        loadLegacyTedData().then((fullArr) => {
+          if (Array.isArray(fullArr) && fullArr.length) {
+            const byId = {};
+            fullArr.forEach(x => { if (x && x.id) byId[x.id] = x.subs; });
+            ITEMS.forEach(row => {
+              if (row && Array.isArray(byId[row.id])) {
+                row.subs = byId[row.id];
+                row.subsCount = row.subs.length;
+              }
+            });
+          }
+          if (!Array.isArray(it.subs)) it.subs = [];
+          if (cb) cb();
+        });
+      };
+      if (!chunkId || !String(location.protocol || "").startsWith("http")) {
+        doneFallback();
+        return;
+      }
+      if (!tedChunkCache[chunkId]) {
+        tedChunkCache[chunkId] = fetch("data/" + chunkId + ".json?v=1")
+          .then(res => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(json => {
+            if (json && typeof json === "object") {
+              ITEMS.forEach(row => {
+                if (row && Array.isArray(json[row.id])) {
+                  row.subs = json[row.id];
+                  row.subsCount = row.subs.length;
+                }
+              });
+            }
+            return true;
+          })
+          .catch(() => false);
+      }
+      tedChunkCache[chunkId].then((ok) => {
+        if (ok && Array.isArray(it.subs)) {
+          if (cb) cb();
+        } else {
+          doneFallback();
+        }
+      });
+    }
     if (window.S4SearchEngine) window.S4SearchEngine.initWasm("../assets/s4-core.wasm?v=1");
     const tedSubtitleIndex = (window.S4SearchEngine && typeof window.S4SearchEngine.createSubtitleIndex === "function")
       ? window.S4SearchEngine.createSubtitleIndex(ITEMS, { lazy: true })
@@ -866,7 +948,7 @@
       };
       const buildProgBadge = (it, isDone, savedIdx) => isDone
         ? `<span class="done-dot">${svgIcon("check", 14)}</span>`
-        : (savedIdx > 0 ? `<span style="font-size:11px;opacity:0.75;flex-shrink:0;">${savedIdx + 1}/${it.subs.length}</span>` : "");
+        : (savedIdx > 0 ? `<span style="font-size:11px;opacity:0.75;flex-shrink:0;">${savedIdx + 1}/${getTedSubCount(it)}</span>` : "");
 
       let html = "";
       if (q && tedSubtitleIndex && typeof tedSubtitleIndex.search === "function") {
@@ -978,6 +1060,32 @@
       activeId = id;
       localStorage.setItem(STORAGE_LAST, id);
       const it = getActiveItem();
+      if (it && !Array.isArray(it.subs)) {
+        const subCount = getTedSubCount(it);
+        const hasJumpSub = typeof jumpSubIdx === "number" && jumpSubIdx >= 0 && jumpSubIdx < subCount;
+        if (hasJumpSub) {
+          currentSubIdx = jumpSubIdx;
+          playbackSubIdx = jumpSubIdx;
+          saveSubPos();
+        } else {
+          const saved = Number(posMap[id] || 0);
+          currentSubIdx = (saved >= 0 && saved < subCount) ? saved : 0;
+          playbackSubIdx = 0;
+        }
+        segmentEndSec = null;
+        toggleMenu(false);
+        renderSidebar();
+        document.getElementById("videoTitle").textContent = it.title;
+        document.getElementById("videoMetaInfo").textContent = `${it.unit} • ${subCount} câu phụ đề`;
+        const host = document.getElementById("modeContainer");
+        if (host) {
+          host.innerHTML = `<div style="padding:28px;text-align:center;color:var(--muted);font-weight:700;">Đang tải phụ đề song ngữ...</div>`;
+        }
+        ensureTedSubsLoaded(it, () => {
+          if (activeId === id) selectLesson(id, autoPlayPodcast, jumpSubIdx);
+        });
+        return;
+      }
       const hasJumpSub = typeof jumpSubIdx === "number" && jumpSubIdx >= 0 && it && Array.isArray(it.subs) && jumpSubIdx < it.subs.length;
       if (hasJumpSub) {
         currentSubIdx = jumpSubIdx;
@@ -1007,10 +1115,23 @@
       } catch (e) {}
     }
 
-    function stepLesson(delta, autoPlayPodcast) {
+    function stepLesson(delta, autoPlayPodcast, requirePodcastAudio) {
       const idx = ITEMS.findIndex(x => x.id === activeId);
-      if (idx < 0) return;
-      const nextIdx = (idx + delta + ITEMS.length) % ITEMS.length;
+      if (idx < 0 || !ITEMS.length) return;
+      const step = delta >= 0 ? 1 : -1;
+      let nextIdx = (idx + delta + ITEMS.length) % ITEMS.length;
+      if (requirePodcastAudio) {
+        let foundIdx = -1;
+        for (let i = 1; i < ITEMS.length; i++) {
+          const candIdx = (idx + i * step + ITEMS.length * 2) % ITEMS.length;
+          if (hasPodcastAudio(ITEMS[candIdx])) {
+            foundIdx = candIdx;
+            break;
+          }
+        }
+        if (foundIdx < 0) return;
+        nextIdx = foundIdx;
+      }
       selectLesson(ITEMS[nextIdx].id, autoPlayPodcast !== undefined ? autoPlayPodcast : (currentMode === "podcast"));
     }
 
@@ -1112,8 +1233,11 @@
       if (a) return a.replace(/index-f\d+-a\d+\.m3u8.*$/, "manifest.m3u8");
       return it.mp4 || "";
     }
+    function hasPodcastAudio(it) {
+      return Boolean(it && (it.mp4 || it.audioHls || it.hls));
+    }
     function tedAudioUrl(it) {
-      if (!it) return "";
+      if (!hasPodcastAudio(it)) return "";
       return it.mp4 || it.audioHls || it.hls || "";
     }
     function getTedOffsetMs(it) {
@@ -1398,7 +1522,7 @@
       const it = getActiveItem();
       if (!it) return;
       document.getElementById("videoTitle").textContent = it.title;
-      document.getElementById("videoMetaInfo").textContent = `${it.unit} • ${it.subs.length} câu phụ đề`;
+      document.getElementById("videoMetaInfo").textContent = `${it.unit} • ${getTedSubCount(it)} câu phụ đề`;
       updateDoneBtn();
 
       const extBtn = document.getElementById("btnEngExtYt");
@@ -3149,10 +3273,11 @@
       }
       const bgAudio = document.getElementById("bgPodcastAudio");
       if (bgAudio) {
+        const hadSrc = Boolean(bgAudio.getAttribute("src") || bgAudio.currentSrc);
         try { bgAudio.pause(); } catch (e) {}
         try {
           bgAudio.removeAttribute("src");
-          bgAudio.load();
+          if (hadSrc) bgAudio.load();
         } catch (e) {}
       }
     }
@@ -3166,10 +3291,16 @@
       if (!bgAudio) return;
 
       const resetPodcastPlayUi = () => {
-        if (playBtn) playBtn.innerHTML = svgIcon("play", 14) + "<span>Phát Podcast</span>";
+        const playable = hasPodcastAudio(getActiveItem());
+        if (playBtn) {
+          playBtn.disabled = !playable;
+          playBtn.innerHTML = svgIcon("play", 14) + (playable ? "<span>Phát Podcast</span>" : "<span>Chưa có Audio</span>");
+        }
         const podWrap = document.getElementById("podcastBoxWrap");
         if (podWrap) podWrap.classList.remove("playing");
-        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+        if ("mediaSession" in navigator) {
+          try { navigator.mediaSession.playbackState = playable ? "paused" : "none"; } catch (e) {}
+        }
       };
       bgAudio.addEventListener("play", () => {
         startSyncLoop();
@@ -3182,7 +3313,7 @@
       bgAudio.addEventListener("ended", maybeStopSyncLoop);
       bgAudio.addEventListener("error", () => {
         resetPodcastPlayUi();
-        if (currentMode === "podcast" && bgAudio.getAttribute("src")) {
+        if (currentMode === "podcast" && bgAudio.getAttribute("src") && hasPodcastAudio(getActiveItem())) {
           showToast(false, "Không tải được luồng âm thanh Podcast. Hãy thử lại hoặc mở trên YouTube!");
         }
       });
@@ -3227,7 +3358,7 @@
       });
       bgAudio.addEventListener("ended", () => {
         if (podcastAutoNext) {
-          stepLesson(1, true);
+          stepLesson(1, true, currentMode === "podcast");
         }
       });
       if (seekEl) {
@@ -3254,14 +3385,14 @@
         });
         navigator.mediaSession.setActionHandler("play", () => {
           const a = document.getElementById("bgPodcastAudio");
-          if (a) a.play().catch(() => {});
+          if (a && hasPodcastAudio(getActiveItem()) && a.getAttribute("src")) a.play().catch(() => {});
         });
         navigator.mediaSession.setActionHandler("pause", () => {
           const a = document.getElementById("bgPodcastAudio");
           if (a) a.pause();
         });
-        navigator.mediaSession.setActionHandler("previoustrack", () => stepLesson(-1, true));
-        navigator.mediaSession.setActionHandler("nexttrack", () => stepLesson(1, true));
+        navigator.mediaSession.setActionHandler("previoustrack", () => stepLesson(-1, true, true));
+        navigator.mediaSession.setActionHandler("nexttrack", () => stepLesson(1, true, true));
         navigator.mediaSession.setActionHandler("seekbackward", (details) => {
           const skip = (details && details.seekOffset) || 10;
           seekPodcast(-skip);
@@ -3283,28 +3414,47 @@
       const parts = it.title.split("|").map(s => s.trim());
       const speakerEl = document.getElementById("podSpeaker");
       const thumbEl = document.getElementById("podThumb");
+      const seekEl = document.getElementById("podSeek");
+      const curEl = document.getElementById("podCurTime");
+      const durEl = document.getElementById("podDurTime");
+      const playBtn = document.getElementById("podPlayBtn");
+      const seekBackBtn = document.getElementById("podSeekBackBtn");
+      const seekFwdBtn = document.getElementById("podSeekFwdBtn");
+      const podWrap = document.getElementById("podcastBoxWrap");
+      const noAudioNotice = document.getElementById("podNoAudioNotice");
+
       if (speakerEl) speakerEl.textContent = (parts[1] ? parts[1] + " • " : "") + it.unit;
       if (thumbEl) thumbEl.src = `https://i.ytimg.com/vi/${it.youtubeId}/hqdefault.jpg`;
       updateMediaSessionMeta(it);
 
-      if (!tedAudioUrl(it)) {
+      if (!hasPodcastAudio(it)) {
         destroyPodcastStream();
-        const seekEl = document.getElementById("podSeek");
-        const curEl = document.getElementById("podCurTime");
-        const durEl = document.getElementById("podDurTime");
-        const playBtn = document.getElementById("podPlayBtn");
-        const podWrap = document.getElementById("podcastBoxWrap");
-        if (seekEl) seekEl.value = 0;
+        if (seekEl) { seekEl.value = 0; seekEl.max = 100; seekEl.disabled = true; }
         if (curEl) curEl.textContent = "0:00";
         if (durEl) durEl.textContent = "0:00";
-        if (playBtn) playBtn.innerHTML = svgIcon("play", 14) + "<span>Phát Podcast</span>";
+        if (playBtn) {
+          playBtn.disabled = true;
+          playBtn.innerHTML = svgIcon("play", 14) + "<span>Chưa có Audio</span>";
+        }
+        if (seekBackBtn) seekBackBtn.disabled = true;
+        if (seekFwdBtn) seekFwdBtn.disabled = true;
         if (podWrap) podWrap.classList.remove("playing");
-        if (speakerEl) speakerEl.textContent = "Bài này chỉ có nguồn Video YouTube (hãy chuyển sang Nghe & Transcript)";
-        if (currentMode === "podcast") {
-          showToast(false, "Bài này chỉ hỗ trợ nguồn Video YouTube!");
+        if (noAudioNotice) noAudioNotice.style.display = "flex";
+        if (speakerEl) speakerEl.textContent = (parts[1] ? parts[1] + " • " : "") + it.unit + " • Chỉ có YouTube";
+        if ("mediaSession" in navigator) {
+          try { navigator.mediaSession.playbackState = "none"; } catch (e) {}
         }
         return;
       }
+
+      if (seekEl) seekEl.disabled = false;
+      if (playBtn) {
+        playBtn.disabled = false;
+        if (bgAudio.paused) playBtn.innerHTML = svgIcon("play", 14) + "<span>Phát Podcast</span>";
+      }
+      if (seekBackBtn) seekBackBtn.disabled = false;
+      if (seekFwdBtn) seekFwdBtn.disabled = false;
+      if (noAudioNotice) noAudioNotice.style.display = "none";
 
       if (podcastLoadedId === it.id && (bgAudio.getAttribute("src") || bgAudio.src)) {
         if (autoPlay && currentMode === "podcast" && activeId === it.id && bgAudio.paused) {
@@ -3351,8 +3501,6 @@
           });
           hls.on(Hls.Events.ERROR, (_, data) => {
             if (data && data.fatal) {
-              const playBtn = document.getElementById("podPlayBtn");
-              const podWrap = document.getElementById("podcastBoxWrap");
               if (playBtn) playBtn.innerHTML = svgIcon("play", 14) + "<span>Phát Podcast</span>";
               if (podWrap) podWrap.classList.remove("playing");
               if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
@@ -3366,8 +3514,7 @@
       const bgAudio = document.getElementById("bgPodcastAudio");
       if (!bgAudio) return;
       const it = getActiveItem();
-      if (it && !tedAudioUrl(it)) {
-        loadPodcastStream(it, false);
+      if (!it || !hasPodcastAudio(it)) {
         return;
       }
       if (!podcastLoadedId) loadPodcastStream(it, true);
@@ -3377,7 +3524,8 @@
 
     function seekPodcast(deltaSec) {
       const bgAudio = document.getElementById("bgPodcastAudio");
-      if (!bgAudio) return;
+      const it = getActiveItem();
+      if (!bgAudio || !hasPodcastAudio(it) || !bgAudio.getAttribute("src")) return;
       bgAudio.currentTime = Math.max(0, Math.min(bgAudio.duration || 99999, (bgAudio.currentTime || 0) + deltaSec));
     }
 
@@ -3389,15 +3537,26 @@
     function renderPodcastMode(it) {
       const box = document.getElementById("modeContainer");
       const rowsHtml = buildSubRowsHtml(it);
+      const hasAudio = hasPodcastAudio(it);
+      const statusHtml = hasAudio
+        ? `<div style="font-weight:800;font-size:13.5px;color:var(--success);display:inline-flex;align-items:center;gap:6px;">${svgIcon("volume", 15)}<span>Podcast chạy nền (tắt màn hình vẫn phát)</span></div>`
+        : `<div style="font-weight:800;font-size:13.5px;color:var(--lg-amber, #d97706);display:inline-flex;align-items:center;gap:6px;">${svgIcon("info", 15)}<span>Bài này chỉ có nguồn Video YouTube (chưa có Audio Podcast)</span></div>`;
+      const noAudioBannerHtml = hasAudio ? "" : `
+        <div style="margin-bottom:12px;padding:12px 14px;border-radius:12px;background:var(--lg-amber-soft, rgba(245,158,11,0.12));border:1px solid rgba(245,158,11,0.35);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="font-size:13px;line-height:1.45;color:var(--text);">Bài TED Talk này chỉ hỗ trợ phát trên <strong>YouTube</strong>, nên không thể phát âm thanh chạy nền ở chế độ Podcast.</div>
+          <button type="button" class="ctrl-btn primary" onclick="switchMode('transcript')">${svgIcon("play", 14)}<span>Chuyển sang YouTube + Transcript</span></button>
+        </div>
+      `;
 
       box.innerHTML = `
         <div class="ctrl-bar">
-          <div style="font-weight:800;font-size:13.5px;color:var(--success);display:inline-flex;align-items:center;gap:6px;">${svgIcon("volume", 15)}<span>Podcast chạy nền (tắt màn hình vẫn phát)</span></div>
+          ${statusHtml}
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="ctrl-btn" onclick="showEnSub=!showEnSub;renderModeContent()">${svgIcon(showEnSub ? "eyeOff" : "eye", 14)}<span>${showEnSub ? "Ẩn Anh" : "Hiện Anh"}</span></button>
             <button type="button" class="ctrl-btn" onclick="toggleViSub()">${svgIcon(showViSub ? "eyeOff" : "eye", 14)}<span>${showViSub ? "Ẩn Việt" : "Hiện Việt"}</span></button>
           </div>
         </div>
+        ${noAudioBannerHtml}
         <div class="subs-list" id="subsList">${rowsHtml}</div>
       `;
       if (playbackSubIdx > 0) {
@@ -3408,6 +3567,12 @@
     function renderModeContent(opts) {
       const it = getActiveItem();
       if (!it) return;
+      if (!Array.isArray(it.subs)) {
+        const loadHost = document.getElementById("modeContainer");
+        if (loadHost) loadHost.innerHTML = `<div style="padding:28px;text-align:center;color:var(--muted);font-weight:700;">Đang tải phụ đề song ngữ...</div>`;
+        ensureTedSubsLoaded(it, () => { if (activeId === it.id) renderModeContent(opts); });
+        return;
+      }
       if (currentMode === "transcript") renderTranscriptMode(it);
       else if (currentMode === "shadowing") renderShadowingMode(it);
       else if (currentMode === "podcast") renderPodcastMode(it);
@@ -3498,7 +3663,8 @@
         if (subRaw !== null && subRaw !== "") {
           const subNum = parseInt(subRaw, 10);
           const curIt = getActiveItem();
-          if (Number.isFinite(subNum) && subNum >= 0 && curIt && Array.isArray(curIt.subs) && subNum < curIt.subs.length) {
+          const curCount = getTedSubCount(curIt);
+          if (Number.isFinite(subNum) && subNum >= 0 && curIt && subNum < curCount) {
             hasJump = true;
             jumpIdx = subNum;
             currentSubIdx = subNum;
@@ -3507,8 +3673,9 @@
           }
         } else if (idParam) {
           const curIt = getActiveItem();
+          const curCount = getTedSubCount(curIt);
           const saved = Number(posMap[activeId] || 0);
-          currentSubIdx = (curIt && Array.isArray(curIt.subs) && saved >= 0 && saved < curIt.subs.length) ? saved : 0;
+          currentSubIdx = (curIt && saved >= 0 && saved < curCount) ? saved : 0;
           playbackSubIdx = 0;
         }
       } catch (e) {}
@@ -3517,13 +3684,30 @@
         const act = document.querySelector("#lessonList .lesson-item.active");
         if (act) { try { act.scrollIntoView({ block: "center", behavior: "auto" }); } catch (e) {} }
       }, 50);
-      loadActiveVideo(currentMode === "podcast");
-      renderModeContent({ autoFocus: false });
-      if (hasJump) {
-        scheduleSubJump(activeId, jumpIdx, currentMode);
+      const initIt = getActiveItem();
+      if (initIt && !Array.isArray(initIt.subs)) {
+        document.getElementById("videoTitle").textContent = initIt.title;
+        document.getElementById("videoMetaInfo").textContent = `${initIt.unit} • ${getTedSubCount(initIt)} câu phụ đề`;
+        const host = document.getElementById("modeContainer");
+        if (host) {
+          host.innerHTML = `<div style="padding:28px;text-align:center;color:var(--muted);font-weight:700;">Đang tải phụ đề song ngữ...</div>`;
+        }
+        ensureTedSubsLoaded(initIt, () => {
+          if (activeId === initIt.id) {
+            loadActiveVideo(currentMode === "podcast");
+            renderModeContent({ autoFocus: false });
+            if (hasJump) scheduleSubJump(activeId, jumpIdx, currentMode);
+          }
+        });
+      } else {
+        loadActiveVideo(currentMode === "podcast");
+        renderModeContent({ autoFocus: false });
+        if (hasJump) {
+          scheduleSubJump(activeId, jumpIdx, currentMode);
+        }
       }
     })();
   </script>
-  <script src="../assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="../assets/ghibli/ghibli-theme.js?v=29"></script>
 </body>
 </html>

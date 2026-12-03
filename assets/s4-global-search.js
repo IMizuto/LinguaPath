@@ -32,12 +32,11 @@
 
   var TABS = [
     { key: "all", label: "Tất cả", icon: "" },
-    { key: "lessons", label: "Bài học", icon: "grammar" },
+    { key: "lessons", label: "Bài học & Tủ Sách", icon: "grammar" },
     { key: "ielts_vocab", label: "IELTS Vocab", icon: "vocab" },
     { key: "toeic_vocab", label: "TOEIC Vocab", icon: "toeic" },
     { key: "hsk_vocab", label: "HSK Vocab", icon: "hsk" },
-    { key: "grammar", label: "Ngữ pháp", icon: "grammar" },
-    { key: "ted", label: "TED Talks", icon: "tedtalks" }
+    { key: "grammar", label: "Ngữ pháp", icon: "grammar" }
   ];
 
   var FALLBACK_SVG = {
@@ -569,7 +568,6 @@
       store.doneCount = 3;
       refreshLiveIfOpen();
       return Promise.all([
-        loadScriptOnce("ielts/grammar/grammar_data.js"),
         loadScriptOnce("ielts/grammar/grammar_framework_v2.js?v=1").catch(function () {}),
         loadScriptOnce("hsk/grammar/grammar_data.js?v=3"),
         loadScriptOnce("hsk/grammar/grammar_data_adv.js?v=2"),
@@ -581,13 +579,6 @@
       return yieldFrame();
     }).then(function () {
       buildGrammarStore();
-      store.doneCount = 4;
-      refreshLiveIfOpen();
-      return loadScriptOnce("tedtalks/tedtalks_data.js");
-    }).then(function () {
-      return yieldFrame();
-    }).then(function () {
-      buildTedStore();
       store.doneCount = 5;
       store.loadedAll = true;
       store.loading = false;
@@ -605,6 +596,9 @@
   function buildDeepLink(entry, q) {
     var qEnc = encodeURIComponent(q || "");
     if (entry.bucket === "lessons") {
+      if (entry.item && typeof entry.item.href === "string" && entry.item.href.trim()) {
+        return entry.item.href.trim();
+      }
       if (entry.item.course === "toeic") {
         var modMap = {
           listening: "toeic/listening",
@@ -997,7 +991,7 @@
     }
     var totalVocabCount = store.ieltsVocab.count + store.toeicVocab.count + store.hskVocab.count;
     var loadText = store.loadedAll
-      ? ("Sẵn sàng: " + totalVocabCount.toLocaleString("en-US") + " từ • " + store.grammar.count + " ngữ pháp & lượng từ • " + store.ted.count + " TED")
+      ? ("Sẵn sàng: " + totalVocabCount.toLocaleString("en-US") + " từ • " + store.grammar.count + " ngữ pháp & lượng từ" + (store.ted.count > 0 ? (" • " + store.ted.count + " TED") : ""))
       : ("Đang nạp dữ liệu (" + store.doneCount + "/" + store.totalSteps + ")...");
     if (res && currentQuery.trim()) {
       var right = "Khớp " + res.items.length + " kết quả (" + res.elapsedMs.toFixed(1) + " ms)";

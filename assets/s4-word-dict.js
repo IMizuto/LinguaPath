@@ -1,12 +1,12 @@
 /**
- * LinguaPath — Unified Bidirectional Word Dictionary & Root Analyzer (S4Dict v1.0)
+ * LinguaPath — Unified Bidirectional Word Dictionary & Root Analyzer (S4Dict v2.0)
  * - Supports English (IELTS / TOEIC / Listening / Reading / Speaking) with Latin/Greek Roots,
  *   Vietnamese translation, Academic/Business Context, Bilingual Examples, UK/US Audio,
  *   and an optional toggleable Cross-Learning HSK bridge (EN -> ZH).
  * - Supports HSK (Chinese) in English-First mode: shows clickable English equivalent chips
  *   (linking seamlessly to the English Root Dictionary), Chinese-English examples,
  *   Hanzi character/radical decomposition (214 Radicals), and collapsible Vietnamese gloss.
- * - 100% Lazy-Loaded offline datasets + optional Online Fallback (Free Dict / Gemini) + LRU cache.
+ * - Lazy-loaded offline datasets, persistent dictionary cache and contextual AI lookup.
  */
 (function (global) {
   "use strict";
@@ -34,11 +34,13 @@
 
   const CACHE_MAX = 200;
   const loadedScripts = Object.create(null);
+  const loadedEnChunks = Object.create(null);
 
   // State
   let isOpen = false;
   let currentEntry = null; // { term, opts }
   let lastResolvedPayload = null;
+  let onDeepLookup = null;
   let historyStack = [];
   let renderToken = 0;
   let releaseFocus = null;
@@ -71,7 +73,7 @@
   function saveCacheEntry(key, val) {
     try {
       const map = loadCache();
-      map[key] = Object.assign({ _ts: Date.now() }, val);
+      map[key] = Object.assign({}, val, { _ts: Date.now() });
       const keys = Object.keys(map);
       if (keys.length > CACHE_MAX) {
         keys.sort((a, b) => (map[a]._ts || 0) - (map[b]._ts || 0));
@@ -80,6 +82,71 @@
       localStorage.setItem(KEYS.cache, JSON.stringify(map));
     } catch (e) {}
   }
+  let cacheDb;
+  function openCacheDb() {
+    if (!cacheDb) {
+      cacheDb = new Promise((resolve, reject) => {
+        const req = global.indexedDB.open("lp_dict_cache_v2", 1);
+        let abandoned = false;
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains("entries")) req.result.createObjectStore("entries");
+        };
+        req.onblocked = req.onerror = () => {
+          abandoned = true;
+          reject(new Error("Dictionary cache unavailable"));
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          if (abandoned) { db.close(); return; }
+          db.onversionchange = () => { db.close(); cacheDb = null; };
+          resolve(db);
+        };
+      }).catch(() => null);
+    }
+    return cacheDb;
+  }
+
+  async function idbGet(key) {
+    try {
+      const db = await openCacheDb();
+      if (db) {
+        const hit = await new Promise((resolve, reject) => {
+          const req = db.transaction("entries").objectStore("entries").get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        if (hit) return hit;
+      }
+    } catch (e) {}
+    const fallback = loadCache()[key];
+    if (fallback) saveCacheEntry(key, fallback);
+    return fallback || null;
+  }
+
+  async function idbSet(key, val) {
+    saveCacheEntry(key, val);
+    try {
+      const db = await openCacheDb();
+      if (db) await new Promise((resolve, reject) => {
+        const tx = db.transaction("entries", "readwrite");
+        tx.oncomplete = resolve;
+        tx.onerror = tx.onabort = () => reject(tx.error);
+        tx.objectStore("entries").put(val, key);
+      });
+    } catch (e) {}
+  }
+
+  function hashCtxKey(selection, contextSentence, lang) {
+    const input = JSON.stringify([selection, contextSentence || "", lang]);
+    let hash = 5381;
+    let second = 2166136261;
+    for (let i = 0; i < input.length; i++) {
+      hash = Math.imul(hash, 33) ^ input.charCodeAt(i);
+      second = Math.imul(second ^ input.charCodeAt(i), 16777619);
+    }
+    return (hash >>> 0).toString(36) + "-" + (second >>> 0).toString(36);
+  }
+
   function getGeminiKey() {
     try {
       const s = sessionStorage.getItem(KEYS.geminiKey);
@@ -135,7 +202,30 @@
   function ensureRootsLoaded() {
     return loadScriptOnce("assets/s4-word-roots-data.js?v=1", "LP_WORD_ROOTS_DATA", 8000);
   }
-  function ensureEnIndexLoaded() {
+  function getEnChunkBucket(term) {
+    const k = normEn(term);
+    if (!k) return "";
+    const ch = k.charAt(0).toLowerCase();
+    return /^[a-z]$/.test(ch) ? ch : "other";
+  }
+  function mergeEnChunk(chunk) {
+    if (!chunk || typeof chunk !== "object") return false;
+    if (chunk.main && typeof chunk.main === "object") {
+      global.LP_DICT_LOCAL_INDEX = Object.assign(global.LP_DICT_LOCAL_INDEX || Object.create(null), chunk.main);
+    }
+    if (chunk.gloss && typeof chunk.gloss === "object") {
+      const g = global.LP_VOCAB_EXPANDED_GLOSS || (global.LP_VOCAB_EXPANDED_GLOSS = { words: Object.create(null), collocs: Object.create(null) });
+      if (!g.words) g.words = Object.create(null);
+      if (!g.collocs) g.collocs = Object.create(null);
+      if (chunk.gloss.words && typeof chunk.gloss.words === "object") Object.assign(g.words, chunk.gloss.words);
+      if (chunk.gloss.collocs && typeof chunk.gloss.collocs === "object") Object.assign(g.collocs, chunk.gloss.collocs);
+    }
+    if (chunk.speaking && typeof chunk.speaking === "object") {
+      global.LP_DICT_SPEAKING_FALLBACK = Object.assign(global.LP_DICT_SPEAKING_FALLBACK || Object.create(null), chunk.speaking);
+    }
+    return true;
+  }
+  function loadLegacyEnIndex() {
     const tasks = [
       loadScriptOnce("assets/s4-dict-local-index.js?v=1", "LP_DICT_LOCAL_INDEX", 12000)
     ];
@@ -144,11 +234,41 @@
     }
     return Promise.all(tasks);
   }
+  function ensureEnIndexLoaded(term) {
+    const key = normEn(term);
+    const bucket = getEnChunkBucket(key);
+    if (!bucket) return loadLegacyEnIndex();
+    if (loadedEnChunks[bucket]) return loadedEnChunks[bucket];
+    const isFileProto = typeof location !== "undefined" && location.protocol === "file:";
+    if (isFileProto || typeof fetch !== "function") {
+      loadedEnChunks[bucket] = loadLegacyEnIndex();
+      return loadedEnChunks[bucket];
+    }
+    loadedEnChunks[bucket] = (async () => {
+      try {
+        const url = new URL("assets/dict/en-" + bucket + ".json?v=1", SITE_ROOT).href;
+        const res = await fetch(url);
+        if (res && res.ok) {
+          const chunk = await res.json();
+          if (mergeEnChunk(chunk)) return true;
+        }
+      } catch (e) {}
+      if (global.LP_DICT_LOCAL_INDEX && global.LP_DICT_LOCAL_INDEX[key]) return true;
+      return loadLegacyEnIndex();
+    })();
+    return loadedEnChunks[bucket];
+  }
   function ensureHskBridgeLoaded() {
     return loadScriptOnce("assets/s4-dict-hsk-bridge.js?v=1", "LP_DICT_HSK_BRIDGE", 12000);
   }
   function ensureHskTtsLoaded() {
     return loadScriptOnce("hsk/hsk-tts.js?v=1", "HskTTS");
+  }
+  function ensureCollectorLoaded() {
+    if (global.LPVocabCollector) return;
+    loadScriptOnce("assets/lp-vocab-collector.js?v=2", "LPVocabCollector", 5000).then(ready => {
+      if (ready && isOpen) refreshSrsBar();
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -205,7 +325,7 @@
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/ü/gi, "u")
-      .replace(/[^a-z0-9]/gi, "")
+      .replace(/[^a-z]/gi, "")
       .toLowerCase();
   }
 
@@ -289,14 +409,15 @@
     if (!text) return "";
     const hlLow = normEn(highlightTerm);
     const hlWords = new Set(hlLow.split(/\s+/).filter(w => w.length >= 3));
-    return text.replace(/([A-Za-z][A-Za-z'-]{1,28})/g, (match) => {
+    return text.split(/([A-Za-z][A-Za-z'-]{1,28})/g).map((match, index) => {
+      if (index % 2 === 0) return esc(match);
       const low = match.toLowerCase();
       const isHl = hlLow === low || hlWords.has(low) || (hlLow.length >= 4 && low.startsWith(hlLow));
       if (EN_SKIP_TAP.has(low)) {
         return isHl ? `<mark class="lp-dict-hl">${esc(match)}</mark>` : esc(match);
       }
       return `<button type="button" class="lp-dict-ex-tok${isHl ? " is-hl" : ""}" data-dict-jump="${esc(match)}" data-dict-lang="en">${esc(match)}</button>`;
-    });
+    }).join("");
   }
 
   function linkifyChineseSentence(sentence, highlightTerm, bridge) {
@@ -441,7 +562,7 @@
       }
     }
 
-    // 3. Unified Local Index (18,423 entries) & Live Page Data
+    // 3. Unified Local Index (a-z chunked offline dictionary) & Live Page Data
     if (!data.vi) {
       const liveHit = lookupInLivePageEnglish(key);
       if (liveHit) {
@@ -474,6 +595,26 @@
         if (!data.exVi && row[4]) data.exVi = row[4];
         if (!data.domain && row[5]) data.domain = row[5];
         if (matchedLemma !== key) data.matchedLemma = matchedLemma;
+      }
+    }
+
+    if (!data.vi && global.LP_DICT_SPEAKING_FALLBACK) {
+      const spk = global.LP_DICT_SPEAKING_FALLBACK;
+      let sRow = spk[key];
+      let sLemma = key;
+      if (!sRow) {
+        for (let i = 1; i < cands.length; i++) {
+          if (spk[cands[i]]) { sRow = spk[cands[i]]; sLemma = cands[i]; break; }
+        }
+      }
+      if (sRow) {
+        if (!data.pos && sRow[0]) data.pos = sRow[0];
+        if (!data.ipa && sRow[1]) data.ipa = sRow[1];
+        if (!data.vi && sRow[2]) { data.vi = sRow[2]; data.source = "local"; }
+        if (!data.exEn && sRow[3]) data.exEn = sRow[3];
+        if (!data.exVi && sRow[4]) data.exVi = sRow[4];
+        if (!data.domain && sRow[5]) data.domain = sRow[5];
+        if (sLemma !== key) data.matchedLemma = sLemma;
       }
     }
 
@@ -616,14 +757,27 @@
     if (!term) return null;
 
     let zhKey = term;
-    let rec = bridge.zh ? bridge.zh[zhKey] : null;
+    if (hasHanzi(term) && /\s/.test(term) && bridge.zh?.[term.replace(/\s+/g, "")]) {
+      zhKey = term.replace(/\s+/g, "");
+    }
+    let rec = bridge.zh && Object.prototype.hasOwnProperty.call(bridge.zh, zhKey) ? bridge.zh[zhKey] : null;
+    let homophones = [];
 
     // If user typed Pinyin or English in HSK mode, attempt clean match
-    if (!rec && !hasHanzi(term)) {
+    if (!rec && /^[\p{Script=Latin}\p{M}1-5\s'-]+$/u.test(term)) {
       const pyClean = stripToneMarks(term);
-      if (pyClean.length >= 2) {
-        for (const k of Object.keys(bridge.zh)) {
-          if (stripToneMarks(bridge.zh[k][0]) === pyClean) { zhKey = k; rec = bridge.zh[k]; break; }
+      if (pyClean) {
+        for (const [word, row] of Object.entries(bridge.zh || {})) {
+          if (stripToneMarks(row[0]) === pyClean) {
+            homophones.push({ word, pinyin: row[0], level: row[1], defVi: row[7], defEn: row[6] });
+          }
+        }
+        const rank = level => Number(level) || (level === "3m" ? 7 : 8);
+        homophones.sort((a, b) => rank(a.level) - rank(b.level) || a.word.length - b.word.length);
+        homophones = homophones.slice(0, 10);
+        if (homophones.length) {
+          zhKey = homophones[0].word;
+          rec = bridge.zh[zhKey];
         }
       }
     }
@@ -687,6 +841,7 @@
 
     return {
       word: zhKey,
+      homophones,
       pinyin: rec[0] || "",
       level: rec[1],
       hsk3: rec[2] || 0,
@@ -707,80 +862,154 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 7. Tier 4 Online Fallback (Free Dictionary API + Optional Gemini Key)
+  // 7. Online word, deep and context lookups
   // ---------------------------------------------------------------------------
-  async function fetchOnlineEnglishEnrichment(term, existing, opts) {
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
-    const key = normEn(term);
+  function canFetch() {
+    return typeof navigator === "undefined" || navigator.onLine !== false;
+  }
+
+  async function fetchJson(url, init, timeout) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeout);
+    try {
+      const response = await fetch(url, Object.assign({}, init, { signal: ctl.signal }));
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function dictPayload(mode, term, lang, opts) {
+    return { mode, term, lang, contextSentence: opts.contextSentence || "", course: opts.course || "" };
+  }
+
+  function usableDictResult(data, mode) {
+    if (!data || typeof data !== "object") return false;
+    if (mode === "context") return typeof data.directVi === "string" && !!data.directVi.trim();
+    return Object.keys(normalizeWordResult(data)).length > 0;
+  }
+
+  async function callDictProxy(payload) {
+    if (!canFetch()) return null;
+    let proxyUrl = "https://linguapath-ai-proxy.hoangtheanh398.workers.dev";
+    let judgePasskey = "";
+    try {
+      proxyUrl = (localStorage.getItem("lp_ai_proxy_url_v1") || proxyUrl).replace(/\/+$/, "");
+      judgePasskey = localStorage.getItem("lp_ai_judge_passkey_v1") || "";
+    } catch (e) {}
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (judgePasskey) headers["X-LP-Judge-Passkey"] = judgePasskey;
+      const response = await fetchJson(proxyUrl + "/", {
+        method: "POST", headers, body: JSON.stringify({ action: "dict", ...payload })
+      }, 12000);
+      if (response.ok && usableDictResult(response.data, payload.mode)) return response.data;
+    } catch (e) {}
+
+    const key = getGeminiKey();
     if (!key) return null;
+    const schema = payload.mode === "context"
+      ? '{ "directVi":"","contextVi":"","highlightVi":"","nuanceVi":"","keyTerms":[{"term":"","pos":"","vi":""}] }'
+      : '{ "pos":"","ipa":"","vi":"","defEn":"","ctx":"","contextTranslation":"","nuanceVi":"","etymologyStory":"","senses":[{"pos":"","defEn":"","example":""}],"cognates":[{"word":"","vi":"","note":""}],"collocations":[""],"examples":[{"en":"","vi":""}] }';
+    try {
+      const prompt = "Tra từ điển Anh/Trung cho người Việt theo mode và đúng nghĩa trong câu. " +
+        "Với deep, phân tích kỹ sắc thái, gốc từ và ví dụ. Với context, dịch selection và cả câu, " +
+        "highlightVi là cụm tương ứng trong contextVi. Chỉ trả JSON theo mẫu " + schema +
+        "\nDữ liệu tra cứu: " + JSON.stringify(payload);
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key);
+      const response = await fetchJson(url, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: payload.mode === "deep" ? 1600 : 900, responseMimeType: "application/json" }
+        })
+      }, 12000);
+      const content = response.candidates[0].content.parts.map(part => part.text || "").join("");
+      const data = JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/gi, ""));
+      return usableDictResult(data, payload.mode) ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function normalizeWordResult(raw) {
     const out = {};
+    if (!raw) return out;
+    for (const key of ["pos", "ipa", "vi", "defEn", "ctx", "exEn", "exVi", "nuanceVi", "contextTranslation", "etymologyStory"]) {
+      if (typeof raw[key] === "string" && raw[key].trim()) out[key] = raw[key].trim();
+    }
+    for (const [key, list, field] of [
+      ["aiCognates", raw.cognates, "word"], ["aiExamples", raw.examples, "en"], ["senses", raw.senses, "defEn"]
+    ]) {
+      if (Array.isArray(list)) {
+        const items = list.filter(item => item && typeof item[field] === "string" && item[field].trim());
+        if (items.length) out[key] = key === "senses" ? items.slice(0, 3) : items;
+      }
+    }
+    if (Array.isArray(raw.collocations)) {
+      const phrases = raw.collocations.filter(item => typeof item === "string" && item.trim());
+      if (phrases.length) out.collocations = phrases;
+    }
+    if (!out.exEn && out.aiExamples) {
+      out.exEn = out.aiExamples[0].en;
+      out.exVi = out.aiExamples[0].vi || "";
+    }
+    return out;
+  }
 
-    // 7a. Free Dictionary API for single words (IPA, POS, English def, example)
-    if (!key.includes(" ") && (!existing.ipa || !existing.defEn || !existing.exEn)) {
-      try {
-        const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const tm = ctl ? setTimeout(() => ctl.abort(), 4500) : null;
-        const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`, ctl ? { signal: ctl.signal } : {});
-        if (tm) clearTimeout(tm);
-        if (resp.ok) {
-          const json = await resp.json();
-          const first = Array.isArray(json) && json[0];
-          if (first) {
-            const ph = (first.phonetics || []).find(p => p && p.text);
-            if (ph && ph.text) out.ipa = ph.text;
-            const m0 = (first.meanings || [])[0];
-            if (m0) {
-              if (m0.partOfSpeech) out.pos = "(" + m0.partOfSpeech + ")";
-              const d0 = (m0.definitions || [])[0];
-              if (d0 && d0.definition) out.defEn = d0.definition;
-              const dEx = (m0.definitions || []).find(d => d && d.example);
-              if (dEx && dEx.example) out.exEn = dEx.example;
-            }
+  async function fetchFreeDictionary(key, opts) {
+    if (key.includes(" ")) return {};
+    try {
+      const rows = await fetchJson("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(key), {}, 4500);
+      const first = rows[0];
+      const meanings = (first.meanings || []).slice(0, 4).filter(m => m && m.definitions?.some(d => d?.definition));
+      const preferAdj = /(?:ing|ed|ful|less|ous|ive|able|ible|al)$/.test(key);
+      const preferAdv = /ly$/.test(key);
+      const preferNoun = /(?:tion|ment|ness|ity)$/.test(key);
+      const sentence = normEn(opts.contextSentence).split(/\s+/);
+      const before = sentence[sentence.indexOf(key) - 1];
+      let preferred = preferAdj ? "adjective" : preferAdv ? "adverb" : preferNoun ? "noun" : "";
+      if (before === "very" && !preferAdv) preferred = "adjective";
+      else if (!preferred && /^(?:a|an|the)$/.test(before)) preferred = "noun";
+      meanings.sort((a, b) => Number(b.partOfSpeech === preferred) - Number(a.partOfSpeech === preferred));
+      const out = {};
+      const ipa = first.phonetic || (first.phonetics || []).find(p => p?.text)?.text;
+      if (ipa) out.ipa = ipa;
+      const senses = meanings.map(m => {
+        const d = m.definitions.find(d => d?.definition && d.example) || m.definitions.find(d => d?.definition);
+        return { pos: m.partOfSpeech || "", defEn: d.definition, example: d.example || "" };
+      });
+      // Include other definitions of the same part of speech when space permits.
+      for (const m of meanings) {
+        for (const d of m.definitions) {
+          if (senses.length >= 3) break;
+          if (d?.definition && !senses.some(s => s.defEn === d.definition)) {
+            senses.push({ pos: m.partOfSpeech || "", defEn: d.definition, example: d.example || "" });
           }
         }
-      } catch (e) {}
-    }
-
-    // 7b. Optional Gemini Flash-Lite enrichment ONLY if user already configured their Gemini key
-    const apiKey = getGeminiKey();
-    if (apiKey && (!existing.vi || !existing.exVi)) {
-      try {
-        const ctxHint = opts && opts.parentWord ? ` (liên quan đến từ "${opts.parentWord}" trong ${opts.course === "toeic" ? "TOEIC" : "IELTS"})` : "";
-        const prompt = `Trả về DUY NHẤT 1 JSON hợp lệ (không markdown) cho từ/cụm tiếng Anh "${term}"${ctxHint}: {"pos":"(n)/(v)/(adj)/(phrase)","ipa":"/.../","vi":"nghĩa tiếng Việt ngắn chuẩn xác","ctx":"ngữ cảnh dùng 1 câu ngắn tiếng Việt","exEn":"1 câu ví dụ chuẩn IELTS/TOEIC","exVi":"dịch tiếng Việt câu ví dụ"}`;
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const tm = ctl ? setTimeout(() => ctl.abort(), 7000) : null;
-        const r = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 280 } }),
-          signal: ctl ? ctl.signal : undefined
-        });
-        if (tm) clearTimeout(tm);
-        if (r.ok) {
-          const j = await r.json();
-          const txt = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
-          if (txt) {
-            const cleaned = txt.replace(/^```json\s*|\s*```$/gi, "").trim();
-            const parsed = JSON.parse(cleaned);
-            if (parsed && typeof parsed === "object") {
-              if (parsed.pos) out.pos = parsed.pos;
-              if (parsed.ipa) out.ipa = parsed.ipa;
-              if (parsed.vi) out.vi = parsed.vi;
-              if (parsed.ctx) out.ctx = parsed.ctx;
-              if (parsed.exEn) out.exEn = parsed.exEn;
-              if (parsed.exVi) out.exVi = parsed.exVi;
-            }
-          }
-        }
-      } catch (e) {}
-    }
-
-    if (Object.keys(out).length) {
-      saveCacheEntry("en:" + key, out);
+      }
+      if (senses.length) {
+        out.senses = senses.slice(0, 3);
+        if (senses[0].pos) out.pos = "(" + senses[0].pos + ")";
+        out.defEn = senses[0].defEn;
+        if (senses[0].example) out.exEn = senses[0].example;
+      }
       return out;
+    } catch (e) {
+      return {};
     }
-    return null;
+  }
+
+  async function fetchOnlineEnglishEnrichment(term, opts) {
+    const key = normEn(term);
+    if (!key || !canFetch()) return null;
+    const [free, raw] = await Promise.all([
+      fetchFreeDictionary(key, opts), callDictProxy(dictPayload("word", stripPosTag(term), "en", opts))
+    ]);
+    const out = Object.assign({}, free, normalizeWordResult(raw));
+    if (free.senses) out.senses = free.senses;
+    return Object.keys(out).length ? out : null;
   }
 
   // ---------------------------------------------------------------------------
@@ -820,12 +1049,17 @@
       const inp = bd.querySelector("#lpDictSearchInput");
       const q = inp ? inp.value.trim() : "";
       if (!q) return;
-      navigateTo(q, { lang: "auto", course: currentEntry && currentEntry.opts ? currentEntry.opts.course : "" });
+      const prev = currentEntry?.opts || {};
+      navigateTo(q, { lang: "auto", course: prev.course || (prev.lang === "zh" ? "hsk" : ""), fromSearch: true });
     });
 
     // Event delegation inside body
     const bodyEl = bd.querySelector("#lpDictBody");
     bodyEl.addEventListener("click", (e) => {
+      if (e.target.closest("#lpDictDeepBtn")) {
+        if (onDeepLookup) onDeepLookup();
+        return;
+      }
       const jumpBtn = e.target.closest("[data-dict-jump]");
       if (jumpBtn) {
         const targetTerm = jumpBtn.getAttribute("data-dict-jump");
@@ -843,7 +1077,8 @@
             bookId: prevOpts.bookId || "",
             bookTitle: prevOpts.bookTitle || "",
             chapterIdx: prevOpts.chapterIdx || 0,
-            contextSentence: ""
+            homophones: jumpBtn.closest(".lp-dict-homophones") ? currentEntry.homophones : null,
+            contextSentence: prevOpts.mode === "context" ? (prevOpts.contextSentence || currentEntry.term) : ""
           });
         }
         return;
@@ -887,7 +1122,7 @@
         } else {
           col.saveWord(Object.assign({}, lastResolvedPayload, { targetCourse: chosenCourse }));
         }
-        if (currentEntry) renderCurrent(false);
+        refreshSrsBar();
         return;
       }
     });
@@ -910,7 +1145,7 @@
         const already = global.LPVocabCollector.findByTerm(lastResolvedPayload.term, lastResolvedPayload.lang);
         if (already) {
           global.LPVocabCollector.saveWord(Object.assign({}, lastResolvedPayload, { targetCourse: nextC }));
-          if (currentEntry) renderCurrent(false);
+          refreshSrsBar();
         }
       }
     });
@@ -959,18 +1194,10 @@
       `<span class="lp-dict-morph is-${role}"><b>${esc(piece)}</b><small>${esc(vi)}</small></span>`
     ).join('<span class="lp-dict-plus">+</span>');
 
-    const cogHtml = (roots.cognates && roots.cognates.length)
-      ? `<div class="lp-dict-cog-row">
-          <span class="lp-dict-sub-lbl">Từ cùng gốc:</span>
-          ${roots.cognates.map(c => `<button type="button" class="lp-dict-chip is-cog" data-dict-jump="${esc(c)}" data-dict-lang="en">${esc(c)}</button>`).join("")}
-        </div>`
-      : "";
-
     return `<section class="lp-dict-sec">
       <div class="lp-dict-sec-hd">${dIcon("layers", 14)}<span>Cấu tạo &amp; Gốc từ (Root / Etymology)</span></div>
       <div class="lp-dict-morph-row">${chain}</div>
       ${roots.logic ? `<p class="lp-dict-root-logic">${esc(roots.logic)}</p>` : ""}
-      ${cogHtml}
     </section>`;
   }
 
@@ -986,7 +1213,46 @@
     return dom;
   }
 
-  function renderEnglishHtml(data, hskMatches, crossHskOn, loadingState) {
+  function dictSection(title, content, icon) {
+    if (!content) return "";
+    return `<section class="lp-dict-sec"><div class="lp-dict-sec-hd">${dIcon(icon || "book", 14)}<span>${esc(title)}</span></div>${content}</section>`;
+  }
+
+  function jumpChip(term, lang, label) {
+    return `<button type="button" class="lp-dict-chip" data-dict-jump="${esc(term)}" data-dict-lang="${esc(lang)}">${esc(label || term)}</button>`;
+  }
+
+  function renderWordDetails(data, opts) {
+    const roots = data.roots;
+    let cognates = data.aiCognates;
+    if (!cognates && roots && Array.isArray(roots.cognates)) {
+      const index = global.LP_DICT_LOCAL_INDEX || {};
+      cognates = roots.cognates.map(word => {
+        const row = index[normEn(word)];
+        const vi = row && (row[5] !== "IELTS-S" || row[0]) ? row[2] : "";
+        return { word, vi };
+      });
+    }
+    const cogRows = (cognates || []).map(c => `<div class="lp-dict-cog-item">${jumpChip(c.word, "en")}
+      <span>${esc(c.vi)}</span>${c.note ? `<small class="lp-dict-cog-note">${esc(c.note)}</small>` : ""}</div>`).join("");
+    const senseRows = (data.senses || []).map(s => `<li class="lp-dict-sense-item"><b>${esc(s.pos)}</b> ${esc(s.defEn)}
+      ${s.example ? `<div class="lp-dict-ex-en">${linkifyEnglishSentence(s.example, data.term)}</div>` : ""}</li>`).join("");
+    const phrases = data.collocations || data.relatedCols;
+    const examples = (data.aiExamples || []).filter(ex => ex.en !== data.exEn).map(ex =>
+      `<div class="lp-dict-ex-card"><div class="lp-dict-ex-en">${linkifyEnglishSentence(ex.en, data.term)}</div>
+        <div class="lp-dict-ex-vi">${esc(ex.vi)}</div></div>`).join("");
+    return [
+      dictSection("Sắc thái & Phân biệt", data.nuanceVi && `<div class="lp-dict-nuance-box">${esc(data.nuanceVi)}</div>`, "compass"),
+      dictSection("Dịch câu ngữ cảnh đang học", opts.contextSentence && data.contextTranslation && `<div class="lp-dict-ctx-trans">${esc(data.contextTranslation)}</div>`),
+      dictSection("Đa nghĩa / Từ loại khác", senseRows && `<ul class="lp-dict-sense-list">${senseRows}</ul>`),
+      dictSection("Câu chuyện Gốc từ", data.etymologyStory && `<blockquote class="lp-dict-story-quote">${esc(data.etymologyStory)}</blockquote>`, "quote"),
+      dictSection("Từ cùng gốc giải nghĩa chi tiết", cogRows && `<div class="lp-dict-cog-list">${cogRows}</div>`, "layers"),
+      dictSection("Collocations thực chiến", phrases.length && `<div class="lp-dict-colloc-row">${phrases.map(p => jumpChip(p, "en")).join("")}</div>`),
+      dictSection("Ví dụ song ngữ", examples, "quote")
+    ].join("");
+  }
+
+  function renderEnglishHtml(data, hskMatches, crossHskOn, loadingState, opts, deepState) {
     const domText = formatDomainBadge(data.domain, false);
     const domBadge = domText ? `<span class="lp-dict-badge is-dom">${esc(domText)}</span>` : "";
     const safeTerm = esc(data.term);
@@ -1002,7 +1268,7 @@
         ? `<div class="lp-dict-meaning-en is-primary">${esc(data.defEn)}</div>`
         : (loadingState
           ? `<div class="lp-dict-loading">${loadingText}</div>`
-          : `<div class="lp-dict-empty-note">Chưa có bản dịch riêng cho từ/cụm này trong kho offline. Bạn có thể mở Cambridge Dictionary bên dưới hoặc gắn Gemini Key để tự động dịch và lưu cache.</div>`));
+          : `<div class="lp-dict-empty-note">Chưa có bản dịch riêng cho từ/cụm này trong kho offline. Bạn có thể tra thêm trên Cambridge Dictionary bên dưới.</div>`));
 
     const contextBlock = data.ctx
       ? `<section class="lp-dict-sec">
@@ -1088,6 +1354,11 @@
       </section>
 
       ${renderRootsBlockHtml(data.roots)}
+      <button type="button" id="lpDictDeepBtn" class="lp-dict-deep-btn"${deepState === "ready" || deepState === "error" ? "" : " disabled"}>
+        ${dIcon("sparkle", 15)} ${deepState === "busy" ? "Đang phân tích…" : deepState === "done" ? "Đã phân tích sâu &amp; Gốc từ" : "Phân tích sâu &amp; Gốc từ (AI)"}
+      </button>
+      ${deepState === "error" ? '<div role="status" class="lp-dict-empty-note">Chưa tải được phân tích. Bạn có thể thử lại.</div>' : ""}
+      ${renderWordDetails(data, opts)}
       ${contextBlock}
       ${exampleBlock}
       ${relatedBlock}
@@ -1207,12 +1478,14 @@
           <button type="button" class="lp-dict-audio-btn" data-dict-speak-zh="${safeZh}" data-dict-pinyin="${esc(hsk.pinyin)}">${dIcon("volume", 13)} Nghe</button>
           <button type="button" class="lp-dict-audio-btn" data-dict-speak-zh="${safeZh}" data-dict-pinyin="${esc(hsk.pinyin)}" data-dict-slow="1">${dIcon("volume", 13)} Chậm</button>
         </div>
+        ${hsk.homophones?.length > 1 ? dictSection("Từ đồng âm", `<div class="lp-dict-homophones">${hsk.homophones.map(h =>
+          jumpChip(h.word, "zh", h.word + " · " + h.pinyin)).join("")}</div>`) : ""}
         ${prefBar}
       </div>
       ${enFirst ? (enSection + exampleSection + charsSection + viSection) : (viSection + enSection + exampleSection + charsSection)}`;
   }
 
-  // Library Context & 1-Click SRS Collector Bar (Rendered only when opened from Library / reading context)
+  // Shared context and SRS collector bar
   function buildResolvedPayload(modeLang, obj, cleanInput, opts) {
     if (modeLang === "zh") {
       const h = obj || {};
@@ -1224,10 +1497,10 @@
         bookCourse: (opts && opts.course) || "hsk",
         phonetic: h.pinyin || "",
         pos: h.pos || "",
-        meaningVi: h.vi || "",
-        meaningEn: h.en || "",
+        meaningVi: h.defVi || h.vi || "",
+        meaningEn: h.defEn || h.en || "",
         hanViet: h.hanViet || "",
-        hskLevel: Number(h.level || 0),
+        hskLevel: String(h.level || "").trim().toLowerCase() === "3m" ? "3m" : Number(h.level || 0),
         contextSentence: (opts && opts.contextSentence) || "",
         bookId: (opts && opts.bookId) || "",
         bookTitle: (opts && opts.bookTitle) || "",
@@ -1235,7 +1508,7 @@
       };
     }
     const d = obj || {};
-    const term = d.word || stripPosTag(cleanInput);
+    const term = d.term || d.word || stripPosTag(cleanInput);
     const defaultC = (opts && opts.targetCourse) || ((opts && opts.course === "toeic") ? "toeic" : "ielts");
     return {
       term: term,
@@ -1256,21 +1529,22 @@
   }
 
   function highlightTermInContext(sentence, term) {
-    const safeSent = esc(sentence || "");
+    const text = String(sentence || "");
     const t = String(term || "").trim();
-    if (!safeSent || !t) return safeSent;
-    try {
-      const escapedRe = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const re = hasHanzi(t) ? new RegExp(escapedRe, "g") : new RegExp("\\b" + escapedRe + "\\b", "gi");
-      return safeSent.replace(re, (m) => `<mark class="lp-dict-ctx-mark">${m}</mark>`);
-    } catch (e) {
-      return safeSent;
-    }
+    if (!t) return esc(text);
+    const pattern = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    const parts = text.split(new RegExp("(" + pattern + ")", "gi"));
+    return parts.map((part, i) => i % 2 ? `<mark class="lp-dict-ctx-mark">${esc(part)}</mark>` : esc(part)).join("");
+  }
+
+  function refreshSrsBar() {
+    const slot = document.getElementById("lpDictSrsSlot");
+    if (slot && currentEntry) slot.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, currentEntry.opts);
   }
 
   function renderLibrarySrsBarHtml(payload, opts) {
     if (!global.LPVocabCollector || !payload) return "";
-    if (!opts || (opts.source !== "library" && !opts.bookId && !opts.contextSentence)) return "";
+    if (opts.mode === "context" && (payload.term.split(/\s+/).length > 8 || payload.term.length > 80)) return "";
 
     const col = global.LPVocabCollector;
     const saved = col.findByTerm(payload.term, payload.lang);
@@ -1278,7 +1552,7 @@
     const courseNames = { ielts: "IELTS SRS", hsk: "HSK SRS", toeic: "TOEIC SRS" };
     const ctxHtml = payload.contextSentence
       ? `<div class="lp-dict-lib-ctx">
-           <div class="lp-dict-lib-ctx-lbl">Ngữ cảnh trong sách${opts.bookTitle ? " • " + esc(opts.bookTitle) : ""}</div>
+           <div class="lp-dict-lib-ctx-lbl">${opts.bookTitle ? "Ngữ cảnh trong sách • " + esc(opts.bookTitle) : "Ngữ cảnh câu đang học"}</div>
            <div class="lp-dict-lib-ctx-text">${highlightTermInContext(payload.contextSentence, payload.term)}</div>
          </div>`
       : "";
@@ -1293,7 +1567,7 @@
             <option value="toeic"${course === "toeic" ? " selected" : ""}>TOEIC SRS</option>
           </select>
           <button type="button" id="lpDictSaveSrsBtn" class="lp-dict-lib-save-btn ${saved ? "is-saved" : ""}">
-            ${saved ? ("✓ Đã lưu vào " + esc(courseNames[course] || "SRS") + " • Bỏ lưu") : ("+ Lưu vào " + esc(courseNames[course] || "SRS"))}
+            ${saved ? ("✓ Đã lưu vào " + esc(courseNames[course] || "SRS") + " • Bỏ lưu") : "+ Lưu vào SRS"}
           </button>
         </div>
       </div>`;
@@ -1302,114 +1576,206 @@
   // ---------------------------------------------------------------------------
   // 9. Controller: Open / Navigate / Render / Close
   // ---------------------------------------------------------------------------
+  function srsSlot(payload, opts) {
+    lastResolvedPayload = payload;
+    return `<div id="lpDictSrsSlot">${renderLibrarySrsBarHtml(payload, opts)}</div>`;
+  }
+
+  function renderContextHtml(term, opts, lang, data, status) {
+    const sentence = opts.contextSentence || term;
+    const audio = lang === "zh"
+      ? `<button type="button" class="lp-dict-audio-btn" data-dict-speak-zh="${esc(term)}">${dIcon("volume", 13)} ZH</button>`
+      : ["uk", "us"].map(accent => `<button type="button" class="lp-dict-audio-btn" data-dict-speak-en="${esc(term)}" data-dict-accent="${accent}">${dIcon("volume", 13)} ${accent.toUpperCase()}</button>`).join("");
+    const payload = buildResolvedPayload(lang, { term, word: term, vi: data.directVi }, term, opts);
+    const keywords = Array.isArray(data.keyTerms) && data.keyTerms.filter(k => k && typeof k.term === "string" && k.term.trim()).map(k =>
+      `<div class="lp-dict-cog-item">${jumpChip(k.term, hasHanzi(k.term) ? "zh" : "en")} <b>${esc(k.pos)}</b> ${esc(k.vi)}</div>`).join("");
+    return `<article class="lp-dict-ctx-card">
+      <header class="lp-dict-hero"><h3 class="lp-dict-word">${esc(term)}</h3><div class="lp-dict-pron-row">${audio}</div>
+        ${srsSlot(payload, opts)}</header>
+      ${dictSection("Nghĩa theo ngữ cảnh", data.directVi ? `<div class="lp-dict-meaning-vi">${esc(data.directVi)}</div>` : `<div class="lp-dict-empty-note" role="status">${esc(status)}</div>`)}
+      ${dictSection("Trong ngữ cảnh câu gốc", `<div class="lp-dict-ctx-orig">${highlightTermInContext(sentence, term)}</div>` +
+        (data.contextVi ? `<div class="lp-dict-ctx-arrow" aria-hidden="true">↓</div><div class="lp-dict-ctx-trans">${highlightTermInContext(data.contextVi, data.highlightVi)}</div>` : ""), "quote")}
+      ${dictSection("Sắc thái & Cách dùng", data.nuanceVi && `<div class="lp-dict-nuance-box">${esc(data.nuanceVi)}</div>`, "compass")}
+      ${dictSection("Từ khóa nổi bật", keywords && `<div class="lp-dict-keyterm-grid">${keywords}</div>`, "layers")}
+    </article>`;
+  }
+
+  // Share in-flight work across back navigation and repeated taps on the same entry.
+  const pendingLookups = new Map();
+  function fetchAndCache(key, lookup) {
+    if (!pendingLookups.has(key)) {
+      const task = lookup().then(async result => {
+        if (result) await idbSet(key, result);
+        return result;
+      }).finally(() => pendingLookups.delete(key));
+      pendingLookups.set(key, task);
+    }
+    return pendingLookups.get(key);
+  }
+
   async function renderCurrent(allowOnline) {
     if (!currentEntry) return;
     const myToken = ++renderToken;
     const bodyEl = document.getElementById("lpDictBody");
     const inp = document.getElementById("lpDictSearchInput");
     if (!bodyEl) return;
-
-    const { term, opts } = currentEntry;
-    const cleanInput = String(term || "").trim();
-    if (inp && document.activeElement !== inp) inp.value = stripPosTag(cleanInput);
+    const entry = currentEntry;
+    const { term, opts } = entry;
+    const cleanInput = term.trim();
+    if (inp) inp.value = opts.mode === "context" || opts.fromSearch ? cleanInput : stripPosTag(cleanInput);
     updateBackButton();
+    onDeepLookup = null;
+    lastResolvedPayload = null;
+    bodyEl.scrollTop = 0;
+    bodyEl.innerHTML = `<div class="lp-dict-loading">Đang tra cứu “${esc(cleanInput)}”…</div>`;
 
-    const modeLang = (opts && opts.lang && opts.lang !== "auto")
-      ? opts.lang
-      : (hasHanzi(cleanInput) ? "zh" : ((opts && opts.course === "hsk" && !/^[a-zA-Z\s'-]+$/.test(cleanInput)) ? "zh" : "en"));
+    const hanzi = hasHanzi(cleanInput);
+    const hskCourse = opts.lang === "zh" || opts.course === "hsk";
+    let modeLang = opts.lang === "en" ? "en" : hanzi || opts.lang === "zh" ? "zh" : "en";
+    let pinyinHit = null;
+    const wordCount = cleanInput.split(/\s+/).length;
+    const longSearch = opts.fromSearch && (wordCount >= 4 || (wordCount >= 3 && /[.?!,;:]/.test(cleanInput)));
+    if (opts.mode !== "context" && hskCourse && !hanzi && /^[\p{Script=Latin}\p{M}1-5\s'-]+$/u.test(cleanInput)) {
+      await ensureHskBridgeLoaded();
+      if (myToken !== renderToken) return;
+      pinyinHit = resolveHskOffline(cleanInput, opts);
+      modeLang = pinyinHit ? "zh" : "en";
+    }
+    if (longSearch && !pinyinHit && opts.mode !== "context") {
+      if (hanzi) await ensureHskBridgeLoaded();
+      if (myToken !== renderToken) return;
+      if (!(hanzi && resolveHskOffline(cleanInput, opts))) opts.mode = "context";
+    }
 
-    bodyEl.innerHTML = `<div class="lp-dict-loading" style="padding:24px 0;">Đang tra cứu "${esc(stripPosTag(cleanInput))}"...</div>`;
+    if (opts.mode === "context") {
+      const lang = opts.lang === "zh" || hanzi ? "zh" : "en";
+      const key = "ctx:" + hashCtxKey(cleanInput, opts.contextSentence, lang);
+      const paint = (result, status) => {
+        if (myToken === renderToken) bodyEl.innerHTML = renderContextHtml(cleanInput, opts, lang, result || {}, status);
+      };
+      paint(null, "Đang tra bản dịch đã lưu…");
+      let result = await idbGet(key);
+      if (myToken !== renderToken) return;
+      if (!result && allowOnline && canFetch()) {
+        paint(null, "Đang dịch theo ngữ cảnh…");
+        result = await fetchAndCache(key, () => callDictProxy(dictPayload("context", cleanInput, lang, opts)));
+      }
+      paint(result, canFetch() ? "Chưa tải được bản dịch. Hãy tra lại để thử lại." : "Chưa có bản dịch ngoại tuyến cho đoạn này.");
+      return;
+    }
 
     if (modeLang === "zh") {
-      // Progressive Non-Blocking Render for HSK (< 30ms first paint via live opts.hskEntry!)
       const enFirst = getBoolPref(KEYS.hskEnFirst, true);
-      const enIdxPromise = ensureEnIndexLoaded();
-      const hskPromise = ensureHskBridgeLoaded();
-      const fastHsk = resolveHskOffline(cleanInput, opts);
-      if (fastHsk) {
-        lastResolvedPayload = buildResolvedPayload("zh", fastHsk, cleanInput, opts);
-        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderHskHtml(fastHsk, enFirst, global.LP_DICT_HSK_BRIDGE);
-        bodyEl.scrollTop = 0;
-      }
+      const paint = hsk => {
+        if (hsk) {
+          entry.homophones = opts.homophones || hsk.homophones;
+          hsk.homophones = entry.homophones;
+        }
+        bodyEl.innerHTML = srsSlot(buildResolvedPayload("zh", hsk, cleanInput, opts), opts) +
+          renderHskHtml(hsk, enFirst, global.LP_DICT_HSK_BRIDGE);
+      };
+      paint(pinyinHit || resolveHskOffline(cleanInput, opts));
       if (!global.LP_DICT_HSK_BRIDGE) {
-        await hskPromise;
-        if (myToken !== renderToken) return;
-        const fullHsk = resolveHskOffline(cleanInput, opts);
-        lastResolvedPayload = buildResolvedPayload("zh", fullHsk, cleanInput, opts);
-        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderHskHtml(fullHsk, enFirst, global.LP_DICT_HSK_BRIDGE);
-        if (!fastHsk) bodyEl.scrollTop = 0;
-      }
-      if (!global.LP_DICT_LOCAL_INDEX) {
-        await enIdxPromise;
-        if (myToken !== renderToken) return;
-        const hsk2 = resolveHskOffline(cleanInput, opts);
-        lastResolvedPayload = buildResolvedPayload("zh", hsk2, cleanInput, opts);
-        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderHskHtml(hsk2, enFirst, global.LP_DICT_HSK_BRIDGE);
+        await ensureHskBridgeLoaded();
+        if (myToken === renderToken) paint(resolveHskOffline(cleanInput, opts));
       }
       return;
     }
 
-    // English mode — Progressive Non-Blocking Render (< 40ms first paint!)
     const crossHskOn = getBoolPref(KEYS.crossHsk, false);
-    const enIdxPromise = ensureEnIndexLoaded();
-    const hskPromise = crossHskOn ? ensureHskBridgeLoaded() : Promise.resolve(false);
-    await ensureRootsLoaded();
-    if (myToken !== renderToken) return;
-
+    const localReady = Promise.all([ensureRootsLoaded(), ensureEnIndexLoaded(cleanInput), crossHskOn && ensureHskBridgeLoaded()]);
     let data = resolveEnglishOffline(cleanInput, opts);
-    let hskMatches = crossHskOn ? (global.LP_DICT_HSK_BRIDGE ? resolveHskMatchesForEnglish(cleanInput, opts) : null) : [];
-    const needGlossWait = !!(global.__LP_EXPANDED_GLOSS_SRC && !global.LP_VOCAB_EXPANDED_GLOSS);
-    const stillLoadingLocal = (!global.LP_DICT_LOCAL_INDEX || needGlossWait) && (!data.vi || !data.exEn);
-    lastResolvedPayload = buildResolvedPayload("en", data, cleanInput, opts);
-    bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderEnglishHtml(data, hskMatches, crossHskOn, stillLoadingLocal ? "local" : false);
-    bodyEl.scrollTop = 0;
-
-    // Wait for background indexes if needed
-    if (!global.LP_DICT_LOCAL_INDEX || needGlossWait || (crossHskOn && !global.LP_DICT_HSK_BRIDGE)) {
-      await Promise.all([enIdxPromise, hskPromise]);
+    const wordBase = "word:en:" + data.key;
+    const deepBase = "deep:en:" + data.key;
+    const suffix = opts.contextSentence ? ":" + hashCtxKey(cleanInput, opts.contextSentence, "en") : "";
+    const wordKey = wordBase + suffix;
+    const deepKey = deepBase + suffix;
+    let deepState = "loading";
+    let word = null;
+    let deep = null;
+    let baseWord = null;
+    let baseDeep = null;
+    let hskMatches = crossHskOn ? null : [];
+    let loading = "local";
+    function mergedWord() {
+      const merged = Object.assign({}, data, baseWord, baseDeep, word, deep);
+      if (suffix) merged.contextTranslation = deep?.contextTranslation || word?.contextTranslation || "";
+      return merged;
+    }
+    function paint() {
       if (myToken !== renderToken) return;
-      data = resolveEnglishOffline(cleanInput, opts);
-      hskMatches = crossHskOn ? resolveHskMatchesForEnglish(cleanInput, opts) : [];
+      const merged = mergedWord();
+      bodyEl.innerHTML = srsSlot(buildResolvedPayload("en", merged, cleanInput, opts), opts) +
+        renderEnglishHtml(merged, hskMatches, crossHskOn, loading, opts, deepState);
+    }
+    onDeepLookup = loadDeep;
+    paint();
+    const cached = Promise.all([idbGet(wordKey), idbGet(deepKey), suffix && idbGet(wordBase), suffix && idbGet(deepBase)]);
+    await Promise.all([
+      cached.then(values => {
+        [word, deep, baseWord, baseDeep] = values;
+        deepState = deep ? "done" : canFetch() ? "ready" : "offline";
+        paint();
+      }),
+      localReady.then(() => {
+        if (myToken !== renderToken) return;
+        data = resolveEnglishOffline(cleanInput, opts);
+        hskMatches = crossHskOn ? resolveHskMatchesForEnglish(cleanInput, opts) : [];
+        paint();
+      })
+    ]);
+    if (myToken !== renderToken) return;
+    // Only an exact sentence hit can satisfy a context-dependent enrichment.
+    const merged = Object.assign({}, data, word, deep);
+    const needsOnline = allowOnline && canFetch() &&
+      (!merged.vi || !merged.exEn || (!merged.pos && !merged.ipa && merged.domain === "IELTS-S"));
+    loading = needsOnline ? "online" : false;
+    paint();
+    if (needsOnline) {
+      const result = await fetchAndCache(wordKey, async () => {
+        const extra = await fetchOnlineEnglishEnrichment(cleanInput, opts);
+        return extra ? Object.assign({}, word, extra) : null;
+      });
+      if (result) word = result;
+      loading = false;
+      paint();
     }
 
-    const needsOnline = allowOnline && (!data.vi || !data.exEn) && (typeof navigator === "undefined" || navigator.onLine !== false);
-    lastResolvedPayload = buildResolvedPayload("en", data, cleanInput, opts);
-    bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderEnglishHtml(data, hskMatches, crossHskOn, needsOnline ? "online" : false);
-
-    if (needsOnline) {
-      const online = await fetchOnlineEnglishEnrichment(cleanInput, data, opts);
-      if (myToken !== renderToken) return;
-      if (online) {
-        const merged = Object.assign({}, data);
-        if (!merged.pos && online.pos) merged.pos = online.pos;
-        if (!merged.ipa && online.ipa) merged.ipa = online.ipa;
-        if (!merged.vi && online.vi) merged.vi = online.vi;
-        if (!merged.defEn && online.defEn) merged.defEn = online.defEn;
-        if (!merged.ctx && online.ctx) merged.ctx = online.ctx;
-        if (!merged.exEn && online.exEn) merged.exEn = online.exEn;
-        if (!merged.exVi && online.exVi) merged.exVi = online.exVi;
-        lastResolvedPayload = buildResolvedPayload("en", merged, cleanInput, opts);
-        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderEnglishHtml(merged, hskMatches, crossHskOn, false);
-      } else {
-        lastResolvedPayload = buildResolvedPayload("en", data, cleanInput, opts);
-        bodyEl.innerHTML = renderLibrarySrsBarHtml(lastResolvedPayload, opts) + renderEnglishHtml(data, hskMatches, crossHskOn, false);
-      }
+    async function loadDeep() {
+      if (!["ready", "error"].includes(deepState)) return;
+      deepState = "busy";
+      paint();
+      const result = await fetchAndCache(deepKey, async () => {
+        const raw = await callDictProxy(dictPayload("deep", stripPosTag(cleanInput), "en", opts));
+        return raw ? normalizeWordResult(raw) : null;
+      });
+      if (result) deep = result;
+      deepState = result ? "done" : "error";
+      paint();
     }
   }
 
   function navigateTo(term, opts) {
-    if (currentEntry && currentEntry.term && normEn(currentEntry.term) !== normEn(term)) {
+    if (currentEntry && (currentEntry.term !== term || currentEntry.opts.mode !== opts.mode || opts.mode === "context")) {
       historyStack.push(currentEntry);
       if (historyStack.length > 20) historyStack.shift();
     }
-    currentEntry = { term: String(term || "").trim(), opts: opts || {} };
+    currentEntry = { term: String(term || "").trim(), opts: Object.assign({}, opts) };
     renderCurrent(true);
   }
 
   function goBack() {
     if (!historyStack.length) return;
     currentEntry = historyStack.pop();
-    renderCurrent(false);
+    renderCurrent(true);
+  }
+
+  function openContext(selectionText, opts) {
+    const term = String(selectionText || "").trim();
+    if (!term) return;
+    const contextOpts = Object.assign({}, opts, { mode: "context" });
+    if (isOpen) navigateTo(term, contextOpts);
+    else open(term, contextOpts);
   }
 
   function open(term, opts) {
@@ -1417,7 +1783,7 @@
     if (!clean) return;
     const bd = ensureModalDom();
     historyStack = [];
-    currentEntry = { term: clean, opts: opts || {} };
+    currentEntry = { term: clean, opts: Object.assign({}, opts) };
     isOpen = true;
     bd.classList.add("open");
     document.body.classList.add("lp-dict-open");
@@ -1427,6 +1793,7 @@
       if (releaseFocus) { try { releaseFocus(); } catch (e) {} }
       releaseFocus = global.S4UI.keepDialogFocus(sheet, closeBtn);
     }
+    ensureCollectorLoaded();
     renderCurrent(true);
   }
 
@@ -1435,6 +1802,9 @@
     if (bd) bd.classList.remove("open");
     document.body.classList.remove("lp-dict-open");
     isOpen = false;
+    ++renderToken;
+    onDeepLookup = null;
+    lastResolvedPayload = null;
     if (releaseFocus) {
       try { releaseFocus(); } catch (e) {}
       releaseFocus = null;
@@ -1457,7 +1827,9 @@
   }
 
   global.S4Dict = {
-    version: "1.0",
+    version: "2.0",
+    openContext: openContext,
+    ensureHskBridgeLoaded: ensureHskBridgeLoaded,
     open: open,
     close: close,
     isOpen: () => isOpen,

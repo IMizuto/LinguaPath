@@ -32,7 +32,7 @@
   function detectGlassTier() {
     const p = (location.pathname || '/').replace(/\\/g, '/').toLowerCase();
     const norm = p.replace(/\/index\.html?$/, '/');
-    if (norm === '/' || /\/(hsk|toeic)\/?$/.test(norm) || /\/roadmap\/?$/.test(norm)) {
+    if (norm === '/' || /^\/linguapath(?:_official)?\/?$/i.test(norm) || /\/(hsk|toeic)\/?$/.test(norm) || /\/roadmap\/?$/.test(norm)) {
       return 'portal';
     }
     return 'study';
@@ -84,6 +84,9 @@
   let assetPrefix = '';
   try {
     if (currentScriptSrc) assetPrefix = new URL('./', currentScriptSrc).href;
+    else if (typeof window !== 'undefined' && window.LP_APP_ROOT) {
+      assetPrefix = new URL('assets/ghibli/', window.LP_APP_ROOT).href;
+    }
   } catch (e) {}
   if (!assetPrefix) {
     const pathParts = location.pathname.replace(/\\/g, '/').split('/').filter(Boolean);

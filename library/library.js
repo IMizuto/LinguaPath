@@ -81,6 +81,7 @@
   const AUDIO_RATES = [0.75, 1.0, 1.25, 1.5];
   let audioRateIdx = 1;
   let ttsPlaying = false;
+  let ttsSessionId = 0;
   let shadowRecording = false;
   let shadowRecorder = null;
   let shadowMediaStream = null;
@@ -163,6 +164,11 @@
       return Promise.resolve(true);
     }
     if (hskBridgePromise) return hskBridgePromise;
+    if (window.S4Dict && typeof window.S4Dict.ensureHskBridgeLoaded === "function") {
+      hskBridgePromise = window.S4Dict.ensureHskBridgeLoaded();
+      hskBridgePromise.then((ok) => { if (!ok) hskBridgePromise = null; });
+      return hskBridgePromise;
+    }
     hskBridgePromise = new Promise((resolve) => {
       try {
         const s = document.createElement("script");
@@ -839,7 +845,10 @@
   // Step 4: Audiobook Player, A-B Loop, SRT Sync & Whisper Shadowing STT
   // ---------------------------------------------------------------------------
   function stopChapterTts() {
+    ttsSessionId++;
     ttsPlaying = false;
+    try { if (window.S4UI && typeof window.S4UI.stopEnglish === "function") window.S4UI.stopEnglish(); } catch (e) {}
+    try { if (window.HskTTS && typeof window.HskTTS.stop === "function") window.HskTTS.stop(); } catch (e) {}
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     const btn = getEl("btnChapterTts");
     if (btn) btn.textContent = "Nghe đọc chương (TTS)";
@@ -998,28 +1007,68 @@
     return { accuracy: pct, hits, total: tWords.length, html };
   }
 
-  function speakTextSmart(text) {
+  function splitTtsChunks(text, maxLen = 190) {
+    const chunks = [];
+    let current = "";
+    const sentences = text.match(/[^.!?。！？\n]*[.!?。！？]+|[^.!?。！？\n]+/g) || [];
+    for (const sentence of sentences) {
+      let rest = sentence.trim();
+      if (!rest) continue;
+      if (current && current.length + 1 + rest.length <= maxLen) {
+        current += " " + rest;
+        continue;
+      }
+      if (current) chunks.push(current);
+      while (rest.length > maxLen) {
+        const prefix = rest.slice(0, maxLen);
+        const boundary = /[,;:，；：][^,;:，；：]*$/.exec(prefix) || /\s\S*$/.exec(prefix);
+        const cut = boundary ? boundary.index + 1 : maxLen;
+        chunks.push(rest.slice(0, cut).trim());
+        rest = rest.slice(cut).trimStart();
+      }
+      current = rest;
+    }
+    if (current) chunks.push(current);
+    return chunks;
+  }
+
+  async function speakTextSmart(text, onFinished) {
     const clean = String(text || "").trim();
-    if (!clean) return;
+    const onEnd = () => {
+      if (onFinished) {
+        const finish = onFinished;
+        onFinished = null;
+        finish();
+      }
+    };
+    if (!clean) return onEnd();
     const isZh = hasHanzi(clean);
-    if (isZh && window.HskTTS && typeof window.HskTTS.speak === "function") {
-      window.HskTTS.speak(clean);
-      return;
-    }
-    if (!isZh && window.S4UI && typeof window.S4UI.speakEnglish === "function") {
-      window.S4UI.speakEnglish(clean, { lang: "en-US", rate: AUDIO_RATES[audioRateIdx] || 0.95 });
-      return;
-    }
-    if (window.speechSynthesis) {
-      try {
+    try {
+      if (isZh && window.HskTTS && typeof window.HskTTS.speak === "function") {
+        await window.HskTTS.speak(clean);
+      } else if (!isZh && window.S4UI && typeof window.S4UI.speakEnglish === "function") {
+        const ok = await window.S4UI.speakEnglish(clean, { lang: "en-US", rate: AUDIO_RATES[audioRateIdx] || 0.95, onEnd });
+        if (ok !== false) return;
+      } else if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(clean);
         u.lang = isZh ? "zh-CN" : "en-US";
         u.rate = AUDIO_RATES[audioRateIdx] || 1.0;
-        u.onend = () => { ttsPlaying = false; const b = getEl("btnChapterTts"); if (b) b.textContent = "Nghe đọc chương (TTS)"; };
+        u.onend = onEnd;
+        u.onerror = onEnd;
         window.speechSynthesis.speak(u);
-      } catch (e) {}
-    }
+        return;
+      }
+    } catch (e) {}
+    onEnd();
+  }
+
+  function speakChapterQueue(chunks, idx, sessionId) {
+    speakTextSmart(chunks[idx], () => {
+      if (sessionId !== ttsSessionId || !ttsPlaying) return;
+      if (idx + 1 < chunks.length) speakChapterQueue(chunks, idx + 1, sessionId);
+      else stopChapterTts();
+    });
   }
 
   async function toggleShadowRecording() {
@@ -1528,8 +1577,12 @@
     };
 
     getEl("btnToggleTheme").onclick = () => {
-      const isDark = document.documentElement.classList.toggle("dark");
-      try { localStorage.setItem("s4_vocab_dark", isDark ? "1" : "0"); } catch (e) {}
+      if (typeof window.toggleDarkModeOnly === "function") {
+        window.toggleDarkModeOnly();
+      } else {
+        const isDark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem("s4_vocab_dark", isDark ? "1" : "0"); } catch (e) {}
+      }
     };
 
     // Full-Screen Reader Events
@@ -1729,11 +1782,12 @@
         stopChapterTts();
         return;
       }
-      const txt = activeChapterParagraphs.join(" ").slice(0, 3600);
-      if (!txt) return;
+      const chunks = splitTtsChunks(activeChapterParagraphs.join(" ").slice(0, 6000));
+      if (!chunks.length) return;
       ttsPlaying = true;
+      const mySid = ++ttsSessionId;
       getEl("btnChapterTts").textContent = "Dừng đọc TTS";
-      speakTextSmart(txt);
+      speakChapterQueue(chunks, 0, mySid);
     };
 
     const audioEl = getEl("readerHtmlAudio");
@@ -1832,6 +1886,7 @@
       if (resBox) resBox.classList.add("hidden");
     };
     getEl("btnShadowPlayModel").onclick = () => {
+      if (ttsPlaying) stopChapterTts();
       const txt = (getEl("shadowTargetText") && getEl("shadowTargetText").textContent) || "";
       speakTextSmart(txt);
     };

@@ -185,8 +185,15 @@
     return [...results];
   }
 
+  function stripAnswerPrefix(raw) {
+    return String(raw || '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/^(?:\u2713\s*)?(?:Đáp án chuẩn:\s*|Đáp án đúng:\s*)+/i, '')
+      .trim();
+  }
+
   function getAcceptableAnswers(correctRaw) {
-    const raw = String(correctRaw || '').replace(/^Đáp án đúng:\s*/i, '').trim();
+    const raw = stripAnswerPrefix(correctRaw);
     if (!raw) return [];
     const primaryChunks = raw.split(/\s*(?:\[OR\]|;|\|)\s*/i).filter(Boolean);
     const accepted = new Set();
@@ -213,9 +220,106 @@
     return { isAnswered: true, isCorrect: accepted.includes(u) };
   }
 
-  function calcIeltsBand(correctCount, totalCount) {
+  function getDistinctAnswerSlots(correctRaw) {
+    const raw = stripAnswerPrefix(correctRaw);
+    if (!raw) return [];
+    const primaryChunks = raw.split(/\s*(?:\[OR\]|;|\|)\s*/i).map(s => s.trim()).filter(Boolean);
+    if (primaryChunks.length >= 2) {
+      const slots = primaryChunks.map(ch => getAcceptableAnswers(ch)).filter(arr => arr.length > 0);
+      if (slots.length >= 2) return slots;
+    }
+    if (/^[A-Z](?:\s*[/,]\s*[A-Z])+$/i.test(raw)) {
+      const letters = raw.split(/\s*[/,]\s*/).map(s => getAcceptableAnswers(s)).filter(arr => arr.length > 0);
+      if (letters.length >= 2) return letters;
+    }
+    if (raw.includes('/')) {
+      const parts = raw.split('/').map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const slots = parts.map(p => getAcceptableAnswers(p)).filter(arr => arr.length > 0);
+        if (slots.length >= 2) return slots;
+      }
+    }
+    return [];
+  }
+
+  function gradeIeltsQuestionList(questions) {
+    const list = (questions || []).map(q => ({
+      ...q,
+      ...gradeIeltsAnswer(q.userVal || '', q.correctRaw),
+      isDuplicate: false,
+      duplicateOfQNum: ''
+    }));
+    for (let i = 0; i < list.length; ) {
+      const cur = list[i];
+      const cleanAns = stripAnswerPrefix(cur.correctRaw).toUpperCase();
+      let j = i + 1;
+      while (j < list.length) {
+        const prev = list[j - 1];
+        const next = list[j];
+        const sameScope = (next.partIdx ?? 0) === (cur.partIdx ?? 0) && (next.groupIdx ?? 0) === (cur.groupIdx ?? 0);
+        const pNum = Number(prev.qNum);
+        const nNum = Number(next.qNum);
+        const seqNum = Number.isFinite(pNum) && Number.isFinite(nNum) && nNum === pNum + 1;
+        const sameAns = cleanAns && stripAnswerPrefix(next.correctRaw).toUpperCase() === cleanAns;
+        if (sameScope && seqNum && sameAns) j++;
+        else break;
+      }
+      if (j - i >= 2) {
+        const slots = getDistinctAnswerSlots(cur.correctRaw);
+        if (slots.length >= 2) {
+          const claimedSlots = new Map();
+          for (let k = i; k < j; k++) {
+            const item = list[k];
+            if (!item.isAnswered || !item.isCorrect) continue;
+            const u = normAnsStr(item.userVal);
+            let matchedUnclaimed = -1;
+            let matchedClaimed = -1;
+            for (let sIdx = 0; sIdx < slots.length; sIdx++) {
+              if (!slots[sIdx].includes(u)) continue;
+              if (!claimedSlots.has(sIdx)) {
+                matchedUnclaimed = sIdx;
+                break;
+              } else if (matchedClaimed === -1) {
+                matchedClaimed = sIdx;
+              }
+            }
+            if (matchedUnclaimed !== -1) {
+              claimedSlots.set(matchedUnclaimed, item.qNum);
+            } else if (matchedClaimed !== -1) {
+              item.isCorrect = false;
+              item.isDuplicate = true;
+              item.duplicateOfQNum = String(claimedSlots.get(matchedClaimed));
+            }
+          }
+        }
+      }
+      i = j;
+    }
+    return list;
+  }
+
+  function calcIeltsBand(correctCount, totalCount, skill) {
     if (!totalCount || totalCount <= 0) return '0.0';
     const scaled = Math.round((correctCount / totalCount) * 40);
+    const mode = String(skill || activeSkill || 'listening').toLowerCase();
+    if (mode === 'reading') {
+      if (scaled >= 39) return '9.0';
+      if (scaled >= 37) return '8.5';
+      if (scaled >= 35) return '8.0';
+      if (scaled >= 33) return '7.5';
+      if (scaled >= 30) return '7.0';
+      if (scaled >= 27) return '6.5';
+      if (scaled >= 23) return '6.0';
+      if (scaled >= 19) return '5.5';
+      if (scaled >= 15) return '5.0';
+      if (scaled >= 13) return '4.5';
+      if (scaled >= 10) return '4.0';
+      if (scaled >= 8) return '3.5';
+      if (scaled >= 6) return '3.0';
+      if (scaled >= 4) return '2.5';
+      if (scaled >= 1) return '2.0';
+      return '0.0';
+    }
     if (scaled >= 39) return '9.0';
     if (scaled >= 37) return '8.5';
     if (scaled >= 35) return '8.0';
@@ -226,10 +330,10 @@
     if (scaled >= 18) return '5.5';
     if (scaled >= 16) return '5.0';
     if (scaled >= 13) return '4.5';
-    if (scaled >= 10) return '4.0';
-    if (scaled >= 7) return '3.5';
-    if (scaled >= 4) return '3.0';
-    if (scaled >= 2) return '2.5';
+    if (scaled >= 11) return '4.0';
+    if (scaled >= 8) return '3.5';
+    if (scaled >= 6) return '3.0';
+    if (scaled >= 4) return '2.5';
     if (scaled >= 1) return '2.0';
     return '0.0';
   }
@@ -817,11 +921,11 @@
   // =========================================================================
   // 4. INTERACTIVE QUESTION DOM ENHANCER (FOR BOTH READING & LISTENING)
   // =========================================================================
-  function enhanceQuestionsDom(rootEl, ansStore, onSave, isSubmitted) {
+  function enhanceQuestionsDom(rootEl, ansStore, onSave, isSubmitted, answersMap) {
     if (!rootEl) return [];
     const qMetaList = [];
 
-    rootEl.querySelectorAll('.question-group-wrapper').forEach(groupEl => {
+    rootEl.querySelectorAll('.question-group-wrapper').forEach((groupEl, groupIdx) => {
       const ctxEl = groupEl.querySelector('.context-content');
       const ctxText = ((ctxEl && (ctxEl.innerText || ctxEl.textContent)) || '').replace(/\u00a0/g, ' ').trim();
       const poolEls = [...groupEl.querySelectorAll('[data-pool-key]')];
@@ -870,17 +974,34 @@
         }
       }
 
+      const rawGroupItems = [];
       groupEl.querySelectorAll('.question-wrapper[data-qid]').forEach(qw => {
         const qid = qw.getAttribute('data-qid');
         const numEl = qw.querySelector('.question-number');
-        const qNum = numEl ? numEl.innerText.trim() : '';
-        const corrEl = qw.querySelector('.question-correct');
-        const correctRaw = corrEl ? corrEl.innerText.replace(/^(?:\u2713\s*)?(?:Đáp án chuẩn:\s*|Đáp án đúng:\s*)+/i, '').trim() : '';
+        const qNum = numEl ? (numEl.innerText || numEl.textContent || '').trim() : '';
+        let corrEl = qw.querySelector('.question-correct');
+        let correctRaw = corrEl ? stripAnswerPrefix(corrEl.innerText || corrEl.textContent) : '';
+        if (!correctRaw && answersMap && answersMap[qid]) {
+          correctRaw = stripAnswerPrefix(answersMap[qid]);
+        }
+        if (!corrEl && correctRaw) {
+          corrEl = document.createElement('div');
+          corrEl.className = 'mt-2 text-success question-correct';
+          corrEl.style.fontWeight = 'bold';
+          (qw.querySelector('.question-content') || qw).appendChild(corrEl);
+        }
         if (corrEl) {
-          corrEl.innerHTML = `<span class="s4-pz-inline-chip">${pzIcon('check', 13)} Đáp án chuẩn: <strong>${correctRaw}</strong></span>`;
+          corrEl.innerHTML = `<span class="s4-pz-inline-chip">${pzIcon('check', 13)} Đáp án chuẩn: <strong>${escHtml(correctRaw)}</strong></span>`;
         }
 
         const userVal = ansStore[qid] || '';
+        rawGroupItems.push({ qw, qid, qNum, correctRaw, userVal, partIdx: 0, groupIdx });
+      });
+
+      const gradedGroupItems = gradeIeltsQuestionList(rawGroupItems);
+
+      gradedGroupItems.forEach(item => {
+        const { qw, qid, qNum, correctRaw, userVal } = item;
         const ansContainer = qw.querySelector('.question-answers');
 
         if (ansContainer && !ansContainer.getAttribute('data-pz-enhanced')) {
@@ -916,15 +1037,23 @@
             const isYNNG = /^(YES|NO|NOT GIVEN)$/i.test(correctRaw);
             const isRoman = /^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$/i.test(correctRaw);
             const isSingleLetter = /^[A-J]$/i.test(correctRaw);
+            const isMultiLetter = /^[A-J](?:\s*[/,|]\s*[A-J])+$/i.test(correctRaw);
 
             let pills = [];
             if (isTFNG) pills = ['TRUE', 'FALSE', 'NOT GIVEN'];
             else if (isYNNG) pills = ['YES', 'NO', 'NOT GIVEN'];
             else if (isRoman) pills = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
-            else if (isSingleLetter) {
-              pills = letterChoices.length >= 2 ? letterChoices : ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-              const corrUpper = correctRaw.toUpperCase();
-              if (!pills.includes(corrUpper)) pills.push(corrUpper);
+            else if (isSingleLetter || isMultiLetter) {
+              if (letterChoices.length >= 2) {
+                pills = [...letterChoices];
+              } else {
+                const ansLetters = correctRaw.toUpperCase().split(/\s*[/,|]\s*/).filter(Boolean);
+                const maxCode = Math.max(72, ...ansLetters.map(l => l.charCodeAt(0)));
+                for (let c = 65; c <= Math.min(74, maxCode); c++) pills.push(String.fromCharCode(c));
+              }
+              correctRaw.toUpperCase().split(/\s*[/,|]\s*/).filter(Boolean).forEach(l => {
+                if (/^[A-J]$/.test(l) && !pills.includes(l)) pills.push(l);
+              });
             }
 
             let inp = existingTextInp;
@@ -1044,7 +1173,7 @@
           };
         });
 
-        const gradeRes = gradeIeltsAnswer(ansStore[qid] || '', correctRaw);
+        const gradeRes = item;
         qw.classList.remove('pz-correct', 'pz-wrong');
         let fbEl = qw.querySelector('.s4-pz-user-feedback');
         if (isSubmitted) {
@@ -1057,6 +1186,10 @@
             qw.classList.add('pz-correct');
             fbEl.style.color = '#34d399';
             fbEl.innerHTML = `<span class="s4-pz-inline-chip">${pzIcon('check', 13)} Chính xác! Bạn trả lời: <strong>${escHtml(ansStore[qid])}</strong></span>`;
+          } else if (gradeRes.isDuplicate) {
+            qw.classList.add('pz-wrong');
+            fbEl.style.color = '#f87171';
+            fbEl.innerHTML = `<span class="s4-pz-inline-chip">${pzIcon('close', 13)} Trùng đáp án trong nhóm chọn nhiều ý (Bạn đã dùng "<strong>${escHtml(ansStore[qid])}</strong>" ở câu ${escHtml(gradeRes.duplicateOfQNum)})</span>`;
           } else if (gradeRes.isAnswered) {
             qw.classList.add('pz-wrong');
             fbEl.style.color = '#f87171';
@@ -1076,7 +1209,9 @@
           correctRaw,
           userVal: ansStore[qid] || '',
           isAnswered: gradeRes.isAnswered,
-          isCorrect: gradeRes.isCorrect
+          isCorrect: gradeRes.isCorrect,
+          isDuplicate: gradeRes.isDuplicate,
+          duplicateOfQNum: gradeRes.duplicateOfQNum
         });
       });
     });
@@ -1482,21 +1617,23 @@
     return 'Bộ đề khác';
   }
 
-  function collectQuestionsFromSynHtml(rightHtml, ansStore) {
-    const list = [];
-    if (!rightHtml) return list;
+  function collectQuestionsFromSynHtml(rightHtml, ansStore, partIdx) {
+    const rawList = [];
+    if (!rightHtml) return rawList;
     const store = ansStore || readAnswers;
-    const regex = /<div class="question-wrapper"[^>]*data-qid="(\d+)"[\s\S]*?<div class="question-number[^"]*"[^>]*>\s*<strong>(\d+)<\/strong>[\s\S]*?<div class="[^"]*question-correct[^"]*"[^>]*>([\s\S]*?)<\/div>/gi;
-    let m;
-    while ((m = regex.exec(rightHtml)) !== null) {
-      const qid = m[1];
-      const qNum = m[2];
-      const correctRaw = m[3].replace(/<[^>]+>/g, '').replace(/^(?:\u2713\s*)?(?:Đáp án chuẩn:\s*|Đáp án đúng:\s*)+/i, '').trim();
-      const userVal = store[qid] || '';
-      const g = gradeIeltsAnswer(userVal, correctRaw);
-      list.push({ qid, qNum, correctRaw, userVal, ...g });
-    }
-    return list;
+    const segments = String(rightHtml).split(/(?=<div[^>]*class="[^"]*question-group-wrapper)/i);
+    segments.forEach((seg, groupIdx) => {
+      const regex = /<div class="question-wrapper"[^>]*data-qid="(\d+)"[\s\S]*?<div class="question-number[^"]*"[^>]*>\s*<strong>(\d+)<\/strong>[\s\S]*?<div class="[^"]*question-correct[^"]*"[^>]*>([\s\S]*?)<\/div>/gi;
+      let m;
+      while ((m = regex.exec(seg)) !== null) {
+        const qid = m[1];
+        const qNum = m[2];
+        const correctRaw = stripAnswerPrefix(m[3]);
+        const userVal = store[qid] || '';
+        rawList.push({ qid, qNum, correctRaw, userVal, partIdx: partIdx || 0, groupIdx });
+      }
+    });
+    return gradeIeltsQuestionList(rawList);
   }
 
 
@@ -1655,7 +1792,7 @@
     activeLessons.forEach((les, pIdx) => {
       partNames.push(isFull ? `Part ${pIdx + 1}` : `Passage ${displayPartNum}`);
       const sd = getReadingPartSynData(les, les.partIdx ?? pIdx, synMap);
-      const qs = collectQuestionsFromSynHtml(sd.rightHtml, activeAns);
+      const qs = collectQuestionsFromSynHtml(sd.rightHtml, activeAns, pIdx);
       qs.forEach(q => allQ.push({ ...q, partIdx: pIdx, lessonId: les.id }));
     });
 
@@ -1665,7 +1802,7 @@
 
     const answeredCount = allQ.filter(q => q.isAnswered).length;
     const correctCount = allQ.filter(q => q.isCorrect).length;
-    const bandScore = calcIeltsBand(correctCount, allQ.length);
+    const bandScore = calcIeltsBand(correctCount, allQ.length, 'reading');
 
     if (!timerRunning && !isSubmitted && timerSeconds === 0) {
       startExamTimer(isFull ? 60 : 20);
@@ -1932,15 +2069,14 @@
       const now = new Date();
       const dateStr = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} • ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       const ctx = lastReadingSessionContext;
-      const gradedQs = (ctx.allQ || []).map(q => {
-        const userVal = readAnswers[q.qid] || '';
-        const g = gradeIeltsAnswer(userVal, q.correctRaw);
-        return { ...q, userVal, ...g };
-      });
+      const gradedQs = gradeIeltsQuestionList((ctx.allQ || []).map(q => ({
+        ...q,
+        userVal: readAnswers[q.qid] || ''
+      })));
       const answeredCount = gradedQs.filter(q => q.isAnswered).length;
       const correctCount = gradedQs.filter(q => q.isCorrect).length;
       const totalQuestions = gradedQs.length;
-      const bandScore = calcIeltsBand(correctCount, totalQuestions);
+      const bandScore = calcIeltsBand(correctCount, totalQuestions, 'reading');
       const answersSnapshot = {};
       gradedQs.forEach(q => {
         if (q.userVal !== '') answersSnapshot[q.qid] = q.userVal;
@@ -3063,32 +3199,33 @@ YÊU CẦU PHÂN TÍCH & HƯỚNG DẪN CỦA CHUYÊN GIA:
       window.S4PracticeZone.closeListeningHistoryModal();
     }
     const openReview = () => {
-      const testList = window.__STUDY4_LISTEN_PZ || [];
-      const found = testList.find(t => Number(t.id) === Number(sub.testId));
-      if (!found) {
-        viewingListenSub = null;
-        exitCbtExamMode();
-        if (window.S4UI && typeof window.S4UI.toast === 'function') {
-          window.S4UI.toast('warn', 'Không tìm thấy đề thi tương ứng trong kho Practice Zone.');
+      const doOpen = (found) => {
+        if (!found) {
+          viewingListenSub = null;
+          exitCbtExamMode();
+          if (window.S4UI && typeof window.S4UI.toast === 'function') {
+            window.S4UI.toast('warn', 'Không tìm thấy đề thi tương ứng trong kho Practice Zone.');
+          }
+          if (window.S4PracticeZone && typeof window.S4PracticeZone.openListeningHub === 'function') {
+            if (typeof window.enterListeningPzMode === 'function') window.enterListeningPzMode();
+            window.S4PracticeZone.openListeningHub();
+          }
+          return;
         }
-        if (window.S4PracticeZone && typeof window.S4PracticeZone.openListeningHub === 'function') {
-          if (typeof window.enterListeningPzMode === 'function') window.enterListeningPzMode();
-          window.S4PracticeZone.openListeningHub();
+        if (typeof window.enterListeningPzMode === 'function') {
+          window.enterListeningPzMode();
         }
-        return;
-      }
-      if (typeof window.enterListeningPzMode === 'function') {
-        window.enterListeningPzMode();
-      }
-      viewingListenSub = sub;
-      listenLobbyOpen = false;
-      listenHubOpen = false;
-      activeListenLobbyTest = found;
-      activeListenTestId = Number(found.id);
-      activePartIdx = 0;
-      listenSubmittedMap[sub.sessionKey] = true;
-      enterCbtExamMode(true);
-      if (typeof window.renderMain === 'function') window.renderMain();
+        viewingListenSub = sub;
+        listenLobbyOpen = false;
+        listenHubOpen = false;
+        activeListenLobbyTest = found;
+        activeListenTestId = Number(found.id);
+        activePartIdx = 0;
+        listenSubmittedMap[sub.sessionKey] = true;
+        enterCbtExamMode(true);
+        if (typeof window.renderMain === 'function') window.renderMain();
+      };
+      ensureListeningPzTestLoaded(sub.testId, doOpen);
     };
     if (!window.__STUDY4_LISTEN_PZ) {
       ensureListeningPzLoaded(openReview);
@@ -3123,6 +3260,7 @@ YÊU CẦU PHÂN TÍCH & HƯỚNG DẪN CỦA CHUYÊN GIA:
       listenLobbyMode = 'full';
       listenLobbyTimer = 40;
       if (typeof window.renderMain === 'function') window.renderMain();
+      if (sub.testId) ensureListeningPzTestLoaded(sub.testId);
     };
     if (!window.__STUDY4_LISTEN_PZ) {
       ensureListeningPzLoaded(openRetake);
@@ -3211,31 +3349,129 @@ YÊU CẦU PHÂN TÍCH & HƯỚNG DẪN CỦA CHUYÊN GIA:
   }
 
   let listenPzWaiters = [];
+  let legacyListenPzPromise = null;
+  const listenTestRequests = {};
   function flushListenPzWaiters(data) {
     const queue = listenPzWaiters.slice();
     listenPzWaiters = [];
     queue.forEach(fn => { try { fn(data); } catch (e) {} });
   }
+  function isListeningPzTestHydrated(t) {
+    return Boolean(t && (t._fullLoaded || (t.answers && Object.keys(t.answers).length) || (Array.isArray(t.parts) && t.parts.some(p => p && typeof p.html === 'string'))));
+  }
+  function loadLegacyListeningPzScript() {
+    if (legacyListenPzPromise) return legacyListenPzPromise;
+    legacyListenPzPromise = new Promise((resolve) => {
+      if (Array.isArray(window.__STUDY4_LISTEN_PZ) && window.__STUDY4_LISTEN_PZ.some(isListeningPzTestHydrated)) {
+        resolve(window.__STUDY4_LISTEN_PZ);
+        return;
+      }
+      const existingCatalog = Array.isArray(window.__STUDY4_LISTEN_PZ) ? window.__STUDY4_LISTEN_PZ : null;
+      const s = document.createElement('script');
+      s.src = 'data/listening_practice_zone.js?v=22';
+      s.onload = () => {
+        const fullList = Array.isArray(window.__STUDY4_LISTEN_PZ) ? window.__STUDY4_LISTEN_PZ : [];
+        fullList.forEach(item => { if (item) item._fullLoaded = true; });
+        if (existingCatalog && existingCatalog.length && fullList.length) {
+          const byId = {};
+          fullList.forEach(item => { if (item) byId[Number(item.id)] = item; });
+          existingCatalog.forEach(stub => {
+            if (stub && byId[Number(stub.id)]) {
+              Object.assign(stub, byId[Number(stub.id)], { _fullLoaded: true });
+            }
+          });
+          window.__STUDY4_LISTEN_PZ = existingCatalog;
+        }
+        resolve(window.__STUDY4_LISTEN_PZ || []);
+      };
+      s.onerror = () => {
+        try { s.remove(); } catch (e) {}
+        resolve(window.__STUDY4_LISTEN_PZ || []);
+      };
+      document.head.appendChild(s);
+    });
+    return legacyListenPzPromise;
+  }
   function ensureListeningPzLoaded(cb) {
-    if (window.__STUDY4_LISTEN_PZ) {
+    if (Array.isArray(window.__STUDY4_LISTEN_PZ) && window.__STUDY4_LISTEN_PZ.length) {
       cb && cb(window.__STUDY4_LISTEN_PZ);
       return;
     }
     if (cb) listenPzWaiters.push(cb);
     if (listenPzLoading) return;
     listenPzLoading = true;
+    const isHttp = typeof location !== 'undefined' && String(location.protocol || '').startsWith('http');
+    if (!isHttp) {
+      loadLegacyListeningPzScript().then((list) => {
+        listenPzLoading = false;
+        flushListenPzWaiters(list || []);
+      });
+      return;
+    }
     const s = document.createElement('script');
-    s.src = 'data/listening_practice_zone.js?v=22';
+    s.src = 'data/listening_practice_catalog.js?v=1';
     s.onload = () => {
-      listenPzLoading = false;
-      flushListenPzWaiters(window.__STUDY4_LISTEN_PZ || []);
+      const cat = window.__STUDY4_LISTEN_PZ_CATALOG;
+      if (Array.isArray(cat) && cat.length) {
+        window.__STUDY4_LISTEN_PZ = cat.map(t => Object.assign({}, t));
+        listenPzLoading = false;
+        flushListenPzWaiters(window.__STUDY4_LISTEN_PZ);
+      } else {
+        loadLegacyListeningPzScript().then((list) => {
+          listenPzLoading = false;
+          flushListenPzWaiters(list || []);
+        });
+      }
     };
     s.onerror = () => {
-      listenPzLoading = false;
       try { s.remove(); } catch (e) {}
-      flushListenPzWaiters([]);
+      loadLegacyListeningPzScript().then((list) => {
+        listenPzLoading = false;
+        flushListenPzWaiters(list || []);
+      });
     };
     document.head.appendChild(s);
+  }
+  function ensureListeningPzTestLoaded(testId, cb) {
+    const idNum = Number(testId);
+    ensureListeningPzLoaded((list) => {
+      const arr = Array.isArray(list) ? list : (window.__STUDY4_LISTEN_PZ || []);
+      const target = idNum ? arr.find(t => Number(t.id) === idNum) : arr[0];
+      if (!target) {
+        cb && cb(null);
+        return;
+      }
+      if (isListeningPzTestHydrated(target)) {
+        cb && cb(target);
+        return;
+      }
+      const isHttp = typeof location !== 'undefined' && String(location.protocol || '').startsWith('http');
+      if (!isHttp) {
+        loadLegacyListeningPzScript().then(() => {
+          target._fullLoaded = true;
+          cb && cb(target);
+        });
+        return;
+      }
+      if (!listenTestRequests[target.id]) {
+        listenTestRequests[target.id] = fetch('data/practice-tests/' + Number(target.id) + '.json')
+          .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(json => {
+            Object.assign(target, json, { _fullLoaded: true });
+            return target;
+          })
+          .catch(() => loadLegacyListeningPzScript().then(() => {
+            if (!isListeningPzTestHydrated(target)) target._fullLoaded = true;
+            return target;
+          }));
+      }
+      listenTestRequests[target.id].then((hydrated) => {
+        cb && cb(hydrated || target);
+      });
+    });
   }
 
   function getListeningBookCategory(title) {
@@ -3378,10 +3614,15 @@ YÊU CẦU PHÂN TÍCH & HƯỚNG DẪN CỦA CHUYÊN GIA:
     else activePartIdx = 0;
 
     cbtFontClass = listenLobbyFont;
-    startExamTimer(listenLobbyTimer);
-    enterCbtExamMode(true);
-
-    if (typeof window.renderMain === 'function') window.renderMain();
+    ensureListeningPzTestLoaded(target.id, (hydrated) => {
+      if (hydrated) {
+        activeListenLobbyTest = hydrated;
+        activeListenTestId = hydrated.id;
+      }
+      startExamTimer(listenLobbyTimer);
+      enterCbtExamMode(true);
+      if (typeof window.renderMain === 'function') window.renderMain();
+    });
   };
 
   window.s4PzExitListeningExamToLobby = function () {
@@ -3702,9 +3943,37 @@ YÊU CẦU PHÂN TÍCH & HƯỚNG DẪN CỦA CHUYÊN GIA:
       </div>
     `;
   }
+  function collectListeningExamQuestions(testObj, ansStore) {
+    const rawList = [];
+    if (!testObj) return rawList;
+    const parts = testObj.parts || [];
+    const answers = testObj.answers || {};
+    parts.forEach((p, pIdx) => {
+      const segments = String(p.html || '').split(/(?=<div[^>]*class="[^"]*question-group-wrapper)/i);
+      segments.forEach((seg, groupIdx) => {
+        const regex = /<div class="question-wrapper"[^>]*\bdata-qid="(\d+)"[\s\S]*?<div class="question-number[^"]*"[^>]*>\s*<strong>(\d+)<\/strong>/gi;
+        let m;
+        while ((m = regex.exec(seg)) !== null) {
+          const qid = m[1];
+          const qNum = m[2];
+          const correctRaw = stripAnswerPrefix(answers[qid] || '');
+          const userVal = (ansStore && ansStore[qid]) || '';
+          rawList.push({ qid, qNum, correctRaw, userVal, partIdx: pIdx, groupIdx });
+        }
+      });
+    });
+    return gradeIeltsQuestionList(rawList);
+  }
+
 function renderListeningExamView(testObj, allLessonsParam) {
     activeSkill = 'listening';
     if (!testObj) return renderListeningHub();
+    if (!isListeningPzTestHydrated(testObj)) {
+      ensureListeningPzTestLoaded(testObj.id, () => {
+        if (typeof window.renderMain === 'function') window.renderMain();
+      });
+      return `<div class="s4-pz-hub-card" style="text-align:center;padding:36px;"><h3>Đang tải đề IELTS Listening...</h3><p style="color:var(--muted);">${escapeAttr(testObj.title || '')}</p></div>`;
+    }
     enterCbtExamMode(false);
     listenLobbyOpen = false;
     listenHubOpen = false;
@@ -3723,20 +3992,8 @@ function renderListeningExamView(testObj, allLessonsParam) {
     const activeAns = isViewingHistory ? viewingListenSub.answers : listenAnswers;
     const isSubmitted = isViewingHistory || !!listenSubmittedMap[sessionKey];
 
-    const allQ = [];
-    const partNames = [];
-    parts.forEach((p, pIdx) => {
-      partNames.push(`Part ${pIdx + 1}`);
-      const regex = /<div class="question-wrapper"[^>]*\bdata-qid="(\d+)"[\s\S]*?<div class="question-number[^"]*"[^>]*>\s*<strong>(\d+)<\/strong>/gi;
-      let m;
-      while ((m = regex.exec(p.html)) !== null) {
-        const qid = m[1];
-        const qNum = m[2];
-        const correctRaw = (testObj.answers && testObj.answers[qid]) || '';
-        const g = gradeIeltsAnswer(activeAns[qid] || '', correctRaw);
-        allQ.push({ qid, qNum, correctRaw, partIdx: pIdx, ...g });
-      }
-    });
+    const partNames = parts.map((p, pIdx) => `Part ${pIdx + 1}`);
+    const allQ = collectListeningExamQuestions(testObj, activeAns);
 
     const curPartQs = allQ.filter(q => q.partIdx === activePartIdx);
     const firstQNum = curPartQs.length ? curPartQs[0].qNum : (activePartIdx * 10 + 1);
@@ -3744,7 +4001,7 @@ function renderListeningExamView(testObj, allLessonsParam) {
 
     const answeredCount = allQ.filter(q => q.isAnswered).length;
     const correctCount = allQ.filter(q => q.isCorrect).length;
-    const bandScore = calcIeltsBand(correctCount, allQ.length);
+    const bandScore = calcIeltsBand(correctCount, allQ.length, 'listening');
 
     if (!timerRunning && !isSubmitted && timerSeconds === 0) {
       startExamTimer(40);
@@ -3975,7 +4232,7 @@ function renderListeningExamView(testObj, allLessonsParam) {
     if (rootEl) {
       enhanceQuestionsDom(rootEl, activeAns, () => {
         if (!isViewingHistory) saveListenAnswers();
-      }, isSubmitted);
+      }, isSubmitted, testObj.answers || {});
     }
 
     initSplitResizer();
@@ -4048,24 +4305,11 @@ function renderListeningExamView(testObj, allLessonsParam) {
   window.s4PzSubmitListening = async function (sessionKey, testId, opts) {
     const list = window.__STUDY4_LISTEN_PZ || [];
     const target = list.find(t => t.id === Number(testId)) || activeListenLobbyTest;
-    const allQ = [];
+    const allQ = target ? collectListeningExamQuestions(target, listenAnswers) : [];
     const answersSnapshot = {};
-    if (target) {
-      const parts = target.parts || [];
-      parts.forEach((p, pIdx) => {
-        const regex = /<div class="question-wrapper"[^>]*\bdata-qid="(\d+)"[\s\S]*?<div class="question-number[^"]*"[^>]*>\s*<strong>(\d+)<\/strong>/gi;
-        let m;
-        while ((m = regex.exec(p.html)) !== null) {
-          const qid = m[1];
-          const qNum = m[2];
-          const userVal = listenAnswers[qid] || '';
-          if (userVal !== '') answersSnapshot[qid] = userVal;
-          const correctRaw = (target.answers && target.answers[qid]) || '';
-          const g = gradeIeltsAnswer(userVal, correctRaw);
-          allQ.push({ qid, qNum, correctRaw, partIdx: pIdx, ...g });
-        }
-      });
-    }
+    allQ.forEach(q => {
+      if (q.userVal !== '') answersSnapshot[q.qid] = q.userVal;
+    });
 
     const totalPre = allQ.length;
     const answeredPre = allQ.filter(q => q.isAnswered).length;
@@ -4087,7 +4331,7 @@ function renderListeningExamView(testObj, allLessonsParam) {
 
     if (target) {
       const correctCount = allQ.filter(q => q.isCorrect).length;
-      const bandScore = calcIeltsBand(correctCount, allQ.length);
+      const bandScore = calcIeltsBand(correctCount, allQ.length, 'listening');
       saveListeningSubmissionRecord({
         id: 'lis_sub_' + Date.now(),
         testId: target.id,
@@ -4118,24 +4362,31 @@ function renderListeningExamView(testObj, allLessonsParam) {
     viewingListenSub = null;
     delete listenSubmittedMap[sessionKey];
     clearCbtMarksForSession('listen__' + sessionKey + '__');
+    const clearWithObj = (testObj) => {
+      if (testObj) {
+        const qidsToClear = new Set(Object.keys(testObj.answers || {}));
+        (testObj.parts || []).forEach(p => {
+          const re = /\bdata-qid="(\d+)"/gi;
+          let m;
+          while ((m = re.exec(p.html || '')) !== null) qidsToClear.add(m[1]);
+        });
+        qidsToClear.forEach(qid => {
+          delete listenAnswers[qid];
+          delete reviewFlags[qid];
+        });
+        saveListenAnswers();
+        saveReviewFlags();
+      }
+      startExamTimer(40);
+      if (typeof window.renderMain === 'function') window.renderMain();
+    };
     const list = window.__STUDY4_LISTEN_PZ || [];
     const testObj = list.find(t => t.id === Number(testId));
-    if (testObj) {
-      const qidsToClear = new Set(Object.keys(testObj.answers || {}));
-      (testObj.parts || []).forEach(p => {
-        const re = /\bdata-qid="(\d+)"/gi;
-        let m;
-        while ((m = re.exec(p.html || '')) !== null) qidsToClear.add(m[1]);
-      });
-      qidsToClear.forEach(qid => {
-        delete listenAnswers[qid];
-        delete reviewFlags[qid];
-      });
-      saveListenAnswers();
-      saveReviewFlags();
+    if (testObj && !isListeningPzTestHydrated(testObj)) {
+      ensureListeningPzTestLoaded(testObj.id, clearWithObj);
+    } else {
+      clearWithObj(testObj);
     }
-    startExamTimer(40);
-    if (typeof window.renderMain === 'function') window.renderMain();
   };
 
   // =========================================================================
@@ -4143,6 +4394,7 @@ function renderListeningExamView(testObj, allLessonsParam) {
   // =========================================================================
   window.S4PracticeZone = {
     gradeIeltsAnswer,
+    gradeIeltsQuestionList,
     calcIeltsBand,
     enterCbtExamMode,
     exitCbtExamMode,
@@ -4198,6 +4450,7 @@ function renderListeningExamView(testObj, allLessonsParam) {
 
     // LISTENING PUBLIC API
     ensureListeningPzLoaded,
+    ensureListeningPzTestLoaded,
     findExplainLessonsForListening,
     findListeningSourcesForExplain,
     findListeningPzTestByKey,

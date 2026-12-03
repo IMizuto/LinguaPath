@@ -2513,6 +2513,66 @@ html.dark .audio-pill.is-dict {
   text-underline-offset: 2px;
 }
 
+.lp-dict-deep-btn, .lp-dict-lib-save-btn, .lp-dict-lib-select {
+  padding: 8px 12px;
+  border: 1px solid var(--lg-hairline, rgba(148, 163, 184, 0.32));
+  border-radius: 12px;
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.13));
+  color: var(--lg-ink, currentColor);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lp-dict-deep-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+.lp-dict-deep-btn:hover:enabled, .lp-dict-lib-save-btn:hover {
+  border-color: var(--lg-accent, var(--primary));
+}
+.lp-dict-deep-btn[disabled] { opacity: 0.65; cursor: default; }
+.lp-dict-lib-box { margin: 10px 0; }
+.lp-dict-lib-ctx { margin-bottom: 8px; }
+.lp-dict-lib-ctx-lbl, .lp-dict-cog-note {
+  font-size: 12px;
+  color: var(--lg-ink-muted, var(--muted));
+}
+.lp-dict-lib-actions, .lp-dict-homophones, .lp-dict-colloc-row, .lp-dict-cog-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 9px;
+}
+.lp-dict-cog-list, .lp-dict-sense-list, .lp-dict-keyterm-grid {
+  display: grid;
+  gap: 8px;
+}
+.lp-dict-sense-list { margin: 0; padding-inline-start: 20px; }
+.lp-dict-sense-item, .lp-dict-cog-item { line-height: 1.55; }
+.lp-dict-cog-note { flex-basis: 100%; }
+.lp-dict-keyterm-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.lp-dict-nuance-box, .lp-dict-story-quote, .lp-dict-ctx-orig, .lp-dict-ctx-trans {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--lg-wash, rgba(148, 163, 184, 0.1));
+  color: var(--lg-ink, var(--text));
+  line-height: 1.6;
+}
+.lp-dict-story-quote {
+  border-inline-start: 3px solid var(--lg-accent, var(--primary));
+}
+.lp-dict-ctx-card { padding: 4px 0; overflow-wrap: anywhere; }
+.lp-dict-ctx-mark, .lp-dict-ctx-trans {
+  background: var(--lg-accent-soft, rgba(16, 185, 129, 0.16));
+}
+.lp-dict-ctx-mark { border-radius: 4px; color: inherit; font-weight: 750; }
+.lp-dict-ctx-arrow { padding-inline: 13px; color: var(--lg-accent, var(--primary)); }
+.lp-dict-ex-card + .lp-dict-ex-card { margin-top: 8px; }
+
 /* Mobile Bottom Sheet (< 640px) */
 @media (max-width: 640px) {
   .lp-dict-backdrop {
@@ -2538,4 +2598,63 @@ html.dark .audio-pill.is-dict {
   .lp-dict-word { font-size: 21px; }
   .lp-dict-word.is-zh { font-size: 26px; }
   .lp-dict-hsk-grid { grid-template-columns: 1fr; }
+  .lp-dict-keyterm-grid { grid-template-columns: 1fr; }
+  .lp-dict-ctx-card { padding: 0; }
+  .lp-dict-deep-btn { justify-content: center; width: 100%; }
+  .lp-dict-ctx-orig, .lp-dict-ctx-trans, .lp-dict-nuance-box, .lp-dict-story-quote {
+    padding: 8px 10px;
+  }
+}
+
+.lp-select-pill {
+  position: fixed;
+  z-index: 1950;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  padding: 4px;
+  border: 1px solid var(--lg-hairline, rgba(83, 107, 90, 0.25));
+  border-radius: 20px;
+  background: var(--lg-surface-glass, rgba(251, 252, 245, 0.95));
+  color: var(--lg-ink, #243c32);
+  box-shadow: 0 4px 16px rgba(22, 44, 34, 0.18);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  user-select: none;
+}
+.lp-select-pill.is-open { display: flex; }
+.lp-select-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lp-select-pill-btn[hidden] { display: none; }
+.lp-select-pill-btn:hover, .lp-select-pill-btn:focus-visible {
+  background: var(--lg-accent-soft, rgba(83, 145, 104, 0.16));
+  color: var(--lg-accent, #32734b);
+}
+.lp-select-pill-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--lg-hairline, rgba(131, 153, 139, 0.4));
+}
+html.dark .lp-select-pill {
+  background: var(--lg-surface-glass, rgba(29, 45, 37, 0.95));
+  color: var(--lg-ink, #edf4ea);
 }

@@ -19,6 +19,12 @@
     return /[\u4e00-\u9fff]/.test(String(s || ""));
   }
 
+  function normalizeHskLevel(val) {
+    if (String(val == null ? "" : val).trim().toLowerCase() === "3m") return "3m";
+    const n = Number(val);
+    return (n >= 1 && n <= 6) ? Math.floor(n) : 0;
+  }
+
   function normalizeTerm(term, lang) {
     const raw = String(term || "").trim();
     if (!raw) return "";
@@ -92,6 +98,18 @@
     } catch (e) {}
   }
 
+  function removeCourseSrsRecord(id, course) {
+    const srsKey = COURSE_SRS_KEYS[course];
+    if (!srsKey || !id) return;
+    try {
+      const srs = JSON.parse(localStorage.getItem(srsKey) || "{}");
+      if (srs && Object.prototype.hasOwnProperty.call(srs, id)) {
+        delete srs[id];
+        localStorage.setItem(srsKey, JSON.stringify(srs));
+      }
+    } catch (e) {}
+  }
+
   function enrichFromOfflineDicts(term, lang) {
     const out = {
       phonetic: "",
@@ -109,7 +127,7 @@
       const hit = bridge && bridge[norm];
       if (Array.isArray(hit)) {
         out.phonetic = hit[0] || "";
-        out.hskLevel = Number(hit[1] || 0);
+        out.hskLevel = normalizeHskLevel(hit[1]);
         out.hanViet = hit[4] || "";
         out.pos = hit[5] || "";
         out.meaningEn = hit[6] || "";
@@ -122,10 +140,10 @@
     const eHit = idx && (idx[norm] || idx[norm.replace(/s$/, "")] || idx[norm.replace(/ed$/, "")] || idx[norm.replace(/ing$/, "")]);
     if (eHit) {
       if (Array.isArray(eHit)) {
-        out.phonetic = eHit[0] || "";
-        out.pos = eHit[1] || "";
+        out.pos = eHit[0] || "";
+        out.phonetic = eHit[1] || "";
         out.meaningVi = eHit[2] || "";
-        out.meaningEn = eHit[3] || "";
+        out.meaningEn = "";
       } else if (typeof eHit === "object") {
         out.phonetic = eHit.ipa || eHit.phonetic || "";
         out.pos = eHit.pos || "";
@@ -166,6 +184,7 @@
     const id = makeStableId(targetCourse, rawTerm, lang);
     if (existing && existing.id && existing.id !== id) {
       delete map[existing.id];
+      removeCourseSrsRecord(existing.id, existing.targetCourse);
     }
 
     const now = Date.now();
@@ -180,7 +199,7 @@
       meaningVi: (payload && payload.meaningVi) || enriched.meaningVi || (existing && existing.meaningVi) || "",
       meaningEn: (payload && payload.meaningEn) || enriched.meaningEn || (existing && existing.meaningEn) || "",
       hanViet: (payload && payload.hanViet) || enriched.hanViet || (existing && existing.hanViet) || "",
-      hskLevel: Number((payload && payload.hskLevel) || enriched.hskLevel || (existing && existing.hskLevel) || 0),
+      hskLevel: normalizeHskLevel((payload && payload.hskLevel) || enriched.hskLevel || (existing && existing.hskLevel) || 0),
       contextSentence: String((payload && payload.contextSentence) || (existing && existing.contextSentence) || "").slice(0, 320),
       bookId: (payload && payload.bookId) || (existing && existing.bookId) || "",
       bookTitle: (payload && payload.bookTitle) || (existing && existing.bookTitle) || "",
@@ -202,6 +221,7 @@
       const removed = map[idOrTerm];
       delete map[idOrTerm];
       saveMap(map);
+      removeCourseSrsRecord(removed.id, removed.targetCourse);
       notify("remove", removed);
       return true;
     }
@@ -209,6 +229,7 @@
     if (found && map[found.id]) {
       delete map[found.id];
       saveMap(map);
+      removeCourseSrsRecord(found.id, found.targetCourse);
       notify("remove", found);
       return true;
     }

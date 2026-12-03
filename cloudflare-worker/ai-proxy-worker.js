@@ -4,13 +4,15 @@
  *          WITHOUT exposing any API key in client-side source code.
  *
  * Inference Routing (Dual Engine):
- *   1. If `env.GEMINI_API_KEY` secret is set -> Google Gemini (gemini-2.5-flash-lite / gemini-2.5-flash)
- *   2. Automatic Zero-Key Free Fallback -> Cloudflare Workers AI (`env.AI`, @cf/meta/llama-3.1-8b-instruct)
+ *   1. If `env.GEMINI_API_KEY` secret is set -> Google Gemini (gemini-3.5-flash-lite / gemini-3.1-flash-lite)
+ *   2. Automatic Zero-Key Free Fallback -> Cloudflare Workers AI (`env.AI`, @cf/meta/llama-3.3-70b-instruct-fp8-fast & @cf/meta/llama-4-scout-17b-16e-instruct)
  *
  * Security Controls:
- *   - Strict Origin CORS allowlist (GitHub Pages + local dev)
- *   - Per-IP sliding window rate limiter (15 req/hr public; 60 req/hr with valid X-LP-Judge-Passkey)
- *   - Model whitelist & 16 KB payload ceiling
+ *   - Strict Origin CORS allowlist (GitHub Pages, Capacitor/WebView + local dev)
+ *   - Per-IP sliding window rate limiter:
+ *       * LLM: 25 req/hr public; 80 req/hr with valid X-LP-Judge-Passkey
+ *       * action: "dict": 120 req/hr public; 300 req/hr judge + 30-day Edge Cache
+ *   - Model whitelist & 24 KB payload ceiling for LLM/dict (4 MB for STT)
  *   - Zero secrets in repository
  */
 
@@ -50,6 +52,9 @@ const PUBLIC_LIMIT_PER_HOUR = 25;
 const JUDGE_LIMIT_PER_HOUR = 80;
 const STT_PUBLIC_LIMIT_PER_HOUR = 360;
 const STT_JUDGE_LIMIT_PER_HOUR = 800;
+const DICT_PUBLIC_LIMIT_PER_HOUR = 120;
+const DICT_JUDGE_LIMIT_PER_HOUR = 300;
+const DICT_EDGE_CACHE_TTL_SEC = 30 * 24 * 60 * 60;
 
 const ipHits = new Map();
 const usedWsTickets = new Map();
@@ -285,6 +290,31 @@ async function runWorkersAi(env, payload) {
   throw lastErr || new Error('Workers AI inference failed');
 }
 
+async function runLlm(env, payload) {
+  if (env && env.GEMINI_API_KEY) {
+    try {
+      return await runGemini(env, payload);
+    } catch (geminiErr) {
+      console.log(JSON.stringify({ event: 'gemini_fallback_to_workers_ai', message: geminiErr.message }));
+    }
+  }
+  if (env && env.AI) return runWorkersAi(env, payload);
+  return null;
+}
+
+function extractJsonObjectFromText(rawText) {
+  const text = String(rawText || '').trim().replace(/^```(?:json)?\s*|\s*```$/gi, '').trim();
+  try {
+    const value = JSON.parse(text);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  } catch (_) {
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+    if (start < 0 || end <= start) return null;
+    try { return JSON.parse(text.slice(start, end + 1)); } catch (_) { return null; }
+  }
+}
+
 function base64ToUint8Array(b64) {
   const bin = atob(b64);
   const out = new Uint8Array(bin.length);
@@ -473,8 +503,10 @@ export default {
         rateLimits: {
           publicPerHour: PUBLIC_LIMIT_PER_HOUR,
           judgePerHour: JUDGE_LIMIT_PER_HOUR,
-          sttPublicPerHour: STT_PUBLIC_LIMIT_PER_HOUR
-        }
+          sttPublicPerHour: STT_PUBLIC_LIMIT_PER_HOUR,
+          dictPublicPerHour: DICT_PUBLIC_LIMIT_PER_HOUR
+        },
+        dictEdgeCache: true
       }, 200, headers);
     }
 
@@ -518,6 +550,62 @@ export default {
       return jsonResp({ error: 'LLM payload exceeds 24 KB safety limit' }, 413, headers);
     }
 
+    if (payload && payload.action === 'dict') {
+      const mode = ['word', 'context', 'deep'].includes(payload.mode) ? payload.mode : 'word';
+      const term = String(payload.term || '').trim().slice(0, 600);
+      if (!term) return jsonResp({ error: 'Missing term' }, 400, headers);
+      const contextSentence = String(payload.contextSentence || '').trim().slice(0, 1000);
+      const lang = ['zh', 'auto', 'en'].includes(payload.lang) ? payload.lang : 'en';
+      const course = String(payload.course || '').trim().slice(0, 24);
+
+      const isCacheable = (mode === 'word' || mode === 'deep') && !contextSentence;
+      let cacheReq;
+      if (isCacheable && typeof caches !== 'undefined' && caches.default) {
+        try {
+          cacheReq = new Request(`https://lp-dict-cache.internal/v1/${mode}/${lang}/${encodeURIComponent(term.toLowerCase())}`);
+          const cached = await caches.default.match(cacheReq);
+          if (cached) {
+            const cachedBody = await cached.json();
+            return jsonResp({ ...cachedBody, cached: true }, 200, headers);
+          }
+        } catch (_) {}
+      }
+
+      const dictLimit = isJudge ? DICT_JUDGE_LIMIT_PER_HOUR : DICT_PUBLIC_LIMIT_PER_HOUR;
+      const rate = checkRateLimit('dict:' + (isJudge ? 'judge:' : 'pub:') + clientIp, dictLimit);
+      if (!rate.ok) return jsonResp({ error: 'Rate limit exceeded' }, 429, headers);
+
+      const schema = mode === 'context'
+        ? '{ "selection": "...", "lang": "en|zh", "directVi": "nghĩa cụm/đoạn trong ngữ cảnh này", "contextSentence": "...", "contextVi": "dịch tự nhiên nguyên câu chứa selection", "highlightVi": "cụm tiếng Việt tương ứng với selection trong contextVi", "nuanceVi": "giải thích sắc thái/ngữ pháp/collocation ngắn gọn", "keyTerms": [{ "term": "...", "pos": "(n/v/adj/adv/phrase)", "vi": "nghĩa ngắn" }] }'
+        : '{ "term": "...", "pos": "(n)/(v)/(adj)/...", "ipa": "/.../", "vi": "nghĩa tiếng Việt chính xác", "defEn": "định nghĩa tiếng Anh chuẩn ngắn", "nuanceVi": "sắc thái dùng từ và phân biệt dễ nhầm (vd -ing và -ed)", "ctx": "ngữ cảnh học thuật/công sở/hội thoại", "contextTranslation": "dịch tự nhiên contextSentence sang tiếng Việt nếu có, rỗng nếu không", "etymologyStory": "câu chuyện gốc từ ngắn gọn dễ nhớ, phân tích gốc Latin/Hy Lạp nếu có", "cognates": [{ "word": "...", "vi": "nghĩa Việt", "note": "gốc từ ngắn" }], "collocations": ["..."], "examples": [{ "en": "...", "vi": "..." }] }';
+      const systemPrompt = 'Bạn là từ điển cho người học tiếng Anh và tiếng Trung. Trả về DUY NHẤT 1 JSON hợp lệ theo mẫu, không markdown. '
+        + 'Khi lang là auto, hãy nhận diện ngôn ngữ của term. Với chế độ context, selection là term. '
+        + 'Với chế độ word hoặc deep, nếu có contextSentence, BẮT BUỘC xác định đúng pos và vi của term trong câu đó. '
+        + 'Ví dụ "surprising" trong "a surprising degree" là (adj), không phải (v). Mẫu: ' + schema;
+      const userPrompt = 'Tra cứu dữ liệu sau theo chế độ đã chọn: ' + JSON.stringify({
+        mode, term, contextSentence, lang, course: isCacheable ? '' : course
+      });
+      try {
+        const out = await runLlm(env, {
+          systemPrompt, userPrompt, liveTurn: true, temperature: 0.2, maxOutputTokens: mode === 'deep' ? 1100 : 750
+        });
+        if (!out) return jsonResp({ error: 'No AI backend configured on proxy' }, 503, headers);
+        const parsedData = extractJsonObjectFromText(out.text);
+        if (!parsedData) return jsonResp({ error: 'Invalid dictionary JSON' }, 502, headers);
+        const respBody = { ok: true, mode, data: parsedData, cached: false, model: out.model, provider: out.provider, remainingQuota: rate.remaining };
+        if (cacheReq) {
+          try {
+            await caches.default.put(cacheReq, new Response(JSON.stringify(respBody), {
+              headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + DICT_EDGE_CACHE_TTL_SEC }
+            }));
+          } catch (_) {}
+        }
+        return jsonResp(respBody, 200, headers);
+      } catch (err) {
+        return jsonResp({ error: err?.message || 'Dictionary inference failed' }, 502, headers);
+      }
+    }
+
     const limit = isStt
       ? (isJudge ? STT_JUDGE_LIMIT_PER_HOUR : STT_PUBLIC_LIMIT_PER_HOUR)
       : (isJudge ? JUDGE_LIMIT_PER_HOUR : PUBLIC_LIMIT_PER_HOUR);
@@ -542,17 +630,7 @@ export default {
     }
 
     try {
-      let out = null;
-      if (env && env.GEMINI_API_KEY) {
-        try {
-          out = await runGemini(env, payload);
-        } catch (geminiErr) {
-          console.log(JSON.stringify({ event: 'gemini_fallback_to_workers_ai', message: geminiErr.message }));
-        }
-      }
-      if (!out && env && env.AI) {
-        out = await runWorkersAi(env, payload);
-      }
+      const out = await runLlm(env, payload);
       if (!out) {
         return jsonResp({ error: 'No AI backend configured on proxy' }, 503, headers);
       }

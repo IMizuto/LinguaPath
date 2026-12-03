@@ -41,7 +41,7 @@
   <title>Ngữ pháp IELTS (156 bài) — LinguaPath</title>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
-  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=73">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
@@ -351,13 +351,13 @@
     <div id="cheatSheetHost" style="width:100%;max-width:860px;"></div>
   </div>
 
-  <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../auth.js?v=39"></script>
-  <script src="grammar_data.js"></script>
+  <script src="../../assets/s4-ui.js?v=70"></script>
+  <script src="../../auth.js?v=42"></script>
+  <script src="data/manifest.js?v=1"></script>
   <script src="grammar_explanations.js?v=2"></script>
   <script src="grammar_framework_v2.js?v=1"></script>
   <script>
-    const BASE_ITEMS = window.STUDY4_GRAMMAR_DATA || [];
+    const BASE_ITEMS = window.STUDY4_GRAMMAR_DATA || window.__LP_GRAMMAR_MANIFEST || [];
     const FW_V2 = window.LP_GRAMMAR_FRAMEWORK_V2 || { tiers: [], items: [] };
     const TIER_BY_UNIT = {};
     (FW_V2.tiers || []).forEach(t => {
@@ -850,7 +850,87 @@ window.S4FormatTheoryHtml = function(rawHtml) {
   return html;
 };
 
-function selectItem(id, resetScroll = true) {
+    const grammarChunkCache = {};
+    let legacyGrammarPromise = null;
+    function loadLegacyGrammarData() {
+      if (window.STUDY4_GRAMMAR_DATA && Array.isArray(window.STUDY4_GRAMMAR_DATA)) {
+        return Promise.resolve(window.STUDY4_GRAMMAR_DATA);
+      }
+      if (legacyGrammarPromise) return legacyGrammarPromise;
+      legacyGrammarPromise = new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = "grammar_data.js";
+        s.onload = () => resolve(window.STUDY4_GRAMMAR_DATA || []);
+        s.onerror = () => {
+          try { s.remove(); } catch (e) {}
+          resolve([]);
+        };
+        document.head.appendChild(s);
+      });
+      return legacyGrammarPromise;
+    }
+
+    function hydrateGrammarItemsFromMap(chunkMap) {
+      if (!chunkMap || typeof chunkMap !== "object") return;
+      ITEMS.forEach(item => {
+        const entry = item && chunkMap[item.id];
+        if (entry && typeof entry === "object") {
+          item.notesHtml = entry.notesHtml || "";
+          item.questions = Array.isArray(entry.questions) ? entry.questions : [];
+          item._bodyLoaded = true;
+        }
+      });
+    }
+
+    function ensureGrammarItemLoaded(lesson, cb) {
+      if (!lesson || lesson.isNewV2 || lesson._bodyLoaded || (typeof lesson.notesHtml === "string" && Array.isArray(lesson.questions))) {
+        if (cb) cb();
+        return;
+      }
+      const chunkId = lesson.chunkId;
+      const doneFallback = () => {
+        loadLegacyGrammarData().then((fullArr) => {
+          if (Array.isArray(fullArr) && fullArr.length) {
+            const byId = {};
+            fullArr.forEach(x => { if (x && x.id) byId[x.id] = x; });
+            hydrateGrammarItemsFromMap(byId);
+          }
+          if (!lesson._bodyLoaded) {
+            lesson.notesHtml = lesson.notesHtml || "";
+            lesson.questions = Array.isArray(lesson.questions) ? lesson.questions : [];
+            lesson._bodyLoaded = true;
+            lesson._bodyLoadError = true;
+          }
+          if (cb) cb();
+        });
+      };
+
+      if (!chunkId || !String(location.protocol || "").startsWith("http")) {
+        doneFallback();
+        return;
+      }
+      if (!grammarChunkCache[chunkId]) {
+        grammarChunkCache[chunkId] = fetch("data/" + chunkId + ".json?v=1")
+          .then(res => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(json => {
+            hydrateGrammarItemsFromMap(json);
+            return true;
+          })
+          .catch(() => false);
+      }
+      grammarChunkCache[chunkId].then((ok) => {
+        if (ok && lesson._bodyLoaded) {
+          if (cb) cb();
+        } else {
+          doneFallback();
+        }
+      });
+    }
+
+    function selectItem(id, resetScroll = true) {
       const curLesson = ITEMS.find(x => x.id === id) || ITEMS[0];
       if (curLesson) id = curLesson.id;
       activeId = id;
@@ -870,6 +950,14 @@ function selectItem(id, resetScroll = true) {
       if (!l) return;
 
       document.getElementById("mobileTitle").textContent = "Bài " + l.index + ": " + l.title;
+
+      if (!l.isNewV2 && !l._bodyLoaded && typeof l.notesHtml !== "string") {
+        contentEl.innerHTML = `<div class="badge">${l.unitTitle} &rsaquo; ${l.sectionName}</div><h1 style="margin:4px 0 12px 0;font-size:22px;line-height:1.35;">Bài ${l.index}: ${l.title}</h1><div class="practice-card" style="text-align:center;padding:28px;color:var(--lg-ink-muted);">Đang tải nội dung bài học...</div>`;
+        ensureGrammarItemLoaded(l, () => {
+          if (activeId === l.id) selectItem(l.id, resetScroll);
+        });
+        return;
+      }
 
       let videoHtml = "";
       if (l.youtubeEmbedId) {
@@ -1069,6 +1157,105 @@ function selectItem(id, resetScroll = true) {
       return (str || "").trim().replace(/\s+/g, " ").replace(/[.?!]+$/, "").toLowerCase();
     }
 
+    function expandGrammarSegment(str, outSet, depth) {
+      if (outSet.size >= 64 || depth > 8) return;
+      const clean = String(str || "").replace(/\s+/g, " ").trim();
+      if (!clean) {
+        outSet.add("");
+        return;
+      }
+      const braceM = clean.match(/\{\s*\/([^}]+)\/\s*\}/);
+      if (braceM) {
+        const idx = braceM.index;
+        const before = clean.slice(0, idx);
+        const after = clean.slice(idx + braceM[0].length);
+        const alts = braceM[1].split("/").map(x => x.trim()).filter(x => x !== "");
+        for (const a of alts) {
+          const left = a.startsWith("'") ? before.replace(/\s+$/, "") : before;
+          expandGrammarSegment(left + a + " " + after.trimStart(), outSet, depth + 1);
+        }
+        return;
+      }
+      const pairM = clean.match(/(?:^|\s)\/([^/]+(?:\/[^/]+)+)\/(?=\s|$)/);
+      if (pairM) {
+        const leadingSpace = pairM[0].startsWith(" ") ? " " : "";
+        const idx = pairM.index;
+        const before = clean.slice(0, idx) + leadingSpace;
+        const after = clean.slice(idx + pairM[0].length);
+        const alts = pairM[1].split("/").map(x => x.trim()).filter(x => x !== "");
+        for (const a of alts) {
+          const left = a.startsWith("'") ? before.replace(/\s+$/, "") : before;
+          expandGrammarSegment(left + a + after, outSet, depth + 1);
+        }
+        return;
+      }
+      const parM = clean.match(/\(([^()]+)\)/);
+      if (parM) {
+        const idx = parM.index;
+        const before = clean.slice(0, idx);
+        const after = clean.slice(idx + parM[0].length);
+        expandGrammarSegment(before + parM[1] + after, outSet, depth + 1);
+        expandGrammarSegment(before + after, outSet, depth + 1);
+        return;
+      }
+      if (clean.startsWith("/") && clean.indexOf("/", 1) === -1) {
+        expandGrammarSegment(clean.slice(1).trim(), outSet, depth + 1);
+        return;
+      }
+      if (clean.includes("/")) {
+        clean.split(/\s*\/\s*/).forEach(part => {
+          const p = part.trim();
+          if (p) outSet.add(p);
+        });
+        const inlineM = clean.match(/^(.*?)\b([^\s/]+\/[^\s/]+)(.*)$/) || clean.match(/^(.*?\S)(\/'[^\s/]+)(.*)$/);
+        if (inlineM) {
+          const prefix = inlineM[1];
+          const suffix = inlineM[3];
+          inlineM[2].split("/").map(x => x.trim()).filter(Boolean).forEach(mp => {
+            const left = mp.startsWith("'") ? prefix.replace(/\s+$/, "") : prefix;
+            outSet.add((left + mp + suffix).replace(/\s+/g, " ").trim());
+          });
+        }
+        return;
+      }
+      outSet.add(clean);
+    }
+
+    function parseGrammarAnswerSpec(rawAns) {
+      const rawTrim = String(rawAns || "").trim();
+      if (rawTrim === "") {
+        return {
+          isEmptyTarget: true,
+          allowEmpty: true,
+          validSet: new Set(["", "-", "--", "ø", "∅", "x"]),
+          displayFirst: "",
+          hasMultiple: false
+        };
+      }
+      const rawVariants = new Set();
+      rawTrim.split(/\s*\|\s*/).filter(Boolean).forEach(chunk => {
+        expandGrammarSegment(chunk, rawVariants, 0);
+      });
+      const validSet = new Set();
+      let displayFirst = "";
+      for (const v of rawVariants) {
+        const n = normalizeAns(v);
+        if (n) validSet.add(n);
+        if (!displayFirst && v && v !== "-") displayFirst = v;
+      }
+      if (!displayFirst) {
+        displayFirst = Array.from(rawVariants)[0] || rawTrim;
+      }
+      const allowEmpty = validSet.has("-");
+      return {
+        isEmptyTarget: false,
+        allowEmpty,
+        validSet,
+        displayFirst,
+        hasMultiple: validSet.size > 1
+      };
+    }
+
     function checkSingleField(el, notifyToast) {
       const next = el.nextElementSibling;
       if (next && next.classList.contains("ans-hint")) next.remove();
@@ -1076,20 +1263,23 @@ function selectItem(id, resetScroll = true) {
       const userVal = (el.value || "").trim();
       el.classList.remove("ans-correct", "ans-wrong");
 
-      const validAnswers = rawAns.split(/\s*[/|]\s*/).map(normalizeAns);
+      const spec = parseGrammarAnswerSpec(rawAns);
       const normUser = normalizeAns(userVal);
-      const isRight = normUser !== "" && (normUser === normalizeAns(rawAns) || validAnswers.includes(normUser));
+      const isRight = spec.isEmptyTarget
+        ? spec.validSet.has(normUser)
+        : (normUser === "" ? spec.allowEmpty : (normUser === normalizeAns(rawAns) || spec.validSet.has(normUser)));
 
       if (isRight) {
         el.classList.add("ans-correct");
         if (notifyToast) showGrammarToast(true, "Chính xác", 1000);
       } else {
         el.classList.add("ans-wrong");
+        const displayHint = spec.isEmptyTarget ? "(để trống)" : rawAns.replace(/^\/+/, "");
         const hint = document.createElement("span");
         hint.className = "ans-hint";
-        hint.textContent = "Đáp án: " + rawAns;
+        hint.textContent = "Đáp án: " + displayHint;
         el.insertAdjacentElement("afterend", hint);
-        if (notifyToast) showGrammarToast(false, "Đáp án: " + rawAns, 1600);
+        if (notifyToast) showGrammarToast(false, "Đáp án: " + displayHint, 1600);
       }
       return isRight;
     }
@@ -1138,12 +1328,33 @@ function selectItem(id, resetScroll = true) {
       const fields = body.querySelectorAll("[data-answer]");
       fields.forEach(el => {
         const rawAns = el.getAttribute("data-answer") || "";
+        const rawTrim = rawAns.trim();
         if (el.tagName === "SELECT") {
-          const opts = Array.from(el.options);
-          const matchOpt = opts.find(o => o.value.trim().toLowerCase() === rawAns.trim().toLowerCase() || o.textContent.trim().toLowerCase() === rawAns.trim().toLowerCase());
+          const opts = Array.from(el.options).filter(o => !o.disabled);
+          const candidates = [normalizeAns(rawTrim)].concat(rawTrim.split(/\s*[/|]\s*/).map(normalizeAns)).filter(Boolean);
+          let matchOpt = null;
+          for (const cand of candidates) {
+            matchOpt = opts.find(o => normalizeAns(o.value) === cand || normalizeAns(o.textContent) === cand);
+            if (matchOpt) break;
+          }
           if (matchOpt) el.value = matchOpt.value;
+          if (rawTrim.split(/\s*[/|]\s*/).filter(Boolean).length > 1) {
+            const hint = document.createElement("span");
+            hint.className = "ans-hint";
+            hint.textContent = "Chấp nhận: " + rawTrim;
+            el.insertAdjacentElement("afterend", hint);
+          }
         } else {
-          el.value = rawAns.trim();
+          const spec = parseGrammarAnswerSpec(rawAns);
+          if (spec.isEmptyTarget) {
+            el.value = "";
+            const hint = document.createElement("span");
+            hint.className = "ans-hint";
+            hint.textContent = "(để trống)";
+            el.insertAdjacentElement("afterend", hint);
+          } else {
+            el.value = spec.displayFirst || rawTrim;
+          }
         }
         el.classList.remove("ans-wrong");
         el.classList.add("ans-correct");
@@ -1332,6 +1543,6 @@ function selectItem(id, resetScroll = true) {
     renderSidebar(initialGrammarQ);
     if (activeId) selectItem(activeId);
   </script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=29"></script>
 </body>
 </html>

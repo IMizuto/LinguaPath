@@ -39,7 +39,7 @@
   <title>LinguaPath Vocab Master — Free for Community</title>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
-  <link rel="stylesheet" href="../../assets/s4-ui.css?v=72">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=73">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
@@ -438,11 +438,11 @@
   </div>
 
   <audio id="audioPlayer"></audio>
-  <script src="../../assets/s4-ui.js?v=69"></script>
+  <script src="../../assets/s4-ui.js?v=70"></script>
   <script>window.__LP_EXPANDED_GLOSS_SRC = "ielts/vocab/vocab_expanded_gloss.js?v=1";</script>
-  <script src="../../assets/s4-word-dict.js?v=1"></script>
+  <script src="../../assets/s4-word-dict.js?v=4"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
-  <script src="../../auth.js?v=39"></script>
+  <script src="../../auth.js?v=42"></script>
   <script src="vocab_data.js"></script>
   <script src="vocab_collocations.js?v=2"></script>
   <script src="vocab_expansion_v2.js?v=1"></script>
@@ -1557,7 +1557,7 @@
         const body = (window.S4Dict && typeof window.S4Dict.formatTappableEnglishHtml === "function")
           ? window.S4Dict.formatTappableEnglishHtml(e, { parentWord: parentWord || "" })
           : e;
-        return "• " + body;
+        return '<span class="ex-item">• ' + body + '</span>';
       }).join("<br>");
     }
     function tagHtml(v) {
@@ -2268,8 +2268,14 @@
       if (!el || !window.S4Dict) return;
       const term = el.getAttribute("data-dict-term");
       if (!term) return;
+      const kind = el.getAttribute("data-dict-kind") || "";
+      const holder = kind === "example" || el.classList.contains("lp-ex-tap-word")
+        ? el.closest("li, .ex-item, .example-item, .ex-row, .voc-ex, p, div")
+        : null;
+      const contextSentence = holder ? holder.textContent.replace(/^[\s•·\-]+/, "").replace(/\s+/g, " ").trim().slice(0, 360) : "";
       window.S4Dict.open(term, {
-        kind: el.getAttribute("data-dict-kind") || "",
+        kind,
+        contextSentence,
         parentWord: el.getAttribute("data-parent-word") || "",
         parentDefVi: el.getAttribute("data-parent-vi") || "",
         course: el.getAttribute("data-dict-course") || "ielts",
@@ -2281,6 +2287,8 @@
       cardHostEl.addEventListener("click", (e) => {
         const trigger = e.target.closest("[data-dict-term]");
         if (!trigger) return;
+        const sel = window.getSelection && window.getSelection();
+        if (sel && !sel.isCollapsed && sel.toString().trim().length >= 2) return;
         e.preventDefault();
         e.stopPropagation();
         openDictFromTrigger(trigger);
@@ -2324,6 +2332,6 @@
       renderAll();
     })();
   </script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=29"></script>
 </body>
 </html>

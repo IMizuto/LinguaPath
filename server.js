@@ -69,6 +69,7 @@ function isBlockedPathname(pathname) {
     const seg = segments[i];
     if (seg.startsWith('.')) return true;
     if (i === 0 && BLOCKED_TOP_ENTRIES.has(seg.toLowerCase())) return true;
+    if (/^backup-rtdb.*\.json$/i.test(seg)) return true;
   }
   return false;
 }

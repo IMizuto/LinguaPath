@@ -14,6 +14,9 @@
     } catch (e) {}
     return "";
   })();
+  if (APP_ROOT_URL && typeof window !== "undefined" && !window.LP_APP_ROOT) {
+    window.LP_APP_ROOT = APP_ROOT_URL;
+  }
   const resolveFromRoot = (relPath, fallback) => {
     try {
       if (APP_ROOT_URL) return new URL(relPath, APP_ROOT_URL).href;
@@ -843,6 +846,18 @@
           delete b[sk]; changed = true;
         }
       });
+    } else if (k === P_LIBMETA) {
+      const prevObj = parseJ(prevVal, null), nextObj = parseJ(nextVal, null);
+      const prevBooks = Array.isArray(prevObj && prevObj.books) ? prevObj.books : [];
+      const nextBooks = Array.isArray(nextObj && nextObj.books) ? nextObj.books : [];
+      const nextIds = new Set(nextBooks.filter(b => b && b.id).map(b => String(b.id)));
+      const b = ensureBucket("maps", P_LIBMETA);
+      prevBooks.forEach(it => {
+        if (it && it.id && !nextIds.has(String(it.id))) {
+          b[String(it.id)] = now; changed = true;
+        }
+      });
+      nextIds.forEach(id => { if (b[id]) { delete b[id]; changed = true; } });
     } else if (isTrackedDraftKey(k)) {
       const hadPrev = prevVal !== null && prevVal !== undefined && String(prevVal) !== "";
       const hasNext = nextVal !== null && nextVal !== undefined && String(nextVal) !== "";
@@ -1282,6 +1297,61 @@
     });
     return JSON.stringify(out);
   }
+  function mergeLibraryVocabMap(localStr, remoteStr, localTombs, remoteTombs, localTs, preferLocal) {
+    const l = parseJ(localStr, {}), r = parseJ(remoteStr, {});
+    const lt = localTombs || {}, rt = remoteTombs || {};
+    const entryTs = v => Number((v && (v.updatedAt || v.savedAt)) || 0);
+    const isFilled = v => Boolean(v && typeof v === "object" && !Array.isArray(v));
+    const out = {};
+    new Set(Object.keys(r).concat(Object.keys(l))).forEach(k => {
+      const lv = l[k], rv = r[k];
+      const hasL = isFilled(lv), hasR = isFilled(rv);
+      const lU = entryTs(lv), rU = entryTs(rv);
+      const lDel = Number(lt[k] || 0), rDel = Number(rt[k] || 0);
+      if (!hasL && hasR && ((lDel > 0 && (rU === 0 || lDel >= rU)) || (rDel > 0 && (rU === 0 || rDel >= rU)))) return;
+      if (hasL && !hasR && rDel > 0 && rDel > Math.max(Number(localTs || 0), lU)) return;
+      if (hasL && hasR) out[k] = lU !== rU ? (lU > rU ? lv : rv) : (preferLocal ? lv : rv);
+      else if (hasL || hasR) out[k] = hasL ? lv : rv;
+    });
+    return JSON.stringify(out);
+  }
+  function mergeLibraryMeta(localStr, remoteStr, localTombs, remoteTombs, localTs, preferLocal) {
+    const lObj = parseJ(localStr, null), rObj = parseJ(remoteStr, null);
+    const lBooks = lObj && Array.isArray(lObj.books) ? lObj.books : [];
+    const rBooks = rObj && Array.isArray(rObj.books) ? rObj.books : [];
+    const lMap = Object.create(null), rMap = Object.create(null);
+    lBooks.forEach(b => { if (b && b.id) lMap[String(b.id)] = b; });
+    rBooks.forEach(b => { if (b && b.id) rMap[String(b.id)] = b; });
+    const lt = localTombs || {}, rt = remoteTombs || {};
+    const bookTs = b => Number((b && (b.lastReadAt || b.updatedAt || b.createdAt)) || 0);
+    const books = [];
+    new Set(Object.keys(lMap).concat(Object.keys(rMap))).forEach(id => {
+      const lb = lMap[id], rb = rMap[id];
+      const lDel = Number(lt[id] || 0), rDel = Number(rt[id] || 0);
+      if (!lb && rb) {
+        const rT = bookTs(rb);
+        if ((lDel > 0 && (rT === 0 || lDel >= rT)) || (rDel > 0 && (rT === 0 || rDel >= rT))) return;
+      }
+      if (lb && !rb) {
+        const lT = bookTs(lb);
+        if (rDel > 0 && rDel > Math.max(Number(localTs || 0), lT)) return;
+      }
+      if (lb && rb) {
+        const lT = bookTs(lb), rT = bookTs(rb);
+        if (lT !== rT) {
+          books.push(lT > rT ? lb : rb);
+          return;
+        }
+        const lPct = Number(lb.progressPct || 0), rPct = Number(rb.progressPct || 0);
+        books.push(lPct !== rPct ? (lPct > rPct ? lb : rb) : (preferLocal ? lb : rb));
+      } else {
+        books.push(lb || rb);
+      }
+    });
+    books.sort((a, b) => bookTs(b) - bookTs(a));
+    const updatedAt = Math.max(Number((lObj && lObj.updatedAt) || 0), Number((rObj && rObj.updatedAt) || 0));
+    return JSON.stringify({ books, updatedAt });
+  }
   function mergeProgress(local, remote, sync, rts, localTombsRaw, remoteTombsRaw) {
     const out = {};
     const localTs = Number((sync && sync.localTs) || 0);
@@ -1416,6 +1486,22 @@
         chosen = lv || rv;
       }
       if (chosen) { out[k] = chosen; keptToeicDrafts++; }
+    });
+    // 8b. Personal Library harvested vocabulary & bookshelf metadata
+    if (local[P_LIBVOCAB] !== undefined || remote[P_LIBVOCAB] !== undefined) {
+      out[P_LIBVOCAB] = mergeLibraryVocabMap(local[P_LIBVOCAB], remote[P_LIBVOCAB], lT.maps[P_LIBVOCAB], rT.maps[P_LIBVOCAB], localTs, preferLocalScalar);
+    }
+    if (local[P_LIBMETA] !== undefined || remote[P_LIBMETA] !== undefined) {
+      out[P_LIBMETA] = mergeLibraryMeta(local[P_LIBMETA], remote[P_LIBMETA], lT.maps[P_LIBMETA], rT.maps[P_LIBMETA], localTs, preferLocalScalar);
+    }
+    // 9. Safety net: never silently drop any registered PROGRESS_KEYS entry during merge
+    PROGRESS_KEYS.forEach(k => {
+      if (out[k] !== undefined) return;
+      if (local[k] === undefined && remote[k] === undefined) return;
+      const fallbackVal = preferLocalScalar
+        ? (local[k] !== undefined ? local[k] : remote[k])
+        : (remote[k] !== undefined ? remote[k] : local[k]);
+      if (fallbackVal !== undefined) out[k] = fallbackVal;
     });
     return out;
   }
@@ -3605,14 +3691,15 @@
     progressStats: progressStats,
     getProgressStats: () => progressStats(readProgress()),
     isToeicMockDraftKey: isToeicMockDraftKey,
-    allowOverwriteOnce: allowOverwriteOnce
+    allowOverwriteOnce: allowOverwriteOnce,
+    resolveAppUrl: resolveFromRoot
   };
 
   /* ---------- Khởi động (Không chặn hiển thị bởi mạng) ---------- */
   async function boot() {
     try {
-      if (!isHomePage()) {
-        document.documentElement.lang = 'en';
+      if (!document.documentElement.lang) {
+        document.documentElement.lang = 'vi';
       }
     } catch (e) {}
 
@@ -3622,7 +3709,7 @@
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       const swPath = resolveFromRoot("sw.js", isHomePage() ? "./sw.js" : "../sw.js");
-      navigator.serviceWorker.register(swPath).then(reg => reg.update()).catch(() => {});
+      navigator.serviceWorker.register(swPath).catch(() => {});
     }
 
     // Tải cấu hình QR Donate ngầm ở nền, không làm đứng trang 4 giây hay reload bất ngờ

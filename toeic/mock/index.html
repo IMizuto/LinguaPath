@@ -42,7 +42,7 @@
   <title>Phòng Thi Thử TOEIC Chuẩn ETS 10–990 (20 Đề Mini &amp; Full CBT) | LinguaPath</title>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
-  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=73">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
@@ -2092,9 +2092,9 @@
   </div>
 
   <script src="data/mock_catalog.js?v=2"></script>
-  <script src="../../assets/s4-ui.js?v=69"></script>
-  <script src="../../auth.js?v=39"></script>
-  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="../../assets/s4-ui.js?v=70"></script>
+  <script src="../../auth.js?v=42"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=29"></script>
   <script>
     (function () {
       "use strict";
@@ -2675,10 +2675,15 @@
             : (accentOverride === "auto" ? normalizeAccent(step.accent || "en-US") : accentOverride);
           var rate = Math.max(0.65, Math.min(1.4, Number(step.rate || effRate) || 1.0));
           var hasSpeech = ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function";
+          var voiceList = (Array.isArray(voices) && voices.length)
+            ? voices
+            : ((hasSpeech && typeof window.speechSynthesis.getVoices === "function") ? (window.speechSynthesis.getVoices() || []) : []);
+          var voice = hasSpeech ? pickRoleVoice(voiceList, lang, step.speaker) : null;
+          var hasS4Speak = !!(window.S4UI && typeof window.S4UI.speakEnglish === "function");
 
-          if (!hasSpeech) {
-            if (window.S4UI && typeof window.S4UI.speakEnglish === "function") {
-              window.S4UI.speakEnglish(text, { lang: lang, rate: rate }).then(function () {
+          if (!hasSpeech || ((!voiceList.length || !voice) && hasS4Speak)) {
+            if (hasS4Speak) {
+              Promise.resolve(window.S4UI.speakEnglish(text, { lang: lang, rate: rate })).then(function () {
                 resolve(myToken === audioState.token);
               }, function () { resolve(false); });
               return;
@@ -2697,7 +2702,6 @@
           try {
             window.speechSynthesis.cancel();
             var u = new window.SpeechSynthesisUtterance(text);
-            var voice = pickRoleVoice(voices, lang, step.speaker);
             if (voice) { u.voice = voice; u.lang = voice.lang || lang; }
             else u.lang = lang;
             u.rate = rate;
@@ -2705,16 +2709,16 @@
             u.onend = function () { finish(true); };
             u.onerror = function () {
               if (myToken !== audioState.token) return finish(false);
-              if (window.S4UI && typeof window.S4UI.speakEnglish === "function") {
-                window.S4UI.speakEnglish(text, { lang: lang, rate: rate }).then(function () { finish(true); }, function () { finish(false); });
+              if (hasS4Speak) {
+                Promise.resolve(window.S4UI.speakEnglish(text, { lang: lang, rate: rate })).then(function () { finish(true); }, function () { finish(false); });
               } else finish(false);
             };
             var estMs = Math.max(4500, Math.min(28000, Math.round((text.length * 95) / rate) + 3500));
             audioState.watchdog = setTimeout(function () { finish(true); }, estMs);
             window.speechSynthesis.speak(u);
           } catch (e) {
-            if (window.S4UI && typeof window.S4UI.speakEnglish === "function") {
-              window.S4UI.speakEnglish(text, { lang: lang, rate: rate }).then(function () { finish(true); }, function () { finish(false); });
+            if (hasS4Speak) {
+              Promise.resolve(window.S4UI.speakEnglish(text, { lang: lang, rate: rate })).then(function () { finish(true); }, function () { finish(false); });
             } else finish(false);
           }
         });
@@ -2729,7 +2733,7 @@
         audioState.statusText = steps[0].label || "Đang khởi tạo giọng đọc ETS...";
         updateAudioUI();
 
-        var voices = await ensureVoicesReady(240);
+        var voices = await ensureVoicesReady(500);
         if (myToken !== audioState.token) return;
 
         for (var i = 0; i < steps.length; i++) {
