@@ -1162,13 +1162,7 @@
         releaseWarmMicStream();
       }
       currentMode = m;
-      if (m === "shadowing") {
-        setTimeout(() => {
-          if (currentMode === "shadowing" && window.S4Whisper && typeof window.S4Whisper.preload === "function" && !window.S4Whisper.isReady()) {
-            window.S4Whisper.preload().catch(() => {});
-          }
-        }, 600);
-      }
+      // Whisper ONNX (~40-80 MB) chỉ tải khi người dùng bấm ghi âm/tải model, tránh phình cache PWA.
       segmentEndSec = null;
       document.querySelectorAll(".mode-pill").forEach(b => {
         b.classList.toggle("active", b.getAttribute("data-mode") === m);

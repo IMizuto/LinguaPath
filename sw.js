@@ -1,95 +1,35 @@
-const CACHE_NAME = "linguapath-cache-v167";
-const OFFLINE_CACHE = "linguapath-offline-packs-v1";
-const WHISPER_CACHE = "lp-whisper-runtime-v1";
-const MAX_RUNTIME_ENTRIES = 220;
+const CACHE_PREFIX = "lp-free-";
+const CACHE_NAME = "lp-free-shell-v168";
+const OFFLINE_CACHE = "lp-free-offline-v1";
+const WHISPER_CACHE = "lp-free-whisper-v1";
+const OWNED_LEGACY_CACHES = new Set([]);
+const SHARED_LEGACY_SHELLS = new Set(["linguapath-cache-v167"]);
+const SHARED_LEGACY_OFFLINE = "linguapath-offline-packs-v1";
+const SHARED_LEGACY_WHISPER = new Set(["lp-whisper-runtime-v1", "transformers-cache"]);
+const MAX_RUNTIME_ENTRIES = 100;
+const MAX_RUNTIME_BYTES = 25 * 1024 * 1024;
+const MAX_SINGLE_ASSET_BYTES = 2.5 * 1024 * 1024;
+const MAX_PENDING_RUNTIME_WRITES = 6;
 const OFFLINE_TTL_MS = 24 * 60 * 60 * 1000;
 const INSTALL_BATCH_SIZE = 6;
+const SKIP_RUNTIME_URL_RE = /\.(mp4|webm|pdf|gif)$|\/(?:reading_u_2|listening_practice_zone|reading_synonyms|vocab_expanded_gloss|s4-dict-local-index)\.js$/i;
 const CORE_ASSETS = [
   "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
   "./assets/s4-ui.css",
   "./assets/s4-ui.js",
-  "./assets/lp-ipa-audio.js",
-  "./assets/lp-ai-verifier.js",
-  "./assets/lp-ai-coach.js",
+  "./auth.js",
+  "./assets/ghibli/ghibli-theme.css",
+  "./assets/ghibli/ghibli-theme.js",
   "./assets/s4-word-dict.js",
-  "./assets/s4-word-roots-data.js",
   "./assets/lp-vocab-collector.js",
-  "./assets/lp-library-db.js",
-  "./assets/lp-library-parsers.js",
+  "./assets/s4-offline.js",
   "./library/index.html",
   "./library/library.css",
   "./library/library.js",
-  "./assets/s4-search-engine.js",
-  "./assets/s4-global-search.js",
-  "./assets/s4-lesson-search-data.js",
-  "./assets/s4-offline.js",
-  "./assets/s4-whisper.js",
-  "./assets/s4-whisper-worker.js",
-  "./assets/s4-core.wasm",
-  "./assets/s4-audio-worker.js",
-  "./auth.js",
-  "./assets/s4-vocab-engine.js",
-  "./assets/s4-practice-zone.js",
-  "./assets/ghibli/ghibli-theme.css",
-  "./assets/ghibli/ghibli-theme.js",
-  "./assets/ghibli/ghibli_bg.jpg",
-  "./assets/ghibli/ghibli_study_banner.jpg",
-  "./assets/linguapath-sakura-icon.png",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./ielts/roadmap/index.html",
-  "./ielts/roadmap/roadmap_data.js",
-  "./ielts/roadmap/roadmap.js",
-  "./ielts/foundation/index.html",
-  "./ielts/vocab/index.html",
-  "./ielts/grammar/index.html",
-  "./ielts/listening/index.html",
-  "./ielts/reading/index.html",
-  "./ielts/writing/index.html",
-  "./ielts/writing/writing.css",
-  "./ielts/writing/writing_parser.js",
-  "./ielts/writing/writing.js",
-  "./ielts/writing/data/writing_manifest.js",
-  "./ielts/speaking/index.html",
-  "./ielts/speaking/speaking.css",
-  "./ielts/speaking/speaking_parser.js",
-  "./ielts/speaking/speaking.js",
-  "./tedtalks/index.html",
-  "./hsk/index.html",
-  "./hsk/roadmap/index.html",
-  "./hsk/roadmap/roadmap_data.js",
-  "./hsk/roadmap/roadmap.js",
-  "./hsk/hsk-tts.js",
-  "./hsk/hsk-lecture-audio.js",
-  "./hsk/hsk-lectures-modal.js",
-  "./hsk/hanzi-writer.min.js",
-  "./hsk/lessons/index.html",
-  "./ielts/reading/data/reading_practice_catalog.js",
-  "./hsk/vocab/index.html",
-  "./hsk/vocab/hsk-shooter.js",
-  "./hsk/grammar/index.html",
-  "./hsk/writing/index.html",
-  "./hsk/listening/index.html",
-  "./hsk/reading/index.html",
-  "./hsk/speaking/index.html",
-  "./hsk/mock/index.html",
-  "./toeic/index.html",
-  "./toeic/toeic-lectures-modal.js",
-  "./toeic/roadmap/index.html",
-  "./toeic/roadmap/roadmap_data.js",
-  "./toeic/roadmap/roadmap.js",
-  "./toeic/vocab/index.html",
-  "./toeic/vocab/data/vocab_manifest.js",
-  "./toeic/grammar/index.html",
-  "./toeic/listening/index.html",
-  "./toeic/listening/data/listening_manifest.js",
-  "./toeic/reading/index.html",
-  "./toeic/reading/data/reading_manifest.js",
-  "./toeic/mock/index.html",
-  "./toeic/mock/data/mock_catalog.js",
-  "./toeic/speaking-writing/index.html",
-  "./toeic/speaking-writing/data/sw_manifest.js"
+  "./assets/lp-library-db.js",
+  "./assets/lp-library-parsers.js"
 ];
 
 const OFFLINE_PACKS = {
@@ -156,17 +96,41 @@ function canonicalCacheKey(rawUrl) {
   return u.origin + pathname;
 }
 
+async function matchInOwnedCaches(reqOrUrl, opts, preferOffline) {
+  const names = preferOffline ? [OFFLINE_CACHE, CACHE_NAME] : [CACHE_NAME, OFFLINE_CACHE];
+  for (let i = 0; i < names.length; i++) {
+    const cache = await caches.open(names[i]);
+    const hit = opts ? await cache.match(reqOrUrl, opts) : await cache.match(reqOrUrl);
+    if (hit) return hit;
+  }
+  if (preferOffline) {
+    const targetUrl = typeof reqOrUrl === "string" ? reqOrUrl : (reqOrUrl && reqOrUrl.url);
+    if (targetUrl && isInCurrentScope(targetUrl)) {
+      const allKeys = await caches.keys();
+      if (allKeys.includes(SHARED_LEGACY_OFFLINE)) {
+        const legacyCache = await caches.open(SHARED_LEGACY_OFFLINE);
+        const hit = opts ? await legacyCache.match(reqOrUrl, opts) : await legacyCache.match(reqOrUrl);
+        if (hit) return hit;
+      }
+    }
+  }
+  return undefined;
+}
+
 async function matchCanonical(request) {
   const key = canonicalCacheKey(request.url);
-  const direct = await caches.match(key);
+  const preferOffline = !getCoreAssetKeys().has(key);
+  const direct = await matchInOwnedCaches(key, undefined, preferOffline);
   if (direct) return direct;
 
   const u = new URL(request.url);
   if (!u.pathname.endsWith("/") && !/\.[^/]+$/.test(u.pathname)) {
-    const dirHit = await caches.match(u.origin + u.pathname + "/index.html");
+    const dirKey = u.origin + u.pathname + "/index.html";
+    const dirPreferOffline = !getCoreAssetKeys().has(dirKey);
+    const dirHit = await matchInOwnedCaches(dirKey, undefined, dirPreferOffline);
     if (dirHit) return dirHit;
   }
-  return caches.match(request, { ignoreSearch: true });
+  return matchInOwnedCaches(request, { ignoreSearch: true }, preferOffline);
 }
 
 let coreAssetKeySet = null;
@@ -177,44 +141,290 @@ function getCoreAssetKeys() {
   return coreAssetKeySet;
 }
 
-let runtimePruneChain = Promise.resolve();
-async function pruneRuntimeCache(cache) {
-  const keys = await cache.keys();
-  const coreKeys = getCoreAssetKeys();
-  const runtimeKeys = keys.filter((req) => !coreKeys.has(canonicalCacheKey(req.url)));
-  const excess = runtimeKeys.length - MAX_RUNTIME_ENTRIES;
-  if (excess <= 0) return;
-  for (let i = 0; i < excess; i++) {
-    await cache.delete(runtimeKeys[i]);
+function parseHeaderNum(resp, name) {
+  if (!resp || !resp.headers) return NaN;
+  const raw = resp.headers.get(name);
+  if (raw === null || raw === undefined || String(raw).trim() === "") return NaN;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : NaN;
+}
+
+function getHeaderByteSize(resp) {
+  const stamped = parseHeaderNum(resp, "X-LP-Byte-Size");
+  if (Number.isFinite(stamped)) return stamped;
+  const cl = parseHeaderNum(resp, "Content-Length");
+  if (Number.isFinite(cl)) return cl;
+  return NaN;
+}
+
+async function measureResponseBytes(resp) {
+  if (!resp) return 0;
+  const fromHdr = getHeaderByteSize(resp);
+  if (Number.isFinite(fromHdr)) return fromHdr;
+  try {
+    const b = await resp.clone().blob();
+    return Number(b && b.size) || 0;
+  } catch (e) {
+    return 0;
   }
 }
 
-function storeCanonical(rawUrl, response) {
-  if (!response || !response.ok || response.status !== 200) return;
-  const clone = response.clone();
-  const key = canonicalCacheKey(rawUrl);
-  const coreKeys = getCoreAssetKeys();
-  runtimePruneChain = runtimePruneChain
-    .then(async () => {
-      const cache = await caches.open(CACHE_NAME);
-      if (!coreKeys.has(key)) {
-        await cache.delete(key).catch(() => {});
-      }
-      await cache.put(key, clone);
-      await pruneRuntimeCache(cache);
-    })
-    .catch(() => {});
+function getScopeBaseUrl() {
+  try {
+    const scope = (self.registration && self.registration.scope) || self.location.href;
+    return new URL("./", scope).href;
+  } catch (e) {
+    return "";
+  }
 }
 
-async function withOfflineTimestamp(response) {
+function isInCurrentScope(rawUrl) {
+  const base = getScopeBaseUrl();
+  if (!base) return false;
+  try {
+    return new URL(rawUrl, base).href.startsWith(base);
+  } catch (e) {
+    return false;
+  }
+}
+
+function isOwnedLegacyCacheKey(name) {
+  return OWNED_LEGACY_CACHES.has(name)
+    || (name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME && name !== OFFLINE_CACHE && name !== WHISPER_CACHE);
+}
+
+function stampResponse(response, bodyBuf, extraHeaders) {
   const headers = new Headers(response.headers);
-  headers.set("X-LP-Cached-At", String(Date.now()));
-  const body = await response.arrayBuffer();
-  return new Response(body, {
+  const byteLen = Number(bodyBuf && (bodyBuf.byteLength !== undefined ? bodyBuf.byteLength : bodyBuf.length)) || 0;
+  if (typeof headers.delete === "function") headers.delete("Content-Encoding");
+  headers.set("Content-Length", String(byteLen));
+  headers.set("X-LP-Byte-Size", String(byteLen));
+  if (extraHeaders && typeof extraHeaders === "object") {
+    for (const [k, v] of Object.entries(extraHeaders)) {
+      headers.set(k, String(v));
+    }
+  }
+  return new Response(bodyBuf, {
     status: response.status,
     statusText: response.statusText,
     headers
   });
+}
+
+async function readBoundedBody(response, maxBytes) {
+  if (!response) return null;
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const step = await reader.read();
+        if (step.done) break;
+        const val = step.value;
+        if (!val) continue;
+        const u8 = val instanceof Uint8Array ? val : new Uint8Array(val);
+        total += u8.byteLength;
+        if (maxBytes > 0 && total > maxBytes) {
+          try { await reader.cancel(); } catch (e) {}
+          return null;
+        }
+        chunks.push(u8);
+      }
+    } catch (e) {
+      try { await reader.cancel(); } catch (e2) {}
+      return null;
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (let i = 0; i < chunks.length; i++) {
+      out.set(chunks[i], offset);
+      offset += chunks[i].byteLength;
+    }
+    return out.buffer;
+  }
+  const buf = await response.arrayBuffer();
+  const len = Number(buf && (buf.byteLength !== undefined ? buf.byteLength : buf.length)) || 0;
+  if (maxBytes > 0 && len > maxBytes) return null;
+  return buf;
+}
+
+function shouldSkipRuntime(rawUrl, response, isCore) {
+  if (!response || !response.ok || response.status !== 200 || response.type === "opaque") return true;
+  if (isCore) return false;
+  try {
+    const u = new URL(rawUrl, self.location.href);
+    if (SKIP_RUNTIME_URL_RE.test(u.pathname)) return true;
+  } catch (e) {}
+  const cl = parseHeaderNum(response, "Content-Length");
+  if (Number.isFinite(cl) && cl > MAX_SINGLE_ASSET_BYTES) return true;
+  return false;
+}
+
+let runtimePruneChain = Promise.resolve();
+let pendingRuntimeWrites = 0;
+let cacheWriteEpoch = 0;
+let cacheWriteSeq = 0;
+let lastClearSeq = 0;
+let evictedWriteSeqWatermark = 0;
+const latestWriteSeqByKey = new Map();
+let offlineWriteEpoch = 0;
+let lastOfflineClearSeq = 0;
+let offlineClearDepth = 0;
+let offlineWriteChain = Promise.resolve();
+let evictedOfflineWriteSeqWatermark = 0;
+const latestOfflineWriteSeqByKey = new Map();
+
+function recordWriteSeq(key, seq) {
+  if ((latestWriteSeqByKey.get(key) || 0) < seq) {
+    latestWriteSeqByKey.delete(key);
+    latestWriteSeqByKey.set(key, seq);
+    if (latestWriteSeqByKey.size > 400) {
+      const oldestKey = latestWriteSeqByKey.keys().next().value;
+      const oldestSeq = latestWriteSeqByKey.get(oldestKey) || 0;
+      evictedWriteSeqWatermark = Math.max(evictedWriteSeqWatermark, oldestSeq);
+      latestWriteSeqByKey.delete(oldestKey);
+    }
+  }
+}
+
+function isStaleCanonicalWrite(key, myEpoch, mySeq) {
+  if (myEpoch !== cacheWriteEpoch || mySeq <= lastClearSeq) return true;
+  const tracked = latestWriteSeqByKey.get(key);
+  if (tracked !== undefined) return tracked > mySeq;
+  return mySeq <= evictedWriteSeqWatermark;
+}
+
+function beginCanonicalWrite(rawUrl, preEpoch, preSeq) {
+  const key = canonicalCacheKey(rawUrl);
+  const epoch = preEpoch !== undefined ? preEpoch : cacheWriteEpoch;
+  const seq = preSeq !== undefined ? preSeq : ++cacheWriteSeq;
+  if (!isStaleCanonicalWrite(key, epoch, seq)) {
+    recordWriteSeq(key, seq);
+  }
+  return { key, epoch, seq };
+}
+
+function recordOfflineWriteSeq(key, seq) {
+  if ((latestOfflineWriteSeqByKey.get(key) || 0) < seq) {
+    latestOfflineWriteSeqByKey.delete(key);
+    latestOfflineWriteSeqByKey.set(key, seq);
+    if (latestOfflineWriteSeqByKey.size > 400) {
+      const oldestKey = latestOfflineWriteSeqByKey.keys().next().value;
+      const oldestSeq = latestOfflineWriteSeqByKey.get(oldestKey) || 0;
+      evictedOfflineWriteSeqWatermark = Math.max(evictedOfflineWriteSeqWatermark, oldestSeq);
+      latestOfflineWriteSeqByKey.delete(oldestKey);
+    }
+  }
+}
+
+function isStaleOfflineWrite(key, myEpoch, mySeq) {
+  if (offlineClearDepth > 0 || myEpoch !== offlineWriteEpoch || mySeq <= lastOfflineClearSeq) return true;
+  const tracked = latestOfflineWriteSeqByKey.get(key);
+  if (tracked !== undefined) return tracked > mySeq;
+  return mySeq <= evictedOfflineWriteSeqWatermark;
+}
+
+function beginOfflineWrite(rawUrl, preEpoch, preSeq) {
+  const key = canonicalCacheKey(rawUrl);
+  const epoch = preEpoch !== undefined ? preEpoch : offlineWriteEpoch;
+  const seq = preSeq !== undefined ? preSeq : ++cacheWriteSeq;
+  if (!isStaleOfflineWrite(key, epoch, seq)) {
+    recordOfflineWriteSeq(key, seq);
+  }
+  return { key, epoch, seq };
+}
+
+function storeOfflineCanonical(rawUrl, response, preToken) {
+  const key = canonicalCacheKey(rawUrl);
+  const myEpoch = preToken ? preToken.epoch : offlineWriteEpoch;
+  const mySeq = preToken ? preToken.seq : ++cacheWriteSeq;
+  if (isStaleOfflineWrite(key, myEpoch, mySeq)) return Promise.resolve({ ok: false, stale: true });
+  recordOfflineWriteSeq(key, mySeq);
+  const clone = typeof response.clone === "function" ? response.clone() : response;
+  const isStaleWrite = () => isStaleOfflineWrite(key, myEpoch, mySeq);
+  const job = offlineWriteChain
+    .catch(() => {})
+    .then(async () => {
+      if (isStaleWrite()) return { ok: false, stale: true };
+      const stamped = await withOfflineTimestamp(clone);
+      if (isStaleWrite()) return { ok: false, stale: true };
+      const cache = await caches.open(OFFLINE_CACHE);
+      if (isStaleWrite()) return { ok: false, stale: true };
+      await cache.put(key, stamped);
+      return { ok: true };
+    })
+    .catch((error) => ({ ok: false, stale: false, error }));
+  offlineWriteChain = job.then(() => {}, () => {});
+  return job;
+}
+async function pruneRuntimeCache(cache) {
+  const keys = await cache.keys();
+  const coreKeys = getCoreAssetKeys();
+  const runtimeKeys = keys.filter((req) => !coreKeys.has(canonicalCacheKey(req.url)));
+  if (!runtimeKeys.length) return;
+
+  const sizes = await Promise.all(
+    runtimeKeys.map(async (req) => {
+      const resp = await cache.match(req);
+      return await measureResponseBytes(resp);
+    })
+  );
+  let totalBytes = sizes.reduce((acc, s) => acc + s, 0);
+  let remaining = runtimeKeys.length;
+  for (let i = 0; i < runtimeKeys.length; i++) {
+    if (remaining <= MAX_RUNTIME_ENTRIES && totalBytes <= MAX_RUNTIME_BYTES) break;
+    await cache.delete(runtimeKeys[i]);
+    remaining--;
+    totalBytes = Math.max(0, totalBytes - sizes[i]);
+  }
+}
+
+function storeCanonical(rawUrl, response, preToken) {
+  const key = canonicalCacheKey(rawUrl);
+  const coreKeys = getCoreAssetKeys();
+  const isCore = coreKeys.has(key);
+  const myEpoch = preToken ? preToken.epoch : cacheWriteEpoch;
+  const mySeq = preToken ? preToken.seq : ++cacheWriteSeq;
+  const isStaleWrite = () => isStaleCanonicalWrite(key, myEpoch, mySeq);
+  if (isStaleWrite() || shouldSkipRuntime(rawUrl, response, isCore)) return Promise.resolve();
+  recordWriteSeq(key, mySeq);
+  if (!isCore && pendingRuntimeWrites >= MAX_PENDING_RUNTIME_WRITES) return Promise.resolve();
+  const clone = response.clone();
+  if (!isCore) pendingRuntimeWrites++;
+  // Read/cancel bounded stream immediately so oversized bodies abort before queueing behind prior writes.
+  const bodyRead = readBoundedBody(clone, isCore ? 0 : MAX_SINGLE_ASSET_BYTES).catch(() => null);
+  const task = bodyRead
+    .then((buf) => {
+      if (!buf || isStaleWrite()) return;
+      const stamped = stampResponse(clone, buf);
+      const writeJob = runtimePruneChain
+        .catch(() => {})
+        .then(async () => {
+          if (isStaleWrite()) return;
+          const cache = await caches.open(CACHE_NAME);
+          if (isStaleWrite()) return;
+          if (!isCore) {
+            await cache.delete(key).catch(() => {});
+          }
+          await cache.put(key, stamped);
+          if (!isCore) {
+            await pruneRuntimeCache(cache);
+          }
+        });
+      runtimePruneChain = writeJob;
+      return writeJob;
+    })
+    .catch(() => {})
+    .finally(() => {
+      if (!isCore) pendingRuntimeWrites = Math.max(0, pendingRuntimeWrites - 1);
+    });
+  return task;
+}
+
+async function withOfflineTimestamp(response) {
+  const body = await response.arrayBuffer();
+  return stampResponse(response, body, { "X-LP-Cached-At": String(Date.now()) });
 }
 
 function getOfflineCachedAt(cached) {
@@ -234,40 +444,118 @@ function isOfflineCacheStale(cached) {
   return (Date.now() - cachedAt) >= OFFLINE_TTL_MS;
 }
 
+async function cleanSharedLegacyOffline(migrateToOwned) {
+  const keys = await caches.keys();
+  if (!keys.includes(SHARED_LEGACY_OFFLINE)) return 0;
+  let failedCount = 0;
+  const shared = await caches.open(SHARED_LEGACY_OFFLINE);
+  const reqs = await shared.keys();
+  const ownedOffline = migrateToOwned ? await caches.open(OFFLINE_CACHE) : null;
+  for (let i = 0; i < reqs.length; i++) {
+    const req = reqs[i];
+    if (!isInCurrentScope(req.url)) continue;
+    let canDeleteSource = !migrateToOwned;
+    if (migrateToOwned && ownedOffline) {
+      try {
+        const canonical = canonicalCacheKey(req.url);
+        const already = await ownedOffline.match(canonical);
+        if (already) {
+          canDeleteSource = true;
+        } else {
+          const resp = await shared.match(req);
+          if (!resp || !resp.ok || resp.status !== 200) {
+            canDeleteSource = true;
+          } else {
+            await ownedOffline.put(canonical, resp.clone());
+            canDeleteSource = true;
+          }
+        }
+      } catch (e) {
+        canDeleteSource = false;
+        failedCount++;
+      }
+    }
+    if (canDeleteSource) {
+      try {
+        await shared.delete(req);
+      } catch (e) {
+        failedCount++;
+      }
+    }
+  }
+  const leftover = await shared.keys();
+  if (!leftover.length) {
+    try {
+      await caches.delete(SHARED_LEGACY_OFFLINE);
+    } catch (e) {
+      failedCount++;
+    }
+  }
+  return failedCount;
+}
+
+async function cleanSharedLegacyShells() {
+  const keys = await caches.keys();
+  let failedCount = 0;
+  for (const name of SHARED_LEGACY_SHELLS) {
+    if (!keys.includes(name)) continue;
+    try {
+      const shared = await caches.open(name);
+      const reqs = await shared.keys();
+      for (let i = 0; i < reqs.length; i++) {
+        if (!isInCurrentScope(reqs[i].url)) continue;
+        try {
+          await shared.delete(reqs[i]);
+        } catch (e) {
+          failedCount++;
+        }
+      }
+      const leftover = await shared.keys();
+      if (!leftover.length) {
+        await caches.delete(name);
+      }
+    } catch (e) {
+      failedCount++;
+    }
+  }
+  return failedCount;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
-      try {
-        const cache = await caches.open(CACHE_NAME);
-        for (let i = 0; i < CORE_ASSETS.length; i += INSTALL_BATCH_SIZE) {
-          const batch = CORE_ASSETS.slice(i, i + INSTALL_BATCH_SIZE);
-          await Promise.allSettled(
-            batch.map((asset) =>
-              fetch(asset, { cache: "no-cache" }).then((resp) => {
-                if (resp && resp.ok && resp.status === 200) {
-                  return cache.put(canonicalCacheKey(asset), resp);
-                }
-              })
-            )
-          );
+      const cache = await caches.open(CACHE_NAME);
+      const isEssentialAsset = (asset) => /\.(?:html|js|css|json)$/i.test(asset);
+      for (let i = 0; i < CORE_ASSETS.length; i += INSTALL_BATCH_SIZE) {
+        const batch = CORE_ASSETS.slice(i, i + INSTALL_BATCH_SIZE);
+        const results = await Promise.allSettled(
+          batch.map(async (asset) => {
+            const resp = await fetch(asset, { cache: "no-cache" });
+            if (!resp || !resp.ok || resp.status !== 200) {
+              throw new Error("Core asset failed: " + asset);
+            }
+            const buf = await resp.clone().arrayBuffer();
+            await cache.put(canonicalCacheKey(asset), stampResponse(resp, buf));
+          })
+        );
+        for (let j = 0; j < results.length; j++) {
+          if (results[j].status === "rejected" && isEssentialAsset(batch[j])) {
+            throw results[j].reason || new Error("Essential core asset failed: " + batch[j]);
+          }
         }
-      } catch (error) {}
-    })()
+      }
+    })().then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k !== CACHE_NAME && k !== OFFLINE_CACHE && k !== "transformers-cache" && !k.startsWith("lp-whisper-"))
-          .map((k) => caches.delete(k))
-      )
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter(isOwnedLegacyCacheKey).map((k) => caches.delete(k))))
+      .then(() => cleanSharedLegacyShells())
+      .then(() => cleanSharedLegacyOffline(true))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 function whisperRuntimeUrl(url) {
@@ -292,27 +580,240 @@ function assetPaths(pack) {
   return [];
 }
 
+async function measureCacheBucket(cacheName, filterFn) {
+  const cache = await caches.open(cacheName);
+  const reqs = await cache.keys();
+  let count = 0;
+  let bytes = 0;
+  for (let i = 0; i < reqs.length; i++) {
+    const req = reqs[i];
+    if (filterFn && !filterFn(req)) continue;
+    count++;
+    const resp = await cache.match(req);
+    bytes += await measureResponseBytes(resp);
+  }
+  return { count, bytes };
+}
+
+function isWhisperCacheKey(name) {
+  return name === WHISPER_CACHE;
+}
+
+function isLegacyCacheKey(name) {
+  return isOwnedLegacyCacheKey(name);
+}
+
+async function collectCacheStats() {
+  const keys = await caches.keys();
+  const coreKeys = getCoreAssetKeys();
+  const stats = {
+    shell: { count: 0, bytes: 0 },
+    runtime: { count: 0, bytes: 0 },
+    offline: { count: 0, bytes: 0 },
+    whisper: { count: 0, bytes: 0 },
+    legacy: { count: 0, bytes: 0 },
+    limits: {
+      maxRuntimeEntries: MAX_RUNTIME_ENTRIES,
+      maxRuntimeBytes: MAX_RUNTIME_BYTES,
+      maxSingleAssetBytes: MAX_SINGLE_ASSET_BYTES
+    }
+  };
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k === CACHE_NAME) {
+      const sh = await measureCacheBucket(k, (req) => coreKeys.has(canonicalCacheKey(req.url)));
+      const rt = await measureCacheBucket(k, (req) => !coreKeys.has(canonicalCacheKey(req.url)));
+      stats.shell.count += sh.count; stats.shell.bytes += sh.bytes;
+      stats.runtime.count += rt.count; stats.runtime.bytes += rt.bytes;
+    } else if (k === OFFLINE_CACHE) {
+      const off = await measureCacheBucket(k);
+      stats.offline.count += off.count; stats.offline.bytes += off.bytes;
+    } else if (k === WHISPER_CACHE) {
+      const wh = await measureCacheBucket(k);
+      stats.whisper.count += wh.count; stats.whisper.bytes += wh.bytes;
+    } else if (isOwnedLegacyCacheKey(k)) {
+      const lg = await measureCacheBucket(k);
+      stats.legacy.count += lg.count; stats.legacy.bytes += lg.bytes;
+    } else if (k === SHARED_LEGACY_OFFLINE || SHARED_LEGACY_SHELLS.has(k)) {
+      const lg = await measureCacheBucket(k, (req) => isInCurrentScope(req.url));
+      stats.legacy.count += lg.count; stats.legacy.bytes += lg.bytes;
+    }
+  }
+  return stats;
+}
+
+async function clearCacheTarget(target) {
+  const affectsOffline = target === "offline" || target === "all-caches";
+  if (target === "runtime" || target === "all-temp" || target === "all-caches") {
+    cacheWriteEpoch++;
+    lastClearSeq = cacheWriteSeq;
+  }
+  if (affectsOffline) {
+    offlineClearDepth++;
+    offlineWriteEpoch++;
+    lastOfflineClearSeq = cacheWriteSeq;
+  }
+  try {
+    if (affectsOffline) {
+      await offlineWriteChain.catch(() => {});
+    }
+    const keys = await caches.keys();
+    const coreKeys = getCoreAssetKeys();
+    let failedCount = 0;
+
+    const safeDeleteBucket = async (name) => {
+      try {
+        await caches.delete(name);
+      } catch (e) {
+        failedCount++;
+      }
+    };
+
+    const clearRuntimeEntries = async () => {
+      if (!keys.includes(CACHE_NAME)) return;
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        const reqs = await cache.keys();
+        for (let i = 0; i < reqs.length; i++) {
+          if (!coreKeys.has(canonicalCacheKey(reqs[i].url))) {
+            try {
+              await cache.delete(reqs[i]);
+            } catch (e) {
+              failedCount++;
+            }
+          }
+        }
+      } catch (e) {
+        failedCount++;
+      }
+    };
+
+    const clearOfflineOwned = async () => {
+      offlineWriteEpoch++;
+      lastOfflineClearSeq = cacheWriteSeq;
+      await offlineWriteChain.catch(() => {});
+      failedCount += await cleanSharedLegacyOffline(false);
+      const curKeys = await caches.keys();
+      if (curKeys.includes(OFFLINE_CACHE)) await safeDeleteBucket(OFFLINE_CACHE);
+      offlineWriteEpoch++;
+      lastOfflineClearSeq = cacheWriteSeq;
+    };
+
+    if (target === "runtime") {
+      await clearRuntimeEntries();
+    } else if (target === "offline") {
+      await clearOfflineOwned();
+    } else if (target === "whisper") {
+      await Promise.all(keys.filter(isWhisperCacheKey).map((k) => safeDeleteBucket(k)));
+    } else if (target === "legacy") {
+      await Promise.all(keys.filter(isOwnedLegacyCacheKey).map((k) => safeDeleteBucket(k)));
+      failedCount += await cleanSharedLegacyShells();
+      failedCount += await cleanSharedLegacyOffline(true);
+    } else if (target === "all-temp") {
+      await clearRuntimeEntries();
+      await Promise.all(keys.filter(isOwnedLegacyCacheKey).map((k) => safeDeleteBucket(k)));
+      failedCount += await cleanSharedLegacyShells();
+      failedCount += await cleanSharedLegacyOffline(true);
+    } else if (target === "all-caches") {
+      await clearRuntimeEntries();
+      await clearOfflineOwned();
+      await Promise.all(
+        keys.filter((k) => k === WHISPER_CACHE || isOwnedLegacyCacheKey(k)).map((k) => safeDeleteBucket(k))
+      );
+      failedCount += await cleanSharedLegacyShells();
+    }
+    const stats = await collectCacheStats();
+    return { ok: failedCount === 0, failedCount, stats };
+  } finally {
+    if (affectsOffline) {
+      offlineWriteEpoch++;
+      lastOfflineClearSeq = cacheWriteSeq;
+      offlineClearDepth = Math.max(0, offlineClearDepth - 1);
+    }
+  }
+}
+
 self.addEventListener("message", event => {
   const message = event.data;
-  const port = event.ports[0];
-  if (!port || !message || typeof message.pack !== "string"
+  const port = event.ports && event.ports[0];
+  if (!port || !message || typeof message.type !== "string") return;
+
+  if (message.type === "lp-cache-stats") {
+    event.waitUntil(
+      collectCacheStats()
+        .then((stats) => port.postMessage({ ok: true, stats }))
+        .catch((error) => port.postMessage({ error: (error && error.message) || "Không thể đọc thông số cache." }))
+    );
+    return;
+  }
+
+  if (message.type === "lp-clear-cache") {
+    const target = typeof message.target === "string" ? message.target : "all-temp";
+    const affectsOffline = target === "offline" || target === "all-caches";
+    if (target === "runtime" || target === "all-temp" || target === "all-caches") {
+      cacheWriteEpoch++;
+      lastClearSeq = cacheWriteSeq;
+    }
+    if (affectsOffline) {
+      offlineClearDepth++;
+      offlineWriteEpoch++;
+      lastOfflineClearSeq = cacheWriteSeq;
+    }
+    event.waitUntil(
+      (runtimePruneChain = runtimePruneChain.catch(() => {}).then(() => clearCacheTarget(target)))
+        .then((res) => port.postMessage({ ok: res.ok, failedCount: res.failedCount, stats: res.stats }))
+        .catch((error) => port.postMessage({ ok: false, error: (error && error.message) || "Không thể xóa cache." }))
+        .finally(() => {
+          if (affectsOffline) offlineClearDepth = Math.max(0, offlineClearDepth - 1);
+        })
+    );
+    return;
+  }
+
+  if (typeof message.pack !== "string"
       || !["lp-download-offline", "lp-status-offline"].includes(message.type)) return;
   const files = assetPaths(message.pack);
   if (!files.length) return port.postMessage({ error: "Gói tài liệu không tồn tại." });
+  if (message.type === "lp-download-offline" && offlineClearDepth > 0) {
+    return port.postMessage({ error: "Bộ nhớ đệm đang được dọn, vui lòng thử lại." });
+  }
+  const packEpoch = offlineWriteEpoch;
 
   event.waitUntil(caches.open(OFFLINE_CACHE).then(async cache => {
     if (message.type === "lp-status-offline") {
-      const matches = await Promise.all(files.map(path => cache.match(canonicalCacheKey(path))));
+      const allKeys = await caches.keys();
+      const legacyCache = allKeys.includes(SHARED_LEGACY_OFFLINE) ? await caches.open(SHARED_LEGACY_OFFLINE) : null;
+      const matches = await Promise.all(files.map(async (p) => {
+        const url = canonicalCacheKey(p);
+        const hit = await cache.match(url);
+        if (hit) return hit;
+        if (legacyCache && isInCurrentScope(url)) return await legacyCache.match(url);
+        return undefined;
+      }));
       port.postMessage({ ready: matches.every(Boolean) });
       return;
     }
     let done = 0;
     for (const path of files) {
+      if (offlineClearDepth > 0 || packEpoch !== offlineWriteEpoch) {
+        throw new Error("Bộ nhớ đệm đã thay đổi trong lúc tải.");
+      }
       const url = canonicalCacheKey(path);
+      const dlToken = beginOfflineWrite(url, packEpoch);
       const response = await fetch(url, { cache: "no-cache" });
       if (!response.ok || response.status !== 200) throw new Error("Không tải được " + path);
-      await cache.put(url, await withOfflineTimestamp(response));
+      const res = await storeOfflineCanonical(url, response, dlToken);
+      if (!res || !res.ok) {
+        if (offlineClearDepth > 0 || packEpoch !== offlineWriteEpoch) {
+          throw new Error("Bộ nhớ đệm đã thay đổi trong lúc tải.");
+        }
+        if (res && res.error) throw res.error;
+        throw new Error("Không thể lưu " + path + " vào bộ nhớ ngoại tuyến.");
+      }
       port.postMessage({ done: ++done, total: files.length });
+    }
+    if (offlineClearDepth > 0 || packEpoch !== offlineWriteEpoch) {
+      throw new Error("Bộ nhớ đệm đã thay đổi trong lúc tải.");
     }
     port.postMessage({ ready: true });
   }).catch(error => port.postMessage({ error: error.message || "Không thể tải gói ngoại tuyến." })));
@@ -364,38 +865,48 @@ self.addEventListener("fetch", event => {
   }
 
   const isMedia = /\.(mp3|m4a|mp4|webm|jpg|jpeg|png|avif|webp|pdf|svg|woff2?)$/i.test(url.pathname);
+  const reqEpoch = cacheWriteEpoch;
+  const reqOfflineEpoch = offlineWriteEpoch;
+  const reqSeq = ++cacheWriteSeq;
+  let runtimeWrite;
   const fetchAndStore = async () => {
+    const writeToken = beginCanonicalWrite(request.url, reqEpoch, reqSeq);
     const response = await fetch(request, { cache: "no-cache", redirect: "follow" });
-    storeCanonical(response.url || request.url, response);
+    runtimeWrite = storeCanonical(response.url || request.url, response, writeToken);
     if (response.redirected && request.mode === "navigate" && response.url !== request.url) {
       const targetUrl = new URL(response.url);
       if (targetUrl.origin === self.location.origin) return Response.redirect(response.url, 302);
     }
     return response;
   };
-  const downloaded = caches.open(OFFLINE_CACHE).then(cache => cache.match(canonicalCacheKey(request.url)));
+  const key = canonicalCacheKey(request.url);
+  const offline = caches.open(OFFLINE_CACHE);
+  const downloaded = offline.then(cache => cache.match(key));
   const refresh = downloaded.then(async cached => {
     if (!cached || !isOfflineCacheStale(cached)) return;
     try {
+      const refreshToken = beginCanonicalWrite(key, reqEpoch, reqSeq);
+      const offlineToken = beginOfflineWrite(key, reqOfflineEpoch, reqSeq);
       const updated = await fetch(request, { cache: "no-cache", redirect: "follow" });
       if (updated.ok && updated.status === 200) {
-        const cache = await caches.open(OFFLINE_CACHE);
-        const key = canonicalCacheKey(request.url);
-        await cache.put(key, await withOfflineTimestamp(updated));
+        if (getCoreAssetKeys().has(key)) runtimeWrite = storeCanonical(key, updated, refreshToken);
+        await storeOfflineCanonical(key, updated, offlineToken);
       }
     } catch (error) {}
   }).catch(() => {});
-  event.waitUntil(refresh);
-  event.respondWith(downloaded.then(async cached => {
+  const reply = downloaded.then(async cached => {
     if (cached) {
+      if (!getCoreAssetKeys().has(key)) return cached;
       // Prefer the current app shell after an update while retaining downloaded lesson data.
       const core = await caches.open(CACHE_NAME);
-      return await core.match(canonicalCacheKey(request.url)) || cached;
+      return await core.match(key) || cached;
     }
     if (isMedia) return await matchCanonical(request) || fetchAndStore();
     try { return await fetchAndStore(); }
     catch (error) {
       return await matchCanonical(request) || Response.error();
     }
-  }));
+  });
+  event.respondWith(reply);
+  event.waitUntil(Promise.all([refresh, reply.catch(() => {})]).then(() => runtimeWrite));
 });

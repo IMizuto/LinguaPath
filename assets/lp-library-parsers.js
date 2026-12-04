@@ -1,8 +1,12 @@
 /**
- * LinguaPath — Multi-Format Book & Document Parser + Auto Language/Course Detector (lp-library-parsers.js)
- * - Supports: .epub (native Web DecompressionStream), .pdf (lazy PDF.js), .txt, .md, .srt, .vtt, and pasted text.
- * - Auto-detects English (IELTS / TOEIC), Chinese (HSK 1–6 & 3.0), or Bilingual EN+ZH with manual override support.
- * - Includes 3 legally open starter samples (OpenStax CC BY 4.0, Public Domain Literature, Open HSK Graded Story).
+ * LinguaPath — Multi-Format Book & Document Parser + Auto Language/Course Detector (lp-library-parsers.js v2)
+ * - EPUB 2 & 3: native Web DecompressionStream ZIP reader, DRM detector, EPUB 3 Nav & EPUB 2 NCX TOC parser,
+ *   intelligent spine-to-TOC merging (no fragmented Light Novel chapters, no <head><title> bug),
+ *   print pageList extraction, cover + illustration extraction with 3-tier Canvas WebP/JPEG compression,
+ *   ornament detection & deduplication, and strict allowlist HTML sanitizer.
+ * - PDF: lazy PDF.js with optional PDF outline/TOC grouping & page markers.
+ * - TXT / MD / SRT / VTT: expanded EN/ZH/VI chapter heading recognition.
+ * - Starter samples: 3 legally open books (OpenStax CC BY 4.0, Public Domain Literature, Open HSK Graded Story).
  */
 (function (global) {
   "use strict";
@@ -30,6 +34,127 @@
     "的一是不了人我在有他这为之大来以个中上们到说国和地也子时道出而要于就下得可你年生自会那后能对着事其里所去行过家十用发天如然作方成者多日都三小军二无同么经法当起与好看学进种将还分此心前面又定见只主没公从".split("")
   );
 
+  const FRONT_TITLE_RE = /^(?:cover|bìa(?:\s+sách)?|insert|color\s+illustrations?|illustrations?|tranh\s+màu|title\s*page|trang\s+tựa|copyright(?:\s+page)?|bản\s+quyền|dedication|lời\s+đề\s+tặng|table\s+of\s+contents|contents|mục\s+lục|acknowledgments?|foreword|preface|lời\s+nói\s+đầu|about\s+this\s+book)$/i;
+  const BACK_TITLE_RE = /^(?:afterword|lời\s+bạt|appendix(?:\s+[a-z0-9]+)?|phụ\s+lục.*|glossary|bibliography|colophon|about\s+the\s+author|yen\s+newsletter|newsletter(?:\s+signup)?|credits?|index|endnotes?|notes|postscript|后记|附录)$/i;
+
+  const BLOCK_TAGS = new Set([
+    "p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre",
+    "ul", "ol", "li", "hr", "table", "thead", "tbody", "tfoot", "tr", "th", "td",
+    "dl", "dt", "dd"
+  ]);
+  const INLINE_TAGS = new Set([
+    "em", "i", "strong", "b", "u", "s", "del", "sup", "sub", "code", "br", "ruby", "rt", "rp"
+  ]);
+  const DROP_TAGS = new Set([
+    "script", "style", "iframe", "frame", "frameset", "object", "embed",
+    "form", "input", "button", "textarea", "select", "option",
+    "link", "meta", "base", "noscript", "template", "audio", "video", "canvas"
+  ]);
+
+  const FONT_OBFUSCATION_ALGS = new Set([
+    "http://www.idpf.org/2008/embedding",
+    "http://ns.adobe.com/pdf/enc#rc"
+  ]);
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function cleanSpaces(s) {
+    return String(s || "").replace(/\s+/g, " ").trim();
+  }
+
+  function safeIdToken(raw) {
+    return String(raw || "").replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "id";
+  }
+
+  function countWords(txt) {
+    const s = String(txt || "");
+    if (!s) return 0;
+    const zh = (s.match(/[\u4e00-\u9fff]/g) || []).length;
+    const en = (s.match(/[A-Za-z0-9'-]+/g) || []).length;
+    return zh + en;
+  }
+
+  function formatPageRange(labels) {
+    if (!Array.isArray(labels) || !labels.length) return "";
+    const first = String(labels[0] || "").trim();
+    const last = String(labels[labels.length - 1] || "").trim();
+    if (!first) return "";
+    return (last && last !== first) ? `${first}–${last}` : first;
+  }
+
+  function mimeFromPath(p) {
+    const ext = (String(p || "").split(".").pop() || "").toLowerCase();
+    const map = {
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      png: "image/png",
+      gif: "image/gif",
+      webp: "image/webp",
+      avif: "image/avif",
+      svg: "image/svg+xml",
+      bmp: "image/bmp"
+    };
+    return map[ext] || "application/octet-stream";
+  }
+
+  // Read binary image dimensions directly from JPEG/PNG/GIF/WebP headers (works in Browser + Node)
+  function probeImageDimensions(u8) {
+    if (!u8 || u8.length < 16) return { width: 0, height: 0 };
+    // PNG
+    if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47 && u8.length >= 24) {
+      const w = (u8[16] << 24) | (u8[17] << 16) | (u8[18] << 8) | u8[19];
+      const h = (u8[20] << 24) | (u8[21] << 16) | (u8[22] << 8) | u8[23];
+      return { width: w >>> 0, height: h >>> 0 };
+    }
+    // GIF
+    if (u8[0] === 0x47 && u8[1] === 0x49 && u8[2] === 0x46 && u8.length >= 10) {
+      return { width: u8[6] | (u8[7] << 8), height: u8[8] | (u8[9] << 8) };
+    }
+    // WebP (RIFF....WEBP)
+    if (u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 &&
+        u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50 && u8.length >= 30) {
+      const chunk = String.fromCharCode(u8[12], u8[13], u8[14], u8[15]);
+      if (chunk === "VP8X") {
+        const w = 1 + (u8[24] | (u8[25] << 8) | (u8[26] << 16));
+        const h = 1 + (u8[27] | (u8[28] << 8) | (u8[29] << 16));
+        return { width: w, height: h };
+      }
+      if (chunk === "VP8 " && u8.length >= 30) {
+        const w = (u8[26] | (u8[27] << 8)) & 0x3FFF;
+        const h = (u8[28] | (u8[29] << 8)) & 0x3FFF;
+        return { width: w, height: h };
+      }
+    }
+    // JPEG
+    if (u8[0] === 0xFF && u8[1] === 0xD8) {
+      let i = 2;
+      while (i + 9 < u8.length) {
+        if (u8[i] !== 0xFF) { i++; continue; }
+        const marker = u8[i + 1];
+        if (marker === 0xC0 || marker === 0xC1 || marker === 0xC2 || marker === 0xC3) {
+          const h = (u8[i + 5] << 8) | u8[i + 6];
+          const w = (u8[i + 7] << 8) | u8[i + 8];
+          return { width: w, height: h };
+        }
+        if (marker === 0xD8 || marker === 0xD9 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
+          i += 2;
+        } else {
+          const segLen = (u8[i + 2] << 8) | u8[i + 3];
+          if (segLen < 2) break;
+          i += 2 + segLen;
+        }
+      }
+    }
+    return { width: 0, height: 0 };
+  }
+
   // ---------------------------------------------------------------------------
   // 1. Language & Course Auto-Detector (EN IELTS/TOEIC, ZH HSK, Bilingual)
   // ---------------------------------------------------------------------------
@@ -42,7 +167,6 @@
     const totalUnits = Math.max(1, cjkCount + enCount);
     const cjkRatio = cjkCount / totalUnits;
 
-    // Bilingual English + Chinese document
     if (cjkCount >= 10 && enCount >= 10 && cjkRatio >= 0.14 && cjkRatio <= 0.80) {
       return {
         detectedLang: "bilingual",
@@ -52,7 +176,6 @@
       };
     }
 
-    // Chinese (HSK)
     if (cjkRatio >= 0.14 || (cjkCount >= 12 && enCount < 15)) {
       let commonHits = 0;
       const uniq = new Set();
@@ -76,7 +199,6 @@
       };
     }
 
-    // English: IELTS Academic vs TOEIC Workplace
     let toeicScore = 0;
     let ieltsScore = 0;
     let longWords = 0;
@@ -102,6 +224,7 @@
   // ---------------------------------------------------------------------------
   function cleanPlainText(raw) {
     return String(raw || "")
+      .replace(/^\uFEFF/, "")
       .replace(/\r\n?/g, "\n")
       .replace(/\u0000/g, "")
       .replace(/[ \t]+\n/g, "\n")
@@ -109,24 +232,35 @@
       .trim();
   }
 
+  function classifyChapterGroup(title, hint, idx, total) {
+    const h = String(hint || "").toLowerCase();
+    const t = cleanSpaces(title);
+    if (/(?:toc-front|frontmatter|cover|titlepage|copyright|dedication)/.test(h)) return "front";
+    if (/(?:toc-appendix|backmatter|appendix|colophon|afterword|newsletter)/.test(h)) return "back";
+    if (FRONT_TITLE_RE.test(t) && (idx === undefined || idx <= Math.min(6, Math.floor((total || 10) * 0.4)))) return "front";
+    if (BACK_TITLE_RE.test(t)) return "back";
+    return "body";
+  }
+
   function splitTextIntoChapters(rawText, fallbackTitle) {
     const text = cleanPlainText(rawText);
-    if (!text) return [{ title: fallbackTitle || "Chương 1", text: "" }];
+    if (!text) return [{ title: fallbackTitle || "Chương 1", group: "body", text: "" }];
 
     const lines = text.split("\n");
-    const headingRe = /^(?:#{1,3}\s+.+|(?:chapter|part|unit|lesson|section|chương|phần|bài)\s+[0-9ivxlcdm]+(?:[\s:.\-–—].*)?|第[零一二三四五六七八九十百千万0-9]+[章节回部篇](?:[\s:：.\-–—].*)?)$/i;
+    const headingRe = /^(?:#{1,3}\s+.+|(?:chapter|part|unit|lesson|section|book|volume|vol\.|act|scene|chương|phần|bài|hồi|quyển)\s+[0-9ivxlcdm]+(?:[\s:.\-–—].*)?|(?:prologue|epilogue|interlude|afterword|side\s+story|extra(?:\s+chapter)?|final\s+chapter|lời\s+mở\s+đầu|mở\s+đầu|ngoại\s+truyện|kết\s+thúc|lời\s+kết|lời\s+bạt)(?:[\s:.\-–—].*)?|第[零一二三四五六七八九十百千万0-9]+[章节回部篇卷集](?:[\s:：.\-–—].*)?|(?:序章|楔子|终章|尾声|番外|后记)(?:[\s:：.\-–—].*)?)$/i;
     const sections = [];
     let curTitle = "";
     let curLines = [];
 
     for (let i = 0; i < lines.length; i++) {
       const ln = lines[i].trim();
-      if (ln.length > 0 && ln.length <= 95 && headingRe.test(ln)) {
+      if (ln.length > 0 && ln.length <= 105 && headingRe.test(ln)) {
         const curBody = curLines.join("\n").trim();
-        const minBodyLen = /[\u4e00-\u9fff]/.test(curBody) ? 6 : 16;
-        if (curBody.length >= minBodyLen) {
+        if (curBody.length > 0) {
+          const titleOut = curTitle || (fallbackTitle || "Mở đầu");
           sections.push({
-            title: curTitle || (fallbackTitle || "Mở đầu"),
+            title: titleOut,
+            group: classifyChapterGroup(titleOut, "", sections.length, 10),
             text: curBody
           });
         }
@@ -137,18 +271,19 @@
       }
     }
     if (curLines.join("\n").trim().length > 0) {
+      const titleOut = curTitle || (sections.length ? ("Phần " + (sections.length + 1)) : (fallbackTitle || "Chương 1"));
       sections.push({
-        title: curTitle || (sections.length ? ("Phần " + (sections.length + 1)) : (fallbackTitle || "Chương 1")),
+        title: titleOut,
+        group: classifyChapterGroup(titleOut, "", sections.length, sections.length + 1),
         text: curLines.join("\n").trim()
       });
     }
 
     if (sections.length >= 2) return sections;
 
-    // Fallback: split very long texts into comfortable ~4500-char reading sections (low DOM cost)
     const CHUNK_TARGET = 4500;
     if (text.length <= CHUNK_TARGET + 1500) {
-      return [{ title: fallbackTitle || "Toàn văn", text: text }];
+      return [{ title: fallbackTitle || "Toàn văn", group: "body", text: text }];
     }
     const paras = text.split(/\n{2,}/);
     const chunks = [];
@@ -158,7 +293,7 @@
       const p = paras[i].trim();
       if (!p) continue;
       if (len > 0 && len + p.length > CHUNK_TARGET) {
-        chunks.push({ title: "Phần " + (chunks.length + 1), text: buf.join("\n\n") });
+        chunks.push({ title: "Phần " + (chunks.length + 1), group: "body", text: buf.join("\n\n") });
         buf = [p];
         len = p.length;
       } else {
@@ -167,13 +302,13 @@
       }
     }
     if (buf.length) {
-      chunks.push({ title: "Phần " + (chunks.length + 1), text: buf.join("\n\n") });
+      chunks.push({ title: "Phần " + (chunks.length + 1), group: "body", text: buf.join("\n\n") });
     }
-    return chunks.length ? chunks : [{ title: fallbackTitle || "Chương 1", text: text }];
+    return chunks.length ? chunks : [{ title: fallbackTitle || "Chương 1", group: "body", text: text }];
   }
 
   // ---------------------------------------------------------------------------
-  // 3. SRT / VTT Subtitle Parser (for movie/talk bilingual study)
+  // 3. SRT / VTT Subtitle Parser
   // ---------------------------------------------------------------------------
   function parseTimestampSec(raw) {
     const m = /(?:(\d{1,2}):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/.exec(String(raw || ""));
@@ -189,7 +324,6 @@
     const cleaned = cleanPlainText(rawText).replace(/^WEBVTT[^\n]*\n*/i, "");
     const blocks = cleaned.split(/\n{2,}/);
     const cues = [];
-    const linesOut = [];
 
     for (let i = 0; i < blocks.length; i++) {
       const bLines = blocks[i].split("\n").map((s) => s.trim()).filter(Boolean);
@@ -205,14 +339,12 @@
         .trim();
       if (!content) continue;
       cues.push({ start, end, text: content });
-      linesOut.push(content);
     }
 
     if (!cues.length) {
       return splitTextIntoChapters(rawText, title);
     }
 
-    // Group cues into ~60-cue chapters for snappy DOM rendering
     const PER_CH = 60;
     const chapters = [];
     for (let i = 0; i < cues.length; i += PER_CH) {
@@ -220,6 +352,7 @@
       const idx = Math.floor(i / PER_CH) + 1;
       chapters.push({
         title: cues.length > PER_CH ? `Phụ đề phần ${idx}` : (title || "Phụ đề"),
+        group: "body",
         text: slice.map((c) => c.text).join("\n\n"),
         cues: slice
       });
@@ -228,24 +361,97 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Native Zero-Dependency EPUB (ZIP + DecompressionStream) Parser
+  // 4. Native Zero-Dependency EPUB 2 & 3 Engine (ZIP + TOC + Spine Merge + Images + Sanitizer)
   // ---------------------------------------------------------------------------
-  async function inflateRawBytes(u8) {
-    if (typeof DecompressionStream === "undefined") {
-      throw new Error("Trình duyệt chưa hỗ trợ giải nén EPUB (DecompressionStream). Vui lòng dùng Chrome/Edge mới nhất.");
+  const MAX_ZIP_ENTRY_BYTES = 25 * 1024 * 1024;
+  const MAX_ZIP_TOTAL_BYTES = 180 * 1024 * 1024;
+
+  async function inflateRawBytes(u8, maxBytes) {
+    if (typeof DecompressionStream !== "undefined") {
+      const cap = Number(maxBytes) > 0 ? Number(maxBytes) : MAX_ZIP_ENTRY_BYTES;
+      const ds = new DecompressionStream("deflate-raw");
+      const writer = ds.writable.getWriter();
+      const writePromise = writer.write(u8).then(() => writer.close()).catch(() => {});
+      const reader = ds.readable.getReader();
+      const chunks = [];
+      let total = 0;
+      try {
+        while (true) {
+          const step = await reader.read();
+          if (step.done) break;
+          const val = step.value;
+          if (!val) continue;
+          const part = val instanceof Uint8Array ? val : new Uint8Array(val);
+          total += part.byteLength;
+          if (total > cap) {
+            try { await reader.cancel(); } catch (e) {}
+            try { await writer.abort(); } catch (e) {}
+            throw new Error("Tệp EPUB vượt quá giới hạn dung lượng giải nén an toàn.");
+          }
+          chunks.push(part);
+        }
+      } catch (err) {
+        try { await reader.cancel(); } catch (e) {}
+        try { await writer.abort(); } catch (e) {}
+        throw err;
+      }
+      await writePromise;
+      const out = new Uint8Array(total);
+      let off = 0;
+      for (let i = 0; i < chunks.length; i++) {
+        out.set(chunks[i], off);
+        off += chunks[i].byteLength;
+      }
+      return out;
     }
-    const ds = new DecompressionStream("deflate-raw");
-    const writer = ds.writable.getWriter();
-    writer.write(u8);
-    writer.close();
-    const out = await new Response(ds.readable).arrayBuffer();
-    return new Uint8Array(out);
+    throw new Error("Trình duyệt chưa hỗ trợ giải nén EPUB (DecompressionStream). Vui lòng dùng Chrome/Edge/Safari mới nhất.");
+  }
+
+  function normalizeZipPath(p) {
+    let s = String(p || "").replace(/\\/g, "/");
+    try { s = decodeURIComponent(s); } catch (e) {}
+    const parts = s.split("/");
+    const stack = [];
+    for (let i = 0; i < parts.length; i++) {
+      const seg = parts[i];
+      if (!seg || seg === ".") continue;
+      if (seg === "..") stack.pop();
+      else stack.push(seg);
+    }
+    return stack.join("/");
+  }
+
+  function resolveRelativeZipPath(baseDir, href) {
+    const raw = String(href || "").split("#")[0].split("?")[0].replace(/\\/g, "/");
+    let cleanHref = raw;
+    try { cleanHref = decodeURIComponent(raw); } catch (e) {}
+    const combined = baseDir ? (baseDir.replace(/\\/g, "/") + "/" + cleanHref) : cleanHref;
+    const parts = combined.split("/");
+    const stack = [];
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (!p || p === ".") continue;
+      if (p === "..") stack.pop();
+      else stack.push(p);
+    }
+    return stack.join("/");
+  }
+
+  function splitHrefAndAnchor(baseDir, rawHref) {
+    const raw = String(rawHref || "");
+    const hashIdx = raw.indexOf("#");
+    const pathPart = hashIdx >= 0 ? raw.slice(0, hashIdx) : raw;
+    let anchor = hashIdx >= 0 ? raw.slice(hashIdx + 1) : "";
+    try { anchor = decodeURIComponent(anchor); } catch (e) {}
+    return {
+      fullPath: resolveRelativeZipPath(baseDir, pathPart),
+      anchor: anchor.trim()
+    };
   }
 
   function readZipIndex(buf) {
     const view = new DataView(buf);
     const u8 = new Uint8Array(buf);
-    // Find End of Central Directory (0x06054b50)
     const minOff = Math.max(0, u8.length - 65557);
     let eocd = -1;
     for (let i = u8.length - 22; i >= minOff; i--) {
@@ -259,6 +465,7 @@
     const cdSize = view.getUint32(eocd + 12, true);
     const cdOffset = view.getUint32(eocd + 16, true);
     const entries = new Map();
+    const lowerMap = new Map();
     const dec = new TextDecoder("utf-8");
     let pos = cdOffset;
     const end = Math.min(u8.length, cdOffset + cdSize);
@@ -267,137 +474,1102 @@
       if (view.getUint32(pos, true) !== 0x02014b50) break;
       const method = view.getUint16(pos + 10, true);
       const compSize = view.getUint32(pos + 20, true);
+      const uncompSize = view.getUint32(pos + 24, true);
       const nameLen = view.getUint16(pos + 28, true);
       const extraLen = view.getUint16(pos + 30, true);
       const commentLen = view.getUint16(pos + 32, true);
       const localOff = view.getUint32(pos + 42, true);
-      const name = dec.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
-      entries.set(name, { name, method, compSize, localOff });
+      const rawName = dec.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+      const normName = normalizeZipPath(rawName);
+      const rec = { name: normName, rawName, method, compSize, uncompSize, localOff };
+      entries.set(normName, rec);
+      lowerMap.set(normName.toLowerCase(), rec);
       pos += 46 + nameLen + extraLen + commentLen;
     }
 
+    function lookup(entryName) {
+      const norm = normalizeZipPath(entryName);
+      return entries.get(norm) || lowerMap.get(norm.toLowerCase()) || null;
+    }
+
+    let totalExtractedBytes = 0;
+
     async function extractBytes(entryName) {
-      let entry = entries.get(entryName);
-      if (!entry) {
-        const lower = entryName.toLowerCase();
-        for (const [k, v] of entries.entries()) {
-          if (k.toLowerCase() === lower) { entry = v; break; }
-        }
-      }
+      const entry = lookup(entryName);
       if (!entry) return null;
       const off = entry.localOff;
-      if (view.getUint32(off, true) !== 0x04034b50) return null;
+      if (off + 30 > u8.length || view.getUint32(off, true) !== 0x04034b50) return null;
       const fnLen = view.getUint16(off + 26, true);
       const exLen = view.getUint16(off + 28, true);
       const dataStart = off + 30 + fnLen + exLen;
       const slice = u8.subarray(dataStart, dataStart + entry.compSize);
-      if (entry.method === 0) return slice;
-      if (entry.method === 8) return await inflateRawBytes(slice);
+      const remaining = MAX_ZIP_TOTAL_BYTES - totalExtractedBytes;
+      const entryCap = Math.min(MAX_ZIP_ENTRY_BYTES, remaining);
+      if (entryCap <= 0 || entry.uncompSize > MAX_ZIP_ENTRY_BYTES || entry.uncompSize > remaining) {
+        throw new Error("Tệp EPUB vượt quá giới hạn dung lượng giải nén an toàn.");
+      }
+      if (entry.method === 0) {
+        if (slice.byteLength > entryCap) {
+          throw new Error("Tệp EPUB vượt quá giới hạn dung lượng giải nén an toàn.");
+        }
+        const out = new Uint8Array(slice);
+        totalExtractedBytes += out.byteLength;
+        return out;
+      }
+      if (entry.method === 8) {
+        const out = await inflateRawBytes(slice, entryCap);
+        totalExtractedBytes += out.byteLength;
+        return out;
+      }
       throw new Error("EPUB dùng phương thức nén chưa hỗ trợ (method " + entry.method + ").");
     }
 
     async function extractText(entryName) {
       const b = await extractBytes(entryName);
-      return b ? new TextDecoder("utf-8").decode(b) : "";
+      if (!b) return "";
+      return new TextDecoder("utf-8").decode(b).replace(/^\uFEFF/, "");
     }
 
-    return { entries, extractBytes, extractText };
-  }
-
-  function resolveRelativeZipPath(baseDir, href) {
-    const cleanHref = decodeURIComponent(String(href || "").split("#")[0].split("?")[0]);
-    if (!baseDir) return cleanHref.replace(/^\/+/, "");
-    const parts = (baseDir + "/" + cleanHref).split("/");
-    const stack = [];
-    for (let i = 0; i < parts.length; i++) {
-      const p = parts[i];
-      if (!p || p === ".") continue;
-      if (p === "..") stack.pop();
-      else stack.push(p);
-    }
-    return stack.join("/");
-  }
-
-  function htmlToCleanChapter(htmlStr, fallbackTitle) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(htmlStr, "text/html");
-    doc.querySelectorAll("script, style, svg, nav, header, footer").forEach((el) => el.remove());
-    const h = doc.querySelector("h1, h2, h3, title");
-    const title = (h && h.textContent ? h.textContent.replace(/\s+/g, " ").trim() : "") || fallbackTitle;
-    const blocks = [];
-    const body = doc.body || doc.documentElement;
-    if (body) {
-      const nodes = body.querySelectorAll("h1, h2, h3, h4, p, li, blockquote, pre");
-      if (nodes.length) {
-        nodes.forEach((n) => {
-          const t = (n.textContent || "").replace(/\s+/g, " ").trim();
-          if (t) blocks.push(t);
-        });
-      } else {
-        const t = (body.textContent || "").replace(/\s+/g, " ").trim();
-        if (t) blocks.push(t);
-      }
-    }
     return {
-      title: String(title || fallbackTitle).slice(0, 110),
-      text: blocks.join("\n\n").trim()
+      entries,
+      hasEntry: (n) => Boolean(lookup(n)),
+      entrySize: (n) => { const e = lookup(n); return e ? e.uncompSize : 0; },
+      extractBytes,
+      extractText
     };
   }
 
-  async function parseEpubFile(file) {
+  function parseXmlSafe(xmlStr) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlStr, "application/xml");
+    if (doc && !doc.querySelector("parsererror")) return doc;
+    return parser.parseFromString(xmlStr, "text/html");
+  }
+
+  function parseXhtmlSafe(htmlStr) {
+    const parser = new DOMParser();
+    // Try XHTML first so self-closing <a id="page-7"/> and XML namespaces stay intact
+    const xdoc = parser.parseFromString(htmlStr, "application/xhtml+xml");
+    if (xdoc && !xdoc.querySelector("parsererror") && (xdoc.body || xdoc.getElementsByTagName("body")[0])) {
+      return xdoc;
+    }
+    return parser.parseFromString(htmlStr, "text/html");
+  }
+
+  function getElsByLocalName(root, localName) {
+    if (!root) return [];
+    const target = String(localName || "").toLowerCase();
+    if (typeof root.getElementsByTagNameNS === "function") {
+      try {
+        const res = root.getElementsByTagNameNS("*", localName);
+        if (res && res.length) return Array.from(res);
+      } catch (e) {}
+    }
+    const all = root.getElementsByTagName ? Array.from(root.getElementsByTagName("*")) : [];
+    return all.filter((el) => {
+      const ln = (el.localName || el.tagName || "").toLowerCase();
+      return ln === target || ln.endsWith(":" + target);
+    });
+  }
+
+  function getAttrAny(el, names) {
+    if (!el || !el.getAttribute) return "";
+    for (let i = 0; i < names.length; i++) {
+      const v = el.getAttribute(names[i]);
+      if (v !== null && v !== undefined && String(v).trim() !== "") return String(v).trim();
+    }
+    if (el.attributes) {
+      const want = new Set(names.map((n) => n.toLowerCase()));
+      for (let i = 0; i < el.attributes.length; i++) {
+        const a = el.attributes[i];
+        const an = String(a.name || "").toLowerCase();
+        const ln = an.includes(":") ? an.slice(an.indexOf(":") + 1) : an;
+        if (want.has(an) || want.has(ln)) {
+          if (a.value && String(a.value).trim() !== "") return String(a.value).trim();
+        }
+      }
+    }
+    return "";
+  }
+
+  async function checkEpubDrm(zip, manifestByPath, opts) {
+    if (!zip.hasEntry("META-INF/encryption.xml")) return;
+    const xml = await zip.extractText("META-INF/encryption.xml");
+    if (!xml) return;
+    const preManifestOnly = Boolean(opts && opts.preManifestOnly);
+    const opfTarget = opts && opts.opfPath ? normalizeZipPath(opts.opfPath).toLowerCase() : "";
+    const doc = parseXmlSafe(xml);
+    const encNodes = getElsByLocalName(doc, "EncryptedData");
+    for (let i = 0; i < encNodes.length; i++) {
+      const node = encNodes[i];
+      const meth = getElsByLocalName(node, "EncryptionMethod")[0];
+      const alg = meth ? getAttrAny(meth, ["Algorithm"]).toLowerCase() : "";
+      if (FONT_OBFUSCATION_ALGS.has(alg)) continue;
+      const ref = getElsByLocalName(node, "CipherReference")[0];
+      const rawUri = ref ? getAttrAny(ref, ["URI"]) : "";
+      const uri = normalizeZipPath(rawUri).toLowerCase();
+      if (!uri) {
+        throw new Error("Tệp EPUB này có bảo vệ bản quyền DRM nên không thể giải mã. Vui lòng dùng tệp EPUB không DRM.");
+      }
+      if (preManifestOnly) {
+        if (uri === "meta-inf/container.xml" || (opfTarget && uri === opfTarget)) {
+          throw new Error("Tệp EPUB này có bảo vệ bản quyền DRM nên không thể giải mã. Vui lòng dùng tệp EPUB không DRM.");
+        }
+        continue;
+      }
+      if (manifestByPath && manifestByPath.size > 0) {
+        const item = manifestByPath.get(uri);
+        if (item) {
+          if (!/font|opentype|truetype|woff/i.test(String(item.mt || ""))) {
+            throw new Error("Tệp EPUB này có bảo vệ bản quyền DRM nên không thể giải mã. Vui lòng dùng tệp EPUB không DRM.");
+          }
+          continue;
+        }
+      }
+      if (!/\.(?:otf|ttf|woff2?|eot)$/i.test(uri)) {
+        throw new Error("Tệp EPUB này có bảo vệ bản quyền DRM nên không thể giải mã. Vui lòng dùng tệp EPUB không DRM.");
+      }
+    }
+  }
+
+  function parseEpub3NavDocument(navStr, navZipPath) {
+    const doc = parseXhtmlSafe(navStr);
+    const navDir = navZipPath.includes("/") ? navZipPath.slice(0, navZipPath.lastIndexOf("/")) : "";
+    const navs = getElsByLocalName(doc, "nav");
+    const tocEntries = [];
+    const pageTargets = [];
+
+    let tocNav = null;
+    let pageNav = null;
+    for (let i = 0; i < navs.length; i++) {
+      const n = navs[i];
+      const et = (getAttrAny(n, ["epub:type", "type", "role", "id"]) || "").toLowerCase();
+      if (!tocNav && (et.includes("toc") || et === "doc-toc")) tocNav = n;
+      if (!pageNav && (et.includes("page-list") || et === "doc-pagelist")) pageNav = n;
+    }
+    if (!tocNav && navs.length) tocNav = navs[0];
+
+    function walkList(listEl, level) {
+      if (!listEl || !listEl.children) return;
+      for (let i = 0; i < listEl.children.length; i++) {
+        const li = listEl.children[i];
+        const tag = (li.localName || li.tagName || "").toLowerCase();
+        if (tag !== "li") continue;
+        let link = null;
+        let nestedOl = null;
+        for (let j = 0; j < li.children.length; j++) {
+          const ch = li.children[j];
+          const ct = (ch.localName || ch.tagName || "").toLowerCase();
+          if (!link && ct === "a") link = ch;
+          else if (!nestedOl && (ct === "ol" || ct === "ul")) nestedOl = ch;
+        }
+        if (!link) link = getElsByLocalName(li, "a")[0] || null;
+        const href = link ? getAttrAny(link, ["href"]) : "";
+        const label = cleanSpaces(link ? link.textContent : "");
+        const hint = [getAttrAny(li, ["class", "id", "epub:type"]), link ? getAttrAny(link, ["epub:type"]) : ""].join(" ");
+        if (href && label) {
+          const { fullPath, anchor } = splitHrefAndAnchor(navDir, href);
+          if (fullPath) {
+            tocEntries.push({ title: label, fullPath, anchor, level, hint });
+          }
+        }
+        if (nestedOl) walkList(nestedOl, Math.min(3, level + 1));
+      }
+    }
+
+    if (tocNav) {
+      const topOl = getElsByLocalName(tocNav, "ol")[0] || getElsByLocalName(tocNav, "ul")[0];
+      if (topOl) walkList(topOl, 0);
+    }
+    if (pageNav) {
+      const links = getElsByLocalName(pageNav, "a");
+      for (let i = 0; i < links.length; i++) {
+        const a = links[i];
+        const label = cleanSpaces(a.textContent);
+        const href = getAttrAny(a, ["href"]);
+        if (!label || !href) continue;
+        const { fullPath, anchor } = splitHrefAndAnchor(navDir, href);
+        if (fullPath) pageTargets.push({ label, fullPath, anchor });
+      }
+    }
+    return { tocEntries, pageTargets };
+  }
+
+  function parseEpub2NcxDocument(ncxStr, ncxZipPath) {
+    const doc = parseXmlSafe(ncxStr);
+    const ncxDir = ncxZipPath.includes("/") ? ncxZipPath.slice(0, ncxZipPath.lastIndexOf("/")) : "";
+    const tocEntries = [];
+    const pageTargets = [];
+
+    function walkNavPoints(parentEl, level) {
+      if (!parentEl || !parentEl.children) return;
+      for (let i = 0; i < parentEl.children.length; i++) {
+        const el = parentEl.children[i];
+        const tag = (el.localName || el.tagName || "").toLowerCase();
+        if (tag !== "navpoint") continue;
+        let label = "";
+        let src = "";
+        for (let j = 0; j < el.children.length; j++) {
+          const ch = el.children[j];
+          const ct = (ch.localName || ch.tagName || "").toLowerCase();
+          if (ct === "navlabel") {
+            const tEl = getElsByLocalName(ch, "text")[0];
+            label = cleanSpaces(tEl ? tEl.textContent : ch.textContent);
+          } else if (ct === "content") {
+            src = getAttrAny(ch, ["src"]);
+          }
+        }
+        const hint = getAttrAny(el, ["class", "id"]);
+        if (label && src) {
+          const { fullPath, anchor } = splitHrefAndAnchor(ncxDir, src);
+          if (fullPath) {
+            tocEntries.push({ title: label, fullPath, anchor, level, hint });
+          }
+        }
+        walkNavPoints(el, Math.min(3, level + 1));
+      }
+    }
+
+    const navMap = getElsByLocalName(doc, "navMap")[0];
+    if (navMap) walkNavPoints(navMap, 0);
+
+    const pTargets = getElsByLocalName(doc, "pageTarget");
+    for (let i = 0; i < pTargets.length; i++) {
+      const pt = pTargets[i];
+      const tEl = getElsByLocalName(pt, "text")[0];
+      const cEl = getElsByLocalName(pt, "content")[0];
+      const label = cleanSpaces(tEl ? tEl.textContent : getAttrAny(pt, ["value"]));
+      const src = cEl ? getAttrAny(cEl, ["src"]) : "";
+      if (!label || !src) continue;
+      const { fullPath, anchor } = splitHrefAndAnchor(ncxDir, src);
+      if (fullPath) pageTargets.push({ label, fullPath, anchor });
+    }
+    return { tocEntries, pageTargets };
+  }
+
+  function extractFallbackBodyHeading(doc, fallbackTitle) {
+    const body = doc.body || getElsByLocalName(doc, "body")[0] || doc.documentElement;
+    if (!body) return fallbackTitle;
+    const headings = Array.from(body.querySelectorAll("h1, h2, h3")).filter((el) => cleanSpaces(el.textContent));
+    if (!headings.length) return fallbackTitle;
+    const first = cleanSpaces(headings[0].textContent);
+    // Combine adjacent chapter-number + chapter-title headings (e.g., "CHAPTER 1" + "MY FIRST FRIEND")
+    if (headings.length >= 2) {
+      const second = cleanSpaces(headings[1].textContent);
+      const sameTag = (headings[0].tagName === headings[1].tagName) || (headings[0].tagName === "H1" && headings[1].tagName === "H2");
+      const firstShort = first.length <= 36 && second.length <= 90;
+      const looksLikeNum = /^(?:chapter|part|prologue|final\s+chapter|side\s+story|book|chương|phần|第)/i.test(first);
+      if (sameTag && firstShort && looksLikeNum && !first.toLowerCase().includes(second.toLowerCase())) {
+        return `${first}: ${second}`.slice(0, 140);
+      }
+    }
+    return first.slice(0, 140) || fallbackTitle;
+  }
+
+  function mapSafeClassName(rawClass, tagName) {
+    const cls = String(rawClass || "").toLowerCase();
+    const out = [];
+    if (/\b(?:space-?break\d*|scene-?break|section-?break)\b/.test(cls)) out.push("lp-ep-space-break");
+    if (/\b(?:center|align-center|text-center|centered)\b/.test(cls)) out.push("lp-ep-center");
+    if (/\bnoindent\d*\b/.test(cls)) out.push("lp-ep-noindent");
+    if (/\b(?:sans\d*[a-z]?|system|status|callout|box)\b/.test(cls)) out.push("lp-ep-sans");
+    if (/\b(?:blockquote|indentedpara|epigraph|verse|poem)\b/.test(cls)) out.push("lp-ep-quote");
+    if (/\b(?:copyright|small|caption|footnote)\b/.test(cls)) out.push("lp-ep-small");
+    if (tagName === "table") out.push("lp-ep-table");
+    return out.length ? Array.from(new Set(out)).join(" ") : "";
+  }
+
+  function detectPageLabelFromEl(el, pageAnchorMap) {
+    const id = getAttrAny(el, ["id"]);
+    if (id && pageAnchorMap && pageAnchorMap.has(id)) {
+      return { id, label: pageAnchorMap.get(id) };
+    }
+    const epubType = getAttrAny(el, ["epub:type", "role"]).toLowerCase();
+    if (epubType.includes("pagebreak") || epubType === "doc-pagebreak") {
+      const lbl = cleanSpaces(getAttrAny(el, ["title", "aria-label"]) || el.textContent);
+      if (lbl) return { id: id || ("pg_" + lbl), label: lbl };
+    }
+    if (id) {
+      const m = /^(?:page|pg|p)[-_]?([ivxlcdm]+|\d+[a-z]?)$/i.exec(id);
+      if (m) return { id, label: m[1] };
+    }
+    return null;
+  }
+
+  function sanitizeXhtmlPart(htmlStr, fileZipPath, ctx) {
+    const doc = parseXhtmlSafe(htmlStr);
+    const body = doc.body || getElsByLocalName(doc, "body")[0] || doc.documentElement;
+    if (!body) return { html: "", textBlocks: [], hasMedia: false };
+
+    const fileDir = fileZipPath.includes("/") ? fileZipPath.slice(0, fileZipPath.lastIndexOf("/")) : "";
+    const pageAnchorMap = ctx.pageByFile.get(fileZipPath.toLowerCase()) || null;
+    const tocAnchors = ctx.tocAnchorsByFile.get(fileZipPath.toLowerCase()) || null;
+    const bodyTextOnly = cleanSpaces(body.textContent || "");
+    const isImageOnlyFile = bodyTextOnly.length < 18;
+    const emittedPageIds = new Set();
+    const textBlocks = [];
+    let hasMedia = false;
+
+    function emitPageMarker(pageInfo) {
+      if (!pageInfo || !pageInfo.label) return "";
+      const dedupKey = pageInfo.id + "::" + pageInfo.label;
+      if (emittedPageIds.has(dedupKey)) return "";
+      emittedPageIds.add(dedupKey);
+      const domId = "lp-pg-" + safeIdToken(pageInfo.label) + "_" + ctx.pageSeq++;
+      ctx.chapterPageLabels.push(pageInfo.label);
+      ctx.bookPageMap.push({
+        label: pageInfo.label,
+        chapterIdx: ctx.chapterIdx,
+        anchor: domId
+      });
+      ctx.currentPageLabel = pageInfo.label;
+      return `<span class="lp-page-marker" id="${escHtml(domId)}" data-page="${escHtml(pageInfo.label)}"></span>`;
+    }
+
+    function registerImageAsset(rawSrc, altText, classHint, parentClassHint, isFullHint) {
+      const imgPath = resolveRelativeZipPath(fileDir, rawSrc);
+      if (!imgPath || !ctx.zip.hasEntry(imgPath)) return "";
+      const clsAll = (String(classHint || "") + " " + String(parentClassHint || "")).toLowerCase();
+      const isOrnamentHint = /(?:ornament|decoration-rw|dingbat|asterism|fleuron|sborn|divider|separator)/.test(clsAll);
+      const isFullPage = !isOrnamentHint && (isFullHint || isImageOnlyFile || /(?:image_full|cover_image|fullpage|insert)/.test(clsAll));
+
+      if (ctx.imageMode === "text-only") {
+        if (isOrnamentHint) return `<hr class="lp-ep-scene-break">`;
+        return "";
+      }
+
+      hasMedia = true;
+      const asset = ctx.registerAsset(imgPath, { isOrnamentHint });
+      ctx.chapterAssetsUsed.add(asset.assetId);
+
+      if (asset.isOrnament) {
+        return `<div class="lp-ep-ornament-wrap"><img class="lp-ep-ornament" data-lp-asset="${escHtml(asset.assetId)}" alt="" loading="lazy"></div>`;
+      }
+      const figId = "lp-fig-" + (ctx.figSeq++);
+      ctx.illustrations.push({
+        assetId: asset.assetId,
+        chapterIdx: ctx.chapterIdx,
+        anchor: figId,
+        pageLabel: ctx.currentPageLabel || "",
+        alt: cleanSpaces(altText || "").slice(0, 140),
+        width: asset.width || 0,
+        height: asset.height || 0
+      });
+      const altClean = cleanSpaces(altText || "");
+      const skipGenericAlt = /^(?:image|img|book title page|cover|illustration)$/i.test(altClean);
+      const capHtml = (!skipGenericAlt && altClean.length >= 4 && altClean.length <= 120)
+        ? `<figcaption class="lp-ep-caption">${escHtml(altClean)}</figcaption>`
+        : "";
+      return `<figure class="lp-ep-figure${isFullPage ? " is-fullpage" : ""}" id="${escHtml(figId)}"><img class="lp-ep-img" data-lp-asset="${escHtml(asset.assetId)}" alt="${escHtml(altClean)}" loading="lazy">${capHtml}</figure>`;
+    }
+
+    function walk(node, ancestorClass) {
+      if (!node) return "";
+      if (node.nodeType === 3) {
+        return escHtml(node.nodeValue || "");
+      }
+      if (node.nodeType !== 1) return "";
+
+      const tag = (node.localName || node.tagName || "").toLowerCase();
+      if (DROP_TAGS.has(tag)) return "";
+
+      // Skip hidden EPUB landmarks/nav blocks
+      if (tag === "nav") {
+        const nt = getAttrAny(node, ["epub:type", "hidden", "class"]).toLowerCase();
+        if (nt.includes("landmarks") || nt.includes("hidden") || node.hasAttribute("hidden")) return "";
+      }
+
+      const rawCls = getAttrAny(node, ["class"]);
+      const rawId = getAttrAny(node, ["id"]);
+      let prefixHtml = "";
+
+      // Check TOC anchor target
+      let anchorAttr = "";
+      if (rawId && tocAnchors && tocAnchors.has(rawId)) {
+        const mappedId = tocAnchors.get(rawId);
+        if (BLOCK_TAGS.has(tag)) {
+          anchorAttr = ` id="${escHtml(mappedId)}"`;
+        } else {
+          prefixHtml += `<span class="lp-toc-anchor" id="${escHtml(mappedId)}"></span>`;
+        }
+      }
+
+      // Check print pagebreak marker
+      const pageInfo = detectPageLabelFromEl(node, pageAnchorMap);
+      if (pageInfo) {
+        prefixHtml += emitPageMarker(pageInfo);
+      }
+
+      // SVG image wrappers (Calibre / Sigil / J-Novel Club covers & illustrations)
+      if (tag === "svg") {
+        const imgNodes = getElsByLocalName(node, "image");
+        if (!imgNodes.length) return prefixHtml;
+        let out = prefixHtml;
+        for (let i = 0; i < imgNodes.length; i++) {
+          const href = getAttrAny(imgNodes[i], ["xlink:href", "href"]);
+          if (href) out += registerImageAsset(href, getAttrAny(node, ["aria-label"]), rawCls, ancestorClass, true);
+        }
+        return out;
+      }
+
+      // Standard <img>
+      if (tag === "img") {
+        const src = getAttrAny(node, ["src"]);
+        if (!src) return prefixHtml;
+        return prefixHtml + registerImageAsset(src, getAttrAny(node, ["alt", "title"]), rawCls, ancestorClass, false);
+      }
+
+      if (tag === "br") return prefixHtml + "<br>";
+      if (tag === "hr") return prefixHtml + `<hr class="lp-ep-scene-break">`;
+
+      // Recurse children
+      const nextAncCls = rawCls ? (ancestorClass ? ancestorClass + " " + rawCls : rawCls) : ancestorClass;
+      let inner = "";
+      for (let i = 0; i < node.childNodes.length; i++) {
+        inner += walk(node.childNodes[i], nextAncCls);
+      }
+
+      // Links: strip internal TOC back-links, keep safe external/text content
+      if (tag === "a") {
+        return prefixHtml + inner;
+      }
+
+      if (INLINE_TAGS.has(tag)) {
+        if (!inner.trim() && !prefixHtml) return "";
+        return prefixHtml + `<${tag}>${inner}</${tag}>`;
+      }
+
+      if (BLOCK_TAGS.has(tag)) {
+        const plain = cleanSpaces(node.textContent || "");
+        const hasChildTag = /<(?:img|figure|table|hr|span class="lp-page-marker")/i.test(inner);
+        if (!plain && !hasChildTag) return prefixHtml;
+
+        // Avoid repeating the chapter title already displayed in Reader header (preserve embedded page/TOC markers & heading anchor!)
+        if ((tag === "h1" || tag === "h2") && ctx.skipHeadingsLeft > 0 && plain) {
+          const normH = plain.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "");
+          const normCh = ctx.normChapterTitle;
+          if (normH && normCh && (normCh === normH || normCh.includes(normH))) {
+            ctx.skipHeadingsLeft--;
+            const selfAnchor = anchorAttr ? `<span class="lp-toc-anchor"${anchorAttr}></span>` : "";
+            const preservedMarkers = (inner.match(/<span class="lp-(?:page-marker|toc-anchor)"[^>]*><\/span>/g) || []).join("");
+            return prefixHtml + selfAnchor + preservedMarkers;
+          }
+        }
+
+        if (plain && !["table", "thead", "tbody", "tfoot", "tr", "ul", "ol", "dl"].includes(tag)) {
+          textBlocks.push(plain);
+        }
+
+        const safeCls = mapSafeClassName(rawCls, tag);
+        const clsAttr = safeCls ? ` class="${safeCls}"` : "";
+        let extraAttr = "";
+        if (tag === "td" || tag === "th") {
+          const cs = parseInt(getAttrAny(node, ["colspan"]), 10);
+          const rs = parseInt(getAttrAny(node, ["rowspan"]), 10);
+          if (cs > 1 && cs <= 12) extraAttr += ` colspan="${cs}"`;
+          if (rs > 1 && rs <= 20) extraAttr += ` rowspan="${rs}"`;
+        }
+        const outTag = (tag === "h1") ? "h2" : (tag === "h5" || tag === "h6") ? "h4" : tag;
+        return prefixHtml + `<${outTag}${anchorAttr}${clsAttr}${extraAttr}>${inner}</${outTag}>`;
+      }
+
+      // Container tags (div, section, article, span, figure, etc.): unwrap cleanly unless blockquote-box
+      if (tag === "div" && /\b(?:blockquote1a|callout|box)\b/i.test(rawCls) && inner.trim()) {
+        return prefixHtml + `<div class="lp-ep-quote-box">${inner}</div>`;
+      }
+      return prefixHtml + inner;
+    }
+
+    let fileTopHtml = "";
+    const topLabels = ctx.fileTopPages && ctx.fileTopPages.get(fileZipPath.toLowerCase());
+    if (Array.isArray(topLabels) && topLabels.length) {
+      for (let i = 0; i < topLabels.length; i++) {
+        fileTopHtml += emitPageMarker({ id: "__filetop_" + i, label: topLabels[i] });
+      }
+    }
+
+    const html = fileTopHtml + walk(body, "");
+    return { html, textBlocks, hasMedia };
+  }
+
+  // Decode & optionally compress an image into a Blob (WebP/JPEG max 1280px) or keep original bytes
+  async function compressImageBytes(u8, mime, opts) {
+    const maxDim = Number((opts && opts.maxDim) || 1280);
+    const quality = Number((opts && opts.quality) || 0.82);
+    const forceResize = Boolean(opts && opts.forceResize);
+    const probed = probeImageDimensions(u8);
+    const rawBlob = typeof Blob !== "undefined" ? new Blob([u8], { type: mime }) : { size: u8.byteLength, type: mime };
+
+    // Skip SVG, animated GIF, tiny ornaments, or environments without Canvas
+    const canCanvas = (typeof createImageBitmap === "function" && (typeof OffscreenCanvas !== "undefined" || (typeof document !== "undefined" && typeof document.createElement === "function")));
+    if (!canCanvas || mime === "image/svg+xml" || mime === "image/gif") {
+      return { blob: rawBlob, mime, width: probed.width, height: probed.height };
+    }
+
+    let bmp = null;
+    try {
+      bmp = await createImageBitmap(rawBlob);
+      const origW = bmp.width || probed.width;
+      const origH = bmp.height || probed.height;
+      const isTinyOrn = origW > 0 && origH > 0 && origW <= 120 && origH <= 120;
+      if (!forceResize && (isTinyOrn || (origW <= maxDim && origH <= maxDim && u8.byteLength <= 140 * 1024))) {
+        return { blob: rawBlob, mime, width: origW, height: origH };
+      }
+
+      const scale = Math.min(1, maxDim / Math.max(1, origW, origH));
+      const dstW = Math.max(1, Math.round(origW * scale));
+      const dstH = Math.max(1, Math.round(origH * scale));
+
+      let outBlob = null;
+      let outMime = "image/webp";
+      if (typeof OffscreenCanvas !== "undefined") {
+        const oc = new OffscreenCanvas(dstW, dstH);
+        const ctx2d = oc.getContext("2d");
+        ctx2d.drawImage(bmp, 0, 0, dstW, dstH);
+        try {
+          outBlob = await oc.convertToBlob({ type: "image/webp", quality });
+        } catch (e) {}
+        if (!outBlob || outBlob.type !== "image/webp") {
+          outMime = "image/jpeg";
+          outBlob = await oc.convertToBlob({ type: "image/jpeg", quality });
+        }
+      } else {
+        const canvas = document.createElement("canvas");
+        canvas.width = dstW;
+        canvas.height = dstH;
+        const ctx2d = canvas.getContext("2d");
+        ctx2d.drawImage(bmp, 0, 0, dstW, dstH);
+        outBlob = await new Promise((res) => canvas.toBlob(res, "image/webp", quality));
+        if (!outBlob || outBlob.type !== "image/webp") {
+          outMime = "image/jpeg";
+          outBlob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
+        }
+      }
+
+      if (outBlob && (forceResize || outBlob.size < u8.byteLength * 0.94)) {
+        return { blob: outBlob, mime: outBlob.type || outMime, width: dstW, height: dstH };
+      }
+      return { blob: rawBlob, mime, width: origW, height: origH };
+    } catch (e) {
+      return { blob: rawBlob, mime, width: probed.width, height: probed.height };
+    } finally {
+      if (bmp && typeof bmp.close === "function") {
+        try { bmp.close(); } catch (e) {}
+      }
+    }
+  }
+
+  async function parseEpubFile(file, opts) {
+    const o = (typeof opts === "function") ? { onProgress: opts } : (opts || {});
+    const imageMode = ["optimized", "original", "text-only"].includes(o.imageMode) ? o.imageMode : "optimized";
+    const notify = (cur, total, label) => {
+      if (typeof o.onProgress === "function") {
+        try { o.onProgress(cur, total, label); } catch (e) {}
+      }
+    };
+
+    notify(1, 5, "Đang giải nén cấu trúc EPUB...");
     const buf = await file.arrayBuffer();
     const zip = readZipIndex(buf);
+    await checkEpubDrm(zip, null, { preManifestOnly: true });
+
     const containerXml = await zip.extractText("META-INF/container.xml");
     if (!containerXml) throw new Error("Không tìm thấy META-INF/container.xml trong tệp EPUB.");
 
-    const parser = new DOMParser();
-    const cDoc = parser.parseFromString(containerXml, "application/xml");
-    const rootEl = cDoc.querySelector("rootfile");
-    const opfPath = rootEl ? rootEl.getAttribute("full-path") : "";
+    const cDoc = parseXmlSafe(containerXml);
+    const rootEl = getElsByLocalName(cDoc, "rootfile")[0];
+    const opfPath = rootEl ? getAttrAny(rootEl, ["full-path"]) : "";
     if (!opfPath) throw new Error("Không tìm thấy tệp mục lục OPF trong EPUB.");
 
     const opfXml = await zip.extractText(opfPath);
-    const opfDoc = parser.parseFromString(opfXml, "application/xml");
+    if (!opfXml) {
+      await checkEpubDrm(zip, null, { preManifestOnly: true, opfPath });
+      throw new Error("Không đọc được tệp OPF trong EPUB.");
+    }
+    const opfDoc = parseXmlSafe(opfXml);
     const opfDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/")) : "";
 
-    const titleEl = opfDoc.querySelector("metadata title, dc\\:title, title");
-    const authorEl = opfDoc.querySelector("metadata creator, dc\\:creator, creator");
-    const title = (titleEl && titleEl.textContent.trim()) || file.name.replace(/\.epub$/i, "");
-    const author = (authorEl && authorEl.textContent.trim()) || "";
+    // 1. Metadata
+    const titleEl = getElsByLocalName(opfDoc, "title")[0];
+    const title = cleanSpaces(titleEl ? titleEl.textContent : "") || String(file.name || "Ebook").replace(/\.epub$/i, "");
 
+    const creatorEls = getElsByLocalName(opfDoc, "creator");
+    const creatorNames = [];
+    for (let i = 0; i < creatorEls.length; i++) {
+      const c = cleanSpaces(creatorEls[i].textContent);
+      if (!c) continue;
+      const alreadyCovered = creatorNames.some((ex) => ex.toLowerCase().includes(c.toLowerCase()));
+      if (!alreadyCovered) creatorNames.push(c);
+    }
+    const author = creatorNames.join(", ").slice(0, 80);
+    const pubEl = getElsByLocalName(opfDoc, "publisher")[0];
+    const descEl = getElsByLocalName(opfDoc, "description")[0];
+    const publisher = cleanSpaces(pubEl ? pubEl.textContent : "").slice(0, 120);
+    const description = cleanSpaces(descEl ? descEl.textContent : "").slice(0, 400);
+
+    // 2. Manifest & Cover discovery
     const manifest = new Map();
-    opfDoc.querySelectorAll("manifest > item").forEach((it) => {
-      const id = it.getAttribute("id");
-      const href = it.getAttribute("href");
-      const mt = it.getAttribute("media-type") || "";
-      if (id && href) manifest.set(id, { href, mt });
-    });
+    const manifestByPath = new Map();
+    let navItem = null;
+    let ncxItem = null;
+    let coverZipPath = "";
 
-    const spineIds = [];
-    opfDoc.querySelectorAll("spine > itemref").forEach((ref) => {
-      const idref = ref.getAttribute("idref");
-      if (idref && manifest.has(idref)) spineIds.push(idref);
-    });
+    const itemEls = getElsByLocalName(opfDoc, "item");
+    for (let i = 0; i < itemEls.length; i++) {
+      const it = itemEls[i];
+      const id = getAttrAny(it, ["id"]);
+      const href = getAttrAny(it, ["href"]);
+      const mt = getAttrAny(it, ["media-type"]).toLowerCase();
+      const props = getAttrAny(it, ["properties"]).toLowerCase();
+      if (!id || !href) continue;
+      const fullPath = resolveRelativeZipPath(opfDir, href);
+      const rec = { id, href, fullPath, mt, props };
+      manifest.set(id, rec);
+      manifestByPath.set(fullPath.toLowerCase(), rec);
+      if (!navItem && /\bnav\b/.test(props)) navItem = rec;
+      if (!ncxItem && mt === "application/x-dtbncx+xml") ncxItem = rec;
+      if (!coverZipPath && /\bcover-image\b/.test(props)) coverZipPath = fullPath;
+    }
+
+    if (!coverZipPath) {
+      const metaEls = getElsByLocalName(opfDoc, "meta");
+      for (let i = 0; i < metaEls.length; i++) {
+        if (getAttrAny(metaEls[i], ["name"]).toLowerCase() === "cover") {
+          const cid = getAttrAny(metaEls[i], ["content"]);
+          const cov = manifest.get(cid);
+          if (cov && cov.mt.startsWith("image/")) {
+            coverZipPath = cov.fullPath;
+            break;
+          }
+        }
+      }
+    }
+    if (!coverZipPath) {
+      for (const rec of manifest.values()) {
+        if (rec.mt.startsWith("image/") && /(?:^|\/)cover\b|cover[-_]?img/i.test(rec.fullPath + " " + rec.id)) {
+          coverZipPath = rec.fullPath;
+          break;
+        }
+      }
+    }
+
+    await checkEpubDrm(zip, manifestByPath);
+
+    // 3. Spine
+    const spineEl = getElsByLocalName(opfDoc, "spine")[0];
+    if (!ncxItem && spineEl) {
+      const tocId = getAttrAny(spineEl, ["toc"]);
+      if (tocId && manifest.has(tocId)) ncxItem = manifest.get(tocId);
+    }
+
+    const spineItems = [];
+    const spineIndexByPath = new Map();
+    const itemrefs = getElsByLocalName(opfDoc, "itemref");
+    for (let i = 0; i < itemrefs.length; i++) {
+      const idref = getAttrAny(itemrefs[i], ["idref"]);
+      const linear = getAttrAny(itemrefs[i], ["linear"]).toLowerCase() !== "no";
+      const m = manifest.get(idref);
+      if (!m || !/html|xml/i.test(m.mt)) continue;
+      // Skip nav/toc document from reading flow unless book has only 1 item
+      if (navItem && m.fullPath.toLowerCase() === navItem.fullPath.toLowerCase() && itemrefs.length > 1) continue;
+      const idx = spineItems.length;
+      spineItems.push({ idref, linear, fullPath: m.fullPath, mt: m.mt });
+      spineIndexByPath.set(m.fullPath.toLowerCase(), idx);
+    }
+
+    if (!spineItems.length) {
+      throw new Error("EPUB không có mục nội dung (spine) hợp lệ.");
+    }
+
+    // 4. Parse TOC (EPUB 3 Nav preferred, fallback EPUB 2 NCX) & PageList (combine both)
+    notify(2, 5, "Đang phân tích mục lục & số trang...");
+    let rawToc = [];
+    let rawPageTargets = [];
+
+    if (navItem) {
+      const navStr = await zip.extractText(navItem.fullPath);
+      if (navStr) {
+        const parsedNav = parseEpub3NavDocument(navStr, navItem.fullPath);
+        if (parsedNav.tocEntries.length) rawToc = parsedNav.tocEntries;
+        if (parsedNav.pageTargets.length) rawPageTargets = parsedNav.pageTargets;
+      }
+    }
+    if (ncxItem) {
+      const ncxStr = await zip.extractText(ncxItem.fullPath);
+      if (ncxStr) {
+        const parsedNcx = parseEpub2NcxDocument(ncxStr, ncxItem.fullPath);
+        if (!rawToc.length && parsedNcx.tocEntries.length) rawToc = parsedNcx.tocEntries;
+        if (!rawPageTargets.length && parsedNcx.pageTargets.length) rawPageTargets = parsedNcx.pageTargets;
+      }
+    }
+
+    // Index print page targets by file path -> Map(anchorId -> label) and top-of-file targets without fragment
+    const pageByFile = new Map();
+    const fileTopPages = new Map();
+    for (let i = 0; i < rawPageTargets.length; i++) {
+      const pt = rawPageTargets[i];
+      if (!pt.fullPath) continue;
+      const fk = pt.fullPath.toLowerCase();
+      if (!pt.anchor) {
+        if (!fileTopPages.has(fk)) fileTopPages.set(fk, []);
+        fileTopPages.get(fk).push(pt.label);
+      } else {
+        if (!pageByFile.has(fk)) pageByFile.set(fk, new Map());
+        pageByFile.get(fk).set(pt.anchor, pt.label);
+      }
+    }
+
+    // 5. Group spine items cleanly by TOC boundaries
+    const mappedToc = [];
+    for (let i = 0; i < rawToc.length; i++) {
+      const entry = rawToc[i];
+      const fk = entry.fullPath.toLowerCase();
+      if (!spineIndexByPath.has(fk)) continue;
+      mappedToc.push({
+        title: entry.title,
+        fullPath: entry.fullPath,
+        anchor: entry.anchor || "",
+        level: entry.level || 0,
+        hint: entry.hint || "",
+        spineIdx: spineIndexByPath.get(fk)
+      });
+    }
+
+    // Determine chapter groups (each group owns a contiguous slice of spineItems)
+    const chapterSpecs = [];
+    const tocAnchorsByFile = new Map();
+    const finalTocItems = [];
+
+    // Find distinct starting spine indices from TOC entries (in reading order)
+    const startsBySpine = new Map();
+    for (let i = 0; i < mappedToc.length; i++) {
+      const mt = mappedToc[i];
+      if (!startsBySpine.has(mt.spineIdx)) {
+        startsBySpine.set(mt.spineIdx, []);
+      }
+      startsBySpine.get(mt.spineIdx).push(mt);
+    }
+    const distinctStarts = Array.from(startsBySpine.keys()).sort((a, b) => a - b);
+
+    if (distinctStarts.length >= 2 || (distinctStarts.length === 1 && spineItems.length <= 3)) {
+      // Prepend any unmapped front spine items before the first TOC start
+      if (distinctStarts[0] > 0) {
+        const preSlice = spineItems.slice(0, distinctStarts[0]);
+        chapterSpecs.push({
+          title: "Phần mở đầu",
+          hint: "frontmatter",
+          spineSlice: preSlice,
+          tocGroup: []
+        });
+      }
+      for (let i = 0; i < distinctStarts.length; i++) {
+        const startIdx = distinctStarts[i];
+        const endIdx = (i + 1 < distinctStarts.length) ? distinctStarts[i + 1] : spineItems.length;
+        const entriesAtStart = startsBySpine.get(startIdx);
+        const primary = entriesAtStart[0];
+        chapterSpecs.push({
+          title: primary.title,
+          hint: primary.hint,
+          spineSlice: spineItems.slice(startIdx, endIdx),
+          tocGroup: entriesAtStart
+        });
+      }
+    } else {
+      // Fallback: no usable multi-entry TOC -> 1 chapter per non-empty spine item, using BODY headings (never <head><title>)
+      for (let i = 0; i < spineItems.length; i++) {
+        chapterSpecs.push({
+          title: "",
+          hint: "",
+          spineSlice: [spineItems[i]],
+          tocGroup: []
+        });
+      }
+    }
+
+    // Pre-register TOC fragment anchors for same-file sub-headings
+    let ancSeq = 0;
+    for (let cIdx = 0; cIdx < chapterSpecs.length; cIdx++) {
+      const spec = chapterSpecs[cIdx];
+      for (let j = 0; j < spec.tocGroup.length; j++) {
+        const te = spec.tocGroup[j];
+        let mappedDomAnchor = "";
+        if (te.anchor) {
+          const fk = te.fullPath.toLowerCase();
+          if (!tocAnchorsByFile.has(fk)) tocAnchorsByFile.set(fk, new Map());
+          const fMap = tocAnchorsByFile.get(fk);
+          if (!fMap.has(te.anchor)) {
+            fMap.set(te.anchor, "lp-anc-" + safeIdToken(te.anchor) + "_" + (ancSeq++));
+          }
+          mappedDomAnchor = fMap.get(te.anchor);
+        }
+        te._domAnchor = mappedDomAnchor;
+      }
+    }
+
+    // 6. Sanitize & merge each chapter's XHTML files, collecting deduplicated asset references
+    notify(3, 5, `Đang xử lý ${chapterSpecs.length} chương & trích xuất minh họa...`);
+    const assetRegistry = new Map(); // lowerZipPath -> { assetId, zipPath, isOrnamentHint, isOrnament, width, height }
+    let assetSeq = 0;
+
+    function registerAsset(zipPath, optsAsset) {
+      const key = zipPath.toLowerCase();
+      if (assetRegistry.has(key)) return assetRegistry.get(key);
+      const assetId = "a" + (assetSeq++) + "_" + safeIdToken(zipPath.split("/").pop());
+      const rec = {
+        assetId,
+        zipPath,
+        isOrnamentHint: Boolean(optsAsset && optsAsset.isOrnamentHint),
+        isOrnament: Boolean(optsAsset && optsAsset.isOrnamentHint),
+        width: 0,
+        height: 0
+      };
+      assetRegistry.set(key, rec);
+      return rec;
+    }
+
+    // Always probe/register cover image path if present
+    let coverAssetId = "";
+    if (coverZipPath && zip.hasEntry(coverZipPath)) {
+      if (imageMode !== "text-only") {
+        coverAssetId = registerAsset(coverZipPath, { isOrnamentHint: false }).assetId;
+      }
+    }
 
     const chapters = [];
-    for (let i = 0; i < spineIds.length; i++) {
-      const item = manifest.get(spineIds[i]);
-      if (!item || !/html|xml/i.test(item.mt)) continue;
-      const fullPath = resolveRelativeZipPath(opfDir, item.href);
-      const htmlStr = await zip.extractText(fullPath);
-      if (!htmlStr) continue;
-      const ch = htmlToCleanChapter(htmlStr, "Chương " + (chapters.length + 1));
-      if (ch.text.length >= 25) chapters.push(ch);
+    const bookPageMap = [];
+    const illustrations = [];
+    let pageSeq = 0;
+    let figSeq = 0;
+    let currentPageLabel = "";
+
+    for (let sIdx = 0; sIdx < chapterSpecs.length; sIdx++) {
+      const spec = chapterSpecs[sIdx];
+      let resolvedTitle = cleanSpaces(spec.title);
+      const partHtmls = [];
+      const partTextBlocks = [];
+      const chapterAssetsUsed = new Set();
+      const chapterPageLabels = [];
+      let chapterHasMedia = false;
+
+      // If no TOC title (fallback mode), read heading from first XHTML body (never <head><title>)
+      const rawHtmlList = [];
+      for (let k = 0; k < spec.spineSlice.length; k++) {
+        const sp = spec.spineSlice[k];
+        const xhtml = await zip.extractText(sp.fullPath);
+        rawHtmlList.push({ sp, xhtml });
+        if (!resolvedTitle && xhtml) {
+          const tmpDoc = parseXhtmlSafe(xhtml);
+          const candidate = extractFallbackBodyHeading(tmpDoc, "");
+          if (candidate) resolvedTitle = candidate;
+        }
+      }
+      if (!resolvedTitle) {
+        resolvedTitle = "Chương " + (chapters.length + 1);
+      }
+
+      const normTitle = resolvedTitle.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "");
+      const chCtx = {
+        zip,
+        imageMode,
+        chapterIdx: chapters.length,
+        normChapterTitle: normTitle,
+        skipHeadingsLeft: 2,
+        pageByFile,
+        fileTopPages,
+        tocAnchorsByFile,
+        registerAsset,
+        chapterAssetsUsed,
+        chapterPageLabels,
+        bookPageMap,
+        illustrations,
+        get pageSeq() { return pageSeq; },
+        set pageSeq(v) { pageSeq = v; },
+        get figSeq() { return figSeq; },
+        set figSeq(v) { figSeq = v; },
+        get currentPageLabel() { return currentPageLabel; },
+        set currentPageLabel(v) { currentPageLabel = v; }
+      };
+
+      for (let k = 0; k < rawHtmlList.length; k++) {
+        const { sp, xhtml } = rawHtmlList[k];
+        if (!xhtml) continue;
+        // Fallback cover discovery from cover.xhtml if OPF didn't declare cover-image
+        if (!coverZipPath && /cover/i.test(sp.fullPath)) {
+          const mImg = /<img[^>]+src=["']([^"']+)["']/i.exec(xhtml) || /<image[^>]+(?:xlink:)?href=["']([^"']+)["']/i.exec(xhtml);
+          if (mImg) {
+            const spDir = sp.fullPath.includes("/") ? sp.fullPath.slice(0, sp.fullPath.lastIndexOf("/")) : "";
+            const cand = resolveRelativeZipPath(spDir, mImg[1]);
+            if (cand && zip.hasEntry(cand)) coverZipPath = cand;
+          }
+        }
+        const res = sanitizeXhtmlPart(xhtml, sp.fullPath, chCtx);
+        if (res.html && res.html.trim()) partHtmls.push(res.html);
+        if (res.textBlocks.length) partTextBlocks.push.apply(partTextBlocks, res.textBlocks);
+        if (res.hasMedia) chapterHasMedia = true;
+      }
+
+      const plainText = partTextBlocks.join("\n\n").trim();
+      const mergedHtml = partHtmls.join("\n").trim();
+
+      // Keep chapters that have text OR illustrations (do not drop full-page illustration chapters!)
+      if (!plainText && !chapterHasMedia && !mergedHtml) continue;
+
+      const chIdx = chapters.length;
+      const group = classifyChapterGroup(resolvedTitle, spec.hint, sIdx, chapterSpecs.length);
+      const pageRange = formatPageRange(chapterPageLabels);
+      const wc = countWords(plainText);
+
+      chapters.push({
+        title: resolvedTitle.slice(0, 140),
+        subtitle: "",
+        group: group,
+        pageRange: pageRange,
+        pageLabels: chapterPageLabels,
+        text: plainText,
+        html: mergedHtml,
+        assetsUsed: Array.from(chapterAssetsUsed),
+        wordCount: wc
+      });
+
+      if (spec.tocGroup.length) {
+        for (let j = 0; j < spec.tocGroup.length; j++) {
+          const te = spec.tocGroup[j];
+          finalTocItems.push({
+            id: "toc_" + finalTocItems.length,
+            title: te.title.slice(0, 140),
+            subtitle: "",
+            group: classifyChapterGroup(te.title, te.hint, sIdx, chapterSpecs.length),
+            level: te.level || 0,
+            chapterIdx: chIdx,
+            anchor: te._domAnchor || "",
+            pageRange: j === 0 ? pageRange : "",
+            wordCount: j === 0 ? wc : 0
+          });
+        }
+      } else {
+        finalTocItems.push({
+          id: "toc_" + finalTocItems.length,
+          title: resolvedTitle.slice(0, 140),
+          subtitle: "",
+          group: group,
+          level: 0,
+          chapterIdx: chIdx,
+          anchor: "",
+          pageRange: pageRange,
+          wordCount: wc
+        });
+      }
     }
 
     if (!chapters.length) {
-      throw new Error("Không trích xuất được nội dung văn bản nào từ tệp EPUB này.");
+      throw new Error("Không trích xuất được nội dung nào từ tệp EPUB này.");
     }
-    return { title, author, format: "epub", chapters };
+
+    // 7. Extract & optimize binary image assets + cover thumbnail
+    const assetList = Array.from(assetRegistry.values());
+    const finalAssets = [];
+    let rawAssetsBytes = 0;
+    let finalAssetsBytes = 0;
+    const totalAssets = assetList.length;
+
+    for (let i = 0; i < totalAssets; i++) {
+      const a = assetList[i];
+      if (i === 0 || i % 3 === 0 || i === totalAssets - 1) {
+        notify(i + 1, Math.max(1, totalAssets), `Đang tối ưu hình ảnh ${i + 1}/${totalAssets}...`);
+      }
+      const bytes = await zip.extractBytes(a.zipPath);
+      if (!bytes || !bytes.length) continue;
+      rawAssetsBytes += bytes.byteLength;
+      const mime = (manifestByPath.get(a.zipPath.toLowerCase()) && manifestByPath.get(a.zipPath.toLowerCase()).mt) || mimeFromPath(a.zipPath);
+      const probed = probeImageDimensions(bytes);
+      const isTinyOrn = probed.width > 0 && probed.height > 0 && probed.width <= 120 && probed.height <= 120;
+      const isOrn = a.isOrnamentHint || isTinyOrn;
+      a.isOrnament = isOrn;
+
+      let processed;
+      if (imageMode === "optimized" && !isOrn) {
+        processed = await compressImageBytes(bytes, mime, { maxDim: 1280, quality: 0.82 });
+      } else {
+        const rawBlob = typeof Blob !== "undefined" ? new Blob([bytes], { type: mime }) : { size: bytes.byteLength, type: mime };
+        processed = { blob: rawBlob, mime, width: probed.width, height: probed.height };
+      }
+
+      a.width = processed.width || probed.width;
+      a.height = processed.height || probed.height;
+      finalAssetsBytes += Number((processed.blob && processed.blob.size) || bytes.byteLength);
+      finalAssets.push({
+        assetId: a.assetId,
+        blob: processed.blob,
+        mime: processed.mime,
+        size: Number((processed.blob && processed.blob.size) || bytes.byteLength),
+        width: a.width,
+        height: a.height,
+        isOrnament: isOrn,
+        origPath: a.zipPath
+      });
+    }
+
+    // Update illustrations metadata with decoded dimensions & filter out late-detected tiny ornaments
+    const assetInfoById = new Map(finalAssets.map((a) => [a.assetId, a]));
+    const cleanIllustrations = illustrations.filter((it) => {
+      const info = assetInfoById.get(it.assetId);
+      if (!info || info.isOrnament) return false;
+      it.width = info.width;
+      it.height = info.height;
+      return true;
+    });
+
+    // Update imageCount per TOC entry (excluding ornaments)
+    const chImgCounts = chapters.map((ch) =>
+      (ch.assetsUsed || []).filter((aid) => {
+        const info = assetInfoById.get(aid);
+        return info && !info.isOrnament;
+      }).length
+    );
+    finalTocItems.forEach((t) => {
+      t.imageCount = chImgCounts[t.chapterIdx] || 0;
+    });
+
+    // Generate lightweight cover thumbnail (~25-40 KB) even in text-only mode
+    let coverThumbBlob = null;
+    if (coverZipPath && zip.hasEntry(coverZipPath)) {
+      const coverBytes = await zip.extractBytes(coverZipPath);
+      if (coverBytes && coverBytes.length) {
+        const coverMime = (manifestByPath.get(coverZipPath.toLowerCase()) && manifestByPath.get(coverZipPath.toLowerCase()).mt) || mimeFromPath(coverZipPath);
+        const thumbRes = await compressImageBytes(coverBytes, coverMime, { maxDim: 420, quality: 0.80, forceResize: true });
+        coverThumbBlob = thumbRes.blob;
+      }
+    }
+
+    notify(5, 5, "Hoàn tất phân tích EPUB");
+    return {
+      title,
+      author,
+      publisher,
+      description,
+      format: "epub",
+      imageMode,
+      coverThumbBlob,
+      coverAssetId,
+      chapters,
+      toc: finalTocItems,
+      pageMap: bookPageMap,
+      illustrations: cleanIllustrations,
+      assets: finalAssets,
+      imageCount: cleanIllustrations.length,
+      epubStats: {
+        spineCount: spineItems.length,
+        tocCount: finalTocItems.length,
+        pageCount: bookPageMap.length,
+        rawAssetsBytes,
+        finalAssetsBytes,
+        uniqueAssets: finalAssets.length
+      }
+    };
   }
 
   // ---------------------------------------------------------------------------
-  // 5. Lazy PDF.js Text Extractor (Zero Startup RAM Overhead)
+  // 5. Lazy PDF.js Text & Outline Extractor (Zero Startup RAM Overhead)
   // ---------------------------------------------------------------------------
   let pdfJsPromise = null;
   function ensurePdfJsLoaded() {
@@ -405,28 +1577,23 @@
     if (pdfJsPromise) return pdfJsPromise;
     const CDNS = [
       {
-        lib: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
-        worker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"
+        lib: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs",
+        worker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"
       },
       {
-        lib: "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js",
-        worker: "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js"
+        lib: "https://unpkg.com/pdfjs-dist@4.4.168/build/pdf.min.mjs",
+        worker: "https://unpkg.com/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"
       }
     ];
     pdfJsPromise = (async () => {
       for (let i = 0; i < CDNS.length; i++) {
         try {
-          await new Promise((resolve, reject) => {
-            const s = document.createElement("script");
-            s.src = CDNS[i].lib;
-            s.async = true;
-            s.onload = resolve;
-            s.onerror = () => reject(new Error("CDN load failed"));
-            document.head.appendChild(s);
-          });
-          if (global.pdfjsLib) {
-            global.pdfjsLib.GlobalWorkerOptions.workerSrc = CDNS[i].worker;
-            return global.pdfjsLib;
+          const mod = await import(CDNS[i].lib);
+          const lib = (mod && mod.getDocument) ? mod : (mod && mod.default && mod.default.getDocument ? mod.default : global.pdfjsLib);
+          if (lib) {
+            if (lib.GlobalWorkerOptions) lib.GlobalWorkerOptions.workerSrc = CDNS[i].worker;
+            global.pdfjsLib = lib;
+            return lib;
           }
         } catch (e) {}
       }
@@ -436,46 +1603,138 @@
     return pdfJsPromise;
   }
 
+  async function resolvePdfOutlineRanges(pdf, numPages) {
+    try {
+      const outline = await pdf.getOutline();
+      if (!Array.isArray(outline) || outline.length < 2) return null;
+      const starts = [];
+      for (let i = 0; i < outline.length; i++) {
+        const it = outline[i];
+        const title = cleanSpaces(it && it.title);
+        if (!title || !it.dest) continue;
+        let dest = it.dest;
+        if (typeof dest === "string") dest = await pdf.getDestination(dest);
+        if (!Array.isArray(dest) || !dest[0]) continue;
+        const pageIdx = await pdf.getPageIndex(dest[0]);
+        if (Number.isInteger(pageIdx) && pageIdx >= 0 && pageIdx < numPages) {
+          starts.push({ title, startPage: pageIdx + 1 });
+        }
+      }
+      starts.sort((a, b) => a.startPage - b.startPage);
+      const dedup = [];
+      for (let i = 0; i < starts.length; i++) {
+        if (!dedup.length || starts[i].startPage > dedup[dedup.length - 1].startPage) {
+          dedup.push(starts[i]);
+        }
+      }
+      if (dedup.length < 2) return null;
+      const ranges = [];
+      if (dedup[0].startPage > 1) {
+        ranges.push({ title: "Phần mở đầu", startPage: 1, endPage: dedup[0].startPage - 1 });
+      }
+      for (let i = 0; i < dedup.length; i++) {
+        const endP = (i + 1 < dedup.length) ? dedup[i + 1].startPage - 1 : numPages;
+        if (endP >= dedup[i].startPage) {
+          ranges.push({ title: dedup[i].title, startPage: dedup[i].startPage, endPage: endP });
+        }
+      }
+      return ranges.length >= 2 ? ranges : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   async function parsePdfFile(file, onProgress) {
     const pdfjsLib = await ensurePdfJsLoaded();
     const buf = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
-    const numPages = pdf.numPages || 0;
-    const PAGES_PER_CHAPTER = 3;
+    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false });
+    let pdf = null;
     const chapters = [];
+    const pageMap = [];
 
-    for (let p = 1; p <= numPages; p += PAGES_PER_CHAPTER) {
-      const endP = Math.min(numPages, p + PAGES_PER_CHAPTER - 1);
-      const pageTexts = [];
-      for (let cur = p; cur <= endP; cur++) {
-        if (typeof onProgress === "function") onProgress(cur, numPages);
-        const page = await pdf.getPage(cur);
-        const tc = await page.getTextContent();
-        const items = tc.items || [];
-        let out = "";
-        let lastY = null;
-        for (let k = 0; k < items.length; k++) {
-          const it = items[k];
-          const str = String(it.str || "");
-          if (!str) continue;
-          const y = it.transform ? Math.round(it.transform[5]) : null;
-          if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
-            out += Math.abs(y - lastY) > 18 ? "\n\n" : "\n";
-          } else if (out && !out.endsWith(" ") && !out.endsWith("\n")) {
-            out += " ";
-          }
-          out += str;
-          if (y !== null) lastY = y;
+    try {
+      pdf = await loadingTask.promise;
+      const numPages = pdf.numPages || 0;
+      const outlineRanges = await resolvePdfOutlineRanges(pdf, numPages);
+
+      let ranges = outlineRanges;
+      if (!ranges) {
+        ranges = [];
+        const PAGES_PER_CHAPTER = 4;
+        for (let p = 1; p <= numPages; p += PAGES_PER_CHAPTER) {
+          const endP = Math.min(numPages, p + PAGES_PER_CHAPTER - 1);
+          ranges.push({
+            title: p === endP ? `Trang ${p}` : `Trang ${p}–${endP}`,
+            startPage: p,
+            endPage: endP
+          });
         }
-        const cleaned = cleanPlainText(out);
-        if (cleaned) pageTexts.push(cleaned);
       }
-      const joined = pageTexts.join("\n\n").trim();
-      if (joined) {
-        chapters.push({
-          title: p === endP ? `Trang ${p}` : `Trang ${p}–${endP}`,
-          text: joined
-        });
+
+      for (let r = 0; r < ranges.length; r++) {
+        const rng = ranges[r];
+        const pageTexts = [];
+        const pageHtmls = [];
+        const pageLabels = [];
+        const chIdx = chapters.length;
+
+        for (let cur = rng.startPage; cur <= rng.endPage; cur++) {
+          if (typeof onProgress === "function") onProgress(cur, numPages, `Đang trích xuất PDF trang ${cur}/${numPages}...`);
+          let page = null;
+          try {
+            page = await pdf.getPage(cur);
+            const tc = await page.getTextContent();
+            const items = tc.items || [];
+            let out = "";
+            let lastY = null;
+            for (let k = 0; k < items.length; k++) {
+              const it = items[k];
+              const str = String(it.str || "");
+              if (!str) continue;
+              const y = it.transform ? Math.round(it.transform[5]) : null;
+              if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+                out += Math.abs(y - lastY) > 18 ? "\n\n" : "\n";
+              } else if (out && !out.endsWith(" ") && !out.endsWith("\n")) {
+                out += " ";
+              }
+              out += str;
+              if (y !== null) lastY = y;
+            }
+            const cleaned = cleanPlainText(out);
+            if (cleaned) {
+              const pLbl = String(cur);
+              const domId = "lp-pg-" + pLbl;
+              pageLabels.push(pLbl);
+              pageMap.push({ label: pLbl, chapterIdx: chIdx, anchor: domId });
+              pageTexts.push(cleaned);
+              const parasHtml = cleaned.split(/\n{2,}/).map((p) => `<p>${escHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+              pageHtmls.push(`<span class="lp-page-marker" id="${domId}" data-page="${pLbl}"></span>${parasHtml}`);
+            }
+          } finally {
+            if (page && typeof page.cleanup === "function") {
+              try { page.cleanup(); } catch (e) {}
+            }
+          }
+        }
+
+        const joined = pageTexts.join("\n\n").trim();
+        if (joined) {
+          chapters.push({
+            title: rng.title.slice(0, 140),
+            group: classifyChapterGroup(rng.title, "", r, ranges.length),
+            pageRange: formatPageRange(pageLabels),
+            pageLabels: pageLabels,
+            text: joined,
+            html: pageHtmls.join("\n")
+          });
+        }
+      }
+    } finally {
+      if (pdf && typeof pdf.destroy === "function") {
+        try { await pdf.destroy(); } catch (e) {}
+      }
+      if (loadingTask && typeof loadingTask.destroy === "function") {
+        try { await loadingTask.destroy(); } catch (e) {}
       }
     }
 
@@ -483,26 +1742,31 @@
       throw new Error("Tệp PDF này là bản scan dạng ảnh (không có lớp văn bản). Hãy dùng PDF có chữ hoặc chuyển sang .txt/.epub.");
     }
     return {
-      title: file.name.replace(/\.pdf$/i, ""),
+      title: String(file.name || "Tài liệu PDF").replace(/\.pdf$/i, ""),
       author: "",
       format: "pdf",
-      chapters
+      chapters,
+      pageMap
     };
   }
 
   // ---------------------------------------------------------------------------
   // 6. Unified File Entry Point
   // ---------------------------------------------------------------------------
-  async function parseUploadedFile(file, onProgress) {
+  async function parseUploadedFile(file, progressOrOpts, maybeOpts) {
     if (!file) throw new Error("Chưa chọn tệp.");
+    const opts = (typeof progressOrOpts === "object" && progressOrOpts !== null)
+      ? progressOrOpts
+      : Object.assign({}, maybeOpts || {}, { onProgress: typeof progressOrOpts === "function" ? progressOrOpts : undefined });
+
     const name = String(file.name || "document.txt");
     const ext = (name.split(".").pop() || "txt").toLowerCase();
 
     let parsed;
     if (ext === "epub") {
-      parsed = await parseEpubFile(file);
+      parsed = await parseEpubFile(file, opts);
     } else if (ext === "pdf") {
-      parsed = await parsePdfFile(file, onProgress);
+      parsed = await parsePdfFile(file, opts.onProgress);
     } else if (ext === "srt" || ext === "vtt") {
       const txt = await file.text();
       parsed = {
@@ -523,7 +1787,10 @@
       throw new Error("Định dạng ." + ext + " chưa hỗ trợ. Hãy chọn .epub, .pdf, .txt, .md, .srt hoặc .vtt.");
     }
 
-    const sampleText = parsed.chapters.slice(0, 3).map((c) => c.text).join("\n").slice(0, 18000);
+    // Prefer body chapters for language detection so frontmatter/copyright doesn't skew profile
+    const bodyChs = (parsed.chapters || []).filter((c) => c.group !== "front" && (c.text || "").length > 40);
+    const sampleSrc = bodyChs.length ? bodyChs : (parsed.chapters || []);
+    const sampleText = sampleSrc.slice(0, 4).map((c) => c.text || "").join("\n").slice(0, 18000);
     const profile = detectDocumentProfile(sampleText);
     return Object.assign(parsed, profile);
   }
@@ -561,10 +1828,12 @@
       chapters: [
         {
           title: "1. The Urban Heat Island Phenomenon",
+          group: "body",
           text: "Rapid urbanization has fundamentally transformed how cities interact with local weather systems. When natural vegetation and permeable soil are replaced by asphalt roads, concrete buildings, and dark rooftops, metropolitan areas absorb significantly more solar radiation throughout the day and release it slowly after sunset. Climatologists describe this measurable temperature disparity between dense urban cores and surrounding rural landscapes as the urban heat island effect.\n\nEmpirical observations across major Asian and European metropolises reveal that nighttime temperatures in central districts can remain three to five degrees Celsius warmer than nearby agricultural zones. Consequently, municipal power grids experience unprecedented peak electricity demand for air conditioning during summer heatwaves, which in turn accelerates greenhouse gas emissions and exacerbates respiratory health risks among vulnerable populations."
         },
         {
           title: "2. Nature-Based Infrastructure & Mitigation",
+          group: "body",
           text: "Contemporary urban planners increasingly advocate nature-based infrastructure to mitigate thermal stress while strengthening flood resilience. Expanding urban tree canopies, installing vegetated green roofs, and restoring permeable wetlands reduce surface temperatures through evapotranspiration and shade. Furthermore, reflective pavement coatings can lower road surface heat without requiring costly structural overhauls.\n\nEvaluating the long-term socioeconomic benefits of green corridors demonstrates that modest public investment often yields substantial returns. Cities that integrate shade networks with public transit corridors report higher pedestrian mobility, lower household cooling expenses, and measurable improvements in urban biodiversity. Nevertheless, equitable implementation remains crucial so that low-income neighborhoods receive the same environmental protection as affluent commercial districts."
         }
       ]
@@ -585,10 +1854,12 @@
       chapters: [
         {
           title: "Chapter 1: One Dollar and Eighty-Seven Cents",
+          group: "body",
           text: "One dollar and eighty-seven cents. That was all. And sixty cents of it was in pennies. Pennies saved one and two at a time by bulldozing the grocer and the vegetable man and the butcher until one's cheeks burned with the silent imputation of parsimony that such close dealing implied. Three times Della counted it. One dollar and eighty-seven cents. And the next day would be Christmas.\n\nThere was clearly nothing to do but flop down on the shabby little couch and howl. So Della did it. Which instigates the moral reflection that life is made up of sobs, sniffles, and smiles, with sniffles predominating."
         },
         {
           title: "Chapter 2: Two Treasured Possessions",
+          group: "body",
           text: "Now, there were two possessions of the James Dillingham Youngs in which they both took a mighty pride. One was Jim's gold watch that had been his father's and his grandfather's. The other was Della's hair. Had the Queen of Sheba lived in the flat across the airshaft, Della would have let her hair hang out the window some day to dry just to depreciate Her Majesty's jewels and gifts.\n\nSo now Della's beautiful hair fell about her rippling and shining like a cascade of brown waters. It reached below her knee and made itself almost a garment for her. Once she faltered for a minute and stood still while a tear or two splashed on the worn red carpet."
         }
       ]
@@ -609,10 +1880,12 @@
       chapters: [
         {
           title: "第一章：雨天的书店",
+          group: "body",
           text: "星期六下午，北京突然下起了大雨。林明刚从图书馆出来，没有带雨伞，只好跑进路边一家安静的小书店。书店里飘着淡淡的茶香，墙上挂着许多关于中国历史和文化的照片。\n\n店长是一位笑容温和的老爷爷。他看见林明的衣服湿了一点儿，马上倒了一杯热茶递给他，笑着说：“外面的雨一时半会儿停不了，先喝口茶，随便看看书吧。”林明连忙道谢，心里觉得非常温暖。"
         },
         {
           title: "第二章：一本旧笔记",
+          group: "body",
           text: "林明在书架旁边慢慢翻看一本关于茶文化的旧书，意外发现里面夹着一张泛黄的书签，上面写着一句话：“学习一门语言，就像泡一壶好茶，急不得，需要耐心和时间。”\n\n从那天以后，林明每天晚上都会坚持阅读二十分钟中文故事，遇到不认识的生词就记录下来反复复习。半年后，他不仅顺利通过了汉语水平考试，还交到了许多喜欢阅读的新朋友。"
         }
       ]
@@ -627,6 +1900,7 @@
     parsePdfFile,
     parseUploadedFile,
     parsePastedText,
+    probeImageDimensions,
     STARTER_SAMPLES
   };
 })(window);

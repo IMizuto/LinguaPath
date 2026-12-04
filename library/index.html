@@ -28,7 +28,7 @@
   <title>Tủ Sách &amp; Tài Liệu — LinguaPath</title>
   <link rel="stylesheet" href="../assets/s4-ui.css?v=73">
   <link rel="stylesheet" href="../assets/ghibli/ghibli-theme.css?v=32">
-  <link rel="stylesheet" href="library.css?v=2">
+  <link rel="stylesheet" href="library.css?v=7">
 </head>
 <body>
   <div class="lp-lib-shell" id="libApp">
@@ -74,14 +74,17 @@
             <span class="lp-lib-stat-lbl">Từ đã gặt</span>
           </div>
         </div>
-        <div class="lp-lib-privacy-pill">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span id="statStorage">Sách lưu trên máy</span>
-        </div>
+        <button type="button" class="lp-lib-privacy-pill lp-lib-storage-btn" id="btnOpenStorageModal" title="Xem chi tiết và dọn bộ nhớ đệm PWA" aria-haspopup="dialog">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span id="statStorage">Tủ sách: —</span>
+        </button>
       </section>
 
       <!-- ADAPTIVE AI STUDY COACH (VÒNG LẶP READ -> HARVEST -> ACTIVE PRODUCTION) -->
       <div id="lpLibraryAiCoachHost" style="margin-bottom:16px;"></div>
+
+      <!-- CONTINUE READING HERO CARD -->
+      <section class="lp-continue-hero hidden" id="continueHeroSection" aria-label="Tiếp tục đọc gần đây"></section>
 
       <section class="lp-lib-controls">
         <div class="lp-lib-filters" id="courseFilters" role="tablist" aria-label="Lọc theo khóa học">
@@ -91,9 +94,25 @@
           <button type="button" class="lp-filter-chip" data-filter="toeic">TOEIC</button>
           <button type="button" class="lp-filter-chip" data-filter="bilingual">Song ngữ</button>
         </div>
-        <div class="lp-lib-search-box">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="search" id="shelfSearchInput" placeholder="Tìm theo tên sách, tác giả..." autocomplete="off">
+        <div class="lp-lib-tools-right">
+          <div class="lp-lib-search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="shelfSearchInput" placeholder="Tìm theo tên sách, tác giả..." autocomplete="off">
+          </div>
+          <select id="shelfSortSelect" class="lp-lib-sort-select" aria-label="Sắp xếp sách">
+            <option value="recent">Mới đọc gần đây</option>
+            <option value="title">Tên A–Z</option>
+            <option value="progress">Tiến độ đọc</option>
+            <option value="size">Dung lượng</option>
+          </select>
+          <div class="lp-view-switch" role="group" aria-label="Chế độ hiển thị tủ sách">
+            <button type="button" class="lp-view-btn active" id="btnShelfGrid" data-shelf-view="grid" title="Hiển thị dạng Lưới bìa sách" aria-label="Dạng lưới">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </button>
+            <button type="button" class="lp-view-btn" id="btnShelfList" data-shelf-view="list" title="Hiển thị dạng Danh sách chi tiết" aria-label="Dạng danh sách">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -108,15 +127,18 @@
     </main>
   </div>
 
-  <!-- VIEW 2: FULL-SCREEN IMMERSIVE E-BOOK READER (1-TAP CHROME TOGGLE) -->
-  <section class="lp-reader-stage hidden" id="readerView" data-paper="paper" data-mode="scroll" aria-label="Trình đọc sách toàn màn hình">
-    <!-- Auto-hide Top Chrome -->
+  <!-- VIEW 2: FULL-SCREEN IMMERSIVE E-BOOK READER v4 -->
+  <section class="lp-reader-stage hidden" id="readerView" data-paper="ivory" data-mode="scroll" aria-label="Trình đọc sách toàn màn hình">
+    <!-- Dimmer & Warmth (Blue-light filter) overlay -->
+    <div class="lp-r-dim-overlay" id="readerDimOverlay" aria-hidden="true"></div>
+
+    <!-- Auto-hide Top Chrome (Compact for 390px mobile) -->
     <header class="lp-r-chrome lp-r-topbar" id="readerTopbar" aria-hidden="true">
-      <div class="lp-r-bar-group">
+      <div class="lp-r-bar-group lp-r-bar-left">
         <button type="button" class="lp-r-icon-btn" id="btnBackShelf" title="Quay về Tủ Sách" aria-label="Quay về Tủ Sách">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button type="button" class="lp-r-icon-btn" id="btnOpenToc" title="Mục lục chương" aria-label="Mục lục chương">
+        <button type="button" class="lp-r-icon-btn" id="btnOpenToc" title="Mục lục, Trang &amp; Minh họa" aria-label="Mục lục sách">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         </button>
         <div class="lp-r-book-head">
@@ -125,28 +147,63 @@
         </div>
       </div>
 
-      <div class="lp-r-bar-group">
-        <button type="button" class="lp-r-icon-btn" id="btnReaderActiveCoach" title="Luyện Viết/Nói 3 Phút với Từ Đã Gặt (AI Coach)" aria-label="Luyện Viết/Nói 3 Phút với Từ Đã Gặt" onclick="window.LPAICoach && window.LPAICoach.openMicroDrillModal({ mode: 'write' })">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+      <div class="lp-r-bar-group lp-r-bar-right">
+        <button type="button" class="lp-r-icon-btn" id="btnReaderThemeQuick" title="Chuyển nhanh Sáng / Tối" aria-label="Chuyển Sáng Tối">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
-        <button type="button" class="lp-r-icon-btn" id="btnToggleAudioDock" title="Sách nói (Audio), Lặp A–B &amp; Shadowing" aria-label="Mở bảng Âm thanh và Shadowing" aria-expanded="false">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
-        </button>
-        <button type="button" class="lp-r-vocab-btn" id="btnOpenVocabDrawer" title="Sổ từ đã thu hoạch từ sách" aria-label="Sổ từ đã thu hoạch">
+        <button type="button" class="lp-r-aa-btn" id="btnToggleAa" title="Nền, Phông chữ &amp; Cài đặt đọc" aria-label="Cài đặt hiển thị Aa" aria-expanded="false">Aa</button>
+        <button type="button" class="lp-r-vocab-btn" id="btnOpenVocabDrawer" title="Sổ từ đã thu hoạch" aria-label="Sổ từ đã thu hoạch">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           <span class="lp-r-vocab-badge" id="readerVocabCount">0</span>
         </button>
-        <button type="button" class="lp-r-aa-btn" id="btnToggleAa" title="Cài đặt hiển thị &amp; phông chữ" aria-label="Cài đặt chữ" aria-expanded="false">Aa</button>
-        <button type="button" class="lp-r-icon-btn" id="btnToggleFullscreen" title="Toàn màn hình (Phím F)" aria-label="Toàn màn hình">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <button type="button" class="lp-r-icon-btn" id="btnToggleMoreMenu" title="Thêm công cụ đọc" aria-label="Thêm công cụ đọc" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- Pure Full-Screen Reading Surface (Tap once to toggle chrome) -->
+    <!-- Overflow Tools Popover -->
+    <aside class="lp-r-more-menu hidden" id="readerMoreMenu" role="menu" aria-label="Công cụ bổ sung">
+      <button type="button" class="lp-r-more-item" id="btnToggleBookmark" role="menuitem">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="9" y1="10" x2="15" y2="10"/></svg>
+        <span id="btnBookmarkLabel">Đánh dấu vị trí này</span>
+      </button>
+      <button type="button" class="lp-r-more-item" id="btnOpenBookSearch" role="menuitem">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Tìm trong sách</span>
+      </button>
+      <button type="button" class="lp-r-more-item" id="btnToggleAudioDock" role="menuitem" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+        <span>Sách nói &amp; Shadowing</span>
+      </button>
+      <button type="button" class="lp-r-more-item" id="btnReaderActiveCoach" role="menuitem">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        <span>Luyện 3 phút AI Coach</span>
+      </button>
+      <button type="button" class="lp-r-more-item" id="btnToggleFullscreen" role="menuitem">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span>Toàn màn hình (F)</span>
+      </button>
+    </aside>
+
+    <!-- In-Book Search Bar -->
+    <aside class="lp-r-search-bar hidden" id="readerSearchBar" role="search" aria-label="Tìm kiếm trong sách">
+      <div class="lp-r-search-row">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="readerBookSearchInput" placeholder="Tìm từ hoặc cụm từ trong toàn bộ sách..." autocomplete="off">
+        <button type="button" class="lp-r-mini-btn" id="btnRunBookSearch">Tìm</button>
+        <button type="button" class="lp-r-icon-btn" id="btnCloseBookSearch" aria-label="Đóng tìm kiếm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="lp-r-search-results hidden" id="readerBookSearchResults"></div>
+    </aside>
+
+    <!-- Pure Full-Screen Reading Surface -->
     <div class="lp-r-viewport" id="readerViewport" tabindex="0">
       <article class="lp-r-canvas" id="readerCanvas">
-        <header class="lp-r-ch-head">
+        <header class="lp-r-ch-head" id="readerChapterHead">
+          <div class="lp-r-ch-eyebrow hidden" id="readerChapterGroupMeta"></div>
           <h2 class="lp-r-chapter-title" id="readerChapterTitle"></h2>
         </header>
         <div class="lp-r-body" id="readerContent"></div>
@@ -157,12 +214,12 @@
       </article>
     </div>
 
-    <!-- Subtle Minimal Running Footer (Always visible, non-intrusive like Kindle/Apple Books) -->
-    <div class="lp-r-ambient-foot" id="readerAmbientFoot" aria-hidden="true">
+    <!-- Interactive Minimal Running Footer (Tap anytime to toggle Reader controls) -->
+    <button type="button" class="lp-r-ambient-foot" id="readerAmbientFoot" title="Chạm để hiện hoặc ẩn thanh điều khiển đọc sách" aria-label="Chạm để bật thanh điều khiển đọc sách">
       <span class="lp-r-amb-left" id="readerAmbientChapter"></span>
       <span class="lp-r-amb-right" id="readerAmbientPos">1 / 1</span>
-      <div class="lp-r-amb-progress"><div class="lp-r-amb-progress-fill" id="readerProgressFill"></div></div>
-    </div>
+      <span class="lp-r-amb-progress"><span class="lp-r-amb-progress-fill" id="readerProgressFill"></span></span>
+    </button>
 
     <!-- Auto-hide Bottom Chrome -->
     <footer class="lp-r-chrome lp-r-bottombar" id="readerBottombar" aria-hidden="true">
@@ -183,95 +240,209 @@
       </div>
     </footer>
 
-    <!-- Floating Aa Appearance Popover (Apple Books / Kindle style) -->
+    <!-- Bottom Sheet / Popover Aa Appearance Panel (3 Tabs, Live Preview) -->
     <aside class="lp-r-aa-panel hidden" id="readerAaPanel" role="dialog" aria-label="Tùy chỉnh trang đọc">
-      <div class="lp-r-aa-section">
-        <div class="lp-r-aa-label">Nền giấy toàn màn hình</div>
-        <div class="lp-r-theme-row" id="readerPaperRow">
-          <button type="button" class="lp-r-swatch is-white" data-paper="white" title="Trắng sách in"><span>Trắng</span></button>
-          <button type="button" class="lp-r-swatch is-paper" data-paper="paper" title="Giấy ấm"><span>Giấy ấm</span></button>
-          <button type="button" class="lp-r-swatch is-sage" data-paper="sage" title="Xanh dịu mắt"><span>Xanh dịu</span></button>
-          <button type="button" class="lp-r-swatch is-amoled" data-paper="amoled" title="Đêm AMOLED"><span>Đêm tối</span></button>
+      <div class="lp-r-aa-handle" aria-hidden="true"></div>
+      <div class="lp-r-aa-top">
+        <div class="lp-r-aa-tabs" role="tablist">
+          <button type="button" class="lp-r-seg-btn active" data-aa-tab="theme" role="tab">Nền &amp; Màu</button>
+          <button type="button" class="lp-r-seg-btn" data-aa-tab="type" role="tab">Chữ &amp; Trang</button>
+          <button type="button" class="lp-r-seg-btn" data-aa-tab="study" role="tab">Học &amp; Đọc</button>
         </div>
+        <button type="button" class="lp-r-mini-btn" id="btnReaderResetPrefs" title="Khôi phục cài đặt mặc định">Mặc định</button>
+        <button type="button" class="lp-r-icon-btn" id="btnCloseAaPanel" aria-label="Đóng bảng tùy chỉnh">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
 
-      <div class="lp-r-aa-section">
-        <div class="lp-r-aa-label">Cỡ chữ <strong id="readerFontSizeVal">19px</strong></div>
-        <div class="lp-r-size-row">
-          <button type="button" class="lp-r-seg-btn" id="btnFontDec" aria-label="Giảm cỡ chữ">A-</button>
-          <input type="range" class="lp-r-scrubber" id="readerFontSlider" min="15" max="30" step="1" value="19" aria-label="Thanh chỉnh cỡ chữ">
-          <button type="button" class="lp-r-seg-btn" id="btnFontInc" aria-label="Tăng cỡ chữ">A+</button>
-        </div>
-      </div>
-
-      <div class="lp-r-aa-section">
-        <div class="lp-r-aa-label">Kiểu chữ</div>
-        <div class="lp-r-seg-group" id="readerFontFamilyRow">
-          <button type="button" class="lp-r-seg-btn" data-font="serif">Serif Sách</button>
-          <button type="button" class="lp-r-seg-btn" data-font="sans">Sans Hiện đại</button>
-          <button type="button" class="lp-r-seg-btn" data-font="cjk">Minh / Khải</button>
-        </div>
-      </div>
-
-      <div class="lp-r-aa-grid">
-        <div>
-          <div class="lp-r-aa-label">Chế độ đọc</div>
-          <div class="lp-r-seg-group" id="readerModeRow">
-            <button type="button" class="lp-r-seg-btn" data-read-mode="scroll">Cuộn dọc</button>
-            <button type="button" class="lp-r-seg-btn" data-read-mode="paged">Lật trang</button>
+      <!-- Tab 1: Theme, Colors, Dimmer & Warmth -->
+      <div class="lp-r-aa-pane" id="aaPaneTheme">
+        <div class="lp-r-aa-section">
+          <div class="lp-r-aa-label">Chế độ sáng / tối</div>
+          <div class="lp-r-seg-group" id="readerSchemeRow">
+            <button type="button" class="lp-r-seg-btn" data-scheme="auto">Theo app</button>
+            <button type="button" class="lp-r-seg-btn" data-scheme="light">Ban ngày</button>
+            <button type="button" class="lp-r-seg-btn" data-scheme="dark">Ban đêm</button>
           </div>
         </div>
-        <div>
-          <div class="lp-r-aa-label">Giãn dòng</div>
-          <div class="lp-r-seg-group" id="readerLineHeightRow">
-            <button type="button" class="lp-r-seg-btn" data-lh="1.65">Vừa</button>
-            <button type="button" class="lp-r-seg-btn" data-lh="1.9">Thoáng</button>
-            <button type="button" class="lp-r-seg-btn" data-lh="2.2">Rộng</button>
+
+        <div class="lp-r-aa-section">
+          <div class="lp-r-aa-label">Nền giấy toàn màn hình (7 tông chuẩn đọc)</div>
+          <div class="lp-r-theme-row lp-r-theme-7" id="readerPaperRow">
+            <button type="button" class="lp-r-swatch is-white" data-paper="white" title="Trắng tinh"><span>Trắng</span></button>
+            <button type="button" class="lp-r-swatch is-ivory" data-paper="ivory" title="Giấy ngà"><span>Ngà</span></button>
+            <button type="button" class="lp-r-swatch is-sepia" data-paper="sepia" title="Giấy ấm Sepia"><span>Sepia</span></button>
+            <button type="button" class="lp-r-swatch is-sage" data-paper="sage" title="Xanh dịu mắt"><span>Xanh dịu</span></button>
+            <button type="button" class="lp-r-swatch is-slate" data-paper="slate" title="Xám hoàng hôn"><span>Slate</span></button>
+            <button type="button" class="lp-r-swatch is-midnight" data-paper="midnight" title="Xanh đêm dịu"><span>Midnight</span></button>
+            <button type="button" class="lp-r-swatch is-amoled" data-paper="amoled" title="Đen AMOLED"><span>AMOLED</span></button>
+          </div>
+        </div>
+
+        <div class="lp-r-aa-section">
+          <div class="lp-r-aa-label">
+            <span>Màu nền &amp; chữ tùy chọn</span>
+            <label class="lp-r-inline-check"><input type="checkbox" id="readerCustomColorToggle"><span>Bật tự chọn</span></label>
+          </div>
+          <div class="lp-r-color-pick-row">
+            <label class="lp-r-color-chip">
+              <span>Nền</span>
+              <input type="color" id="readerCustomBg" value="#faf6ee" aria-label="Chọn màu nền tùy chỉnh">
+            </label>
+            <label class="lp-r-color-chip">
+              <span>Chữ</span>
+              <input type="color" id="readerCustomInk" value="#241e16" aria-label="Chọn màu chữ tùy chỉnh">
+            </label>
+            <span class="lp-r-contrast-warn hidden" id="readerContrastWarn">Tương phản thấp</span>
+          </div>
+        </div>
+
+        <div class="lp-r-aa-grid">
+          <div>
+            <div class="lp-r-aa-label">Độ sáng đọc <strong id="readerDimVal">100%</strong></div>
+            <input type="range" class="lp-r-scrubber lp-r-capsule-slider" id="readerDimSlider" min="50" max="100" step="2" value="100" aria-label="Giảm độ sáng trang đọc">
+          </div>
+          <div>
+            <div class="lp-r-aa-label">Lọc ánh sáng xanh <strong id="readerWarmthVal">0%</strong></div>
+            <input type="range" class="lp-r-scrubber lp-r-capsule-slider" id="readerWarmthSlider" min="0" max="45" step="5" value="0" aria-label="Độ ấm lọc ánh sáng xanh">
           </div>
         </div>
       </div>
 
-      <div class="lp-r-aa-section">
-        <div class="lp-r-aa-label">Độ rộng cột chữ</div>
-        <div class="lp-r-seg-group" id="readerWidthRow">
-          <button type="button" class="lp-r-seg-btn" data-width="narrow">Hẹp</button>
-          <button type="button" class="lp-r-seg-btn" data-width="medium">Chuẩn sách</button>
-          <button type="button" class="lp-r-seg-btn" data-width="wide">Rộng</button>
+      <!-- Tab 2: Typography & Layout -->
+      <div class="lp-r-aa-pane hidden" id="aaPaneType">
+        <div class="lp-r-aa-section">
+          <div class="lp-r-aa-label">Kiểu chữ (6 phông offline)</div>
+          <div class="lp-r-font-grid" id="readerFontFamilyRow">
+            <button type="button" class="lp-r-seg-btn" data-font="serif">Georgia</button>
+            <button type="button" class="lp-r-seg-btn" data-font="book">Book Serif</button>
+            <button type="button" class="lp-r-seg-btn" data-font="sans">Sans</button>
+            <button type="button" class="lp-r-seg-btn" data-font="round">Rounded</button>
+            <button type="button" class="lp-r-seg-btn" data-font="cjk">Minh / Khải</button>
+            <button type="button" class="lp-r-seg-btn" data-font="mono">Mono</button>
+          </div>
+        </div>
+
+        <div class="lp-r-aa-section">
+          <div class="lp-r-aa-label">Cỡ chữ <strong id="readerFontSizeVal">19px</strong></div>
+          <div class="lp-r-size-row">
+            <button type="button" class="lp-r-seg-btn" id="btnFontDec" aria-label="Giảm cỡ chữ">A-</button>
+            <input type="range" class="lp-r-scrubber lp-r-capsule-slider" id="readerFontSlider" min="13" max="34" step="1" value="19" aria-label="Thanh chỉnh cỡ chữ">
+            <button type="button" class="lp-r-seg-btn" id="btnFontInc" aria-label="Tăng cỡ chữ">A+</button>
+          </div>
+        </div>
+
+        <div class="lp-r-aa-grid">
+          <div>
+            <div class="lp-r-aa-label">Giãn dòng <strong id="readerLhVal">1.85</strong></div>
+            <input type="range" class="lp-r-scrubber lp-r-capsule-slider" id="readerLhSlider" min="1.35" max="2.4" step="0.05" value="1.85" aria-label="Chỉnh giãn dòng">
+          </div>
+          <div>
+            <div class="lp-r-aa-label">Cách đoạn <strong id="readerParaGapVal">0.95em</strong></div>
+            <input type="range" class="lp-r-scrubber lp-r-capsule-slider" id="readerParaGapSlider" min="0.3" max="1.6" step="0.05" value="0.95" aria-label="Chỉnh khoảng cách đoạn">
+          </div>
+        </div>
+
+        <div class="lp-r-aa-grid">
+          <div>
+            <div class="lp-r-aa-label">Độ đậm chữ</div>
+            <div class="lp-r-seg-group" id="readerWeightRow">
+              <button type="button" class="lp-r-seg-btn" data-weight="400">Thường</button>
+              <button type="button" class="lp-r-seg-btn" data-weight="500">Vừa</button>
+              <button type="button" class="lp-r-seg-btn" data-weight="600">Đậm</button>
+            </div>
+          </div>
+          <div>
+            <div class="lp-r-aa-label">Căn lề</div>
+            <div class="lp-r-seg-group" id="readerAlignRow">
+              <button type="button" class="lp-r-seg-btn" data-align="left">Trái</button>
+              <button type="button" class="lp-r-seg-btn" data-align="justify">Đều 2 bên</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-r-aa-grid">
+          <div>
+            <div class="lp-r-aa-label">Chế độ đọc</div>
+            <div class="lp-r-seg-group" id="readerModeRow">
+              <button type="button" class="lp-r-seg-btn" data-read-mode="scroll">Cuộn dọc</button>
+              <button type="button" class="lp-r-seg-btn" data-read-mode="paged">Lật trang</button>
+            </div>
+          </div>
+          <div>
+            <div class="lp-r-aa-label">Độ rộng cột</div>
+            <div class="lp-r-seg-group" id="readerWidthRow">
+              <button type="button" class="lp-r-seg-btn" data-width="narrow">Hẹp</button>
+              <button type="button" class="lp-r-seg-btn" data-width="medium">Chuẩn</button>
+              <button type="button" class="lp-r-seg-btn" data-width="wide">Rộng</button>
+              <button type="button" class="lp-r-seg-btn" data-width="full">Đầy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-r-aa-section lp-r-aa-last">
+          <label class="lp-r-switch-row">
+            <span>Thụt đầu dòng tiểu thuyết</span>
+            <input type="checkbox" class="lp-r-switch" id="readerIndentToggle">
+          </label>
         </div>
       </div>
 
-      <div class="lp-r-aa-section" id="readerPinyinSection">
-        <div class="lp-r-aa-label">Phiên âm Pinyin trên chữ Hán</div>
-        <div class="lp-r-seg-group" id="readerPinyinRow">
-          <button type="button" class="lp-r-seg-btn" data-pinyin="off">Tắt</button>
-          <button type="button" class="lp-r-seg-btn" data-pinyin="hsk3">HSK 3+</button>
-          <button type="button" class="lp-r-seg-btn" data-pinyin="all">Tất cả</button>
+      <!-- Tab 3: Study & Behavior -->
+      <div class="lp-r-aa-pane hidden" id="aaPaneStudy">
+        <div class="lp-r-aa-section">
+          <div class="lp-r-aa-label">Cử chỉ chạm trang đọc</div>
+          <div class="lp-r-seg-group" id="readerTapModeRow">
+            <button type="button" class="lp-r-seg-btn" data-tap-mode="smart">Học từ (1 chạm tra từ)</button>
+            <button type="button" class="lp-r-seg-btn" data-tap-mode="kindle">Tập trung (chạm bật menu)</button>
+          </div>
         </div>
-      </div>
 
-      <div class="lp-r-aa-section">
-        <label class="lp-r-toggle-row">
-          <span>Gạch chân từ học thuật / HSK &amp; từ đã lưu</span>
-          <input type="checkbox" id="readerHighlightToggle" checked>
-        </label>
-      </div>
+        <div class="lp-r-aa-section" id="readerPinyinSection">
+          <div class="lp-r-aa-label">Phiên âm Pinyin trên chữ Hán</div>
+          <div class="lp-r-seg-group" id="readerPinyinRow">
+            <button type="button" class="lp-r-seg-btn" data-pinyin="off">Tắt</button>
+            <button type="button" class="lp-r-seg-btn" data-pinyin="hsk3">HSK 3+</button>
+            <button type="button" class="lp-r-seg-btn" data-pinyin="all">Tất cả</button>
+          </div>
+        </div>
 
-      <div class="lp-r-aa-section lp-r-aa-last">
-        <label class="lp-r-aa-label" for="readerCourseSelect">Khóa học kết nối Từ điển &amp; SRS</label>
-        <select id="readerCourseSelect" class="lp-r-course-select" aria-label="Khóa học kết nối">
-          <option value="ielts">Tiếng Anh — IELTS Academic</option>
-          <option value="hsk">Tiếng Trung — HSK (1–6 &amp; 3.0)</option>
-          <option value="toeic">Tiếng Anh — TOEIC</option>
-          <option value="bilingual">Song ngữ Anh – Trung</option>
-        </select>
+        <div class="lp-r-aa-switch-list">
+          <label class="lp-r-switch-row">
+            <span>Gạch chân từ học thuật / HSK &amp; từ đã lưu</span>
+            <input type="checkbox" class="lp-r-switch" id="readerHighlightToggle" checked>
+          </label>
+          <label class="lp-r-switch-row">
+            <span>Hiện mốc số trang in gốc trên lề</span>
+            <input type="checkbox" class="lp-r-switch" id="readerPageMarksToggle" checked>
+          </label>
+          <label class="lp-r-switch-row">
+            <span>Làm dịu độ sáng ảnh trong chế độ tối</span>
+            <input type="checkbox" class="lp-r-switch" id="readerDimImagesToggle" checked>
+          </label>
+          <label class="lp-r-switch-row">
+            <span>Giữ màn hình luôn sáng khi đọc</span>
+            <input type="checkbox" class="lp-r-switch" id="readerWakeLockToggle">
+          </label>
+        </div>
+
+        <div class="lp-r-aa-section lp-r-aa-last">
+          <label class="lp-r-aa-label" for="readerCourseSelect">Khóa học kết nối Từ điển &amp; SRS</label>
+          <select id="readerCourseSelect" class="lp-r-course-select" aria-label="Khóa học kết nối">
+            <option value="ielts">Tiếng Anh — IELTS Academic</option>
+            <option value="hsk">Tiếng Trung — HSK (1–6 &amp; 3.0)</option>
+            <option value="toeic">Tiếng Anh — TOEIC</option>
+            <option value="bilingual">Song ngữ Anh – Trung</option>
+          </select>
+        </div>
       </div>
     </aside>
 
-    <!-- Slide-out Table of Contents Drawer -->
+    <!-- Slide-out 4-Tab Table of Contents Drawer -->
     <div class="lp-r-toc-backdrop hidden" id="readerTocBackdrop"></div>
     <aside class="lp-r-toc-drawer hidden" id="readerTocDrawer" role="dialog" aria-label="Mục lục sách">
       <div class="lp-r-toc-head">
-        <div>
+        <div style="min-width:0;">
           <h3 id="tocBookTitle">Mục lục</h3>
           <p id="tocBookMeta"></p>
         </div>
@@ -279,8 +450,65 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-      <div class="lp-r-toc-list" id="readerTocList"></div>
+      <div class="lp-r-toc-tabs" id="readerTocTabs" role="tablist">
+        <button type="button" class="lp-r-seg-btn active" data-toc-tab="chapters">Chương</button>
+        <button type="button" class="lp-r-seg-btn" data-toc-tab="pages">Trang</button>
+        <button type="button" class="lp-r-seg-btn" data-toc-tab="illus">Ảnh</button>
+        <button type="button" class="lp-r-seg-btn" data-toc-tab="bookmarks">Dấu trang</button>
+      </div>
+
+      <!-- TOC Pane 1: Chapters -->
+      <div class="lp-r-toc-pane" id="tocPaneChapters">
+        <div class="lp-r-toc-search-wrap">
+          <input type="search" id="tocChapterFilterInput" class="lp-r-toc-filter" placeholder="Lọc nhanh tên chương..." autocomplete="off">
+        </div>
+        <div class="lp-r-toc-list" id="readerTocList"></div>
+      </div>
+
+      <!-- TOC Pane 2: Pages -->
+      <div class="lp-r-toc-pane hidden" id="tocPanePages">
+        <form class="lp-r-toc-jump-form" id="tocJumpPageForm">
+          <input type="text" id="tocJumpPageInput" class="lp-r-toc-filter" placeholder="Nhập số trang (VD: 15, ii)..." autocomplete="off">
+          <button type="submit" class="lp-r-mini-btn">Đi tới</button>
+        </form>
+        <div class="lp-r-toc-list lp-r-page-grid" id="readerTocPageList"></div>
+      </div>
+
+      <!-- TOC Pane 3: Illustrations -->
+      <div class="lp-r-toc-pane hidden" id="tocPaneIllus">
+        <div class="lp-r-toc-list lp-r-illus-grid" id="readerTocIllusList"></div>
+      </div>
+
+      <!-- TOC Pane 4: Bookmarks -->
+      <div class="lp-r-toc-pane hidden" id="tocPaneBookmarks">
+        <div class="lp-r-toc-bm-top">
+          <button type="button" class="lp-r-pill-btn is-primary" id="btnAddBookmarkInToc" style="width:100%;">+ Đánh dấu vị trí đang đọc</button>
+        </div>
+        <div class="lp-r-toc-list" id="readerTocBookmarkList"></div>
+      </div>
     </aside>
+
+    <!-- Full-Screen Image Lightbox -->
+    <div class="lp-r-lightbox hidden" id="readerLightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh minh họa">
+      <div class="lp-r-lb-top">
+        <span class="lp-r-lb-meta" id="lightboxMeta">Ảnh 1 / 1</span>
+        <div class="lp-r-bar-group">
+          <button type="button" class="lp-r-lb-btn" id="btnLightboxZoom" title="Phóng to / Thu nhỏ">1×</button>
+          <button type="button" class="lp-r-lb-btn" id="btnLightboxGoto" title="Nhảy tới vị trí ảnh trong chương">Tới trang</button>
+          <button type="button" class="lp-r-lb-btn" id="btnCloseLightbox" aria-label="Đóng ảnh">Đóng</button>
+        </div>
+      </div>
+      <div class="lp-r-lb-stage" id="lightboxStage">
+        <button type="button" class="lp-r-lb-nav is-prev" id="btnLightboxPrev" aria-label="Ảnh trước">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <img id="lightboxImg" src="" alt="Hình minh họa">
+        <button type="button" class="lp-r-lb-nav is-next" id="btnLightboxNext" aria-label="Ảnh tiếp theo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="lp-r-lb-cap hidden" id="lightboxCaption"></div>
+    </div>
 
     <!-- Slide-out Book Vocab Drawer (Right) -->
     <div class="lp-r-toc-backdrop hidden" id="readerVocabBackdrop"></div>
@@ -386,7 +614,12 @@
         </button>
       </div>
 
-      <div class="lp-modal-tabs">
+      <div class="lp-reimport-banner hidden" id="reimportBanner">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        <span id="reimportBannerText">Cập nhật lại nội dung &amp; hình ảnh (giữ nguyên từ vựng SRS &amp; dấu trang).</span>
+      </div>
+
+      <div class="lp-modal-tabs" id="addModalTabs">
         <button type="button" class="lp-modal-tab active" data-add-tab="file">Tải tệp từ máy (.epub, .pdf, .txt, .md, .srt)</button>
         <button type="button" class="lp-modal-tab" data-add-tab="paste">Dán văn bản / Chương truyện</button>
       </div>
@@ -396,22 +629,55 @@
           <input type="file" id="bookFileInput" accept=".epub,.pdf,.txt,.md,.markdown,.srt,.vtt" hidden>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <strong>Kéo thả tệp vào đây hoặc bấm để chọn</strong>
-          <span>Hỗ trợ Sách điện tử EPUB, tài liệu PDF (có chữ), truyện TXT/MD, phụ đề SRT/VTT</span>
+          <span>Hỗ trợ EPUB (đủ chương, bìa, ảnh minh họa), PDF có chữ, TXT/MD, phụ đề SRT/VTT</span>
         </label>
-        <div class="lp-parse-status hidden" id="fileParseStatus"></div>
+        <div class="lp-parse-status-wrap hidden" id="fileParseWrap">
+          <div class="lp-parse-status" id="fileParseStatus"></div>
+          <div class="lp-prog-track"><div class="lp-prog-bar" id="fileParseBar" style="width:0%;"></div></div>
+        </div>
       </div>
 
       <div id="addTabPaste" class="lp-modal-pane hidden">
         <label class="lp-field-label" for="pasteContentInput">Nội dung văn bản / truyện (Anh, Trung hoặc Song ngữ):</label>
-        <textarea id="pasteContentInput" class="lp-textarea" rows="7" placeholder="Dán bài báo, chương truyện tiếng Anh/tiếng Trung hoặc tài liệu học tập vào đây... (Tự động chia chương nếu có Chapter / 第1章 / # Tiêu đề)"></textarea>
+        <textarea id="pasteContentInput" class="lp-textarea" rows="7" placeholder="Dán bài báo, chương truyện tiếng Anh/tiếng Trung hoặc tài liệu học tập vào đây... (Tự động chia chương nếu có Chapter / Prologue / 第1章 / # Tiêu đề)"></textarea>
       </div>
 
+      <!-- Rich Detect + Cover Thumbnail + Image Mode + TOC Preview -->
       <div class="lp-detect-box hidden" id="detectPreviewBox">
-        <div class="lp-detect-row">
-          <span class="lp-detect-label">Nhận diện tự động:</span>
-          <strong id="detectBadgeText">—</strong>
+        <div class="lp-detect-main">
+          <div class="lp-preview-cover hidden" id="addCoverPreview"></div>
+          <div class="lp-detect-info">
+            <div class="lp-detect-row">
+              <span class="lp-detect-label">Nhận diện:</span>
+              <strong id="detectBadgeText">—</strong>
+            </div>
+            <div class="lp-detect-sub" id="detectStatsText"></div>
+            <div class="lp-detect-pills" id="detectDetailPills"></div>
+          </div>
         </div>
-        <div class="lp-detect-sub" id="detectStatsText"></div>
+
+        <div class="lp-img-mode-row hidden" id="addImageModeWrap">
+          <span class="lp-field-label" style="margin-bottom:5px;">Chất lượng ảnh minh họa lưu trên máy:</span>
+          <div class="lp-img-mode-group" id="addImageModeGroup">
+            <button type="button" class="lp-img-mode-btn active" data-img-mode="optimized">
+              <strong>Tối ưu di động</strong>
+              <span>1280px WebP • nhẹ ~75%</span>
+            </button>
+            <button type="button" class="lp-img-mode-btn" data-img-mode="original">
+              <strong>Ảnh gốc HD</strong>
+              <span>Giữ nguyên tệp gốc</span>
+            </button>
+            <button type="button" class="lp-img-mode-btn" data-img-mode="text-only">
+              <strong>Chỉ lưu chữ</strong>
+              <span>Siêu nhẹ, giữ ảnh bìa</span>
+            </button>
+          </div>
+        </div>
+
+        <details class="lp-toc-preview-box hidden" id="addTocPreviewBox">
+          <summary id="addTocPreviewSummary">Xem trước mục lục</summary>
+          <div class="lp-toc-preview-list" id="addTocPreviewList"></div>
+        </details>
       </div>
 
       <div class="lp-form-grid">
@@ -450,17 +716,52 @@
     </div>
   </div>
 
+  <!-- MODAL: STORAGE & PWA CACHE MANAGER -->
+  <div class="lp-modal-backdrop hidden" id="storageModal" role="dialog" aria-modal="true" aria-labelledby="storageModalTitle">
+    <div class="lp-modal-card lp-st-card">
+      <div class="lp-modal-head">
+        <h2 id="storageModalTitle">Quản lý Bộ nhớ &amp; Cache PWA</h2>
+        <button type="button" class="lp-lib-btn lp-lib-btn-icon" id="btnCloseStorageModal" aria-label="Đóng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="lp-st-banner">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Sách cá nhân, từ vựng SRS &amp; tiến độ học luôn được bảo vệ an toàn khi dọn cache.</span>
+      </div>
+
+      <div class="lp-st-summary">
+        <div class="lp-st-summary-row">
+          <span class="lp-st-summary-lbl">Tổng bộ nhớ ứng dụng đang quản lý</span>
+          <strong class="lp-st-summary-val" id="storageTotalVal">—</strong>
+        </div>
+        <div class="lp-st-bar" id="storageStackedBar" aria-hidden="true"></div>
+      </div>
+
+      <div class="lp-st-list" id="storageBreakdownList"></div>
+      <div class="lp-st-note" id="storageOriginNote">Đang đo dung lượng thực tế...</div>
+
+      <div class="lp-st-foot">
+        <button type="button" class="lp-lib-btn lp-lib-btn-ghost" id="btnStorageRefresh">Làm mới</button>
+        <div class="lp-st-foot-right">
+          <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnStorageClearTemp">Dọn cache tạm</button>
+          <button type="button" class="lp-lib-btn lp-lib-btn-danger" id="btnStorageClearAll">Dọn toàn bộ cache</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>window.__LP_EXPANDED_GLOSS_SRC = "ielts/vocab/vocab_expanded_gloss.js?v=1";</script>
   <script src="../assets/s4-ui.js?v=70"></script>
   <script src="../auth.js?v=42"></script>
   <script src="../assets/lp-vocab-collector.js?v=2"></script>
   <script src="../assets/s4-word-dict.js?v=4"></script>
-  <script src="../assets/lp-library-db.js?v=2"></script>
-  <script src="../assets/lp-library-parsers.js?v=1"></script>
-  <script src="../assets/s4-whisper.js?v=9"></script>
+  <script src="../assets/lp-library-db.js?v=5"></script>
+  <script src="../assets/lp-library-parsers.js?v=2"></script>
   <script src="../assets/lp-ai-verifier.js?v=4"></script>
   <script src="../assets/lp-ai-coach.js?v=4"></script>
-  <script src="library.js?v=6"></script>
+  <script src="library.js?v=9"></script>
   <script>
     if (window.LPAICoach && typeof window.LPAICoach.mountCoachWidget === "function") {
       window.LPAICoach.mountCoachWidget("lpLibraryAiCoachHost", { hideLibraryLink: true });
