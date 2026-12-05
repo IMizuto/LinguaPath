@@ -6,6 +6,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AndroidBridgeUtilsTest {
+    @Test
+    fun resolvesBookExtensionsInStableOrder() {
+        val types = AndroidBridgeUtils.resolveChooserMimeTypes(arrayOf(" .PDF,.epub,.txt ", ".md,.markdown,.srt,.vtt"))
+        assertEquals(listOf("application/pdf", "application/epub+zip", "text/plain", "text/markdown",
+            "application/x-subrip", "text/vtt", "application/octet-stream"), types.toList())
+    }
+
+    @Test
+    fun resolvesJsonBackup() {
+        assertEquals(listOf("application/json", "text/plain"),
+            AndroidBridgeUtils.resolveChooserMimeTypes(arrayOf(".json")).toList())
+    }
+
+    @Test
+    fun preservesImageWildcard() {
+        assertEquals(listOf("image/*"), AndroidBridgeUtils.resolveChooserMimeTypes(arrayOf("image/*")).toList())
+    }
+
+    @Test
+    fun ignoresEmptyAndInvalidAcceptTypes() {
+        assertTrue(AndroidBridgeUtils.resolveChooserMimeTypes(null).isEmpty())
+        assertTrue(AndroidBridgeUtils.resolveChooserMimeTypes(arrayOf("", ".unknown,garbage")).isEmpty())
+    }
+
     private val baseUrl = "https://imizuto.github.io/LinguaPath/"
 
     @Test

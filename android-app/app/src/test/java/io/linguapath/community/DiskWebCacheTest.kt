@@ -11,6 +11,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -219,15 +220,70 @@ class DiskWebCacheTest {
             assertNull(cache.fetchOrServe("${baseUrl}redirect-out"))
             assertNull(cache.getCachedFile("${baseUrl}redirect-out"))
 
-            // 6. Revalidate gặp 404 -> tự xóa cache cũ
+            // 6. no-cache gặp 404 -> xóa đồng bộ cả khi đã hết cooldown
             force404.set(true)
             fakeNow += 120_000L
-            assertNull(cache.fetchOrServe("${baseUrl}index.html"))
+            assertNull(cache.fetchOrServe("${baseUrl}index.html", requestHeaders = mapOf("Cache-Control" to "no-cache")))
             assertNull(cache.getCachedFile("${baseUrl}index.html"))
         } finally {
             running.set(false)
             try { serverSocket.close() } catch (_: Exception) {}
             serverThread.join(1000)
+        }
+    }
+
+    @Test
+    fun staleWhileRevalidateServesImmediatelyAndUpdatesInBackground() {
+        val refreshing = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val requests = AtomicInteger()
+        val now = AtomicLong(1_000_000L)
+        val server = ServerSocket(0, 10, InetAddress.getByName("127.0.0.1"))
+        val worker = Thread {
+            try {
+                while (!server.isClosed) {
+                    server.accept().use { client ->
+                        val reader = client.getInputStream().bufferedReader()
+                        while (!reader.readLine().isNullOrEmpty()) { }
+                        val version = requests.incrementAndGet()
+                        if (version == 2) {
+                            refreshing.countDown()
+                            release.await()
+                        }
+                        val body = "v$version"
+                        val response = "HTTP/1.1 200 OK\r\nContent-Length: ${body.length}\r\nConnection: close\r\n\r\n$body"
+                        client.getOutputStream().write(response.toByteArray(StandardCharsets.US_ASCII))
+                    }
+                }
+            } catch (_: java.io.IOException) {
+            }
+        }.apply {
+            isDaemon = true
+            start()
+        }
+        val reader = Executors.newSingleThreadExecutor()
+        try {
+            val url = "http://127.0.0.1:${server.localPort}/"
+            val cache = DiskWebCache(tempFolder.newFolder("swr"), url, clockMs = now::get)
+            fun read() = cache.fetchOrServe(url)?.body?.bufferedReader()?.use { it.readText() }
+            assertEquals("v1", read())
+            now.addAndGet(60_001L)
+            // Máy chủ chưa được phép trả v2, cả hai lượt đọc vẫn phải hoàn tất.
+            assertEquals("v1", reader.submit<String?> { read() }.get(2, TimeUnit.SECONDS))
+            assertTrue(refreshing.await(2, TimeUnit.SECONDS))
+            assertEquals("v1", reader.submit<String?> { read() }.get(2, TimeUnit.SECONDS))
+            release.countDown()
+            // Thao tác sao chép dùng cùng khóa với tác vụ ghi nền.
+            val copy = tempFolder.newFile("swr-copy.html")
+            assertTrue(cache.copyCachedFileTo(url, copy))
+            assertEquals("v2", copy.readText())
+            assertEquals("v2", read())
+            assertEquals(2, requests.get())
+        } finally {
+            release.countDown()
+            server.close()
+            worker.join(1000)
+            reader.shutdownNow()
         }
     }
 

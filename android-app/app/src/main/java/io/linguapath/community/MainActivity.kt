@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -55,6 +56,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -84,6 +86,14 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
     private lateinit var updater: Updater
     private lateinit var updaterBridge: AndroidUpdaterBridge
     private lateinit var backCallback: OnBackPressedCallback
+    @Volatile private var webCanHandleBack: Boolean = false
+    @Volatile private var webIsPortalRoot: Boolean = true
+    private var exitArmedUntilElapsedMs: Long = 0L
+    private var exitArmResetJob: Job? = null
+    private var backDispatchInFlight: Boolean = false
+    private var documentGeneration = 0L
+    private var mediaToken = java.util.UUID.randomUUID().toString()
+    private val stageWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val activityOwnerId: Long = nextOwnerId.incrementAndGet()
@@ -134,16 +144,23 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
         // Người dùng có thể tắt thông báo; dịch vụ mediaPlayback vẫn giữ chạy nền ổn định
     }
 
-    private val fileChooserLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
+    private var fileChooserSeq: Long = 0L
+    private var activeFileChooserSeq: Long = 0L
+    private var fileChooserLauncher: androidx.activity.result.ActivityResultLauncher<Intent>? = null
+    private val chooserKeyPrefix = "fileChooser-" + java.util.UUID.randomUUID()
+
+    private fun finishFileChooser(seq: Long, result: androidx.activity.result.ActivityResult) {
+        if (seq != activeFileChooserSeq) return
+        activeFileChooserSeq = 0L
+        fileChooserLauncher?.unregister()
+        fileChooserLauncher = null
         val callback = filePathCallback
         filePathCallback = null
-        if (callback == null) return@registerForActivityResult
+        if (callback == null) return
 
         if (result.resultCode != Activity.RESULT_OK || result.data == null) {
             callback.onReceiveValue(null)
-            return@registerForActivityResult
+            return
         }
 
         val data = result.data!!
@@ -273,21 +290,11 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
 
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                    val nextUrl = url.orEmpty()
-                    currentMainUrl = nextUrl
-                    if (!isAppWebScope(nextUrl)) {
-                        mainReplyProxy = null
-                    }
-                    syncBackCallbackState()
+                    updateBackNavigationUrl(url.orEmpty(), documentStarted = true)
                 }
 
                 override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
-                    val nextUrl = url.orEmpty()
-                    currentMainUrl = nextUrl
-                    if (!isAppWebScope(nextUrl)) {
-                        mainReplyProxy = null
-                    }
-                    syncBackCallbackState()
+                    updateBackNavigationUrl(url.orEmpty(), documentStarted = false)
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
@@ -296,7 +303,8 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
                         view?.evaluateJavascript(MEDIA_HOOK_SCRIPT, null)
                         if (usingWebMessageBridge) {
                             pushStateSyncToWeb()
-                        }
+                            NativePlaybackHub.replay()
+                        } else installFallbackMedia(view)
                     }
                 }
 
@@ -419,31 +427,39 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
                     filePathCallback: ValueCallback<Array<Uri>>?,
                     fileChooserParams: FileChooserParams?
                 ): Boolean {
+                    val seq = ++fileChooserSeq
+                    activeFileChooserSeq = seq
+                    fileChooserLauncher?.unregister()
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
+                    val mimeTypes = AndroidBridgeUtils.resolveChooserMimeTypes(fileChooserParams?.acceptTypes)
 
                     val allowMultiple =
                         fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
                     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
                         type = "*/*"
+                        if (mimeTypes.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         if (allowMultiple) {
                             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                         }
                     }
 
                     return try {
-                        fileChooserLauncher.launch(intent)
+                        val launcher = activityResultRegistry.register(
+                            "$chooserKeyPrefix-$seq", ActivityResultContracts.StartActivityForResult()
+                        ) { result -> finishFileChooser(seq, result) }
+                        fileChooserLauncher = launcher
+                        launcher.launch(intent)
                         true
                     } catch (_: Exception) {
-                        this@MainActivity.filePathCallback?.onReceiveValue(null)
+                        activeFileChooserSeq = 0L
+                        fileChooserLauncher?.unregister()
+                        fileChooserLauncher = null
                         this@MainActivity.filePathCallback = null
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Không mở được trình chọn tệp trên thiết bị này.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        false
+                        filePathCallback?.onReceiveValue(null)
+                        true
                     }
                 }
 
@@ -539,16 +555,34 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
             override fun handleOnBackPressed() {
                 if (customView != null) {
                     hideCustomVideoView()
-                } else if (webView.canGoBack()) {
-                    webView.goBack()
-                    syncBackCallbackState()
+                    return
+                }
+                if (backDispatchInFlight) return
+                if (!webCanHandleBack) {
+                    fallbackNativeBack()
+                    return
+                }
+                val generation = documentGeneration
+                backDispatchInFlight = true
+                webView.evaluateJavascript(
+                    "(function(){try{return !!(window.__lpHandleBack && window.__lpHandleBack());}catch(e){return false;}})()"
+                ) { raw ->
+                    if (generation != documentGeneration || isDestroyed) return@evaluateJavascript
+                    backDispatchInFlight = false
+                    if (raw == "true") {
+                        syncBackCallbackState()
+                    } else {
+                        webCanHandleBack = false
+                        fallbackNativeBack()
+                    }
                 }
             }
         }
         onBackPressedDispatcher.addCallback(this, backCallback)
 
+        NativePlaybackHub.listen(activityOwnerId, ::sendNativeEvent)
         MediaCommandBus.setListener(activityOwnerId) { action ->
-            runOnUiThread { dispatchMediaActionToWeb(action) }
+            if (WebAudioService.isRunning) runOnUiThread { dispatchMediaActionToWeb(action) }
         }
 
         val restored = if (savedInstanceState != null) webView.restoreState(savedInstanceState) else null
@@ -559,9 +593,66 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
         restorePendingUpdateIfAny()
     }
 
+    private fun updateBackNavigationUrl(nextUrl: String, documentStarted: Boolean) {
+        if (documentStarted || nextUrl.substringBefore('#') != currentMainUrl.substringBefore('#')) {
+            documentGeneration++
+            mainReplyProxy = null
+            mediaToken = java.util.UUID.randomUUID().toString()
+            backDispatchInFlight = false
+            webCanHandleBack = false
+            webIsPortalRoot = BackNavigationPolicy.isPortalRootUrl(nextUrl)
+            resetExitArm()
+        }
+        currentMainUrl = nextUrl
+        if (!isAppWebScope(nextUrl)) mainReplyProxy = null
+        syncBackCallbackState()
+    }
+
+    override fun onWebBackStateChanged(canHandleBack: Boolean, isPortalRoot: Boolean) {
+        runOnUiThread {
+            if (isDestroyed || !isAppWebScope(currentMainUrl)) return@runOnUiThread
+            if (webIsPortalRoot != isPortalRoot || canHandleBack) resetExitArm()
+            webCanHandleBack = canHandleBack
+            webIsPortalRoot = isPortalRoot
+            syncBackCallbackState()
+        }
+    }
+
+    private fun fallbackNativeBack() {
+        if (webView.canGoBack()) {
+            webView.goBack()
+            syncBackCallbackState()
+        } else {
+            armDoubleBackExit()
+        }
+    }
+
+    private fun resetExitArm() {
+        exitArmResetJob?.cancel()
+        exitArmResetJob = null
+        exitArmedUntilElapsedMs = 0L
+    }
+
+    private fun armDoubleBackExit() {
+        resetExitArm()
+        exitArmedUntilElapsedMs = SystemClock.elapsedRealtime() + BackNavigationPolicy.EXIT_WINDOW_MS
+        Toast.makeText(this, "Nhấn quay lại lần nữa để thoát LinguaPath", Toast.LENGTH_SHORT).show()
+        exitArmResetJob = activityScope.launch {
+            delay(BackNavigationPolicy.EXIT_WINDOW_MS)
+            exitArmedUntilElapsedMs = 0L
+            syncBackCallbackState()
+        }
+        syncBackCallbackState()
+    }
+
     private fun syncBackCallbackState() {
         if (::backCallback.isInitialized && ::webView.isInitialized) {
-            backCallback.isEnabled = (customView != null || webView.canGoBack())
+            backCallback.isEnabled = BackNavigationPolicy.shouldInterceptBack(
+                hasCustomView = customView != null,
+                webCanHandleBack = webCanHandleBack,
+                webViewCanGoBack = webView.canGoBack(),
+                isExitArmed = BackNavigationPolicy.isExitArmed(SystemClock.elapsedRealtime(), exitArmedUntilElapsedMs)
+            )
         }
     }
 
@@ -610,7 +701,9 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
             "init" -> {
                 mainReplyProxy = replyProxy
                 pushStateSyncToWeb(replyProxy)
+                NativePlaybackHub.replay()
             }
+            "nativeMedia" -> handleMediaCommand(obj)
             "refreshCacheStats" -> {
                 mainReplyProxy = replyProxy
                 onRefreshCacheStatsAsync()
@@ -654,6 +747,7 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
             "downloadAndInstall" -> {
                 onDownloadAndInstall()
             }
+            "backState" -> onWebBackStateChanged(obj.optBoolean("canHandleBack"), obj.optBoolean("isPortalRoot"))
             "mediaState" -> {
                 val playing = obj.optBoolean("playing", false)
                 val title = MediaStateUtils.normalizeTitle(obj.optString("title", ""))
@@ -707,6 +801,7 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
 
     override fun onResume() {
         super.onResume()
+        NativePlaybackHub.replay()
         restorePendingUpdateIfAny()
     }
 
@@ -1057,24 +1152,28 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
         runOnUiThread {
             if (isDestroyed || isFinishing) return@runOnUiThread
             if (playing) {
+                if (NativePlaybackHub.isActivelyPlaying()) {
+                    NativePlaybackHub.submit(this, JSONObject().put("action", "pause"))
+                    NativePlaybackHub.submit(this, JSONObject().put("action", "ttsStop"))
+                }
                 ensureNotificationPermissionOnce()
-                val intent = Intent(this, MediaPlaybackService::class.java).apply {
-                    action = MediaPlaybackService.ACTION_UPDATE
-                    putExtra(MediaPlaybackService.EXTRA_PLAYING, true)
-                    putExtra(MediaPlaybackService.EXTRA_TITLE, title)
-                    putExtra(MediaPlaybackService.EXTRA_SUBTITLE, subtitle)
+                val intent = Intent(this, WebAudioService::class.java).apply {
+                    action = WebAudioService.ACTION_UPDATE
+                    putExtra(WebAudioService.EXTRA_PLAYING, true)
+                    putExtra(WebAudioService.EXTRA_TITLE, title)
+                    putExtra(WebAudioService.EXTRA_SUBTITLE, subtitle)
                 }
                 try {
                     ContextCompat.startForegroundService(this, intent)
                 } catch (_: Exception) {
                     // Android 16 chặn khởi tạo FGS nếu app đã xuống nền trước lúc gọi
                 }
-            } else if (MediaPlaybackService.isRunning) {
-                val intent = Intent(this, MediaPlaybackService::class.java).apply {
-                    action = MediaPlaybackService.ACTION_UPDATE
-                    putExtra(MediaPlaybackService.EXTRA_PLAYING, false)
-                    putExtra(MediaPlaybackService.EXTRA_TITLE, title)
-                    putExtra(MediaPlaybackService.EXTRA_SUBTITLE, subtitle)
+            } else if (WebAudioService.isRunning) {
+                val intent = Intent(this, WebAudioService::class.java).apply {
+                    action = WebAudioService.ACTION_UPDATE
+                    putExtra(WebAudioService.EXTRA_PLAYING, false)
+                    putExtra(WebAudioService.EXTRA_TITLE, title)
+                    putExtra(WebAudioService.EXTRA_SUBTITLE, subtitle)
                 }
                 try {
                     startService(intent)
@@ -1320,6 +1419,96 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
             .replace(">", "&gt;")
     }
 
+    private fun mediaApiScript(post: String): String = """
+        (function(post) {
+          if (window.AndroidMedia) return;
+          function send(action, spec) {
+            post(Object.assign({}, spec, {cmd: 'nativeMedia', action: action}));
+          }
+          var api = window.AndroidMedia = {
+            isAvailable: function() { return true; },
+            playUrl: function(spec) { send('playUrl', spec); },
+            playStaged: function(spec) { send('playStaged', spec); },
+            seekTo: function(ms) { send('seekTo', {posMs: ms}); },
+            setRate: function(rate) { send('setRate', {rate: rate}); },
+            setAbLoop: function(a, b) { send('setAbLoop', {startMs: a, endMs: b}); },
+            stageAudioBegin: function(id, ext) { send('stageAudioBegin', {stagedId: id, ext: ext}); },
+            stageAudioChunk: function(id, b64) { send('stageAudioChunk', {stagedId: id, b64: b64}); },
+            stageAudioFinish: function(id) { send('stageAudioFinish', {stagedId: id}); },
+            ttsSpeakQueue: function(chunks, langTag, rate) { send('ttsSpeakQueue', {chunks: chunks, langTag: langTag, rate: rate}); }
+          };
+          ['pause','resume','stop','clearAbLoop','ttsStop'].forEach(function(action) {
+            api[action] = function() { send(action); };
+          });
+          window.addEventListener('lp-native-media-state', function(e) { api.currentState = e.detail; });
+          window.addEventListener('lp-native-tts-state', function(e) { api.ttsState = e.detail; });
+          window.dispatchEvent(new Event('lp-native-media-ready'));
+        })($post);
+    """.trimIndent()
+
+    private fun installFallbackMedia(view: WebView?) {
+        val token = JSONObject.quote(mediaToken)
+        val origin = JSONObject.quote(allowedWebOriginRule())
+        val path = JSONObject.quote(URI(BuildConfig.WEB_BASE_URL).path.trimEnd('/'))
+        val script = mediaApiScript("function(obj){window.AndroidBridge.nativeMediaCommand($token, JSON.stringify(obj));}")
+        view?.evaluateJavascript("""
+            if (self === top && location.origin === $origin &&
+                (location.pathname === $path || location.pathname.startsWith($path + '/'))) { $script }
+        """.trimIndent()) { if (!isDestroyed) NativePlaybackHub.replay() }
+    }
+
+    override fun onNativeMediaCommand(token: String, raw: String) {
+        runOnUiThread {
+            if (usingWebMessageBridge || isDestroyed || token != mediaToken || !isAppWebScope(currentMainUrl)) return@runOnUiThread
+            val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return@runOnUiThread
+            handleMediaCommand(obj)
+        }
+    }
+
+    private fun handleMediaCommand(obj: JSONObject) {
+        val action = obj.optString("action")
+        if (action in setOf("stageAudioBegin", "stageAudioChunk", "stageAudioFinish")) {
+            val generation = documentGeneration
+            val id = obj.optString("stagedId")
+            stageWorker.execute {
+                val store = NativePlaybackHub.store(applicationContext)
+                val ok = when (action) {
+                    "stageAudioBegin" -> store.begin(id, obj.optString("ext"))
+                    "stageAudioChunk" -> store.appendChunk(id, obj.optString("b64"))
+                    else -> store.finish(id)
+                }
+                runOnUiThread {
+                    if (!isDestroyed && generation == documentGeneration) {
+                        NativePlaybackHub.emit(NativePlaybackHub.STAGED, JSONObject()
+                            .put("stagedId", id).put("action", action).put("ok", ok))
+                    }
+                }
+            }
+            return
+        }
+        if (action in setOf("playUrl", "playStaged", "ttsSpeakQueue")) {
+            ensureNotificationPermissionOnce()
+            if (WebAudioService.isRunning) stopService(Intent(this, WebAudioService::class.java))
+        }
+        NativePlaybackHub.submit(this, obj)
+    }
+
+    private fun sendNativeEvent(name: String, detail: JSONObject) {
+        if (isDestroyed || !::webView.isInitialized || !isAppWebScope(currentMainUrl)) return
+        val proxy = mainReplyProxy
+        if (proxy != null && usingWebMessageBridge) {
+            val envelope = JSONObject().put("type", name).put("detail", detail)
+            if (runCatching { proxy.postMessage(envelope.toString()) }.isSuccess) return
+        }
+        val path = JSONObject.quote(URI(BuildConfig.WEB_BASE_URL).path.trimEnd('/'))
+        val origin = JSONObject.quote(allowedWebOriginRule())
+        webView.evaluateJavascript("""
+            if (location.origin === $origin && (location.pathname === $path || location.pathname.startsWith($path + '/'))) {
+              window.dispatchEvent(new CustomEvent('${name}', {detail: $detail}));
+            }
+        """.trimIndent(), null)
+    }
+
     private fun buildDocumentStartBridgeShim(): String {
         val basePath = try {
             (URI(BuildConfig.WEB_BASE_URL).normalize().rawPath ?: "/LinguaPath").trimEnd('/')
@@ -1353,7 +1542,9 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
               nativePort.onmessage = function(ev) {
                 try {
                   var msg = JSON.parse(ev && ev.data ? ev.data : '{}');
-                  if (msg.type === 'state_sync') {
+                  if (['lp-native-media-state','lp-native-media-action','lp-native-tts-state','lp-native-audio-staged'].indexOf(msg.type) >= 0) {
+                    window.dispatchEvent(new CustomEvent(msg.type, {detail: msg.detail}));
+                  } else if (msg.type === 'state_sync') {
                     if (msg.version) cachedVersion = msg.version;
                     if (msg.updateState) cachedState = msg.updateState;
                     if (msg.cacheStats) cachedStats = msg.cacheStats;
@@ -1369,10 +1560,15 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
                 } catch (e) {}
               };
 
+              ${mediaApiScript("sendCmd")}
               sendCmd({ cmd: 'init' });
+              window.addEventListener('pageshow', function() { sendCmd({cmd: 'init'}); });
 
               window.AndroidBridge = {
                 isAndroidApp: function() { return true; },
+                setWebCanHandleBack: function(canHandleBack, isPortalRoot) {
+                  sendCmd({ cmd: 'backState', canHandleBack: !!canHandleBack, isPortalRoot: !!isPortalRoot });
+                },
                 getAppVersionJson: function() { return JSON.stringify(cachedVersion); },
                 saveTextFile: function(filename, content, mimeType) {
                   sendCmd({ cmd: 'saveTextFile', filename: filename, content: content, mimeType: mimeType || 'application/json' });
@@ -1419,17 +1615,25 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
     }
 
     override fun onDestroy() {
+        resetExitArm()
+        documentGeneration++
+        stageWorker.shutdownNow()
+        NativePlaybackHub.unlisten(activityOwnerId)
         MediaCommandBus.clearListener(activityOwnerId)
         mainReplyProxy = null
         if (isFinishing || !isChangingConfigurations) {
             try {
-                stopService(Intent(this, MediaPlaybackService::class.java))
+                stopService(Intent(this, WebAudioService::class.java))
+                if (!NativePlaybackHub.isActivelyPlaying()) stopService(Intent(this, MediaPlaybackService::class.java))
             } catch (_: Exception) {
             }
         }
         activityScope.cancel()
         pendingPermissionRequest?.deny()
         pendingPermissionRequest = null
+        activeFileChooserSeq = 0L
+        fileChooserLauncher?.unregister()
+        fileChooserLauncher = null
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         if (::webView.isInitialized) {

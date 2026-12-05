@@ -20,6 +20,7 @@ import java.security.MessageDigest
 import java.util.Locale
 import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.withLock
@@ -61,6 +62,9 @@ class DiskWebCache(
     private val basePort: Int = effectivePort(baseUri)
     private val basePathNoSlash: String = (baseUri.rawPath ?: "").trimEnd('/')
     private val locks = ConcurrentHashMap<String, Any>()
+    private val inFlightRevalidations = ConcurrentHashMap.newKeySet<String>()
+    // Chỉ giữ khóa này khi mở hoặc thay cặp body/meta, không giữ lúc chờ mạng.
+    private val snapshotLock = Any()
     private val dirLock = ReentrantReadWriteLock()
 
     init {
@@ -115,8 +119,8 @@ class DiskWebCache(
         if (!shouldHandle(url, "GET")) return false
         val key = canonicalKey(url)
         val hash = sha256Hex(key)
-        val entryLock = locks.computeIfAbsent(key) { Any() }
         return dirLock.readLock().withLock {
+            val entryLock = locks.computeIfAbsent(key) { Any() }
             synchronized(entryLock) {
                 val bodyFile = bodyFileFor(hash)
                 if (!bodyFile.isFile || bodyFile.length() <= 0L) return@synchronized false
@@ -187,29 +191,37 @@ class DiskWebCache(
         if (!shouldHandle(url, method)) return null
         val key = canonicalKey(url)
         val hash = sha256Hex(key)
-        val entryLock = locks.computeIfAbsent(key) { Any() }
         val bypassCooldown = hasBypassCacheControl(requestHeaders)
         val hasRangeHeader = requestHeaders.entries.any { it.key.equals("Range", ignoreCase = true) && it.value.isNotBlank() }
 
         var shouldEvict = false
         val response: CachedHttpResponse? = dirLock.readLock().withLock {
-            synchronized(entryLock) {
-                val bodyFile = bodyFileFor(hash)
-                val metaFile = metaFileFor(hash)
-                var meta = readMeta(metaFile)
-                val metaSizeOk = meta != null && (meta.size <= 0L || meta.size == bodyFile.length())
-                val hasCached = bodyFile.isFile && bodyFile.length() > 0L && metaSizeOk
+            val entryLock = locks.computeIfAbsent(key) { Any() }
+            val bodyFile = bodyFileFor(hash)
+            val metaFile = metaFileFor(hash)
+            val cooldown = cooldownProvider(parseUriSafe(key)?.rawPath ?: "")
+            fun cachedResponse(meta: CacheMeta): CachedHttpResponse? {
                 val now = clockMs()
-
-                if (hasCached) {
-                    var existingMeta = meta!!
-                    val cooldown = cooldownProvider(parseUriSafe(key)?.rawPath ?: "")
-                    val ageMs = now - existingMeta.checkedAt
-                    if (!bypassCooldown && ageMs in 0 until cooldown) {
-                        touchAccessTime(bodyFile, now)
-                        return@synchronized buildResponseFromFileSafe(bodyFile, existingMeta, requestHeaders)
-                    }
-
+                val ageMs = now - meta.checkedAt
+                touchAccessTime(bodyFile, now)
+                val cached = buildResponseFromFileSafe(bodyFile, meta, requestHeaders)
+                if (cached != null && ageMs !in 0 until cooldown) {
+                    scheduleBackgroundRevalidate(url, key, hash, cooldown)
+                }
+                return cached
+            }
+            if (!bypassCooldown) {
+                synchronized(snapshotLock) {
+                    val meta = validMeta(bodyFile, metaFile)
+                    if (meta != null) return@withLock cachedResponse(meta)
+                }
+            }
+            synchronized(entryLock) {
+                val meta = validMeta(bodyFile, metaFile)
+                val now = clockMs()
+                if (meta != null) {
+                    if (!bypassCooldown) return@synchronized cachedResponse(meta)
+                    var existingMeta: CacheMeta = meta
                     val outcome = tryRevalidateOrFetch(
                         requestUrl = url,
                         fetchUrl = key,
@@ -226,26 +238,17 @@ class DiskWebCache(
                             shouldEvict = outcome.bodyReplaced
                         }
                         is RevalidateOutcome.Deleted -> {
-                            bodyFile.delete()
-                            metaFile.delete()
+                            synchronized(snapshotLock) {
+                                bodyFile.delete()
+                                metaFile.delete()
+                            }
                             return@synchronized null
                         }
                         is RevalidateOutcome.DirectoryRedirect -> {
                             return@synchronized null
                         }
                         is RevalidateOutcome.UnchangedError -> {
-                            // Đặt backoff ngắn để tránh treo lặp lại khi mất mạng
-                            val backoffCheckedAt = if (cooldown > OFFLINE_BACKOFF_MS) {
-                                now - cooldown + OFFLINE_BACKOFF_MS
-                            } else {
-                                now
-                            }
-                            val backedOff = existingMeta.copy(checkedAt = backoffCheckedAt)
-                            try {
-                                writeMetaAtomic(metaFile, backedOff, hash)
-                                existingMeta = backedOff
-                            } catch (_: Exception) {
-                            }
+                            applyOfflineBackoff(existingMeta, metaFile, hash, now, cooldown)
                         }
                     }
                     touchAccessTime(bodyFile, now)
@@ -277,6 +280,57 @@ class DiskWebCache(
             evictIfNeeded(protectedHash = hash)
         }
         return response
+    }
+
+    private fun validMeta(bodyFile: File, metaFile: File): CacheMeta? {
+        if (!bodyFile.isFile) return null
+        val meta = readMeta(metaFile) ?: return null
+        val size = bodyFile.length()
+        return meta.takeIf { size > 0L && (it.size <= 0L || it.size == size) }
+    }
+
+    private fun applyOfflineBackoff(meta: CacheMeta, metaFile: File, hash: String, now: Long, cooldown: Long) {
+        val checkedAt = now - cooldown + min(cooldown, OFFLINE_BACKOFF_MS)
+        try {
+            writeMetaAtomic(metaFile, meta.copy(checkedAt = checkedAt), hash)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun scheduleBackgroundRevalidate(url: String, key: String, hash: String, cooldown: Long) {
+        if (!inFlightRevalidations.add(key)) return
+        backgroundExecutor.execute {
+            try {
+                val replaced = dirLock.readLock().withLock {
+                    val entryLock = locks[key] ?: return@withLock false
+                    synchronized(entryLock) {
+                        val bodyFile = bodyFileFor(hash)
+                        val metaFile = metaFileFor(hash)
+                        val meta = validMeta(bodyFile, metaFile) ?: return@synchronized false
+                        val now = clockMs()
+                        if (now - meta.checkedAt in 0 until cooldown) return@synchronized false
+                        when (val outcome = tryRevalidateOrFetch(url, key, meta, bodyFile, metaFile, hash, now, cooldown)) {
+                            is RevalidateOutcome.Updated -> outcome.bodyReplaced
+                            RevalidateOutcome.Deleted -> {
+                                synchronized(snapshotLock) {
+                                    bodyFile.delete()
+                                    metaFile.delete()
+                                }
+                                false
+                            }
+                            RevalidateOutcome.UnchangedError -> {
+                                applyOfflineBackoff(meta, metaFile, hash, now, cooldown)
+                                false
+                            }
+                            RevalidateOutcome.DirectoryRedirect -> false
+                        }
+                    }
+                }
+                if (replaced) evictIfNeeded(hash)
+            } finally {
+                inFlightRevalidations.remove(key)
+            }
+        }
     }
 
     private sealed class RevalidateOutcome {
@@ -410,9 +464,11 @@ class DiskWebCache(
                 size = total
             )
             // Ghi meta tạm trước để giảm tối đa cửa sổ lệch phiên bản nếu thiếu dung lượng đĩa
-            moveAtomicOrReplace(tempFile, bodyFile)
-            bodyFile.setLastModified(now)
-            writeMetaAtomic(metaFile, meta, hash)
+            synchronized(snapshotLock) {
+                moveAtomicOrReplace(tempFile, bodyFile)
+                bodyFile.setLastModified(now)
+                writeMetaAtomic(metaFile, meta, hash)
+            }
             return meta
         } catch (_: Exception) {
             tempFile.delete()
@@ -682,6 +738,9 @@ class DiskWebCache(
         private const val ACCESS_TOUCH_INTERVAL_MS = 60_000L
         private const val OFFLINE_BACKOFF_MS = 15_000L
         private const val ORPHAN_TMP_AGE_MS = 300_000L
+        private val backgroundExecutor = Executors.newFixedThreadPool(2) { task ->
+            Thread(task, "lp-webcache-bg").apply { isDaemon = true }
+        }
         private val tempSeq = AtomicLong(0L)
         private val instances = ConcurrentHashMap<String, DiskWebCache>()
 
@@ -711,11 +770,11 @@ class DiskWebCache(
         fun defaultRevalidationCooldownMs(path: String): Long {
             val lower = path.lowercase(Locale.ROOT)
             return when {
-                lower.endsWith(".html") || lower.endsWith(".htm") || lower.endsWith("/sw.js") -> 5_000L
+                lower.endsWith(".html") || lower.endsWith(".htm") || lower.endsWith("/sw.js") -> 60_000L
                 lower.endsWith(".js") || lower.endsWith(".mjs") ||
                     lower.endsWith(".css") || lower.endsWith(".json") ||
                     lower.endsWith(".webmanifest") || lower.endsWith(".wasm") ||
-                    lower.endsWith(".svg") -> 30_000L
+                    lower.endsWith(".svg") -> 300_000L
                 lower.endsWith(".mp3") || lower.endsWith(".wav") ||
                     lower.endsWith(".ogg") || lower.endsWith(".m4a") ||
                     lower.endsWith(".aac") || lower.endsWith(".mp4") ||
@@ -723,6 +782,7 @@ class DiskWebCache(
                     lower.endsWith(".jpg") || lower.endsWith(".jpeg") ||
                     lower.endsWith(".png") || lower.endsWith(".gif") ||
                     lower.endsWith(".webp") || lower.endsWith(".woff2") ||
+                    lower.endsWith(".bcmap") || lower.endsWith(".pfb") ||
                     lower.endsWith(".ttf") || lower.endsWith(".ico") -> 7L * 24 * 60 * 60 * 1000
                 else -> 30_000L
             }

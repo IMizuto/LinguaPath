@@ -39,8 +39,6 @@
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>LinguaPath — Nền tảng Tự học Đa ngôn ngữ</title>
-  <link rel="prefetch" href="ielts/listening/data/listening_manifest.js">
-  <link rel="prefetch" href="ielts/reading/data/reading_manifest.js">
   <link rel="stylesheet" href="assets/s4-ui.css?v=73">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1067,8 +1065,6 @@
     </div>
   </div>
 
-  <script src="ielts/roadmap/roadmap_data.js?v=4"></script>
-  <script src="ielts/roadmap/roadmap.js?v=4"></script>
   <script src="assets/s4-ui.js?v=70"></script>
   <script>
     (function initApkBanner() {
@@ -1160,14 +1156,53 @@
       syncHomeDarkButton();
     }
 
+    const lpScriptLoads = new Map();
+    function lpLoadScriptOnce(src) {
+      if (!lpScriptLoads.has(src)) {
+        lpScriptLoads.set(src, new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.onload = resolve;
+          script.onerror = () => {
+            lpScriptLoads.delete(src);
+            script.remove();
+            reject(new Error("Không tải được " + src));
+          };
+          script.src = src;
+          document.head.appendChild(script);
+        }));
+      }
+      return lpScriptLoads.get(src);
+    }
+
+    let roadmapLoad;
+    function ensureRoadmapScripts() {
+      if (!roadmapLoad) {
+        roadmapLoad = lpLoadScriptOnce("ielts/roadmap/roadmap_data.js?v=4")
+          .then(() => lpLoadScriptOnce("ielts/roadmap/roadmap.js?v=4"))
+          .then(updateDashboardStats)
+          .catch(() => { roadmapLoad = null; });
+      }
+      return roadmapLoad;
+    }
+
+    async function ensureAiCoachScripts() {
+      await lpLoadScriptOnce("assets/lp-ai-verifier.js?v=4");
+      await lpLoadScriptOnce("assets/lp-ai-coach.js?v=4");
+      window.LPAICoach.mountCoachWidget("lpHomeAiCoachHost", { libraryHref: "library/index.html" });
+    }
+
+    let enteredIeltsFromPortal = false;
     function applyViewFromHash() {
+      window.S4UI?.notifyBackState?.();
       const hash = (location.hash || "").replace(/^#/, "").toLowerCase();
+      enteredIeltsFromPortal = hash === "ielts" && history.state?.enteredIeltsFromPortal === true;
       const portalEl = document.getElementById("viewPortal");
       const ieltsEl = document.getElementById("viewCourse_ielts");
       const btnBack = document.getElementById("btnBackPortal");
       const titleEl = document.getElementById("heroTitle");
 
       if (hash === "ielts") {
+        ensureRoadmapScripts();
         portalEl.classList.remove("active");
         ieltsEl.classList.add("active");
         btnBack.style.display = "inline-flex";
@@ -1186,7 +1221,11 @@
     function openCourse(courseKey) {
       const targetHash = "#" + String(courseKey || "").replace(/^#/, "");
       if (location.hash.toLowerCase() !== targetHash.toLowerCase()) {
+        enteredIeltsFromPortal = !location.hash && targetHash.toLowerCase() === "#ielts";
         location.hash = targetHash;
+        if (enteredIeltsFromPortal) {
+          history.replaceState({ ...history.state, enteredIeltsFromPortal: true }, document.title);
+        }
       } else {
         applyViewFromHash();
       }
@@ -1194,11 +1233,26 @@
 
     function openPortal() {
       if (location.hash) {
-        history.pushState({ view: "portal" }, document.title, window.location.pathname + window.location.search);
+        if (enteredIeltsFromPortal && history.length > 1) {
+          enteredIeltsFromPortal = false;
+          history.back();
+          return;
+        }
+        history.replaceState({ view: "portal" }, document.title, window.location.pathname + window.location.search);
       }
       applyViewFromHash();
     }
 
+    window.S4UI?.registerBackHandler?.("lp-coming-soon", {
+      priority: 100,
+      isOpen: () => Boolean(document.getElementById("s4ComingSoonModal")),
+      close: () => document.getElementById("s4ComingSoonModal")?._closeModal?.()
+    });
+    window.S4UI?.registerBackHandler?.("lp-ielts-view", {
+      priority: 20,
+      isOpen: () => location.hash.toLowerCase() === "#ielts",
+      close: () => { openPortal(); return true; }
+    });
     window.addEventListener("hashchange", applyViewFromHash);
     window.addEventListener("popstate", applyViewFromHash);
 
@@ -1619,12 +1673,14 @@
       };
       const close = () => {
         wrap.remove();
+        window.S4UI?.notifyBackState?.();
         document.removeEventListener("keydown", onKey, true);
       };
       wrap._closeModal = close;
       document.addEventListener("keydown", onKey, true);
       wrap.addEventListener("click", e => { if (e.target === wrap) close(); });
       document.body.appendChild(wrap);
+      window.S4UI?.notifyBackState?.();
       wrap.querySelector("#s4CsClose").onclick = close;
       wrap.querySelector("#s4CsCancel").onclick = close;
       wrap.querySelector("#s4CsDonate").onclick = () => {
@@ -1648,13 +1704,24 @@
   </script>
   <script src="assets/s4-global-search.js?v=6"></script>
   <script src="assets/s4-offline.js"></script>
-  <script src="assets/s4-whisper.js?v=9"></script>
-  <script src="assets/lp-ai-verifier.js?v=4"></script>
-  <script src="assets/lp-ai-coach.js?v=4"></script>
   <script>
-    if (window.LPAICoach && typeof window.LPAICoach.mountCoachWidget === "function") {
-      window.LPAICoach.mountCoachWidget("lpHomeAiCoachHost", { libraryHref: "library/index.html" });
+    const loadCoach = () => ensureAiCoachScripts().catch(() => {});
+    if (window.requestIdleCallback) {
+      requestIdleCallback(ensureRoadmapScripts, { timeout: 1000 });
+      requestIdleCallback(loadCoach, { timeout: 450 });
+    } else {
+      setTimeout(ensureRoadmapScripts, 1000);
+      setTimeout(loadCoach, 450);
     }
+    const coachHost = document.getElementById("lpHomeAiCoachHost");
+    function loadCoachWhisper() {
+      lpLoadScriptOnce("assets/s4-whisper.js?v=9").then(() => {
+        coachHost.removeEventListener("pointerdown", loadCoachWhisper, true);
+        coachHost.removeEventListener("click", loadCoachWhisper, true);
+      }).catch(() => {});
+    }
+    coachHost.addEventListener("pointerdown", loadCoachWhisper, true);
+    coachHost.addEventListener("click", loadCoachWhisper, true);
   </script>
   <script src="auth.js?v=43"></script>
   <script src="assets/ghibli/ghibli-theme.js?v=29"></script>

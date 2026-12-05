@@ -1785,6 +1785,7 @@
     historyStack = [];
     currentEntry = { term: clean, opts: Object.assign({}, opts) };
     isOpen = true;
+    window.S4UI?.notifyBackState?.();
     bd.classList.add("open");
     document.body.classList.add("lp-dict-open");
     const sheet = bd.querySelector(".lp-dict-sheet");
@@ -1797,11 +1798,18 @@
     renderCurrent(true);
   }
 
+  window.S4UI?.registerBackHandler?.("lp-word-dict", {
+    priority: 100,
+    isOpen: () => isOpen,
+    close: () => { if (historyStack.length > 0) goBack(); else close(); return true; }
+  });
+
   function close() {
     const bd = document.getElementById("lpDictBackdrop");
     if (bd) bd.classList.remove("open");
     document.body.classList.remove("lp-dict-open");
     isOpen = false;
+    window.S4UI?.notifyBackState?.();
     ++renderToken;
     onDeepLookup = null;
     lastResolvedPayload = null;

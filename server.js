@@ -11,6 +11,7 @@ const root = path.resolve(__dirname);
 const COMPRESSIBLE_EXTS = new Set([
   '.html',
   '.js',
+  '.mjs',
   '.css',
   '.json',
   '.svg',
@@ -33,6 +34,9 @@ const BLOCKED_TOP_ENTRIES = new Set([
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.bcmap': 'application/octet-stream',
+  '.pfb': 'application/octet-stream',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
@@ -97,9 +101,9 @@ function serveFile(req, res, filePath, stats) {
     appendVary(res, 'Accept-Encoding');
   }
 
-  if (['.html', '.js', '.css', '.json', '.webmanifest', '.wasm'].includes(ext)) {
+  if (['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.wasm'].includes(ext)) {
     res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-  } else if (['.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp3', '.m4a', '.mp4', '.webm', '.woff2'].includes(ext)) {
+  } else if (['.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp3', '.m4a', '.mp4', '.webm', '.woff2', '.bcmap', '.pfb'].includes(ext)) {
     res.setHeader('Cache-Control', 'public, max-age=86400');
   }
 

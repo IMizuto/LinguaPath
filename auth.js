@@ -2445,7 +2445,7 @@
         <button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>
         ${u.role === "admin" ? `<button class="s4-top-btn gold" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 14)} Quản trị</button>` : ""}
         <div class="s4-menu-wrap">
-          <button class="s4-top-btn" id="s4MenuToggle" onclick="event.stopPropagation();document.getElementById('s4TopDropdown').classList.toggle('open')">${uiIcon("menu", 14)} Mục ${uiIcon("chevronDown", 12)}${apkDot}</button>
+          <button class="s4-top-btn" id="s4MenuToggle" onclick="event.stopPropagation();document.getElementById('s4TopDropdown').classList.toggle('open');window.S4UI?.notifyBackState?.()">${uiIcon("menu", 14)} Mục ${uiIcon("chevronDown", 12)}${apkDot}</button>
           <div class="s4-dropdown" id="s4TopDropdown">
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('overview')">${uiIcon("chart", 15)} Hồ sơ &amp; Tiến độ</button>
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('edit')">${uiIcon("edit", 15)} Đổi Tên &amp; Avatar</button>
@@ -2461,10 +2461,24 @@
       </div>`;
   }
 
-  document.addEventListener("click", () => {
+  function closeTopDropdown() {
     const dd = document.getElementById("s4TopDropdown");
-    if (dd) dd.classList.remove("open");
+    if (dd?.classList.contains("open")) {
+      dd.classList.remove("open");
+      window.S4UI?.notifyBackState?.();
+    }
+  }
+  window.S4UI?.registerBackHandler?.("lp-auth-modal", {
+    priority: 98,
+    isOpen: () => Boolean(document.getElementById("s4AuthModal")),
+    close: () => { closeModals(); return true; }
   });
+  window.S4UI?.registerBackHandler?.("lp-top-dropdown", {
+    priority: 75,
+    isOpen: () => Boolean(document.getElementById("s4TopDropdown")?.classList.contains("open")),
+    close: () => { closeTopDropdown(); return true; }
+  });
+  document.addEventListener("click", closeTopDropdown);
 
   function newModal(extraClass) {
     injectStyles();
@@ -2479,14 +2493,12 @@
       if (e.target === wrap) closeModals();
     });
     document.body.appendChild(wrap);
+    window.S4UI?.notifyBackState?.();
     return { wrap, box: wrap.firstChild };
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      const dd = document.getElementById("s4TopDropdown");
-      if (dd && dd.classList.contains("open")) {
-        dd.classList.remove("open");
-      }
+      closeTopDropdown();
       if (document.getElementById("s4AuthModal")) {
         closeModals();
       }
@@ -2496,6 +2508,7 @@
     document.querySelectorAll("#s4AuthModal").forEach(el => el.remove());
     document.documentElement.classList.remove("s4-modal-lock");
     document.body.classList.remove("s4-modal-lock");
+    window.S4UI?.notifyBackState?.();
   }
 
   /* ---------- TRANG CÁ NHÂN (HỒ SƠ, TIẾN ĐỘ, ĐỔI TÊN/AVT/MẬT KHẨU) ---------- */

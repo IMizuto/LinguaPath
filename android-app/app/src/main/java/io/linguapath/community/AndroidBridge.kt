@@ -9,7 +9,7 @@ import org.json.JSONObject
 
 object AndroidBridgeUtils {
     private val INVALID_FILENAME_CHARS = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
-    private val SAFE_MIME_REGEX = Regex("^[a-zA-Z0-9.+_-]+/[a-zA-Z0-9.+_-]+$")
+    private val SAFE_MIME_REGEX = Regex("^[a-zA-Z0-9.+_-]+/(?:[a-zA-Z0-9.+_-]+|\\*)$")
     private val TRUSTED_YOUTUBE_HOSTS = setOf(
         "youtube.com",
         "www.youtube.com",
@@ -43,6 +43,32 @@ object AndroidBridgeUtils {
     fun isValidMimeType(mime: String?): Boolean {
         val candidate = mime?.trim()?.substringBefore(';')?.trim().orEmpty()
         return SAFE_MIME_REGEX.matches(candidate)
+    }
+
+    fun resolveChooserMimeTypes(acceptTypes: Array<String>?): Array<String> {
+        val result = linkedSetOf<String>()
+        var includeBinary = false
+        for (value in acceptTypes.orEmpty()) {
+            for (part in value.split(',')) {
+                val token = part.trim().lowercase(Locale.ROOT)
+                if (token in setOf(".epub", ".md", ".markdown", ".srt", ".vtt")) includeBinary = true
+                when (token) {
+                    ".pdf" -> result.add("application/pdf")
+                    ".epub" -> result.add("application/epub+zip")
+                    ".txt" -> result.add("text/plain")
+                    ".md", ".markdown" -> result.addAll(listOf("text/markdown", "text/plain"))
+                    ".srt" -> result.addAll(listOf("application/x-subrip", "text/plain"))
+                    ".vtt" -> result.addAll(listOf("text/vtt", "text/plain"))
+                    ".json" -> result.addAll(listOf("application/json", "text/plain"))
+                    ".mp3" -> result.add("audio/mpeg")
+                    ".m4a" -> result.add("audio/mp4")
+                    ".wav", ".ogg", ".aac", ".flac" -> result.add("audio/" + token.drop(1))
+                    else -> if (isValidMimeType(token)) result.add(token.substringBefore(';').trim())
+                }
+            }
+        }
+        if (includeBinary) result.add("application/octet-stream")
+        return result.toTypedArray()
     }
 
     fun isAllowedAppOrigin(url: String?, baseUrl: String): Boolean {
@@ -131,11 +157,21 @@ class AndroidBridge(private val host: Host) {
         fun onSaveTextFile(filename: String, content: String, mimeType: String)
         fun onSaveRejected(message: String)
         fun onOpenPdf(url: String, saveOnly: Boolean)
+        fun onWebBackStateChanged(canHandleBack: Boolean, isPortalRoot: Boolean)
         fun onMediaStateChanged(playing: Boolean, title: String, subtitle: String)
         fun getWebCacheStats(): CacheStats
         fun clearWebCache(): Boolean
+        fun onNativeMediaCommand(token: String, raw: String)
         fun onRefreshCacheStatsAsync()
         fun onClearWebCacheAsync()
+    }
+
+    @JavascriptInterface
+    fun nativeMediaCommand(token: String?, raw: String?) {
+        if (token != null && raw != null && raw.length <= 1_300_000 &&
+            AndroidBridgeUtils.isAllowedAppOrigin(host.currentPageUrl(), BuildConfig.WEB_BASE_URL)) {
+            host.onNativeMediaCommand(token, raw)
+        }
     }
 
     @JavascriptInterface
@@ -214,6 +250,13 @@ class AndroidBridge(private val host: Host) {
             return false
         }
         return host.clearWebCache()
+    }
+
+    @JavascriptInterface
+    fun setWebCanHandleBack(canHandleBack: Boolean, isPortalRoot: Boolean) {
+        if (AndroidBridgeUtils.isAllowedAppOrigin(host.currentPageUrl(), BuildConfig.WEB_BASE_URL)) {
+            host.onWebBackStateChanged(canHandleBack, isPortalRoot)
+        }
     }
 
     @JavascriptInterface

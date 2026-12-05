@@ -307,6 +307,7 @@
 
       const backdrop = document.createElement("div");
       backdrop.className = "s4-ui-backdrop";
+      backdrop.dataset.lpDialog = "";
 
       const tone = opts.tone || "primary";
       const iconHtml = opts.icon
@@ -349,6 +350,7 @@
         closed = true;
         document.removeEventListener("keydown", onKey, true);
         backdrop.classList.remove("open");
+        notifyBackState();
         if (document.body) document.body.style.overflow = prevOverflow;
         setTimeout(function () {
           if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
@@ -388,6 +390,7 @@
         }
       }
 
+      backdrop._lpBackCancel = cancelValue;
       if (okBtn) okBtn.addEventListener("click", confirmValue);
       if (cancelBtn) cancelBtn.addEventListener("click", cancelValue);
       backdrop.addEventListener("click", function (e) {
@@ -401,6 +404,7 @@
       host.appendChild(backdrop);
       requestAnimationFrame(function () {
         backdrop.classList.add("open");
+        notifyBackState();
         const preferCancel = opts.mode === "confirm" && (opts.tone === "danger" || opts.tone === "warn") && cancelBtn;
         if (inputEl) {
           try { inputEl.focus({ preventScroll: true }); inputEl.select(); } catch (e) {}
@@ -1454,7 +1458,64 @@
     if (dialogEl) tacticsReleaseFocus = keepDialogFocus(dialogEl, closeBtnEl);
   }
 
+  const backHandlers = new Map();
+  let backSequence = 0;
+  let backTimer;
+  const dialogSelector = '#s4UiModalHost .s4-ui-backdrop.open, .s4-ui-backdrop.open[data-lp-dialog]';
+
+  function registerBackHandler(id, opts) {
+    const entry = { ...opts, sequence: ++backSequence };
+    backHandlers.set(id, entry);
+    notifyBackState();
+    return () => {
+      if (backHandlers.get(id) === entry) unregisterBackHandler(id);
+    };
+  }
+
+  function unregisterBackHandler(id) {
+    backHandlers.delete(id);
+    notifyBackState();
+  }
+
+  function canHandleBack() {
+    return Boolean(document.querySelector(dialogSelector)) ||
+      Array.from(backHandlers.values()).some(handler => handler.isOpen() === true);
+  }
+
+  function handleBack() {
+    const dialogs = document.querySelectorAll(dialogSelector);
+    const dialog = dialogs[dialogs.length - 1];
+    if (dialog) {
+      if (dialog._lpBackCancel) dialog._lpBackCancel();
+      else (dialog.querySelector('[data-act="cancel"]') || dialog.querySelector('[data-act="ok"]'))?.click();
+      notifyBackState();
+      return true;
+    }
+    const ordered = Array.from(backHandlers.values()).sort((a, b) =>
+      b.priority - a.priority || b.sequence - a.sequence);
+    for (const handler of ordered) {
+      if (handler.isOpen() === true && handler.close() !== false) {
+        notifyBackState();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function notifyBackState() {
+    if (!window.AndroidBridge?.setWebCanHandleBack || window.top !== window.self) return;
+    clearTimeout(backTimer);
+    backTimer = setTimeout(() => {
+      const canHandle = canHandleBack();
+      const rootPath = ["/", "/index.html", "/LinguaPath/", "/LinguaPath/index.html"].includes(location.pathname);
+      window.AndroidBridge.setWebCanHandleBack(canHandle, rootPath && location.hash.toLowerCase() !== "#ielts" && !canHandle);
+    }, 25);
+  }
+
+  const BackStack = { registerBackHandler, unregisterBackHandler, canHandleBack, handleBack, notifyBackState };
   window.S4UI = {
+    BackStack,
+    ...BackStack,
     ensureDictLoaded: ensureDictLoaded,
     isTouchSelectionEnv,
     getSelectionDockRect,
@@ -1490,6 +1551,29 @@
     stopEnglish: stopEnglish,
     getLastEnglishDebug: () => Object.assign({}, enLastDebug)
   };
+  window.__lpCanHandleBack = () => window.S4UI.canHandleBack();
+  window.__lpHandleBack = () => window.S4UI.handleBack();
+
+  function initBackSync() {
+    // All lesson drawers use one of these two body classes and a clickable backdrop.
+    const drawerBackdrop = document.querySelector("#sidebarBackdrop, .drawer-backdrop");
+    if (drawerBackdrop) registerBackHandler("lp-lesson-drawer", {
+      priority: 60,
+      isOpen: () => document.body.classList.contains("sidebar-open") || document.body.classList.contains("drawer-open"),
+      close: () => drawerBackdrop.click()
+    });
+    if (window.AndroidBridge?.setWebCanHandleBack) {
+      let mutationTimer;
+      new MutationObserver(() => {
+        clearTimeout(mutationTimer);
+        mutationTimer = setTimeout(notifyBackState, 60);
+      }).observe(document.body, { childList: true, attributes: true, attributeFilter: ["class"] });
+      ["hashchange", "popstate", "pageshow"].forEach(event => window.addEventListener(event, notifyBackState));
+      notifyBackState();
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initBackSync, { once: true });
+  else initBackSync();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initSelectionPill, { once: true });
   } else {

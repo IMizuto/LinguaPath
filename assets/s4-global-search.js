@@ -76,6 +76,10 @@
   };
 
   var loadPromise = null;
+  var searchWorker = null;
+  var workerReady = false;
+  var workerFailed = false;
+  var workerReqSeq = 0;
   var activeTab = "all";
   var currentQuery = "";
   try {
@@ -129,7 +133,19 @@
     if (query && globalScope.S4SearchEngine && typeof globalScope.S4SearchEngine.highlightHtml === "function") {
       return globalScope.S4SearchEngine.highlightHtml(text, query);
     }
-    return escHtml(text);
+    var raw = String(text == null ? "" : text);
+    var q = String(query || "").trim();
+    if (!q || !raw) return escHtml(raw);
+    var escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").split(/\s+/).filter(Boolean).slice(0, 6);
+    if (!escapedQ.length) return escHtml(raw);
+    try {
+      var re = new RegExp("(" + escapedQ.join("|") + ")", "gi");
+      return raw.split(re).map(function (part, idx) {
+        return idx % 2 === 1 ? "<mark>" + escHtml(part) + "</mark>" : escHtml(part);
+      }).join("");
+    } catch (e) {
+      return escHtml(raw);
+    }
   }
 
   function fmtTime(ms) {
@@ -518,7 +534,118 @@
     }
   }
 
+  function readLibraryBooksLite() {
+    try {
+      var libMetaRaw = JSON.parse(localStorage.getItem("lp_library_meta_v1") || "{}");
+      if (libMetaRaw && Array.isArray(libMetaRaw.books)) {
+        return libMetaRaw.books.map(function (bk) {
+          return bk && bk.id && bk.title ? { id: bk.id, title: bk.title, author: bk.author || "", course: bk.course || "library" } : null;
+        }).filter(Boolean);
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function applySearchResultToDom(res, trimmed) {
+    var host = typeof document !== "undefined" ? document.getElementById("lpGsResults") : null;
+    var focusedItem = host && host.contains(document.activeElement) ? document.activeElement : null;
+    currentItems = res.items;
+    selectedIdx = 0;
+    updateStatusLine(res);
+    if (!host) return;
+
+    if (!res.items.length) {
+      if (store.loading) {
+        host.innerHTML = '<div style="text-align:center;padding:24px 12px;font-size:13.5px;color:var(--lg-ink-muted,var(--muted,#64748b));">Đang nạp dữ liệu (' + store.doneCount + '/' + store.totalSteps + ')...</div>';
+      } else {
+        host.innerHTML = '<div style="text-align:center;padding:24px 12px;"><div style="display:inline-flex;color:var(--lg-ink-muted,var(--muted,#64748b));">' + gsIcon("search", 26) + '</div><div style="font-weight:800;margin-top:6px;">Không tìm thấy kết quả phù hợp</div><div style="font-size:12.5px;color:var(--lg-ink-muted,var(--muted,#64748b));margin-top:4px;">Từ khóa "<strong>' + escHtml(trimmed) + '</strong>" không khớp mục nào.</div></div>';
+      }
+      return;
+    }
+
+    host.innerHTML = res.items.map(function (entry, idx) {
+      return renderResultItemHtml(entry, idx, trimmed);
+    }).join("");
+
+    if (focusedItem && !focusedItem.isConnected) {
+      var previousHref = focusedItem.getAttribute("href");
+      var replacement = Array.from(host.querySelectorAll("a")).find(function (item) {
+        return item.getAttribute("href") === previousHref;
+      });
+      (replacement || document.getElementById("lpGlobalSearchInput"))?.focus({ preventScroll: true });
+    }
+  }
+
+  function initSearchWorker() {
+    if (searchWorker || workerFailed || typeof Worker !== "function") return Boolean(searchWorker);
+    try {
+      var workerUrl = new URL("assets/s4-search-worker.js?v=1", siteRoot).href;
+      var w = new Worker(workerUrl);
+      w.onmessage = function (ev) {
+        var msg = ev && ev.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "progress") {
+          workerReady = true;
+          store.doneCount = Number(msg.doneCount || 0);
+          store.totalSteps = Number(msg.totalSteps || 5);
+          store.loadedAll = Boolean(msg.loadedAll);
+          store.loading = !store.loadedAll;
+          if (msg.counts) {
+            store.ieltsVocab.count = Number(msg.counts.ieltsVocab || 0);
+            store.toeicVocab.count = Number(msg.counts.toeicVocab || 0);
+            store.hskVocab.count = Number(msg.counts.hskVocab || 0);
+            store.grammar.count = Number(msg.counts.grammar || 0);
+            store.ted.count = Number(msg.counts.ted || 0);
+          }
+          refreshLiveIfOpen();
+        } else if (msg.type === "results") {
+          if (msg.reqId !== workerReqSeq) return;
+          var trimmed = String(msg.query || "").trim();
+          if (trimmed !== String(currentQuery || "").trim() || msg.tab !== activeTab) return;
+          var items = Array.isArray(msg.items) ? msg.items : [];
+          items.forEach(function (entry) { entry.href = new URL(buildDeepLink(entry, trimmed), siteRoot).href; });
+          applySearchResultToDom({
+            items: items,
+            counts: msg.counts || { all: items.length },
+            elapsedMs: Number(msg.elapsedMs || 0.1)
+          }, trimmed);
+        } else if (msg.type === "error") {
+          fallbackToMainThreadSearch();
+        }
+      };
+      w.onerror = function () {
+        fallbackToMainThreadSearch();
+      };
+      searchWorker = w;
+      store.loading = true;
+      store.errorMsg = "";
+      updateStatusLine();
+      w.postMessage({ type: "init", siteRoot: siteRoot.href });
+      return true;
+    } catch (e) {
+      workerFailed = true;
+      return false;
+    }
+  }
+
+  function fallbackToMainThreadSearch() {
+    if (searchWorker) {
+      try { searchWorker.terminate(); } catch (e) {}
+      searchWorker = null;
+    }
+    workerReady = false;
+    workerFailed = true;
+    loadPromise = null;
+    ensureLoadedMainThread();
+  }
+
   function ensureLoaded() {
+    if (store.loadedAll) return Promise.resolve();
+    if (!workerFailed && initSearchWorker()) return Promise.resolve();
+    return ensureLoadedMainThread();
+  }
+
+  function ensureLoadedMainThread() {
     if (store.loadedAll) return Promise.resolve();
     if (loadPromise) return loadPromise;
 
@@ -1111,47 +1238,31 @@
   }
 
   function executeSearch(q) {
-    var results = document.getElementById("lpGsResults");
-    var focusedItem = results && results.contains(document.activeElement) ? document.activeElement : null;
-    renderSearchResults(q);
-    if (focusedItem && !focusedItem.isConnected) {
-      var previousHref = focusedItem.getAttribute("href");
-      var replacement = Array.from(results.querySelectorAll("a")).find(function (item) {
-        return item.getAttribute("href") === previousHref;
-      });
-      (replacement || document.getElementById("lpGlobalSearchInput"))?.focus({ preventScroll: true });
-    }
-  }
-
-  function renderSearchResults(q) {
-    var host = typeof document !== "undefined" ? document.getElementById("lpGsResults") : null;
     var trimmed = String(q || "").trim();
     if (!trimmed) {
+      workerReqSeq++;
       currentItems = [];
       selectedIdx = 0;
       updateStatusLine(null);
-      if (host) renderEmptySuggestions(host);
+      var emptyHost = typeof document !== "undefined" ? document.getElementById("lpGsResults") : null;
+      if (emptyHost) renderEmptySuggestions(emptyHost);
       return;
     }
-
+    if (searchWorker && !workerFailed) {
+      var reqId = ++workerReqSeq;
+      var selectedCourse = location.hash === "#ielts" ? "ielts" : (location.hash === "#toeic" ? "toeic" : document.documentElement.dataset.course);
+      searchWorker.postMessage({
+        type: "search",
+        reqId: reqId,
+        query: trimmed,
+        tab: activeTab,
+        selectedCourse: selectedCourse || "",
+        libraryBooks: readLibraryBooksLite()
+      });
+      return;
+    }
     var res = searchAll(trimmed, activeTab);
-    currentItems = res.items;
-    selectedIdx = 0;
-    updateStatusLine(res);
-    if (!host) return;
-
-    if (!res.items.length) {
-      if (store.loading) {
-        host.innerHTML = '<div style="text-align:center;padding:24px 12px;font-size:13.5px;color:var(--lg-ink-muted,var(--muted,#64748b));">Đang nạp dữ liệu (' + store.doneCount + '/' + store.totalSteps + ')...</div>';
-      } else {
-        host.innerHTML = '<div style="text-align:center;padding:24px 12px;"><div style="display:inline-flex;color:var(--lg-ink-muted,var(--muted,#64748b));">' + gsIcon("search", 26) + '</div><div style="font-weight:800;margin-top:6px;">Không tìm thấy kết quả phù hợp</div><div style="font-size:12.5px;color:var(--lg-ink-muted,var(--muted,#64748b));margin-top:4px;">Từ khóa "<strong>' + escHtml(trimmed) + '</strong>" không khớp mục nào.</div></div>';
-      }
-      return;
-    }
-
-    host.innerHTML = res.items.map(function (entry, idx) {
-      return renderResultItemHtml(entry, idx, trimmed);
-    }).join("");
+    applySearchResultToDom(res, trimmed);
   }
 
   function open(initialQuery) {
@@ -1163,6 +1274,7 @@
       document.body.style.overflow = "hidden";
     }
     modalOpen = true;
+    window.S4UI?.notifyBackState?.();
     modal.classList.add("open");
     if (!releaseFocus && globalScope.S4UI?.keepDialogFocus) {
       releaseFocus = globalScope.S4UI.keepDialogFocus(modal, document.getElementById("lpGlobalSearchInput"), lastFocusedEl);
@@ -1183,9 +1295,16 @@
     ensureLoaded();
   }
 
+  window.S4UI?.registerBackHandler?.("lp-global-search", {
+    priority: 95,
+    isOpen: () => modalOpen,
+    close: () => { close(); return true; }
+  });
+
   function close() {
     var wasOpen = modalOpen;
     modalOpen = false;
+    window.S4UI?.notifyBackState?.();
     var modal = typeof document !== "undefined" ? document.getElementById("lpGlobalSearchModal") : null;
     if (modal) modal.classList.remove("open");
     if (releaseFocus) releaseFocus();

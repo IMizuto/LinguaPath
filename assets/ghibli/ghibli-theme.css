@@ -3814,3 +3814,20 @@ a.btn {
   border-color: transparent !important;
   box-shadow: 0 0 0 3px var(--lg-accent-soft, rgba(16, 185, 129, 0.24));
 }
+
+@media (max-width: 768px), (pointer: coarse) {
+  html.theme-ghibli body :is(.lp-glass, .course-card, .sec-title, .lp-offline-drawer, .card, .topic-card, .lesson-card, .sub-item, .lp-book-card) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--lg-surface-strong, var(--card)) !important;
+  }
+
+  html.theme-ghibli body :is(#lpSelectPill, .s4-ui-dialog, .modal, .lp-tk-modal) {
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+}
+
+html.ghibli-mobile-effects #s4ThemeDock.minimized ~ #ghibliSpritesStage {
+  display: none !important;
+}

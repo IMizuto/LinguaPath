@@ -11,6 +11,9 @@
 (function (global) {
   "use strict";
 
+  const parserScriptUrl = typeof document !== "undefined" && document.currentScript?.src;
+  const MAX_PDF_BYTES = 120 * 1024 * 1024;
+
   const TOEIC_WORKPLACE_TERMS = new Set([
     "invoice", "shipment", "itinerary", "warranty", "reimbursement", "quarterly",
     "memorandum", "memo", "agenda", "headquarters", "subsidiary", "merchandise",
@@ -196,6 +199,16 @@
         detectedCourse: "hsk",
         levelBadge: "Tiếng Trung • " + level,
         stats: { cjkCount, enCount, uniqueHanzi: uniq.size }
+      };
+    }
+
+    const viText = text.normalize("NFC");
+    const accented = viText.match(/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/gi) || [];
+    const letters = viText.match(/\p{L}/gu) || [];
+    if (accented.length >= 3 && accented.length / letters.length >= 0.04) {
+      return {
+        detectedLang: "vi", detectedCourse: "ielts", levelBadge: "Tiếng Việt • Tài liệu đọc",
+        stats: { cjkCount, enCount }
       };
     }
 
@@ -1063,6 +1076,7 @@
     const o = (typeof opts === "function") ? { onProgress: opts } : (opts || {});
     const imageMode = ["optimized", "original", "text-only"].includes(o.imageMode) ? o.imageMode : "optimized";
     const notify = (cur, total, label) => {
+      checkReadAbort(o.signal);
       if (typeof o.onProgress === "function") {
         try { o.onProgress(cur, total, label); } catch (e) {}
       }
@@ -1070,6 +1084,7 @@
 
     notify(1, 5, "Đang giải nén cấu trúc EPUB...");
     const buf = await file.arrayBuffer();
+    checkReadAbort(o.signal);
     const zip = readZipIndex(buf);
     await checkEpubDrm(zip, null, { preManifestOnly: true });
 
@@ -1356,6 +1371,7 @@
       for (let k = 0; k < spec.spineSlice.length; k++) {
         const sp = spec.spineSlice[k];
         const xhtml = await zip.extractText(sp.fullPath);
+        checkReadAbort(o.signal);
         rawHtmlList.push({ sp, xhtml });
         if (!resolvedTitle && xhtml) {
           const tmpDoc = parseXhtmlSafe(xhtml);
@@ -1477,6 +1493,7 @@
       if (i === 0 || i % 3 === 0 || i === totalAssets - 1) {
         notify(i + 1, Math.max(1, totalAssets), `Đang tối ưu hình ảnh ${i + 1}/${totalAssets}...`);
       }
+      checkReadAbort(o.signal);
       const bytes = await zip.extractBytes(a.zipPath);
       if (!bytes || !bytes.length) continue;
       rawAssetsBytes += bytes.byteLength;
@@ -1571,35 +1588,36 @@
   // ---------------------------------------------------------------------------
   // 5. Lazy PDF.js Text & Outline Extractor (Zero Startup RAM Overhead)
   // ---------------------------------------------------------------------------
+  function resolvePdfJsBaseUrl() {
+    if (parserScriptUrl) return new URL("pdfjs/", parserScriptUrl).href;
+    if (global.LP_APP_ROOT) return new URL("assets/pdfjs/", new URL(global.LP_APP_ROOT, location.href)).href;
+    return new URL("../assets/pdfjs/", location.href).href;
+  }
+
   let pdfJsPromise = null;
   function ensurePdfJsLoaded() {
-    if (global.pdfjsLib) return Promise.resolve(global.pdfjsLib);
     if (pdfJsPromise) return pdfJsPromise;
-    const CDNS = [
-      {
-        lib: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs",
-        worker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"
-      },
-      {
-        lib: "https://unpkg.com/pdfjs-dist@4.4.168/build/pdf.min.mjs",
-        worker: "https://unpkg.com/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"
-      }
-    ];
     pdfJsPromise = (async () => {
-      for (let i = 0; i < CDNS.length; i++) {
+      const sources = [
+        [resolvePdfJsBaseUrl(), ""],
+        ["https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/", "build/"],
+        ["https://unpkg.com/pdfjs-dist@4.4.168/", "build/"]
+      ];
+      let lastError;
+      for (const [assetBase, build] of sources) {
         try {
-          const mod = await import(CDNS[i].lib);
-          const lib = (mod && mod.getDocument) ? mod : (mod && mod.default && mod.default.getDocument ? mod.default : global.pdfjsLib);
-          if (lib) {
-            if (lib.GlobalWorkerOptions) lib.GlobalWorkerOptions.workerSrc = CDNS[i].worker;
-            global.pdfjsLib = lib;
-            return lib;
-          }
-        } catch (e) {}
+          const lib = await import(assetBase + build + "pdf.min.mjs");
+          lib.GlobalWorkerOptions.workerSrc = assetBase + build + "pdf.worker.min.mjs";
+          return { lib, assetBase, cMapUrl: assetBase + "cmaps/", standardFontDataUrl: assetBase + "standard_fonts/" };
+        } catch (err) {
+          lastError = err;
+        }
       }
+      throw new Error("Không tải được mô-đun đọc PDF. Hãy kiểm tra gói PDF ngoại tuyến hoặc kết nối mạng. " + lastError.message);
+    })().catch(err => {
       pdfJsPromise = null;
-      throw new Error("Không tải được bộ đọc PDF (cần kết nối mạng lần đầu để lưu bộ nhớ đệm).");
-    })();
+      throw err;
+    });
     return pdfJsPromise;
   }
 
@@ -1644,18 +1662,105 @@
     }
   }
 
-  async function parsePdfFile(file, onProgress) {
-    const pdfjsLib = await ensurePdfJsLoaded();
-    const buf = await file.arrayBuffer();
-    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false });
+  function pdfPageText(items, view) {
+    const runs = [];
+    let minX = Infinity, maxX = -Infinity;
+    for (const it of items) {
+      const str = it.str?.trim();
+      if (!str || !it.transform) continue;
+      const [, , c, d, x, y] = it.transform;
+      const w = Math.abs(it.width || 0);
+      runs.push({ x, y, w, h: Math.hypot(c, d) || it.height || 10, str });
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x + w);
+    }
+    const midX = view ? (view[0] + view[2]) / 2 : (minX + maxX) / 2;
+    const gutter = Math.max(4, (maxX - minX) * 0.012);
+    const left = [], right = [];
+    for (const run of runs) {
+      if (run.x + run.w <= midX - gutter) left.push(run);
+      else if (run.x >= midX + gutter) right.push(run);
+    }
+
+    function groupLines(column) {
+      column.sort((a, b) => b.y - a.y || a.x - b.x);
+      const lines = [];
+      for (const run of column) {
+        const last = lines[lines.length - 1];
+        if (last && Math.abs(run.y - last.y) <= Math.max(4, run.h * 0.45)) last.runs.push(run);
+        else lines.push({ y: run.y, h: run.h, runs: [run] });
+      }
+      return lines;
+    }
+
+    function joinLines(lines) {
+      let out = "";
+      let last;
+      for (const line of lines) {
+        const str = line.runs.sort((a, b) => a.x - b.x).map(run => run.str).join(" ")
+          .replace(/([\u4e00-\u9fff]) +(?=[\u4e00-\u9fff])/g, "$1");
+        if (last && last.y - line.y > Math.max(18, last.h * 1.8)) out += "\n\n";
+        else if (/\p{L}-$/u.test(out) && /^\p{Ll}/u.test(str)) out = out.slice(0, -1);
+        else if (last && !(/[\u4e00-\u9fff]$/.test(out) && /^[\u4e00-\u9fff]/.test(str))) out += "\n";
+        out += str;
+        last = line;
+      }
+      return out;
+    }
+
+    if (left.length >= 3 && right.length >= 3 && left.length + right.length === runs.length) {
+      const a = groupLines(left), b = groupLines(right);
+      if (a.length >= 3 && b.length >= 3 && Math.min(a[0].y, b[0].y) > Math.max(a[a.length - 1].y, b[b.length - 1].y)) {
+        return joinLines(a) + "\n\n" + joinLines(b);
+      }
+    }
+    return joinLines(groupLines(runs));
+  }
+
+  function readAbortError(message = "Đã hủy đọc tệp.") {
+    const err = new Error(message);
+    err.name = "AbortError";
+    return err;
+  }
+
+  function checkReadAbort(signal, message) {
+    if (signal?.aborted) throw readAbortError(message);
+  }
+
+  // A destroyed worker may never settle a pending page request.
+  async function pdfStep(signal, start) {
+    checkReadAbort(signal, "Đã hủy đọc tệp PDF.");
+    if (!signal) return start();
+    let onAbort;
+    const cancelled = new Promise((_, reject) => {
+      onAbort = () => reject(readAbortError("Đã hủy đọc tệp PDF."));
+      signal.addEventListener("abort", onAbort, { once: true });
+    });
+    try {
+      return await Promise.race([start(), cancelled]);
+    } finally {
+      signal.removeEventListener("abort", onAbort);
+    }
+  }
+
+  async function parsePdfFile(file, progressOrOpts) {
+    const { onProgress, signal } = typeof progressOrOpts === "function" ? { onProgress: progressOrOpts } : progressOrOpts || {};
+    checkReadAbort(signal, "Đã hủy đọc tệp PDF.");
+    if (file.size > MAX_PDF_BYTES) throw new Error("Tệp PDF vượt quá 120 MB. Hãy chia nhỏ tệp trước khi nhập.");
+    const { lib: pdfjsLib, cMapUrl, standardFontDataUrl } = await pdfStep(signal, ensurePdfJsLoaded);
+    const buf = await pdfStep(signal, () => file.arrayBuffer());
+    checkReadAbort(signal, "Đã hủy đọc tệp PDF.");
+    const loadingTask = pdfjsLib.getDocument({
+      data: new Uint8Array(buf), isEvalSupported: false, cMapUrl, cMapPacked: true, standardFontDataUrl
+    });
     let pdf = null;
     const chapters = [];
     const pageMap = [];
 
     try {
-      pdf = await loadingTask.promise;
+      pdf = await pdfStep(signal, () => loadingTask.promise);
       const numPages = pdf.numPages || 0;
-      const outlineRanges = await resolvePdfOutlineRanges(pdf, numPages);
+      const outlineRanges = await pdfStep(signal, () => resolvePdfOutlineRanges(pdf, numPages));
 
       let ranges = outlineRanges;
       if (!ranges) {
@@ -1679,28 +1784,14 @@
         const chIdx = chapters.length;
 
         for (let cur = rng.startPage; cur <= rng.endPage; cur++) {
+          checkReadAbort(signal, "Đã hủy đọc tệp PDF.");
           if (typeof onProgress === "function") onProgress(cur, numPages, `Đang trích xuất PDF trang ${cur}/${numPages}...`);
           let page = null;
           try {
-            page = await pdf.getPage(cur);
-            const tc = await page.getTextContent();
-            const items = tc.items || [];
-            let out = "";
-            let lastY = null;
-            for (let k = 0; k < items.length; k++) {
-              const it = items[k];
-              const str = String(it.str || "");
-              if (!str) continue;
-              const y = it.transform ? Math.round(it.transform[5]) : null;
-              if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
-                out += Math.abs(y - lastY) > 18 ? "\n\n" : "\n";
-              } else if (out && !out.endsWith(" ") && !out.endsWith("\n")) {
-                out += " ";
-              }
-              out += str;
-              if (y !== null) lastY = y;
-            }
-            const cleaned = cleanPlainText(out);
+            page = await pdfStep(signal, () => pdf.getPage(cur));
+            const tc = await pdfStep(signal, () => page.getTextContent());
+            checkReadAbort(signal, "Đã hủy đọc tệp PDF.");
+            const cleaned = cleanPlainText(pdfPageText(tc.items || [], page.view));
             if (cleaned) {
               const pLbl = String(cur);
               const domId = "lp-pg-" + pLbl;
@@ -1715,6 +1806,7 @@
               try { page.cleanup(); } catch (e) {}
             }
           }
+          if (cur % 4 === 0) await new Promise(r => setTimeout(r, 0));
         }
 
         const joined = pageTexts.join("\n\n").trim();
@@ -1729,14 +1821,23 @@
           });
         }
       }
+    } catch (err) {
+      checkReadAbort(signal, "Đã hủy đọc tệp PDF.");
+      if (err?.name === "PasswordException") {
+        throw new Error("Tệp PDF này được đặt mật khẩu bảo vệ. Hãy gỡ mật khẩu trước khi nhập vào Tủ Sách.");
+      }
+      if (/worker|dynamically imported module/i.test(err?.message || "")) {
+        throw new Error("Không khởi động được worker đọc PDF. Hãy kiểm tra tệp pdf.worker.min.mjs trong gói PDF. " + err.message);
+      }
+      throw err;
     } finally {
-      if (pdf && typeof pdf.destroy === "function") {
-        try { await pdf.destroy(); } catch (e) {}
-      }
-      if (loadingTask && typeof loadingTask.destroy === "function") {
-        try { await loadingTask.destroy(); } catch (e) {}
-      }
+      // PDFDocumentProxy.destroy delegates to its loading task.
+      try {
+        if (pdf) await pdf.destroy();
+        else await loadingTask.destroy();
+      } catch (err) {}
     }
+    checkReadAbort(signal, "Đã hủy đọc tệp PDF.");
 
     if (!chapters.length) {
       throw new Error("Tệp PDF này là bản scan dạng ảnh (không có lớp văn bản). Hãy dùng PDF có chữ hoặc chuyển sang .txt/.epub.");
@@ -1753,6 +1854,17 @@
   // ---------------------------------------------------------------------------
   // 6. Unified File Entry Point
   // ---------------------------------------------------------------------------
+  async function sniffUploadedFormat(file) {
+    const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+    const ext = String(file.name || "").match(/\.([a-z0-9]+)$/i)?.[1].toLowerCase() || "";
+    const type = (file.type || "").split(";")[0].trim().toLowerCase();
+    const startsWith = signature => signature.every((byte, i) => byte === bytes[i]);
+    if (startsWith([0x25, 0x50, 0x44, 0x46, 0x2d]) || type === "application/pdf" || ext === "pdf") return "pdf";
+    if (startsWith([0x50, 0x4b, 0x03, 0x04]) && (ext === "epub" || type === "application/epub+zip" || !ext)) return "epub";
+    if (ext === "epub") throw new Error("Tệp EPUB không có chữ ký ZIP hợp lệ.");
+    return ext || ({ "text/plain": "txt", "text/markdown": "md", "text/vtt": "vtt", "application/x-subrip": "srt" })[type] || "";
+  }
+
   async function parseUploadedFile(file, progressOrOpts, maybeOpts) {
     if (!file) throw new Error("Chưa chọn tệp.");
     const opts = (typeof progressOrOpts === "object" && progressOrOpts !== null)
@@ -1760,15 +1872,18 @@
       : Object.assign({}, maybeOpts || {}, { onProgress: typeof progressOrOpts === "function" ? progressOrOpts : undefined });
 
     const name = String(file.name || "document.txt");
-    const ext = (name.split(".").pop() || "txt").toLowerCase();
+    checkReadAbort(opts.signal);
+    const ext = await sniffUploadedFormat(file);
+    checkReadAbort(opts.signal);
 
     let parsed;
     if (ext === "epub") {
       parsed = await parseEpubFile(file, opts);
     } else if (ext === "pdf") {
-      parsed = await parsePdfFile(file, opts.onProgress);
+      parsed = await parsePdfFile(file, opts);
     } else if (ext === "srt" || ext === "vtt") {
       const txt = await file.text();
+      checkReadAbort(opts.signal);
       parsed = {
         title: name.replace(/\.(srt|vtt)$/i, ""),
         author: "",
@@ -1777,6 +1892,7 @@
       };
     } else if (ext === "txt" || ext === "md" || ext === "markdown") {
       const txt = await file.text();
+      checkReadAbort(opts.signal);
       parsed = {
         title: name.replace(/\.(txt|md|markdown)$/i, ""),
         author: "",
@@ -1787,6 +1903,7 @@
       throw new Error("Định dạng ." + ext + " chưa hỗ trợ. Hãy chọn .epub, .pdf, .txt, .md, .srt hoặc .vtt.");
     }
 
+    checkReadAbort(opts.signal);
     // Prefer body chapters for language detection so frontmatter/copyright doesn't skew profile
     const bodyChs = (parsed.chapters || []).filter((c) => c.group !== "front" && (c.text || "").length > 40);
     const sampleSrc = bodyChs.length ? bodyChs : (parsed.chapters || []);

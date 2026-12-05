@@ -444,7 +444,6 @@
   <script src="../../assets/s4-search-engine.js?v=1"></script>
   <script src="../../auth.js?v=42"></script>
   <script src="vocab_data.js"></script>
-  <script src="vocab_collocations.js?v=2"></script>
   <script src="vocab_expansion_v2.js?v=1"></script>
   <script>
     window.LINGUAPATH_VOCAB_DATA = window.STUDY4_VOCAB_DATA;
@@ -1605,6 +1604,7 @@
       const safeWord = escHtml(v.word || "");
       return `<div class="audio-row"><button type="button" class="audio-pill" onclick="playVocab('${safeId}','uk')">${vIcon("volume", 14)} UK</button><button type="button" class="audio-pill" onclick="playVocab('${safeId}','us')">${vIcon("volume", 14)} US</button><button type="button" class="audio-pill is-dict lp-dict-trigger" data-dict-term="${safeWord}" data-dict-kind="headword" data-dict-course="ielts" title="Xem gốc từ, nghĩa &amp; ví dụ trong Từ điển">${vIcon("layers", 13)} Gốc từ</button></div>`;
     }
+    let lpBaseCollocationsLoaded = false;
     function collocationHtml(v, compact) {
       if (!v || !v.word) return "";
       const map = window.LINGUAPATH_VOCAB_COLLOCATIONS || {};
@@ -1613,7 +1613,12 @@
       const cols = Array.isArray(info.collocations) && info.collocations.length ? info.collocations : (Array.isArray(v.collocations) ? v.collocations : []);
       const wf = Array.isArray(info.wordFamily) && info.wordFamily.length ? info.wordFamily : (Array.isArray(v.wordFamily) ? v.wordFamily : []);
       const conf = info.confusable ? String(info.confusable) : "";
-      if (!syns.length && !cols.length && !wf.length && !conf) return "";
+      if (!syns.length && !cols.length && !wf.length && !conf) {
+        if (!lpBaseCollocationsLoaded) {
+          return `<div class="lp-colloc-slot" data-word-id="${escHtml(v.id)}" data-compact="${compact ? "1" : "0"}"></div>`;
+        }
+        return "";
+      }
       const pWord = escHtml(v.word);
       const pVi = escHtml(String(v.defVi || v.defRaw || "").split(/\r?\n/)[0].slice(0, 80));
       const pillBtn = (cls, term, kind) => `<button type="button" class="${cls} lp-dict-trigger" data-dict-term="${escHtml(term)}" data-dict-kind="${kind}" data-parent-word="${pWord}" data-parent-vi="${pVi}" data-dict-course="ielts" title="Chạm để tra gốc từ, nghĩa &amp; ví dụ">${escHtml(term)}</button>`;
@@ -1921,12 +1926,37 @@
       }
     }
 
+    function getFilteredVocabList(words) {
+      if (listFilter === "learned") return words.filter(v => srsData[v.id] && !srsData[v.id].ignored);
+      if (listFilter === "ignored") return words.filter(v => srsData[v.id] && srsData[v.id].ignored);
+      if (listFilter === "unseen") return words.filter(v => !srsData[v.id]);
+      return words;
+    }
+
+    function renderVocabListRowHtml(v, q) {
+      const st = srsData[v.id];
+      const safeId = escJsAttr(v.id);
+      const status = st && st.ignored
+        ? `<span class="badge-status ign">Đã biết</span> <button class="mode-btn" style="padding:3px 8px;font-size:11.5px;" onclick="unignoreWord('${safeId}')">${vIcon("refresh", 12)} Học lại</button>`
+        : st ? `<span class="badge-status">Chu kỳ ${Math.round(st.interval)} ngày</span>`
+        : `<button class="skip-known-btn" style="padding:3px 8px;font-size:11.5px;" onclick="markKnown('${safeId}')">${vIcon("check", 12)} Đã biết</button>`;
+      return `<div class="word-card"><div style="flex:1;min-width:230px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="lp-headword-tap" role="button" tabindex="0" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="ielts" title="Chạm để mở Từ điển &amp; Gốc từ" style="font-size:20px;font-weight:800;color:var(--primary);">${highlightVocabText(v.word, q)}</span><span style="color:var(--muted);">${escHtml(v.pos)}</span>
+          <span style="color:var(--danger);font-family:monospace;">${escHtml(v.ipa)}</span>
+          <button type="button" class="audio-pill" style="padding:3px 9px;font-size:12px;" onclick="playVocab('${safeId}','uk')">${vIcon("volume", 12)} UK</button>
+          <button type="button" class="audio-pill" style="padding:3px 9px;font-size:12px;" onclick="playVocab('${safeId}','us')">${vIcon("volume", 12)} US</button>
+          <button type="button" class="audio-pill is-dict lp-dict-trigger" style="padding:3px 9px;font-size:12px;" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="ielts" title="Mở Từ điển &amp; Gốc từ">${vIcon("layers", 12)} Gốc từ</button>${status}
+        </div>
+        <div style="margin-top:8px;line-height:1.5;">${highlightVocabMultiline(v.defRaw || "", q)}</div>
+        ${v.examples && v.examples.length ? `<div style="margin-top:8px;font-size:14.5px;color:var(--success);line-height:1.55;">${exampleHtml(v.examples, v.word)}</div>` : ""}
+        ${collocationHtml(v, true)}
+      </div>${v.localImg ? `<img class="word-card-img" loading="lazy" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : ""}</div>`;
+    }
+
     function renderVocabListBodyHtml(words) {
       const q = searchQuery();
-      let f = words;
-      if (listFilter === "learned") f = words.filter(v => srsData[v.id] && !srsData[v.id].ignored);
-      else if (listFilter === "ignored") f = words.filter(v => srsData[v.id] && srsData[v.id].ignored);
-      else if (listFilter === "unseen") f = words.filter(v => !srsData[v.id]);
+      const f = getFilteredVocabList(words);
       const cnt = fn => words.filter(fn).length;
       const btn = (k, label) => `<button class="mode-btn ${listFilter === k ? "active" : ""}" onclick="setVocabListFilter('${k}')">${label}</button>`;
       const bar = `<div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
@@ -1934,27 +1964,8 @@
         ${btn("learned", `Đang học (${cnt(v => srsData[v.id] && !srsData[v.id].ignored)})`)}${btn("ignored", `Đã biết (${cnt(v => srsData[v.id] && srsData[v.id].ignored)})`)}
         ${q ? `<span class="v-chip" style="font-size:12px;color:var(--muted);font-weight:700;margin-left:auto;">${vIcon("search", 13)} Khớp ${f.length} từ trong ${VOCAB.length.toLocaleString("en-US")} từ</span>` : ""}
       </div>`;
-      const rows = f.slice(0, listLimit).map(v => {
-        const st = srsData[v.id];
-        const safeId = escJsAttr(v.id);
-        const status = st && st.ignored
-          ? `<span class="badge-status ign">Đã biết</span> <button class="mode-btn" style="padding:3px 8px;font-size:11.5px;" onclick="unignoreWord('${safeId}')">${vIcon("refresh", 12)} Học lại</button>`
-          : st ? `<span class="badge-status">Chu kỳ ${Math.round(st.interval)} ngày</span>`
-          : `<button class="skip-known-btn" style="padding:3px 8px;font-size:11.5px;" onclick="markKnown('${safeId}')">${vIcon("check", 12)} Đã biết</button>`;
-        return `<div class="word-card"><div style="flex:1;min-width:230px;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="lp-headword-tap" role="button" tabindex="0" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="ielts" title="Chạm để mở Từ điển &amp; Gốc từ" style="font-size:20px;font-weight:800;color:var(--primary);">${highlightVocabText(v.word, q)}</span><span style="color:var(--muted);">${escHtml(v.pos)}</span>
-            <span style="color:var(--danger);font-family:monospace;">${escHtml(v.ipa)}</span>
-            <button type="button" class="audio-pill" style="padding:3px 9px;font-size:12px;" onclick="playVocab('${safeId}','uk')">${vIcon("volume", 12)} UK</button>
-            <button type="button" class="audio-pill" style="padding:3px 9px;font-size:12px;" onclick="playVocab('${safeId}','us')">${vIcon("volume", 12)} US</button>
-            <button type="button" class="audio-pill is-dict lp-dict-trigger" style="padding:3px 9px;font-size:12px;" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="ielts" title="Mở Từ điển &amp; Gốc từ">${vIcon("layers", 12)} Gốc từ</button>${status}
-          </div>
-          <div style="margin-top:8px;line-height:1.5;">${highlightVocabMultiline(v.defRaw || "", q)}</div>
-          ${v.examples && v.examples.length ? `<div style="margin-top:8px;font-size:14.5px;color:var(--success);line-height:1.55;">${exampleHtml(v.examples, v.word)}</div>` : ""}
-          ${collocationHtml(v, true)}
-        </div>${v.localImg ? `<img class="word-card-img" loading="lazy" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : ""}</div>`;
-      }).join("");
-      const more = f.length > listLimit ? `<button class="btn-action" style="background:var(--primary);color:#fff;width:100%;" onclick="loadMoreVocabList()">Hiện thêm (${f.length - listLimit})</button>` : "";
+      const rows = f.slice(0, listLimit).map(v => renderVocabListRowHtml(v, q)).join("");
+      const more = f.length > listLimit ? `<button id="vocabLoadMoreBtn" class="btn-action" style="background:var(--primary);color:#fff;width:100%;" onclick="loadMoreVocabList()">Hiện thêm (${f.length - listLimit})</button>` : "";
       const emptyHtml = q
         ? `<div class="s4-empty-state" style="margin-top:10px;">
             <div style="color:var(--muted);display:inline-flex;">${vIcon("search", 30)}</div>
@@ -1963,7 +1974,7 @@
             <button type="button" class="btn-action" style="background:var(--primary);color:#fff;" onclick="clearVocabSearch()">${vIcon("close", 14)} Xóa tìm kiếm</button>
           </div>`
         : '<div class="quiz-box center">Không có từ nào.</div>';
-      return bar + (rows || emptyHtml) + more;
+      return bar + `<div id="vocabListRows">${rows || emptyHtml}</div>` + more;
     }
 
     function listHtml(words) {
@@ -1985,11 +1996,73 @@
       else renderMain();
     };
     window.loadMoreVocabList = function () {
+      const prevLimit = listLimit;
       listLimit += 100;
+      const rowsHost = $("vocabListRows");
+      if (currentMode === "list" && rowsHost) {
+        const q = searchQuery();
+        const f = getFilteredVocabList(getScopeWords());
+        const slice = f.slice(prevLimit, listLimit);
+        if (slice.length) {
+          rowsHost.insertAdjacentHTML("beforeend", slice.map(v => renderVocabListRowHtml(v, q)).join(""));
+        }
+        const moreBtn = $("vocabLoadMoreBtn");
+        if (moreBtn) {
+          const remain = f.length - listLimit;
+          if (remain > 0) moreBtn.textContent = `Hiện thêm (${remain})`;
+          else moreBtn.remove();
+        }
+        return;
+      }
       const body = $("vocabListBody");
       if (currentMode === "list" && body) body.innerHTML = renderVocabListBodyHtml(getScopeWords());
       else renderMain();
     };
+
+    (function lazyLoadVocabCollocations() {
+      if (lpBaseCollocationsLoaded) return;
+      const hydrateSlots = () => {
+        document.querySelectorAll(".lp-colloc-slot[data-word-id]").forEach(slot => {
+          const item = VOCAB_BY_ID.get(slot.getAttribute("data-word-id"));
+          if (!item) { slot.remove(); return; }
+          const html = collocationHtml(item, slot.getAttribute("data-compact") === "1");
+          if (html) slot.outerHTML = html;
+          else slot.remove();
+        });
+      };
+      const start = () => {
+        const preloaded = Object.assign({}, window.LINGUAPATH_VOCAB_COLLOCATIONS || {});
+        const sc = document.createElement("script");
+        sc.src = "vocab_collocations.js?v=2";
+        sc.async = true;
+        sc.onload = () => {
+          lpBaseCollocationsLoaded = true;
+          const cmap = window.LINGUAPATH_VOCAB_COLLOCATIONS && typeof window.LINGUAPATH_VOCAB_COLLOCATIONS === "object"
+            ? window.LINGUAPATH_VOCAB_COLLOCATIONS
+            : (window.LINGUAPATH_VOCAB_COLLOCATIONS = {});
+          Object.keys(preloaded).forEach(k => {
+            const exp = preloaded[k] || {};
+            const prev = cmap[k] || {};
+            const next = {
+              synonyms: (Array.isArray(prev.synonyms) && prev.synonyms.length) ? prev.synonyms : (exp.synonyms || []),
+              collocations: (Array.isArray(prev.collocations) && prev.collocations.length) ? prev.collocations : (exp.collocations || [])
+            };
+            if (Array.isArray(exp.wordFamily) && exp.wordFamily.length) next.wordFamily = exp.wordFamily;
+            else if (Array.isArray(prev.wordFamily) && prev.wordFamily.length) next.wordFamily = prev.wordFamily;
+            if (prev.confusable) next.confusable = prev.confusable;
+            cmap[k] = next;
+          });
+          hydrateSlots();
+        };
+        sc.onerror = () => {
+          lpBaseCollocationsLoaded = true;
+          hydrateSlots();
+        };
+        document.head.appendChild(sc);
+      };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(start, { timeout: 600 });
+      else setTimeout(start, 250);
+    })();
 
     function finishHtml(words) {
       const q = searchQuery();

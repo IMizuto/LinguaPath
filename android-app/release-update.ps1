@@ -1,7 +1,7 @@
 ﻿param(
     [string]$JdkHome = "D:\AndroidTools\jdk17",
     [string]$SdkHome = "D:\AndroidTools\sdk",
-    [string]$Notes = "v1.0.1: Gọn thanh chọn chữ Android 16 tránh đè dịch ngữ cảnh, tối ưu thanh dịch & Highlight neo đáy màn hình.",
+    [string]$Notes = "v1.1.0: Chạy nền cứng Media3 ExoPlayer & Native TTS; tăng tốc mở app (SWR, lazy-load) & giảm lag di động; Back phân tầng 2 lần để thoát; nhập sách PDF offline bằng PDF.js tự lưu; đưa Global Search ra Web Worker.",
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
     [string]$ExpectedCertSha256 = "88b93d0f23498327c3353b8dd7612d63a1e8bd48e58f71ed1970b73b794ca9b5",
     [switch]$SkipTests,

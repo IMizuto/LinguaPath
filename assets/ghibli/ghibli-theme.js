@@ -120,6 +120,9 @@
     return true;
   }
 
+  const isTouchMobile = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 900) ||
+    /LinguaPathAndroid\//i.test(navigator.userAgent || '');
+
   function getSavedLite() {
     const l = localStorage.getItem(LITE_KEY);
     if (l === '1' || l === '0') return l === '1';
@@ -128,11 +131,8 @@
       (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
       (navigator.deviceMemory && navigator.deviceMemory <= 4)
     );
-    if (isLowEnd) {
-      localStorage.setItem(LITE_KEY, '1');
-      return true;
-    }
-    return false;
+    if (isLowEnd && !isTouchMobile) localStorage.setItem(LITE_KEY, '1');
+    return Boolean(isLowEnd);
   }
 
   function applyThemeState() {
@@ -143,6 +143,7 @@
     const bodyEl = document.body;
 
     const isLite = getSavedLite();
+    syncMobileEffects();
     htmlEl.classList.toggle('theme-ghibli', style === 'ghibli');
     htmlEl.classList.toggle('dark', isDark);
     htmlEl.classList.toggle('ghibli-lite', isLite && style === 'ghibli');
@@ -445,6 +446,32 @@
     } catch (e) {}
   }
 
+  function syncMobileEffects() {
+    if (!document.getElementById('ghibliSpritesStage')) return;
+    const reduced = isTouchMobile && localStorage.getItem(LITE_KEY) === null;
+    document.documentElement.classList.toggle('ghibli-mobile-effects', reduced);
+    if (reduced) {
+      const sky = document.getElementById('ghibliSkyLayer');
+      if (sky) sky.remove();
+      return;
+    }
+    // 2. Floating Ghibli Sky Layer (Leaves & Fireflies)
+    if (!document.getElementById('ghibliSkyLayer')) {
+      const sky = document.createElement('div');
+      sky.id = 'ghibliSkyLayer';
+      sky.className = 'ghibli-sky-layer';
+      const particleIdxs = [0, 1, 3, 2, 1, 0, 2, 1];
+      sky.innerHTML = particleIdxs.map((idx, i) => {
+        const left = (i * 13 + 7) % 95;
+        const dur = 15 + (i % 5) * 3.5;
+        const delay = -(i * 2.3);
+        const drift = (i % 2 === 0 ? 75 : -65) + 'px';
+        return `<span class="ghibli-leaf" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;--drift:${drift};">${GHIBLI_PARTICLE_SVGS[idx]}</span>`;
+      }).join('');
+      document.body.appendChild(sky);
+    }
+  }
+
   function initGhibliUI() {
     if (!document.body) return;
     // Hook existing header dark-mode buttons so they toggle Dark/Light independently of Ghibli!
@@ -482,22 +509,6 @@
         <button type="button" class="s4-dock-toggle" onclick="event.stopPropagation();toggleThemeDockMinimize()" title="Thu gọn thanh giao diện" aria-label="Thu gọn thanh giao diện" style="display:inline-flex;">${getSvgIcon('chevronDown', 15)}</button>
       `;
       document.body.appendChild(dock);
-    }
-
-    // 2. Floating Ghibli Sky Layer (Leaves & Fireflies)
-    if (!document.getElementById('ghibliSkyLayer')) {
-      const sky = document.createElement('div');
-      sky.id = 'ghibliSkyLayer';
-      sky.className = 'ghibli-sky-layer';
-      const particleIdxs = [0, 1, 3, 2, 1, 0, 2, 1];
-      sky.innerHTML = particleIdxs.map((idx, i) => {
-        const left = (i * 13 + 7) % 95;
-        const dur = 15 + (i % 5) * 3.5;
-        const delay = -(i * 2.3);
-        const drift = (i % 2 === 0 ? 75 : -65) + 'px';
-        return `<span class="ghibli-leaf" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;--drift:${drift};">${GHIBLI_PARTICLE_SVGS[idx]}</span>`;
-      }).join('');
-      document.body.appendChild(sky);
     }
 
     // 3. Interactive Soot Sprites (Susuwatari) Stage — Placed at Bottom-Right above Dock

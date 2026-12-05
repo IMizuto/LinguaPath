@@ -778,6 +778,20 @@
       );
     }
 
+    function saveTedPos(key, seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return;
+      posMap[key] = seconds;
+      try { localStorage.setItem(STORAGE_POS, JSON.stringify(posMap)); } catch (e) {}
+    }
+
+    function saveTedMediaPosition() {
+      if (currentMode === "podcast" && nativePodcastState) {
+        saveTedPos(nativePodcastState.id, nativePodcastState.ended ? 0 : nativePodcastState.positionMs / 1000);
+      } else if (currentEngine === "yt" && ytReady && ytPlayer?.getVideoData?.().video_id === getActiveItem()?.youtubeId) {
+        saveTedPos("yt:" + activeId, ytPlayer.getCurrentTime());
+      }
+    }
+
     function saveSubPos() {
       if (!activeId) return;
       posMap[activeId] = currentSubIdx;
@@ -808,6 +822,7 @@
     let ytPlayer = null;
     let ytReady = false;
     let syncTimer = null;
+    let lastActiveSubRowEl = null;
 
     function toggleDark() {
       if (window.toggleDarkModeOnly) {
@@ -1182,6 +1197,7 @@
         if (podWrap) podWrap.style.display = "block";
         loadPodcastStream(getActiveItem(), true);
       } else {
+        if (nativePodcastSpec) destroyPodcastStream();
         if (typeof podcastLoadGen === "number") podcastLoadGen++;
         if (bgAudio && !bgAudio.paused) {
           try { bgAudio.pause(); } catch (e) {}
@@ -1394,7 +1410,7 @@
         ytError = false;
         showYtPlayerUI();
         if (ytReady && ytPlayer && ytPlayer.cueVideoById) {
-          try { ytPlayer.cueVideoById(it.youtubeId); } catch (e) {}
+          try { ytPlayer.cueVideoById({ videoId: it.youtubeId, startSeconds: posMap["yt:" + it.id] || 0 }); } catch (e) {}
         } else {
           ensureYouTubeApi();
         }
@@ -1425,7 +1441,7 @@
         showYtPlayerUI();
         if (ytReady && ytPlayer && ytPlayer.cueVideoById && it) {
           setTedEngineStatus("");
-          try { ytPlayer.cueVideoById(it.youtubeId); } catch (e) {}
+          try { ytPlayer.cueVideoById({ videoId: it.youtubeId, startSeconds: posMap["yt:" + it.id] || 0 }); } catch (e) {}
         } else {
           setTedEngineStatus("Đang nạp trình phát YouTube dự phòng...");
           ensureYouTubeApi();
@@ -1455,7 +1471,7 @@
       if (currentEngine === "ted" && !ytWanted) return;
       const it = getActiveItem();
       if (!it) return;
-      const pVars = { rel: 0, modestbranding: 1, playsinline: 1 };
+      const pVars = { rel: 0, modestbranding: 1, playsinline: 1, start: Math.floor(posMap["yt:" + it.id] || 0) };
       // origin omitted to prevent YouTube postMessage mismatch warnings on GitHub Pages
       try {
         ytPlayer = new YT.Player("ytPlayer", {
@@ -1535,7 +1551,7 @@
         if (currentEngine === "ted") {
           showTedPlayerUI();
         } else if (ytReady && ytPlayer && ytPlayer.cueVideoById) {
-          try { ytPlayer.cueVideoById(it.youtubeId); } catch (e) {}
+          try { ytPlayer.cueVideoById({ videoId: it.youtubeId, startSeconds: posMap["yt:" + it.id] || 0 }); } catch (e) {}
         }
       }
     }
@@ -1604,7 +1620,7 @@
 
     function stopSyncLoop() {
       if (syncTimer) {
-        clearInterval(syncTimer);
+        clearTimeout(syncTimer);
         syncTimer = null;
       }
     }
@@ -1619,9 +1635,23 @@
       }
     }
 
+    function findSubIndexAtMs(subs, ms) {
+      let lo = 0;
+      let hi = subs.length;
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (subs[mid].time <= ms) lo = mid + 1;
+        else hi = mid;
+      }
+      return Math.max(0, lo - 1);
+    }
+
     function startSyncLoop() {
       if (syncTimer) return;
-      syncTimer = setInterval(() => {
+      const delay = () => segmentEndSec !== null ||
+        ((currentMode === "dictation" || currentMode === "shadowing") && autoPauseSentence) ? 40 : 120;
+      function tick() {
+        syncTimer = setTimeout(tick, delay());
         const it = getActiveItem();
         if (!it || !it.subs || !it.subs.length) return;
 
@@ -1689,24 +1719,24 @@
         // Subtitle highlight tracking cho Transcript (độc lập, không ghi đè vị trí bài học Dictation/Shadowing)
         if (currentMode === "transcript") {
           const ms = sec * 1000;
-          let foundIdx = 0;
-          for (let i = 0; i < it.subs.length; i++) {
-            if (ms >= it.subs[i].time) foundIdx = i;
-            else break;
-          }
+          const foundIdx = findSubIndexAtMs(it.subs, ms);
           if (foundIdx !== playbackSubIdx) {
             playbackSubIdx = foundIdx;
             highlightTranscriptRow(foundIdx);
           }
         }
-      }, 40);
+      }
+      syncTimer = setTimeout(tick, delay());
     }
 
     function highlightTranscriptRow(idx) {
       playbackSubIdx = idx;
-      const rows = document.querySelectorAll(".sub-item");
-      rows.forEach((r, i) => r.classList.toggle("active", i === idx));
-      const activeRow = rows[idx];
+      const activeRow = document.getElementById("subsList")?.children[idx];
+      if (lastActiveSubRowEl !== activeRow) {
+        lastActiveSubRowEl?.classList.remove("active");
+        activeRow?.classList.add("active");
+        lastActiveSubRowEl = activeRow;
+      }
       if (activeRow) {
         activeRow.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
@@ -1740,6 +1770,7 @@
         </div>
         <div class="subs-list" id="subsList">${rowsHtml}</div>
       `;
+      lastActiveSubRowEl = document.getElementById("subsList").children[playbackSubIdx];
       if (playbackSubIdx > 0) {
         requestAnimationFrame(() => highlightTranscriptRow(playbackSubIdx));
       }
@@ -1753,6 +1784,10 @@
       highlightTranscriptRow(idx);
 
       const startSec = Math.max(0, it.subs[idx].time / 1000);
+      if (currentMode === "podcast" && nativePodcastSpec) {
+        playNativePodcastAt(Math.max(0, it.subs[idx].time + Number(it.podOffsetMs || 0)));
+        return;
+      }
       const hasTed = !!tedVideoUrl(it);
       if (hasTed && (currentMode === "podcast" || currentEngine === "ted" || !ytReady || ytError)) {
         if (currentEngine !== "ted" && currentMode !== "podcast") setMediaEngine("ted", true);
@@ -2275,17 +2310,19 @@
     }
 
     window.addEventListener("pagehide", () => {
+      saveTedMediaPosition();
       warmAcquireGen++;
       if (typeof stopSyncLoop === "function") stopSyncLoop();
       if (typeof stopShadowRecording === "function") stopShadowRecording(false);
       if (typeof clearRecordedShadowAudio === "function") clearRecordedShadowAudio();
       if (typeof clearTedVideoFallbackTimer === "function") clearTedVideoFallbackTimer();
       releaseWarmMicStream();
-      if (typeof destroyPodcastStream === "function") destroyPodcastStream();
+      if (!nativePodcastSpec) destroyPodcastStream();
       if (tedHls) { try { tedHls.destroy(); } catch (e) {} tedHls = null; }
     });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
+        saveTedMediaPosition();
         warmAcquireGen++;
         if (typeof stopShadowRecording === "function") stopShadowRecording(false);
         releaseWarmMicStream();
@@ -3258,7 +3295,28 @@
     let podcastLoadGen = 0;
     let podcastAutoNext = true;
 
+    let nativePodcastSpec = null;
+    let nativePodcastState = null;
+    let nativePodcastStarted = false;
+
+    function playNativePodcastAt(ms) {
+      nativePodcastSpec.startMs = Math.max(0, ms);
+      if (nativePodcastStarted && !nativePodcastState?.error) {
+        window.AndroidMedia.seekTo(nativePodcastSpec.startMs);
+        window.AndroidMedia.resume();
+      } else {
+        nativePodcastStarted = true;
+        window.AndroidMedia.playUrl(nativePodcastSpec);
+      }
+    }
+
     function destroyPodcastStream() {
+      if (nativePodcastSpec) {
+        if (nativePodcastState) saveTedPos(nativePodcastState.id, nativePodcastState.ended ? 0 : nativePodcastState.positionMs / 1000);
+        if (nativePodcastStarted) window.AndroidMedia.stop();
+        nativePodcastSpec = nativePodcastState = null;
+        nativePodcastStarted = false;
+      }
       podcastLoadGen++;
       podcastLoadedId = null;
       if (hlsInstance) {
@@ -3284,7 +3342,43 @@
       const playBtn = document.getElementById("podPlayBtn");
       if (!bgAudio) return;
 
+      window.addEventListener("lp-native-media-state", ({detail: s}) => {
+        if (!s || currentMode !== "podcast" || s.id !== nativePodcastSpec?.id) return;
+        const previous = nativePodcastState;
+        nativePodcastState = s;
+        nativePodcastStarted = !s.stopped;
+        const running = s.playing || s.buffering;
+        playBtn.innerHTML = svgIcon(running ? "stop" : "play", 14) +
+          (running ? "<span>Tạm dừng</span>" : "<span>Phát Podcast</span>");
+        document.getElementById("podcastBoxWrap")?.classList.toggle("playing", running);
+        seekEl.max = s.durationMs / 1000 || 100;
+        if (!seekEl.matches(":active")) seekEl.value = s.positionMs / 1000;
+        curEl.textContent = fmtTime(s.positionMs);
+        durEl.textContent = fmtTime(s.durationMs);
+        document.getElementById("podRateSel").value = String(s.rate);
+        nativePodcastSpec.rate = s.rate;
+        const it = getActiveItem();
+        if (it?.subs?.length) {
+          const idx = findSubIndexAtMs(it.subs, s.positionMs - Number(it.podOffsetMs || 0));
+          if (idx !== playbackSubIdx) highlightTranscriptRow(idx);
+        }
+        if (!running || Math.abs(s.positionMs / 1000 - (posMap[s.id] || 0)) >= 5) {
+          saveTedPos(s.id, s.ended ? 0 : s.positionMs / 1000);
+        }
+        if (s.error && s.error !== previous?.error) showToast(false, "Không phát được âm thanh Podcast.");
+        if (s.ended && !previous?.ended && podcastAutoNext) stepLesson(1, true, true);
+      });
+      window.addEventListener("lp-native-media-action", ({detail}) => {
+        if (currentMode !== "podcast" || !nativePodcastSpec || detail?.id !== nativePodcastSpec.id) return;
+        if (detail.action === "next") stepLesson(1, true, true);
+        if (detail.action === "previous") stepLesson(-1, true, true);
+      });
+      window.addEventListener("lp-native-media-ready", () => {
+        if (currentMode === "podcast") loadPodcastStream(getActiveItem(), !bgAudio.paused);
+      });
+
       const resetPodcastPlayUi = () => {
+        if (nativePodcastSpec) return;
         const playable = hasPodcastAudio(getActiveItem());
         if (playBtn) {
           playBtn.disabled = !playable;
@@ -3328,11 +3422,7 @@
           if (it && it.subs.length) {
             const offsetMs = Number(it.podOffsetMs || 0);
             const ms = (sec * 1000) - offsetMs;
-            let foundIdx = 0;
-            for (let i = 0; i < it.subs.length; i++) {
-              if (ms >= it.subs[i].time) foundIdx = i;
-              else break;
-            }
+            const foundIdx = findSubIndexAtMs(it.subs, ms);
             if (foundIdx !== playbackSubIdx) {
               playbackSubIdx = foundIdx;
               highlightTranscriptRow(foundIdx);
@@ -3357,7 +3447,10 @@
       });
       if (seekEl) {
         seekEl.addEventListener("input", () => {
-          bgAudio.currentTime = Number(seekEl.value || 0);
+          if (nativePodcastSpec) {
+            nativePodcastSpec.startMs = Number(seekEl.value) * 1000;
+            if (nativePodcastStarted) window.AndroidMedia.seekTo(nativePodcastSpec.startMs);
+          } else bgAudio.currentTime = Number(seekEl.value || 0);
         });
       }
     }
@@ -3450,6 +3543,25 @@
       if (seekFwdBtn) seekFwdBtn.disabled = false;
       if (noAudioNotice) noAudioNotice.style.display = "none";
 
+      const nativeUrl = [it.mp4, it.audioHls, it.hls].find(url => /^https:\/\//i.test(url || ""));
+      if (window.AndroidMedia?.isAvailable?.() && nativeUrl) {
+        const id = "ted:" + it.id;
+        if (nativePodcastSpec?.id !== id) {
+          const startMs = Math.round((bgAudio.currentTime || posMap[id] || 0) * 1000);
+          destroyPodcastStream();
+          podcastLoadedId = it.id;
+          nativePodcastSpec = { id, url: nativeUrl, title: parts[0], subtitle: parts[1] || it.unit,
+            artworkUrl: thumbEl?.src, allowSkip: true, startMs, hls: nativeUrl !== it.mp4,
+            rate: Number(document.getElementById("podRateSel")?.value || 1) };
+          const saved = window.AndroidMedia.currentState;
+          if (saved?.id === id && !saved.ended && !saved.error && !saved.stopped) {
+            window.dispatchEvent(new CustomEvent("lp-native-media-state", {detail: saved}));
+            return;
+          }
+        }
+        if (autoPlay && !nativePodcastStarted) playNativePodcastAt(nativePodcastSpec.startMs);
+        return;
+      }
       if (podcastLoadedId === it.id && (bgAudio.getAttribute("src") || bgAudio.src)) {
         if (autoPlay && currentMode === "podcast" && activeId === it.id && bgAudio.paused) {
           bgAudio.play().catch(() => {});
@@ -3511,12 +3623,23 @@
       if (!it || !hasPodcastAudio(it)) {
         return;
       }
+      if (nativePodcastSpec) {
+        if (nativePodcastState?.playing || nativePodcastState?.buffering) window.AndroidMedia.pause();
+        else if (!nativePodcastStarted || nativePodcastState?.error) playNativePodcastAt(nativePodcastSpec.startMs);
+        else window.AndroidMedia.resume();
+        return;
+      }
       if (!podcastLoadedId) loadPodcastStream(it, true);
       else if (bgAudio.paused) bgAudio.play().catch(() => {});
       else bgAudio.pause();
     }
 
     function seekPodcast(deltaSec) {
+      if (nativePodcastSpec) {
+        nativePodcastSpec.startMs = Math.max(0, (nativePodcastState?.positionMs ?? nativePodcastSpec.startMs) + deltaSec * 1000);
+        if (nativePodcastStarted) window.AndroidMedia.seekTo(nativePodcastSpec.startMs);
+        return;
+      }
       const bgAudio = document.getElementById("bgPodcastAudio");
       const it = getActiveItem();
       if (!bgAudio || !hasPodcastAudio(it) || !bgAudio.getAttribute("src")) return;
@@ -3524,6 +3647,11 @@
     }
 
     function setPodcastRate(v) {
+      if (nativePodcastSpec) {
+        nativePodcastSpec.rate = Number(v || 1);
+        if (nativePodcastStarted) window.AndroidMedia.setRate(nativePodcastSpec.rate);
+        return;
+      }
       const bgAudio = document.getElementById("bgPodcastAudio");
       if (bgAudio) bgAudio.playbackRate = Number(v || 1);
     }
@@ -3553,12 +3681,14 @@
         ${noAudioBannerHtml}
         <div class="subs-list" id="subsList">${rowsHtml}</div>
       `;
+      lastActiveSubRowEl = document.getElementById("subsList").children[playbackSubIdx];
       if (playbackSubIdx > 0) {
         requestAnimationFrame(() => highlightTranscriptRow(playbackSubIdx));
       }
     }
 
     function renderModeContent(opts) {
+      lastActiveSubRowEl = null;
       const it = getActiveItem();
       if (!it) return;
       if (!Array.isArray(it.subs)) {

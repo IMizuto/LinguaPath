@@ -632,7 +632,10 @@
           <span>Hỗ trợ EPUB (đủ chương, bìa, ảnh minh họa), PDF có chữ, TXT/MD, phụ đề SRT/VTT</span>
         </label>
         <div class="lp-parse-status-wrap hidden" id="fileParseWrap">
-          <div class="lp-parse-status" id="fileParseStatus"></div>
+          <div style="display:flex;align-items:center;gap:.5rem">
+            <div class="lp-parse-status" id="fileParseStatus" style="flex:1;min-width:0;overflow-wrap:anywhere"></div>
+            <button type="button" class="lp-r-mini-btn hidden" id="btnCancelParse">Hủy</button>
+          </div>
           <div class="lp-prog-track"><div class="lp-prog-bar" id="fileParseBar" style="width:0%;"></div></div>
         </div>
       </div>

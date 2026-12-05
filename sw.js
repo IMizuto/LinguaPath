@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-free-";
-const CACHE_NAME = "lp-free-shell-v171";
+const CACHE_NAME = "lp-free-shell-v175";
 const OFFLINE_CACHE = "lp-free-offline-v1";
 const WHISPER_CACHE = "lp-free-whisper-v1";
 const OWNED_LEGACY_CACHES = new Set([]);
@@ -33,6 +33,7 @@ const CORE_ASSETS = [
 ];
 
 const OFFLINE_PACKS = {
+  pdfjs: ["./assets/pdfjs/pdf.min.mjs", "./assets/pdfjs/pdf.worker.min.mjs"],
   foundation: [
     "./ielts/foundation/index.html", "./ielts/foundation/foundation_data.js",
     "./ielts/listening/index.html", "./ielts/listening/data/listening_manifest.js",
@@ -128,7 +129,13 @@ async function matchCanonical(request) {
     const dirKey = u.origin + u.pathname + "/index.html";
     const dirPreferOffline = !getCoreAssetKeys().has(dirKey);
     const dirHit = await matchInOwnedCaches(dirKey, undefined, dirPreferOffline);
-    if (dirHit) return dirHit;
+    if (dirHit) {
+      if (request.mode === "navigate") {
+        u.pathname += "/";
+        return Response.redirect(u.href, 302);
+      }
+      return dirHit;
+    }
   }
   return matchInOwnedCaches(request, { ignoreSearch: true }, preferOffline);
 }
@@ -842,6 +849,9 @@ async function mediaRange(request, range) {
   });
 }
 
+const swrLastCheck = new Map();
+const SWR_COOLDOWN_MS = 60 * 1000;
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -864,7 +874,8 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  const isMedia = /\.(mp3|m4a|mp4|webm|jpg|jpeg|png|avif|webp|pdf|svg|woff2?)$/i.test(url.pathname);
+  const isMedia = ["audio", "video", "image", "font"].includes(request.destination) ||
+    /\.(mp3|m4a|aac|wav|ogg|mp4|webm|jpg|jpeg|png|gif|ico|avif|webp|pdf|svg|woff2?|ttf|otf|bcmap|pfb)$/i.test(url.pathname);
   const reqEpoch = cacheWriteEpoch;
   const reqOfflineEpoch = offlineWriteEpoch;
   const reqSeq = ++cacheWriteSeq;
@@ -894,6 +905,7 @@ self.addEventListener("fetch", event => {
       }
     } catch (error) {}
   }).catch(() => {});
+  let backgroundRefresh;
   const reply = downloaded.then(async cached => {
     if (cached) {
       if (!getCoreAssetKeys().has(key)) return cached;
@@ -901,12 +913,22 @@ self.addEventListener("fetch", event => {
       const core = await caches.open(CACHE_NAME);
       return await core.match(key) || cached;
     }
-    if (isMedia) return await matchCanonical(request) || fetchAndStore();
+    const hit = await matchCanonical(request);
+    if (hit) {
+      const now = Date.now();
+      if (!isMedia && now - (swrLastCheck.get(key) || 0) >= SWR_COOLDOWN_MS) {
+        swrLastCheck.delete(key);
+        swrLastCheck.set(key, now);
+        if (swrLastCheck.size > 300) swrLastCheck.delete(swrLastCheck.keys().next().value);
+        backgroundRefresh = fetchAndStore().catch(() => {});
+      }
+      return hit;
+    }
     try { return await fetchAndStore(); }
     catch (error) {
-      return await matchCanonical(request) || Response.error();
+      return Response.error();
     }
   });
   event.respondWith(reply);
-  event.waitUntil(Promise.all([refresh, reply.catch(() => {})]).then(() => runtimeWrite));
+  event.waitUntil(Promise.all([refresh, reply.catch(() => {})]).then(() => backgroundRefresh).then(() => runtimeWrite).catch(() => {}));
 });

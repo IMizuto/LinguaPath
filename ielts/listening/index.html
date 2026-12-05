@@ -1241,7 +1241,73 @@ function scrollActiveLessonIntoView(smooth) {
   }, 60);
 }
 
+let nativePassId = null;
+let nativePassState = null;
+
+function nativePassUrl() {
+  if (!window.AndroidMedia?.isAvailable?.() || isListeningPzMode || currentLesson?.problem?.pType !== 'listen_passage' ||
+      (passageMode === 'dictation' && autoPauseSub)) return null;
+  try {
+    const url = new URL(currentLesson.problem.audioUrl, location.href);
+    return currentLesson.problem.audioUrl && url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch (e) { return null; }
+}
+
+function playPassAt(seconds) {
+  const a = document.getElementById('globalPassAudio');
+  const url = nativePassUrl();
+  if (!a) return;
+  if (!url) {
+    if (Number.isFinite(seconds)) a.currentTime = Math.max(0, seconds);
+    a.play().catch(() => {});
+    return;
+  }
+  const id = 'ielts:' + currentLesson.id;
+  if (nativePassId === id && !nativePassState?.error) {
+    if (Number.isFinite(seconds)) window.AndroidMedia.seekTo(Math.max(0, seconds * 1000));
+    window.AndroidMedia.resume();
+  } else {
+    a.pause();
+    nativePassId = id;
+    window.AndroidMedia.playUrl({id, url, title: currentLesson.title, subtitle: 'IELTS Listening',
+      startMs: Math.round((seconds ?? a.currentTime ?? 0) * 1000), rate: a.playbackRate || 1, allowSkip: false});
+  }
+}
+
+function togglePassPlayback() {
+  const a = document.getElementById('globalPassAudio');
+  if (nativePassUrl()) {
+    if (nativePassState?.playing || nativePassState?.buffering) window.AndroidMedia.pause();
+    else playPassAt();
+  } else if (a && !a.paused) a.pause();
+  else playPassAt();
+}
+
+function releaseNativePass() {
+  if (nativePassId) window.AndroidMedia.stop();
+  nativePassId = nativePassState = null;
+}
+
+function showNativePassState(s) {
+  if (!s || !nativePassUrl() || s.id !== 'ielts:' + currentLesson.id) return;
+  nativePassId = s.stopped ? null : s.id;
+  nativePassState = s;
+  const button = document.getElementById('passNativePlay');
+  const seek = document.getElementById('passNativeSeek');
+  if (button) button.textContent = s.playing || s.buffering ? 'Tạm dừng' : 'Phát';
+  if (seek) {
+    seek.max = s.durationMs || 1;
+    if (!seek.matches(':active')) seek.value = s.positionMs;
+  }
+  if (passageMode === 'transcript') highlightPassTranscript((currentLesson.problem.subs || []).filter(s => s.en), s.positionMs);
+  if (s.error) window.handleGlobalPassAudioError();
+}
+
+window.addEventListener('lp-native-media-state', e => showNativePassState(e.detail));
+window.addEventListener('lp-native-media-ready', () => { if (currentLesson) renderMain(); });
+
 window.stopGlobalPassAudio = function(reset = true) {
+  releaseNativePass();
   const a = document.getElementById('globalPassAudio');
   if (a) {
     try { a.pause(); } catch (e) {}
@@ -1782,8 +1848,7 @@ window.playCurrentSub = function() {
   const passAudio = document.getElementById('globalPassAudio');
   if (!passAudio) return;
   subPauseLock = false;
-  passAudio.currentTime = Math.max(0, (cur.time || 0) / 1000);
-  passAudio.play().catch(() => {});
+  playPassAt(Math.max(0, (cur.time || 0) / 1000));
 };
 
 
@@ -1851,6 +1916,22 @@ window.handleGlobalPassAudioError = function(audioEl) {
   }
 };
 
+function highlightPassTranscript(subs, curMs) {
+  let activeIdx = 0;
+  for (let i = 0; i < subs.length; i++) {
+    if (curMs >= (subs[i].time || 0) - 150) activeIdx = i;
+    else break;
+  }
+  if (activeIdx !== transcriptActiveIdx) {
+    transcriptActiveIdx = activeIdx;
+    document.querySelectorAll('.sub-item').forEach((el, idx) => {
+      const isAct = idx === activeIdx;
+      el.classList.toggle('active', isAct);
+      if (isAct) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+}
+
 // Native audio play hook + 45ms high-precision sentence boundary watcher
 (function initSentenceAutoPause() {
   const passAudioEl = document.getElementById('globalPassAudio');
@@ -1916,19 +1997,7 @@ window.handleGlobalPassAudioError = function(audioEl) {
         }
       }
     } else if (passageMode === 'transcript') {
-      let activeIdx = 0;
-      for (let i = 0; i < subs.length; i++) {
-        if (curMs >= (subs[i].time || 0) - 150) activeIdx = i;
-        else break;
-      }
-      if (activeIdx !== transcriptActiveIdx) {
-        transcriptActiveIdx = activeIdx;
-        document.querySelectorAll('.sub-item').forEach((el, idx) => {
-          const isAct = idx === activeIdx;
-          el.classList.toggle('active', isAct);
-          if (isAct) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        });
-      }
+      highlightPassTranscript(subs, curMs);
     }
   }
   function startPassAudioSync() {
@@ -1952,11 +2021,7 @@ window.seekToTranscriptSub = function(idx) {
   const subs = (currentLesson?.problem?.subs || []).filter(s => s.en);
   const s = subs[idx];
   if (!s) return;
-  const a = document.getElementById('globalPassAudio');
-  if (a) {
-    a.currentTime = Math.max(0, (s.time || 0) / 1000);
-    a.play().catch(() => {});
-  }
+  playPassAt(Math.max(0, (s.time || 0) / 1000));
 };
 
 window.checkDictation = function() {
@@ -2035,14 +2100,15 @@ window.checkWordDictation = function() {
 window.seekPassAudio = function(deltaSec) {
   const passAudio = document.getElementById('globalPassAudio');
   if (!passAudio) return;
-  passAudio.currentTime = Math.max(0, (passAudio.currentTime || 0) + deltaSec);
-  passAudio.play().catch(() => {});
+  const time = nativePassState ? nativePassState.positionMs / 1000 : passAudio.currentTime || 0;
+  playPassAt(Math.max(0, time + deltaSec));
 };
 
 window.setPassSpeed = function(rate) {
   const passAudio = document.getElementById('globalPassAudio');
   if (!passAudio) return;
   passAudio.playbackRate = rate;
+  if (nativePassId) window.AndroidMedia.setRate(rate);
   document.querySelectorAll('.speed-btn').forEach(b => {
     b.classList.toggle('btn-primary', parseFloat(b.getAttribute('data-rate')) === rate);
   });
@@ -2468,7 +2534,7 @@ function renderMain() {
               <div class="lp-chip-inline" style="font-size:15px;font-weight:800;color:var(--hl-gold);">${lIcon('edit', 15)} Bàn Luyện Nghe Chép Chính Tả &amp; Note-Taking</div>
               <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Bấm Play trên thanh Audio phía trên (hoặc nút -5s / +5s) để nghe và gõ lại nội dung / từ khóa nghe được. Nội dung tự động lưu.</div>
             </div>
-            <button class="btn btn-primary lp-chip-inline" onclick="const a=document.getElementById('globalPassAudio'); if(a){if(a.paused)a.play();else a.pause();}">${lIcon('play', 14)} Phát / Tạm dừng Audio</button>
+            <button class="btn btn-primary lp-chip-inline" onclick="togglePassPlayback()">${lIcon('play', 14)} Phát / Tạm dừng Audio</button>
           </div>
           <textarea class="spell-input" style="min-height:170px;font-size:15px;font-weight:500;line-height:1.65;resize:vertical;letter-spacing:normal;" placeholder="Gõ nội dung nghe chép chính tả hoặc ghi chú từ khóa (Note-taking) của bạn tại đây..." oninput="saveListeningNote(this.value)">${savedNote.replace(/</g, '&lt;')}</textarea>
         </div>
@@ -2574,9 +2640,30 @@ function renderMain() {
       if (currentLesson.problem?.audioUrl && passAudio.getAttribute('src') !== currentLesson.problem.audioUrl) {
         passAudio.src = currentLesson.problem.audioUrl;
       }
-      passAudio.style.display = 'block';
-      passAudio.controls = true;
-      slot.appendChild(passAudio);
+      if (nativePassUrl()) {
+        const transfer = !passAudio.paused;
+        passAudio.pause();
+        passAudio.controls = false;
+        const row = document.createElement('div');
+        row.innerHTML = '<button class="btn" id="passNativePlay" onclick="togglePassPlayback()">Phát</button> ' +
+          '<input type="range" id="passNativeSeek" min="0" max="1" value="0" aria-label="Vị trí bài nghe">';
+        slot.appendChild(row);
+        row.querySelector('input').oninput = e => {
+          if (nativePassId) window.AndroidMedia.seekTo(Number(e.target.value));
+        };
+        showNativePassState(window.AndroidMedia.currentState);
+        if (transfer) playPassAt(passAudio.currentTime);
+      } else {
+        const previous = nativePassState;
+        releaseNativePass();
+        passAudio.style.display = 'block';
+        passAudio.controls = true;
+        slot.appendChild(passAudio);
+        if (previous && previous.id === 'ielts:' + currentLesson.id) {
+          passAudio.currentTime = previous.positionMs / 1000;
+          if (previous.playing || previous.buffering) passAudio.play().catch(() => {});
+        }
+      }
     }
   }
   const focusEl = document.getElementById('wordDicInput') || document.querySelector('.dic-input');

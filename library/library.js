@@ -19,7 +19,7 @@
   const HINT_SEEN_KEY = "lp_library_tap_hint_v1";
   const VOCAB_KEY = "lp_library_vocab_v1";
   const PWA_CACHE_PREFIX = "lp-free-";
-  const PWA_SHELL_CACHE = PWA_CACHE_PREFIX + "shell-v168";
+  const PWA_SHELL_CACHE = PWA_CACHE_PREFIX + "shell-v175";
   const PWA_OFFLINE_CACHE = PWA_CACHE_PREFIX + "offline-v1";
   const PWA_WHISPER_CACHE = PWA_CACHE_PREFIX + "whisper-v1";
   const PWA_OWNED_LEGACY_CACHES = new Set([]);
@@ -106,6 +106,8 @@
   let activeReaderAssetUrls = new Map();
   let tocGalleryUrls = [];
   let pendingParsedFile = null;
+  let activeParseController = null;
+  let parseSessionSeq = 0;
   let pendingRawFile = null;
   let selectedImageMode = "optimized";
   let replaceBookId = null;
@@ -399,7 +401,7 @@
 
   function tokenizeParagraphHtml(rawPara, paraIdx, savedSet, pinyinMode) {
     // Split into Chinese Hanzi runs, English words, or other characters/punctuation
-    const re = /([\u4e00-\u9fff]+|[A-Za-z][A-Za-z'-]*)/g;
+    const re = /([\u4e00-\u9fff]+|\p{Script=Latin}[\p{Script=Latin}\p{M}'-]*)/gu;
     let html = "";
     let last = 0;
     let m;
@@ -813,6 +815,7 @@
 
   function setMoreMenuOpen(open) {
     moreMenuOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const menu = getEl("readerMoreMenu");
     const btn = getEl("btnToggleMoreMenu");
     if (menu) menu.classList.toggle("hidden", !moreMenuOpen);
@@ -824,6 +827,7 @@
 
   function setSearchBarOpen(open) {
     searchBarOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const bar = getEl("readerSearchBar");
     if (bar) bar.classList.toggle("hidden", !searchBarOpen);
     if (searchBarOpen) {
@@ -851,6 +855,7 @@
 
   function setAaOpen(open) {
     aaOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const panel = getEl("readerAaPanel");
     const btn = getEl("btnToggleAa");
     if (panel) panel.classList.toggle("hidden", !aaOpen);
@@ -888,6 +893,7 @@
 
   function setTocOpen(open) {
     tocOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const drawer = getEl("readerTocDrawer");
     const backdrop = getEl("readerTocBackdrop");
     if (drawer) drawer.classList.toggle("hidden", !tocOpen);
@@ -904,6 +910,7 @@
 
   function setVocabOpen(open) {
     vocabOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const drawer = getEl("readerVocabDrawer");
     const backdrop = getEl("readerVocabBackdrop");
     if (drawer) drawer.classList.toggle("hidden", !vocabOpen);
@@ -1752,6 +1759,7 @@
     const stage = getEl("lightboxStage");
     const img = getEl("lightboxImg");
     if (lb) lb.classList.add("hidden");
+    window.S4UI?.notifyBackState?.();
     if (stage) stage.classList.remove("is-zoomed");
     if (img) img.removeAttribute("src");
     if (lightboxUrl) {
@@ -1814,6 +1822,7 @@
     lightboxZoomed = false;
     const lb = getEl("readerLightbox");
     if (lb) lb.classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
     await renderLightboxFrame();
   }
 
@@ -1839,6 +1848,7 @@
     const img = getEl("lightboxImg");
     const meta = getEl("lightboxMeta");
     if (lb) lb.classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
     if (img) img.src = fallbackSrc;
     if (meta) meta.textContent = "Hình minh họa";
   }
@@ -1958,12 +1968,12 @@
     const raw = textNode.nodeValue || "";
     if (!raw || !raw.trim()) return;
     const hasZh = hasHanzi(raw);
-    const hasWord = /[A-Za-z]{2,}/.test(raw);
+    const hasWord = /\p{Script=Latin}[\p{M}\p{Script=Latin}]/u.test(raw);
     if (!hasZh && !hasWord) return;
 
     // Zero-Bloat rule: plain English words remain plain TextNodes!
     // Only wrap Chinese runs (for HSK ruby/tap) and English words that are saved or AWL highlights.
-    const re = /([\u4e00-\u9fff]+|[A-Za-z][A-Za-z'-]*)/g;
+    const re = /([\u4e00-\u9fff]+|\p{Script=Latin}[\p{Script=Latin}\p{M}'-]*)/gu;
     let match;
     const parts = [];
     let last = 0;
@@ -2183,7 +2193,85 @@
   // ---------------------------------------------------------------------------
   // Step 4: Audiobook Player, A-B Loop, SRT Sync & Whisper Shadowing STT
   // ---------------------------------------------------------------------------
+  const stagedBooks = new Map();
+  const stageWaiters = new Map();
+  let bookAudio = null;
+  let bookNativeState = null;
+  let bookNativeStarted = false;
+  let bookAudioPreparing = false;
+  let bookStartMs = 0;
+
+  window.addEventListener("lp-native-audio-staged", ({detail}) => {
+    const waiter = stageWaiters.get(detail?.stagedId);
+    if (waiter && waiter.action === detail.action) waiter.finish(detail.ok);
+  });
+
+  function stageStep(id, action, ...args) {
+    return new Promise((resolve, reject) => {
+      function finish(ok) {
+        clearTimeout(timer);
+        stageWaiters.delete(id);
+        if (ok) resolve();
+        else reject(new Error("Không lưu được tệp âm thanh trên thiết bị."));
+      }
+      const timer = setTimeout(() => finish(false), 30000);
+      stageWaiters.set(id, {action, finish});
+      try { window.AndroidMedia[action](id, ...args); } catch (e) { finish(false); }
+    });
+  }
+
+  function ensureBookAudioStaged(bookId, blob, fileName) {
+    const key = JSON.stringify([bookId, blob.size]);
+    if (stagedBooks.has(key)) return stagedBooks.get(key);
+    const upload = (async () => {
+      if (!blob.size || blob.size > 60 * 1024 * 1024) throw new Error("Tệp âm thanh phải có dung lượng tối đa 60 MB.");
+      const id = "book_" + Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16)).join("_");
+      await stageStep(id, "stageAudioBegin", fileName.split(".").pop());
+      const step = 192 * 1024;
+      for (let offset = 0; offset < blob.size; offset += step) {
+        const bytes = new Uint8Array(await blob.slice(offset, offset + step).arrayBuffer());
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 8192) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        }
+        await stageStep(id, "stageAudioChunk", btoa(binary));
+      }
+      await stageStep(id, "stageAudioFinish");
+      return id;
+    })().catch(error => { stagedBooks.delete(key); throw error; });
+    stagedBooks.set(key, upload);
+    return upload;
+  }
+
+  function usesNativeBook() {
+    return bookAudio && window.AndroidMedia?.isAvailable?.();
+  }
+
+  async function playNativeBook() {
+    if (bookAudioPreparing || !usesNativeBook()) return;
+    if (bookNativeStarted && !bookNativeState?.error) {
+      window.AndroidMedia.resume();
+      return;
+    }
+    const source = bookAudio;
+    bookAudioPreparing = true;
+    try {
+      const stagedId = await ensureBookAudioStaged(source.id, source.blob, source.name);
+      if (bookAudio !== source || !isReaderOpen()) return;
+      getEl("readerHtmlAudio").pause();
+      bookNativeStarted = true;
+      window.AndroidMedia.playStaged({id: "book:" + source.id, stagedId, title: activeBook.title,
+        subtitle: source.name, startMs: bookStartMs, rate: AUDIO_RATES[audioRateIdx], allowSkip: false});
+      if (abPointA !== null && abPointB !== null) window.AndroidMedia.setAbLoop(abPointA * 1000, abPointB * 1000);
+    } catch (err) {
+      if (source === bookAudio) showStorageToast("warning", err.message);
+    } finally {
+      if (source === bookAudio) bookAudioPreparing = false;
+    }
+  }
+
   function stopChapterTts() {
+    if (ttsPlaying || window.AndroidMedia?.ttsState?.playing) window.AndroidMedia?.ttsStop?.();
     ttsSessionId++;
     ttsPlaying = false;
     try { if (window.S4UI && typeof window.S4UI.stopEnglish === "function") window.S4UI.stopEnglish(); } catch (e) {}
@@ -2194,6 +2282,7 @@
   }
 
   function clearAbLoop() {
+    if (bookNativeStarted) window.AndroidMedia.clearAbLoop();
     abPointA = null;
     abPointB = null;
     updateAbLoopUi();
@@ -2223,6 +2312,10 @@
 
   function releaseBookAudioObjectUrl() {
     audioLoadSessionId++;
+    if (bookNativeStarted) window.AndroidMedia.stop();
+    bookAudio = bookNativeState = null;
+    bookNativeStarted = bookAudioPreparing = false;
+    bookStartMs = 0;
     const audio = getEl("readerHtmlAudio");
     if (audio) {
       try { audio.pause(); } catch (e) {}
@@ -2249,9 +2342,15 @@
       const ann = await DB.getAnnotations(bookId);
       if (mySess !== audioLoadSessionId || !activeBook || activeBook.id !== bookId || !isReaderOpen()) return;
       if (ann && ann.audioBlob) {
-        activeAudioUrl = URL.createObjectURL(ann.audioBlob);
+        bookAudio = {id: bookId, blob: ann.audioBlob, name: ann.audioName || "audiobook.mp3"};
         const audio = getEl("readerHtmlAudio");
-        if (audio) {
+        if (usesNativeBook()) {
+          const saved = window.AndroidMedia.currentState;
+          if (saved?.id === "book:" + bookId && !saved.stopped) {
+            window.dispatchEvent(new CustomEvent("lp-native-media-state", {detail: saved}));
+          }
+        } else if (audio) {
+          activeAudioUrl = URL.createObjectURL(ann.audioBlob);
           audio.src = activeAudioUrl;
           audio.playbackRate = AUDIO_RATES[audioRateIdx] || 1.0;
         }
@@ -2268,6 +2367,7 @@
 
   function setAudioDockOpen(open) {
     audioDockOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const dock = getEl("readerAudioDock");
     const btn = getEl("btnToggleAudioDock");
     if (dock) dock.classList.toggle("hidden", !audioDockOpen);
@@ -2578,7 +2678,7 @@
     if (!s) return null;
     const clamped = Math.max(0, Math.min(s.length - 1, Number(offset || 0)));
     let idx = clamped;
-    const isWordCh = (ch) => /[A-Za-z0-9'\-\u4e00-\u9fff]/.test(ch);
+    const isWordCh = (ch) => /[\p{Script=Latin}\p{M}0-9'\-\u4e00-\u9fff]/u.test(ch);
     if (!isWordCh(s[idx]) && idx > 0 && isWordCh(s[idx - 1])) idx--;
     if (!isWordCh(s[idx])) return null;
 
@@ -2601,11 +2701,11 @@
 
     let lo = idx;
     let hi = idx + 1;
-    while (lo > 0 && /[A-Za-z'\-]/.test(s[lo - 1])) lo--;
-    while (hi < s.length && /[A-Za-z'\-]/.test(s[hi])) hi++;
+    while (lo > 0 && /[\p{Script=Latin}\p{M}'\-]/u.test(s[lo - 1])) lo--;
+    while (hi < s.length && /[\p{Script=Latin}\p{M}'\-]/u.test(s[hi])) hi++;
     const raw = s.slice(lo, hi);
     const clean = raw.replace(/^['-]+|['-]+$/g, "");
-    if (!/[A-Za-z]{2,}/.test(clean)) return null;
+    if (!/\p{Script=Latin}[\p{M}\p{Script=Latin}]/u.test(clean)) return null;
     const leadTrim = raw.indexOf(clean);
     return {
       word: clean,
@@ -2805,6 +2905,7 @@
 
     document.body.classList.add("lp-reading-active");
     getEl("readerView").classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
     setChromeVisible(false);
     setAaOpen(false);
     setTocOpen(false);
@@ -2998,6 +3099,7 @@
     setSearchBarOpen(false);
     setAudioDockOpen(false);
     getEl("readerView").classList.add("hidden");
+    window.S4UI?.notifyBackState?.();
     document.body.classList.remove("lp-reading-active");
     syncWakeLock();
     try {
@@ -3343,14 +3445,36 @@
     syncImageModeButtons();
     switchAddTab("file");
     getEl("addBookModal").classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
+  }
+
+  function cancelActiveFileParse(silent) {
+    ++parseSessionSeq;
+    if (activeParseController) {
+      activeParseController.abort();
+      activeParseController = null;
+      getEl("fileParseWrap").classList.add("hidden");
+      pendingRawFile = null;
+      getEl("bookFileInput").value = "";
+    }
+    getEl("btnCancelParse").classList.add("hidden");
+    if (!silent) showAddError("");
   }
 
   function closeAddModal() {
+    clearTimeout(pasteDetectTimer);
+    cancelActiveFileParse(true);
+    pendingRawFile = null;
+    pendingParsedFile = null;
+    getEl("bookFileInput").value = "";
     revokePreviewCoverUrl();
     getEl("addBookModal").classList.add("hidden");
+    window.S4UI?.notifyBackState?.();
   }
 
   function switchAddTab(tabName) {
+    cancelActiveFileParse(true);
+    clearTimeout(pasteDetectTimer);
     activeAddTab = tabName;
     document.querySelectorAll("[data-add-tab]").forEach((b) => {
       b.classList.toggle("active", b.dataset.addTab === tabName);
@@ -3362,7 +3486,14 @@
 
   async function handleFileSelected(file, preserveMetaInputs) {
     if (!file) return;
+    cancelActiveFileParse(true);
+    const mySeq = ++parseSessionSeq;
+    const ctrl = new AbortController();
+    activeParseController = ctrl;
     pendingRawFile = file;
+    getEl("btnCancelParse").classList.remove("hidden");
+    getEl("detectPreviewBox").classList.add("hidden");
+    revokePreviewCoverUrl();
     showAddError("");
     const wrapEl = getEl("fileParseWrap");
     const statusEl = getEl("fileParseStatus");
@@ -3374,12 +3505,15 @@
     try {
       const parsed = await Parsers.parseUploadedFile(file, {
         imageMode: selectedImageMode,
+        signal: ctrl.signal,
         onProgress: (cur, total, label) => {
+          if (mySeq !== parseSessionSeq) return;
           const pct = total > 0 ? Math.max(8, Math.min(96, Math.round((cur / total) * 100))) : 50;
           if (barEl) barEl.style.width = pct + "%";
           statusEl.textContent = label || `Đang xử lý ${cur}/${total}...`;
         }
       });
+      if (mySeq !== parseSessionSeq) return;
       pendingParsedFile = parsed;
       if (barEl) barEl.style.width = "100%";
       const imgSummary = parsed.imageCount ? ` • ${parsed.imageCount} ảnh` : "";
@@ -3394,8 +3528,15 @@
       }
       showDetectPreview(parsed, true);
     } catch (e) {
+      if (mySeq !== parseSessionSeq) return;
       if (wrapEl) wrapEl.classList.add("hidden");
+      if (e?.name === "AbortError") return;
       showAddError((e && e.message) ? e.message : "Không thể đọc tệp này.");
+    } finally {
+      if (mySeq === parseSessionSeq) {
+        activeParseController = null;
+        getEl("btnCancelParse").classList.add("hidden");
+      }
     }
   }
 
@@ -3906,18 +4047,46 @@
     const modal = getEl("storageModal");
     if (!modal) return;
     modal.classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
     renderStorageModal();
   }
 
   function closeStorageModal() {
     const modal = getEl("storageModal");
     if (modal) modal.classList.add("hidden");
+    window.S4UI?.notifyBackState?.();
   }
 
   // ---------------------------------------------------------------------------
   // Event Binding & Boot
   // ---------------------------------------------------------------------------
+  function registerReaderBackHandlers() {
+    const register = window.S4UI?.registerBackHandler;
+    if (!register) return;
+    for (const [id, elementId, priority, close] of [
+      ["lib-lightbox", "readerLightbox", 105, closeLightbox],
+      ["lib-storage-modal", "storageModal", 85, closeStorageModal],
+      ["lib-add-modal", "addBookModal", 84, closeAddModal]
+    ]) {
+      register(id, { priority, isOpen: () => Boolean(getEl(elementId)?.matches(":not(.hidden)")), close });
+    }
+    register("lib-reader-panel", {
+      priority: 65,
+      isOpen: () => moreMenuOpen || searchBarOpen || tocOpen || vocabOpen || aaOpen || audioDockOpen,
+      close: () => {
+        if (moreMenuOpen) setMoreMenuOpen(false);
+        else if (searchBarOpen) setSearchBarOpen(false);
+        else if (tocOpen) setTocOpen(false);
+        else if (vocabOpen) setVocabOpen(false);
+        else if (aaOpen) setAaOpen(false);
+        else setAudioDockOpen(false);
+      }
+    });
+    register("lib-reader-view", { priority: 40, isOpen: isReaderOpen, close: closeReader });
+  }
+
   function bindEvents() {
+    registerReaderBackHandlers();
     // Shelf events
     getEl("btnOpenAddModal").onclick = () => openAddModal();
     const sortSel = getEl("shelfSortSelect");
@@ -3949,7 +4118,7 @@
         if (!b || b.dataset.imgMode === selectedImageMode) return;
         selectedImageMode = b.dataset.imgMode;
         syncImageModeButtons();
-        if (pendingRawFile && /\.epub$/i.test(pendingRawFile.name || "")) {
+        if (pendingRawFile && (pendingParsedFile?.format === "epub" || /\.epub$/i.test(pendingRawFile.name || ""))) {
           handleFileSelected(pendingRawFile, true);
         }
       });
@@ -3978,6 +4147,7 @@
         handleClearCacheAction(b.dataset.stClear);
       });
     }
+    getEl("btnCancelParse").onclick = () => cancelActiveFileParse(false);
     getEl("btnCloseAddModal").onclick = closeAddModal;
     getEl("btnCancelAddModal").onclick = closeAddModal;
     getEl("btnConfirmAddBook").onclick = confirmSaveBook;
@@ -4623,6 +4793,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f || !activeBook) return;
       const snapBookId = activeBook.id;
+      stagedBooks.delete(JSON.stringify([snapBookId, f.size]));
       const updatedBook = await DB.saveBookAudio(snapBookId, f, f.name);
       if (!activeBook || activeBook.id !== snapBookId) return;
       if (updatedBook) activeBook = updatedBook;
@@ -4642,12 +4813,16 @@
         stopChapterTts();
         return;
       }
-      const chunks = splitTtsChunks(activeChapterParagraphs.join(" ").slice(0, 6000));
+      const native = window.AndroidMedia?.isAvailable?.();
+      const chapter = activeChapterParagraphs.join(" ");
+      const chunks = native ? splitTtsChunks(chapter.slice(0, 400000), 1000).slice(0, 400)
+        : splitTtsChunks(chapter.slice(0, 6000));
       if (!chunks.length) return;
       ttsPlaying = true;
       const mySid = ++ttsSessionId;
       getEl("btnChapterTts").textContent = "Dừng đọc TTS";
-      speakChapterQueue(chunks, 0, mySid);
+      if (native) window.AndroidMedia.ttsSpeakQueue(chunks, hasHanzi(chapter) ? "zh-CN" : "en-US", AUDIO_RATES[audioRateIdx] || 1);
+      else speakChapterQueue(chunks, 0, mySid);
     };
 
     const audioEl = getEl("readerHtmlAudio");
@@ -4663,9 +4838,8 @@
     });
     audioEl.addEventListener("play", () => { if (playPauseBtn) playPauseBtn.textContent = "Tạm dừng"; });
     audioEl.addEventListener("pause", () => { if (playPauseBtn) playPauseBtn.textContent = "Phát"; });
-    audioEl.addEventListener("timeupdate", () => {
-      const t = Number(audioEl.currentTime || 0);
-      if (abPointA !== null && abPointB !== null && t >= abPointB) {
+    function updateBookTime(t) {
+      if (!usesNativeBook() && abPointA !== null && abPointB !== null && t >= abPointB) {
         audioEl.currentTime = abPointA;
         return;
       }
@@ -4685,40 +4859,72 @@
           p.classList.toggle("is-cue-active", Number(p.dataset.paraIdx) === activeIdx);
         });
       }
+    }
+    audioEl.addEventListener("timeupdate", () => {
+      if (!usesNativeBook()) updateBookTime(audioEl.currentTime || 0);
     });
-
-    seekEl.addEventListener("input", () => {
-      if (audioEl && audioEl.src) audioEl.currentTime = Number(seekEl.value || 0);
+    window.addEventListener("lp-native-media-state", ({detail: s}) => {
+      if (!usesNativeBook() || s?.id !== "book:" + bookAudio.id) return;
+      bookNativeState = s;
+      bookNativeStarted = !s.stopped && !s.error;
+      bookStartMs = s.positionMs;
+      seekEl.max = String(s.durationMs / 1000 || 100);
+      durTimeEl.textContent = fmtAudioSec(s.durationMs / 1000);
+      playPauseBtn.textContent = s.playing || s.buffering ? "Tạm dừng" : "Phát";
+      updateBookTime(s.positionMs / 1000);
+      if (s.error === "missing_staged_audio") {
+        stagedBooks.delete(JSON.stringify([bookAudio.id, bookAudio.blob.size]));
+        if (!bookAudio.retried) {
+          bookAudio.retried = true;
+          playNativeBook();
+        }
+      } else if (s.playing) bookAudio.retried = false;
+      else if (s.error) showStorageToast("warning", "Không phát được tệp âm thanh.");
     });
+    window.addEventListener("lp-native-tts-state", ({detail: s}) => {
+      ttsPlaying = !!s.playing;
+      getEl("btnChapterTts").textContent = ttsPlaying ? `Dừng đọc TTS (${s.index + 1}/${s.total})` : "Nghe đọc chương (TTS)";
+      if (s.error) showStorageToast("warning", "Không đọc được chương bằng giọng đọc trên thiết bị.");
+    });
+    function seekBook(seconds) {
+      if (usesNativeBook()) {
+        bookStartMs = Math.round(Math.max(0, seconds) * 1000);
+        if (bookNativeStarted) window.AndroidMedia.seekTo(bookStartMs);
+        updateBookTime(bookStartMs / 1000);
+      } else if (audioEl.src) audioEl.currentTime = Math.max(0, Math.min(audioEl.duration || Infinity, seconds));
+    }
+    const bookSeconds = () => usesNativeBook() ? bookStartMs / 1000 : audioEl.currentTime || 0;
+    seekEl.addEventListener("input", () => seekBook(Number(seekEl.value || 0)));
     playPauseBtn.onclick = () => {
+      if (usesNativeBook()) {
+        if (bookNativeState?.playing || bookNativeState?.buffering) window.AndroidMedia.pause();
+        else playNativeBook();
+        return;
+      }
       if (!audioEl || !audioEl.src) return;
       if (audioEl.paused) audioEl.play().catch(() => {});
       else audioEl.pause();
     };
-    getEl("btnAudioBack5").onclick = () => { if (audioEl && audioEl.src) audioEl.currentTime = Math.max(0, audioEl.currentTime - 5); };
-    getEl("btnAudioFwd5").onclick = () => { if (audioEl && audioEl.src) audioEl.currentTime = Math.min(audioEl.duration || 99999, audioEl.currentTime + 5); };
+    getEl("btnAudioBack5").onclick = () => seekBook(bookSeconds() - 5);
+    getEl("btnAudioFwd5").onclick = () => seekBook(bookSeconds() + 5);
     getEl("btnAudioRate").onclick = () => {
       audioRateIdx = (audioRateIdx + 1) % AUDIO_RATES.length;
       const r = AUDIO_RATES[audioRateIdx];
+      if (bookNativeStarted) window.AndroidMedia.setRate(r);
       if (audioEl) audioEl.playbackRate = r;
       getEl("btnAudioRate").textContent = r.toFixed(2).replace(/\.00$/, ".0").replace(/0$/, "") + "×";
     };
     getEl("btnAudioAbLoop").onclick = () => {
-      if (!audioEl || !audioEl.src) return;
-      const t = Number(audioEl.currentTime || 0);
+      if (!usesNativeBook() && !audioEl.src) return;
+      const t = bookSeconds();
       if (abPointA === null) {
         abPointA = t;
       } else if (abPointB === null) {
-        if (t > abPointA + 0.4) {
-          abPointB = t;
-          audioEl.currentTime = abPointA;
-        } else {
-          abPointB = abPointA + 5;
-          audioEl.currentTime = abPointA;
-        }
+        abPointB = t >= abPointA + 0.25 ? t : abPointA + 5;
+        if (bookNativeStarted) window.AndroidMedia.setAbLoop(abPointA * 1000, abPointB * 1000);
+        seekBook(abPointA);
       } else {
-        abPointA = null;
-        abPointB = null;
+        clearAbLoop();
       }
       updateAbLoopUi();
     };
@@ -4731,7 +4937,10 @@
       const startSec = Number(btn.dataset.cueStart || 0);
       setAudioDockOpen(true);
       switchAudioTab("player");
-      if (audioEl && audioEl.src) {
+      if (usesNativeBook()) {
+        seekBook(startSec);
+        playNativeBook();
+      } else if (audioEl && audioEl.src) {
         audioEl.currentTime = startSec;
         audioEl.play().catch(() => {});
       }
