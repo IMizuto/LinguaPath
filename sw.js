@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-free-";
-const CACHE_NAME = "lp-free-shell-v168";
+const CACHE_NAME = "lp-free-shell-v170";
 const OFFLINE_CACHE = "lp-free-offline-v1";
 const WHISPER_CACHE = "lp-free-whisper-v1";
 const OWNED_LEGACY_CACHES = new Set([]);

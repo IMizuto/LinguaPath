@@ -2,15 +2,41 @@
   "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
   "name": "linguapath-ai-proxy",
   "main": "ai-proxy-worker.js",
-  "compatibility_date": "2026-11-30",
+  "compatibility_date": "2026-12-05",
   "workers_dev": true,
   "ai": {
     "binding": "AI"
   },
   "observability": {
     "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
     "traces": {
       "enabled": true
     }
+  },
+  "vars": {
+    "REQUIRE_ORIGIN": "true",
+    "ALLOW_LOCAL_ORIGINS": "false"
+  },
+  "env": {
+    "dev": {
+      "vars": {
+        "REQUIRE_ORIGIN": "true",
+        "ALLOW_LOCAL_ORIGINS": "true"
+      },
+      "ai": {
+        "binding": "AI"
+      }
+    }
   }
+  // Optional replay marker storage. Use a namespace ID from this account.
+  // ,"kv_namespaces": [{ "binding": "LP_TICKETS", "id": "<KV_NAMESPACE_ID>" }]
+  // Optional edge rate limiter. Choose a unique positive integer namespace ID.
+  // ,"ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } }]
+  // Custom Domain: replace the existing workers_dev value with false after cutover.
+  // ,"routes": [{ "pattern": "ai.example.com", "custom_domain": true }]
 }

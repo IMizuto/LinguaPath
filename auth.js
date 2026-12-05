@@ -186,11 +186,20 @@
     config.contactNote = DEFAULT_CONFIG.contactNote;
   }
   let session = loadObj(K.session, null);   // { username, ph }
-  let cache = loadObj(K.cache, {});         // { username: {username, displayName, avatar, targetBand, bio, role, status, expiresAt, passwordHash, createdAt} }
+  let cache = loadObj(K.cache, {});         // Hồ sơ theo tên đăng nhập
 
   const saveConfig = () => rawSet(K.cfg, JSON.stringify(config));
   const saveSession = () => { if (session) rawSet(K.session, JSON.stringify(session)); else rawRemove(K.session); };
   const saveCache = () => rawSet(K.cache, JSON.stringify(cache));
+  let removedCachedHash = false;
+  Object.keys(cache).forEach(uname => {
+    const rec = cache[uname];
+    if (rec && Object.prototype.hasOwnProperty.call(rec, "passwordHash")) {
+      delete rec.passwordHash;
+      removedCachedHash = true;
+    }
+  });
+  if (removedCachedHash) saveCache();
 
   const normalizeDirPath = p => {
     let s = String(p || "/").replace(/\\/g, "/").replace(/\/index\.html?$/i, "/");
@@ -306,6 +315,7 @@
     try {
       const init = { method: method || "GET" };
       if (body !== undefined) { init.headers = { "Content-Type": "application/json" }; init.body = JSON.stringify(body); }
+      if (opts.ifMatch) init.headers = { ...init.headers, "If-Match": opts.ifMatch };
       if (ctl) init.signal = ctl.signal;
       if (opts.keepalive) init.keepalive = true;
       let url = path ? `${DB}/${path}.json` : `${DB}/.json`;
@@ -318,19 +328,25 @@
 
   /* ---------- Phiên Firebase Authentication riêng cho Quản trị viên ---------- */
   function loadFbAdminAuth() {
-    const raw = loadObj(K.fbAdmin, {});
-    return raw && typeof raw === "object" ? raw : {};
+    try {
+      const legacy = localStorage.getItem(K.fbAdmin);
+      if (legacy !== null) rawRemove(K.fbAdmin);
+      const stored = sessionStorage.getItem(K.fbAdmin);
+      const auth = JSON.parse(stored === null ? legacy : stored);
+      if (!auth || typeof auth !== "object") return {};
+      if (stored === null) saveFbAdminAuth(auth);
+      return auth;
+    } catch (e) { return {}; }
   }
   function saveFbAdminAuth(next) {
-    if (!next || typeof next !== "object") { rawRemove(K.fbAdmin); return; }
-    rawSet(K.fbAdmin, JSON.stringify(next));
+    try { _setItem.call(sessionStorage, K.fbAdmin, JSON.stringify(next)); } catch (e) {}
   }
   function clearFbAdminTokens(keepPrefs) {
-    const cur = loadFbAdminAuth();
+    const cur = keepPrefs ? loadFbAdminAuth() : {};
+    rawRemove(K.fbAdmin);
+    try { _removeItem.call(sessionStorage, K.fbAdmin); } catch (e) {}
     if (keepPrefs && (cur.apiKey || cur.email)) {
       saveFbAdminAuth({ apiKey: cur.apiKey || "", email: cur.email || "" });
-    } else {
-      rawRemove(K.fbAdmin);
     }
   }
   function fbAuthErrText(code) {
@@ -408,10 +424,26 @@
     return msg.includes("HTTP 401") || msg.includes("HTTP 403");
   }
 
+  async function requireAdminIdToken(forceRefresh) {
+    const token = await getFbAdminIdToken(!!forceRefresh);
+    if (!token) throw new Error("Vui lòng đăng nhập Firebase Admin Auth trước khi thực hiện thao tác quản trị.");
+    return token;
+  }
+
+  async function runWithAdminToken(fn) {
+    const token = await requireAdminIdToken(false);
+    try {
+      return await fn(token);
+    } catch (e) {
+      if (!isAuthDeniedErr(e)) throw e;
+      return fn(await requireAdminIdToken(true));
+    }
+  }
+
   function stripSensitiveFields(obj) {
     const out = {};
     Object.keys(obj || {}).forEach(k => {
-      if (k !== "authProof" && k !== "passwordHash") out[k] = obj[k];
+      if (k !== "authProof" && k !== "passwordHash" && k !== "readKey" && k !== "check") out[k] = obj[k];
     });
     return out;
   }
@@ -423,7 +455,7 @@
     const normActor = actor || (session && session.username) || "";
     const ph = proofPh || (session && session.ph) || "";
     const multi = {};
-    if (normActor && ph) {
+    if (normActor && normActor !== "admin" && !opts.requireAdminAuth && ph) {
       multi[`study4_write_proof/${normActor}`] = makeWriteProofToken(ph);
     }
     if (opts.delete) {
@@ -438,27 +470,36 @@
       multi[`${targetPath}/authProof`] = null;
       if (targetPath.startsWith("study4_users/")) {
         multi[`${targetPath}/passwordHash`] = null;
+        multi[`${targetPath}/readKey`] = null;
+        multi[`${targetPath}/check`] = null;
       }
     }
 
-    return await db("", "PATCH", multi, opts);
+    if ((opts.requireAdminAuth || normActor === "admin") && !Object.prototype.hasOwnProperty.call(opts, "authToken")) {
+      return runWithAdminToken(token => db("", "PATCH", multi, { ...opts, authToken: token }));
+    }
+    return db("", "PATCH", multi, opts);
   }
 
   // Lưu mã băm mật khẩu & readKey sang nhánh bảo mật riêng (study4_auth/$username có .read: false)
   // và tự động gỡ passwordHash + authProof khỏi nhánh hồ sơ công khai study4_users/$username.
-  async function syncAuthSecret(uname, newPh, proofPh) {
+  async function syncAuthSecret(uname, newPh, proofPh, opts) {
     if (!uname || !newPh) return false;
     try {
       const readKey = await deriveReadKey(uname, newPh);
-      await db(`study4_auth/${uname}`, "PUT", {
+      const body = {
         passwordHash: newPh,
         readKey: readKey,
         prevPh: proofPh || newPh,
         updatedAt: Date.now()
-      });
-      const actor = (isAdmin() && uname !== "admin") ? "admin" : uname;
-      const writePh = (actor === "admin" && proofPh) ? proofPh : newPh;
-      dbSecureWrite(actor, `study4_users/${uname}`, {}, writePh, { allowLegacyFallback: false }).catch(() => {});
+      };
+      if (uname === "admin" || isAdmin() || (opts && opts.requireAdminAuth)) {
+        await runWithAdminToken(token => db(`study4_auth/${uname}`, "PUT", body, { authToken: token }));
+        dbSecureWrite("admin", `study4_users/${uname}`, {}, "", { requireAdminAuth: true }).catch(() => {});
+      } else {
+        await db(`study4_auth/${uname}`, "PUT", body);
+        dbSecureWrite(uname, `study4_users/${uname}`, {}, newPh).catch(() => {});
+      }
       return true;
     } catch (e) {
       return false;
@@ -512,14 +553,19 @@
     const cleanBody = stripSensitiveFields(body);
     const rk = await deriveReadKey(uname, activePh);
     const multi = {
-      [`study4_write_proof/${uname}`]: makeWriteProofToken(activePh),
       [`study4_progress_priv/${uname}/${rk}`]: cleanBody
     };
+    if (uname !== "admin") multi[`study4_write_proof/${uname}`] = makeWriteProofToken(activePh);
     if (opts && opts.scrubLegacy) {
       multi[`study4_progress/${uname}`] = null;
     }
     const small = JSON.stringify(multi).length < 60000;
-    await db("", "PATCH", multi, { keepalive: !!(opts && opts.keepalive && small) });
+    const nextOpts = { keepalive: !!(opts && opts.keepalive && small) };
+    if (uname === "admin") {
+      await runWithAdminToken(token => db("", "PATCH", multi, { ...nextOpts, authToken: token }));
+    } else {
+      await db("", "PATCH", multi, nextOpts);
+    }
     return true;
   }
 
@@ -594,7 +640,7 @@
   }
 
   // Ghi bản tiến độ đã gộp vào đúng readKey mới cho học viên khi Admin đặt lại mật khẩu hoặc đồng bộ lại.
-  async function writeMergedProgressToReadKeyForAdmin(uname, merged, targetPh, adminProof) {
+  async function writeMergedProgressToReadKeyForAdmin(uname, merged, targetPh) {
     if (!uname || !merged || !merged.data || !targetPh) return false;
     const rk = await deriveReadKey(uname, targetPh);
     const multi = {
@@ -604,10 +650,7 @@
         updatedAt: Date.now()
       }
     };
-    if (adminProof) {
-      multi["study4_write_proof/admin"] = makeWriteProofToken(adminProof);
-    }
-    await db("", "PATCH", multi);
+    await runWithAdminToken(token => db("", "PATCH", multi, { authToken: token }));
     return true;
   }
 
@@ -629,7 +672,7 @@
   }
   function isAdmin() { const u = getCurrentUser(); return !!u && u.role === "admin"; }
 
-  function cacheUserRecord(rec, ph) {
+  function cacheUserRecord(rec) {
     const prev = cache[rec.username] || {};
     cache[rec.username] = {
       username: rec.username,
@@ -640,8 +683,7 @@
       role: rec.role || "basic",
       status: rec.status || "active",
       expiresAt: rec.expiresAt || "PERM",
-      createdAt: rec.createdAt || prev.createdAt || "",
-      passwordHash: ph || rec.passwordHash || prev.passwordHash || ""
+      createdAt: rec.createdAt || prev.createdAt || ""
     };
     saveCache();
   }
@@ -649,11 +691,13 @@
   function renderAvatarHtml(avatarStr, sizePx, fallbackName) {
     const sz = sizePx || 26;
     const raw = String(avatarStr || "").trim();
-    if (/^data:image\/(?!svg)/i.test(raw) || raw.startsWith("http://") || raw.startsWith("https://")) {
+    const isRasterData = isAllowedAvatarDataUrl(raw);
+    const isLocalPath = /[/.]/.test(raw) && /^\/?(?:[A-Za-z0-9._%~-]+\/)*[A-Za-z0-9_%~-][A-Za-z0-9._%~-]*$/.test(raw);
+    if (isRasterData || isLocalPath) {
       return `<img src="${esc(raw)}" alt="avt" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1.5px solid rgba(255,255,255,0.35);flex-shrink:0;">`;
     }
     const norm = normalizeAvatarId(raw);
-    const def = AVATAR_SVG_DEFS[norm];
+    const def = AVATAR_PRESETS.indexOf(norm) >= 0 ? AVATAR_SVG_DEFS[norm] : null;
     if (def) {
       const icoSz = Math.max(12, Math.round(sz * 0.54));
       return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${sz}px;height:${sz}px;border-radius:50%;background:${def.bg};color:#fff;vertical-align:middle;flex-shrink:0;user-select:none;border:1.5px solid rgba(255,255,255,0.3);"><svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${def.path}</svg></span>`;
@@ -2011,32 +2055,40 @@
       if (remote.contactNote.includes("kích hoạt") || remote.contactNote.includes("Kích Hoạt")) {
         next.contactNote = DEFAULT_CONFIG.contactNote;
       } else {
-        next.contactNote = remote.contactNote.slice(0, 300);
+        next.contactNote = remote.contactNote.slice(0, 400);
       }
     }
     // Chỉ chấp nhận cấu hình ngân hàng từ Cloud khi có cờ xác thực Admin hợp lệ
     if (remote.adminVerified === true && remote.updatedBy === "admin") {
       if (typeof remote.bankCode === "string" && /^[A-Z0-9]{2,12}$/i.test(remote.bankCode.trim())) next.bankCode = remote.bankCode.trim().toUpperCase();
       if (typeof remote.bankAccount === "string" && /^[0-9]{6,22}$/.test(remote.bankAccount.trim())) next.bankAccount = remote.bankAccount.trim();
-      if (typeof remote.bankOwner === "string" && remote.bankOwner.trim().length >= 3 && remote.bankOwner.trim().length <= 50) next.bankOwner = remote.bankOwner.trim();
-      if (typeof remote.transferMemo === "string" && remote.transferMemo.trim().length <= 60) next.transferMemo = remote.transferMemo.trim();
+      if (typeof remote.bankOwner === "string" && remote.bankOwner.trim().length >= 3 && remote.bankOwner.trim().length <= 60) next.bankOwner = remote.bankOwner.trim();
+      if (typeof remote.transferMemo === "string" && remote.transferMemo.trim().length <= 80) next.transferMemo = remote.transferMemo.trim();
     }
     const changed = canon(next) !== canon(config);
     config = next;
     saveConfig();
     return changed;
   }
-  async function pushConfig() {
+  async function pushConfig(values) {
+    const next = {
+      contactNote: String(values.contactNote || "").trim().slice(0, 400),
+      bankCode: String(values.bankCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, ""),
+      bankAccount: String(values.bankAccount || "").replace(/\D/g, ""),
+      bankOwner: String(values.bankOwner || "").trim(),
+      transferMemo: String(values.transferMemo || "").trim().slice(0, 80)
+    };
+    if (!/^[A-Z0-9]{2,12}$/.test(next.bankCode)) throw new Error("Mã ngân hàng phải gồm 2–12 chữ cái hoặc chữ số.");
+    if (!/^[0-9]{6,22}$/.test(next.bankAccount)) throw new Error("Số tài khoản phải gồm 6–22 chữ số.");
+    if (next.bankOwner.length < 3 || next.bankOwner.length > 60) throw new Error("Tên chủ tài khoản phải dài từ 3 đến 60 ký tự.");
     await dbSecureWrite("admin", "study4_config", {
-      contactNote: config.contactNote,
-      bankCode: config.bankCode,
-      bankAccount: config.bankAccount,
-      bankOwner: config.bankOwner,
-      transferMemo: config.transferMemo,
+      ...next,
       adminVerified: true,
       updatedBy: "admin",
       updatedAt: new Date().toISOString()
-    }, (session && session.ph) || "");
+    }, (session && session.ph) || "", { requireAdminAuth: true });
+    Object.assign(config, next);
+    saveConfig();
   }
 
   /* ---------- Kiểm tra phiên đăng nhập với cloud ---------- */
@@ -2059,6 +2111,9 @@
       hookSuspended = false;
     }
     HTML_CACHE_KEYS.forEach(k => rawRemove(k));
+    cache = {};
+    rawRemove(K.cache);
+    clearFbAdminTokens(true);
     session = null;
     saveSession();
     if (msg) sessionStorage.setItem("s4_logout_msg", msg);
@@ -2078,7 +2133,7 @@
     if (!pwOk) return forceLogout("Mật khẩu đã được thay đổi, vui lòng đăng nhập lại.");
     if (rec.status === "blocked") return forceLogout("Tài khoản của bạn đã bị quản trị viên khóa.");
     const before = canon(effective(cache[session.username] || {}));
-    cacheUserRecord(rec, session.ph);
+    cacheUserRecord(rec);
     const eff = effective(cache[session.username]);
     if (rec.role === "vip" && eff.role === "basic") dbSecureWrite(session.username, `study4_users/${session.username}`, { role: "basic" }, session.ph).catch(() => {});
     if (before !== canon(eff)) {
@@ -2091,7 +2146,7 @@
   const USER_RE = /^[a-z0-9_]{3,20}$/;
 
   async function startSession(rec, ph) {
-    cacheUserRecord(rec, ph);
+    cacheUserRecord(rec);
     session = { username: rec.username, ph: ph };
     saveSession();
     const prof = loadObj("s4_auth_profile_" + rec.username, null);
@@ -2102,6 +2157,14 @@
     try { await syncProgress(true); } catch (e) { setSync(rec.username, { dirty: true, localTs: Date.now() }); }
   }
 
+  async function loginFromActiveSession(uname, phV2, phV1) {
+    const rec = cache[uname];
+    const ph = session && session.username === uname && session.ph;
+    if (!rec || rec.status === "blocked" || !ph || (ph !== phV2 && ph !== phV1)) return false;
+    await startSession(rec, ph);
+    return true;
+  }
+
   async function doLogin(uname, pass) {
     const phV2 = await hashPwV2(uname, pass);
     const phV1 = await hashPwLegacy(uname, pass);
@@ -2109,11 +2172,7 @@
     try {
       rec = await db(`study4_users/${uname}`);
     } catch (e) {
-      const c = cache[uname];
-      if (c && (c.passwordHash === phV2 || c.passwordHash === phV1) && c.status !== "blocked") {
-        await startSession(c, c.passwordHash);
-        return { ok: true };
-      }
+      if (await loginFromActiveSession(uname, phV2, phV1)) return { ok: true };
       return { ok: false, msg: "Không kết nối được máy chủ. Hãy bật mạng để đăng nhập (lần đầu trên thiết bị này cần có mạng)." };
     }
     if (uname === "admin" && (!rec || (!rec.passwordHash && !rec.username && !rec.role))) return { ok: false, needSetup: true };
@@ -2140,11 +2199,7 @@
         }
       }
     } catch (e) {
-      const c = cache[uname];
-      if (c && (c.passwordHash === phV2 || c.passwordHash === phV1) && c.status !== "blocked") {
-        await startSession(c, c.passwordHash);
-        return { ok: true };
-      }
+      if (await loginFromActiveSession(uname, phV2, phV1)) return { ok: true };
       return { ok: false, msg: "Không kết nối được máy chủ xác thực. Vui lòng thử lại." };
     }
     if (!matchedPh) return { ok: false, msg: "Tên đăng nhập hoặc mật khẩu không đúng." };
@@ -2276,8 +2331,10 @@
       .s4-input { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 14px; margin-bottom: 10px; outline: none; box-sizing: border-box; }
       html.dark .s4-input, body.dark .s4-input { background: #0f172a; color: #f8fafc; border-color: #334155; }
       .s4-input:focus { border-color: #2563eb; }
-      .s4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px; border-radius: 12px; border: none; background: #2563eb; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 4px; }
+      .s4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; box-sizing: border-box; padding: 12px; border-radius: 12px; border: none; background: #2563eb; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 4px; }
       .s4-btn:disabled { opacity: .6; cursor: wait; }
+      .s4-apk-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .s4-apk-actions > button { width: auto; flex: 1; min-width: 140px; }
       .s4-tabs { display: flex; gap: 6px; margin: 12px 0 16px 0; background: var(--lg-seg-track, #f1f5f9); padding: 4px; border-radius: 12px; }
       html.dark .s4-tabs, body.dark .s4-tabs { background: var(--lg-seg-track, #0f172a); }
       .s4-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-align: center; padding: 8px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; border: none; background: transparent; color: var(--lg-ink-muted, #64748b); }
@@ -2350,6 +2407,12 @@
     }
     const logoImg = `<img src="${getLogoPath()}" alt="Logo" style="width:22px;height:22px;border-radius:5px;vertical-align:middle;">`;
     const u = getCurrentUser();
+    const inApk = isAndroidApk();
+    const apkHasUpdate = hasPendingApkUpdate();
+    lastApkPendingFlag = apkHasUpdate;
+    const apkDot = apkHasUpdate
+      ? `<span style="display:inline-block;width:7px;height:7px;border-radius:999px;background:#22c55e;margin-left:2px;"></span>`
+      : "";
 
     if (!u) {
       bar.innerHTML = `
@@ -2360,7 +2423,7 @@
         <div class="s4-user-right">
           <button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>
           <button class="s4-top-btn" onclick="window.S4Auth.openLoginModal(false)">${uiIcon("user", 14)} Đăng nhập</button>
-          <button class="s4-top-btn" onclick="window.S4Auth.openInstallModal()">${uiIcon("download", 14)} Cài App</button>
+          <button class="s4-top-btn" onclick="window.S4Auth.openInstallModal()">${uiIcon(inApk ? "smartphone" : "download", 14)} ${inApk ? "Ứng dụng" : "Cài App"}${apkDot}</button>
         </div>`;
       return;
     }
@@ -2382,7 +2445,7 @@
         <button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>
         ${u.role === "admin" ? `<button class="s4-top-btn gold" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 14)} Quản trị</button>` : ""}
         <div class="s4-menu-wrap">
-          <button class="s4-top-btn" id="s4MenuToggle" onclick="event.stopPropagation();document.getElementById('s4TopDropdown').classList.toggle('open')">${uiIcon("menu", 14)} Mục ${uiIcon("chevronDown", 12)}</button>
+          <button class="s4-top-btn" id="s4MenuToggle" onclick="event.stopPropagation();document.getElementById('s4TopDropdown').classList.toggle('open')">${uiIcon("menu", 14)} Mục ${uiIcon("chevronDown", 12)}${apkDot}</button>
           <div class="s4-dropdown" id="s4TopDropdown">
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('overview')">${uiIcon("chart", 15)} Hồ sơ &amp; Tiến độ</button>
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('edit')">${uiIcon("edit", 15)} Đổi Tên &amp; Avatar</button>
@@ -2390,7 +2453,7 @@
             <div class="s4-dd-sep"></div>
             ${u.role === "admin" ? `<button class="s4-dd-item" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 15)} Trung tâm Quản trị</button>` : ""}
             <button class="s4-dd-item" style="color:#e11d48;font-weight:700;" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 15)} Ủng hộ dự án</button>
-            <button class="s4-dd-item" onclick="window.S4Auth.openInstallModal()">${uiIcon("download", 15)} Cài App vào MH chính</button>
+            <button class="s4-dd-item" onclick="window.S4Auth.openInstallModal()">${uiIcon(inApk ? "smartphone" : "download", 15)} ${inApk ? "Cập nhật &amp; Bộ nhớ App" : "Cài App vào MH chính"}${apkHasUpdate ? ` <span style="margin-left:auto;font-size:10.5px;background:#16a34a;color:#fff;padding:1px 6px;border-radius:999px;font-weight:700;">Mới</span>` : ""}</button>
             <div class="s4-dd-sep"></div>
             <button class="s4-dd-item" style="color:#dc2626;" onclick="window.S4Auth.logout()">${uiIcon("logout", 15)} Đăng xuất</button>
           </div>
@@ -2436,6 +2499,10 @@
   }
 
   /* ---------- TRANG CÁ NHÂN (HỒ SƠ, TIẾN ĐỘ, ĐỔI TÊN/AVT/MẬT KHẨU) ---------- */
+  function isAllowedAvatarDataUrl(str) {
+    return typeof str === "string" && str.length <= 65536 && /^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(str);
+  }
+
   function resizeImageToDataUrl(file, maxSize) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -2453,7 +2520,11 @@
           const sx = Math.floor((img.width - side) / 2);
           const sy = Math.floor((img.height - side) / 2);
           ctx.drawImage(img, sx, sy, side, side, 0, 0, sz, sz);
-          resolve(canvas.toDataURL("image/jpeg", 0.78));
+          for (const quality of [0.78, 0.62, 0.45]) {
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            if (isAllowedAvatarDataUrl(dataUrl)) return resolve(dataUrl);
+          }
+          reject(new Error("Ảnh đại diện vượt quá giới hạn 64 KB, vui lòng chọn ảnh khác."));
         };
         img.src = reader.result;
       };
@@ -2466,7 +2537,7 @@
     if (!u) return openLoginModal(false);
     const { box } = newModal();
     let tab = startTab || "overview";
-    let selAvatar = (/^data:image\/(?!svg)/i.test(String(u.avatar || "")) || /^https?:\/\//i.test(String(u.avatar || ""))) ? u.avatar : normalizeAvatarId(u.avatar);
+    let selAvatar = isAllowedAvatarDataUrl(u.avatar) ? u.avatar : normalizeAvatarId(u.avatar);
     let msg = "", err = "";
 
     function render() {
@@ -2721,7 +2792,7 @@
           const newBio = box.querySelector("#profBio").value.trim().slice(0, 100);
           btn.disabled = true; btn.textContent = "Đang lưu...";
           try {
-            const nextAvatar = /^data:image\/(?!svg)/i.test(String(selAvatar || "")) || /^https?:\/\//i.test(String(selAvatar || "")) ? selAvatar : normalizeAvatarId(selAvatar);
+            const nextAvatar = isAllowedAvatarDataUrl(selAvatar) ? selAvatar : normalizeAvatarId(selAvatar);
             const patch = { displayName: newName, avatar: nextAvatar, targetBand: newBand, bio: newBio };
             await dbSecureWrite(curU.username, `study4_users/${curU.username}`, patch, (session && session.ph) || "");
             Object.assign(cache[curU.username], { displayName: newName, avatar: nextAvatar, targetBand: newBand, bio: newBio });
@@ -2758,7 +2829,6 @@
             if (!migrated) throw new Error("Không thể cập nhật mật khẩu trên nhánh bảo mật.");
             session.ph = newHash;
             saveSession();
-            if (cache[curU.username]) { cache[curU.username].passwordHash = newHash; saveCache(); }
             await migrateProgressOnPwChange(curU.username, activeOldHash, newHash, prevRemote);
             msg = "Đã đổi mật khẩu và chuyển nguyên vẹn tiến độ học thành công!";
           } catch (e) {
@@ -2794,6 +2864,7 @@
     let flash = sessionStorage.getItem("s4_logout_msg") || "";
     sessionStorage.removeItem("s4_logout_msg");
     let busy = false;
+    let forgotBusy = false;
     let setupMode = false;
 
     function render(errMsg, infoMsg) {
@@ -2807,7 +2878,7 @@
           <form id="s4ForgotForm">
             <input class="s4-input" id="inpForgotUser" placeholder="Tên đăng nhập (@username)" autocomplete="username" autocapitalize="off" required>
             <input class="s4-input" id="inpForgotName" placeholder="Họ tên hiển thị đã đăng ký (để xác minh)" required>
-            <button type="submit" class="s4-btn" id="btnDoForgot">Gửi Yêu Cầu Tới Quản Trị Viên</button>
+            <button type="submit" class="s4-btn" id="btnDoForgot" ${forgotBusy ? "disabled" : ""}>Gửi Yêu Cầu Tới Quản Trị Viên</button>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
               <a href="#" id="linkBackLogin" style="font-size:12.5px;color:#2563eb;text-decoration:none;font-weight:700;">← Quay lại Đăng nhập</a>
             </div>
@@ -2830,6 +2901,11 @@
               <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
             </div>
             ${setupMode ? `<div class="s4-pass-wrap"><input class="s4-input" id="inpPass2" type="password" placeholder="Nhập lại mật khẩu Admin" autocomplete="new-password" required><button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button></div>` : ""}
+            ${setupMode ? `
+              <input class="s4-input" id="inpSetupFbEmail" type="email" placeholder="Email Firebase Admin" value="${esc(loadFbAdminAuth().email || FB_ADMIN_EMAIL)}">
+              <input class="s4-input" id="inpSetupFbPass" type="password" placeholder="Mật khẩu Firebase Admin" autocomplete="current-password">
+              <input class="s4-input" id="inpSetupFbKey" placeholder="Firebase Web API Key" value="${esc(loadFbAdminAuth().apiKey || FB_WEB_API_KEY)}">
+            ` : ""}
             ${mode === "login" && !setupMode ? `<div style="display:flex;justify-content:flex-end;margin-top:-4px;margin-bottom:10px;"><a href="#" id="linkForgot" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600;">Quên mật khẩu?</a></div>` : ""}
             <button type="submit" class="s4-btn" id="s4Submit">${setupMode ? "Thiết lập mật khẩu Admin" : mode === "login" ? "Đăng nhập vào học" : "Đăng ký & Vào học"}</button>
           </form>
@@ -2863,6 +2939,7 @@
       if (forgotForm) {
         forgotForm.onsubmit = async (e) => {
           e.preventDefault();
+          if (forgotBusy) return;
           const uInp = (box.querySelector("#inpForgotUser").value || "").trim().toLowerCase();
           const nInp = (box.querySelector("#inpForgotName").value || "").trim().slice(0, 60);
           if (!USER_RE.test(uInp) || uInp === "admin") {
@@ -2871,6 +2948,8 @@
           if (nInp.length < 2) {
             return render("Vui lòng nhập họ tên hiển thị đã đăng ký để Quản trị viên xác minh.");
           }
+          forgotBusy = true;
+          forgotForm.querySelector("#btnDoForgot").disabled = true;
           try {
             // Không đọc hồ sơ study4_users ở phía client để tránh dò tên tài khoản / hiển thị công khai
             await db("study4_reset_requests/" + uInp, "PUT", {
@@ -2879,11 +2958,15 @@
               displayName: nInp,
               requestedAt: new Date().toISOString()
             });
-            mode = "login";
-            render("", "Đã tiếp nhận yêu cầu. Nếu tài khoản @" + uInp + " tồn tại và thông tin xác minh khớp, Quản trị viên sẽ hỗ trợ cấp lại mật khẩu.");
           } catch (e) {
-            render("Lỗi kết nối máy chủ khi gửi yêu cầu đặt lại mật khẩu.");
+            if (!isAuthDeniedErr(e)) {
+              forgotBusy = false;
+              return render("Lỗi kết nối máy chủ khi gửi yêu cầu đặt lại mật khẩu.");
+            }
           }
+          forgotBusy = false;
+          mode = "login";
+          render("", "Đã tiếp nhận yêu cầu (hoặc yêu cầu trước đó đang chờ Quản trị viên xử lý). Nếu thông tin xác minh khớp, Quản trị viên sẽ hỗ trợ cấp lại mật khẩu.");
         };
       }
 
@@ -2902,6 +2985,10 @@
         if (setupMode) {
           if (pass.length < 6) throw new Error("Mật khẩu phải từ 6 ký tự trở lên.");
           if (pass !== box.querySelector("#inpPass2").value) throw new Error("Hai mật khẩu nhập chưa khớp.");
+          const fbPass = box.querySelector("#inpSetupFbPass").value;
+          if (fbPass || !await getFbAdminIdToken()) {
+            await fbAdminSignIn(box.querySelector("#inpSetupFbKey").value, box.querySelector("#inpSetupFbEmail").value, fbPass);
+          }
           const r = await setupAdmin(pass);
           if (!r.ok) throw new Error(r.msg);
           closeModals(); location.reload(); return;
@@ -2920,7 +3007,7 @@
           let existing;
           try { existing = await db("study4_users/" + raw); }
           catch (e) { throw new Error("Cần có mạng để tạo tài khoản. Vui lòng kết nối internet và thử lại."); }
-          if (existing && !existing.deleted && (existing.username || existing.passwordHash || existing.role)) throw new Error("Tên đăng nhập này đã có người dùng, vui lòng chọn tên khác.");
+          if (existing && (existing.username || existing.passwordHash || existing.role || existing.deleted)) throw new Error("Tên đăng nhập này đã có người dùng, vui lòng chọn tên khác.");
           const ph = await hashPw(raw, pass);
           const migrated = await syncAuthSecret(raw, ph, ph);
           const rec = {
@@ -3076,15 +3163,20 @@
     let users = null, resetRequests = null, loading = false, msg = "";
     let userSearch = "", userFilter = "all", searchTimer = null;
     let authRequired = false, authDeniedUid = "", authErr = "", authBusy = false;
+    let fbVerified = false, loadVersion = 0;
 
     async function load(forceRefreshToken) {
+      const version = ++loadVersion;
+      const activeTab = tab;
       loading = true;
+      fbVerified = false;
       authRequired = false;
       authDeniedUid = "";
       render();
       try {
-        if (tab === "users") {
+        if (activeTab === "users" || activeTab === "settings") {
           let token = await getFbAdminIdToken(!!forceRefreshToken);
+          if (version !== loadVersion) return;
           if (!token) {
             authRequired = true;
             users = null;
@@ -3093,14 +3185,16 @@
             loading = false;
             return render();
           }
+          const adminPath = activeTab === "users" ? "study4_users" : "study4_reset_requests/admin";
+          let result;
           try {
-            users = (await db("study4_users", "GET", undefined, { authToken: token })) || {};
+            result = await db(adminPath, "GET", undefined, { authToken: token });
           } catch (e) {
             if (isAuthDeniedErr(e) && !forceRefreshToken) {
               const refreshed = await getFbAdminIdToken(true);
               if (refreshed) {
                 token = refreshed;
-                users = (await db("study4_users", "GET", undefined, { authToken: token })) || {};
+                result = await db(adminPath, "GET", undefined, { authToken: token });
               } else {
                 throw e;
               }
@@ -3108,55 +3202,59 @@
               throw e;
             }
           }
-          resetRequests = (await db("study4_reset_requests", "GET", undefined, { authToken: token }).catch(() => ({}))) || {};
+          if (version !== loadVersion) return;
+          fbVerified = true;
+          if (activeTab === "settings") {
+            msg = ""; authErr = ""; loading = false;
+            return render();
+          }
+          const pendingResets = (await db("study4_reset_requests", "GET", undefined, { authToken: token }).catch(() => ({}))) || {};
+          if (version !== loadVersion) return;
+          users = result || {};
+          resetRequests = pendingResets;
           // Tự động di trú tuần tự (chống xung đột) các mã băm mật khẩu/authProof còn sót sang study4_auth
-          const adminPhNow = (session && session.ph) || "";
-          if (adminPhNow) {
-            const legacyTargets = Object.keys(users).filter(k =>
-              users[k] && typeof users[k] === "object" && (users[k].passwordHash || Object.prototype.hasOwnProperty.call(users[k], "authProof"))
-            );
-            if (legacyTargets.length) {
-              (async () => {
-                for (const k of legacyTargets) {
-                  const rec = users[k];
-                  const legacyPh = typeof rec.passwordHash === "string" ? rec.passwordHash : "";
-                  try {
-                    if (legacyPh) {
-                      let safeToScrub = false;
-                      try {
-                        await db(`study4_auth/${k}/check/${legacyPh}`);
-                        safeToScrub = true;
-                      } catch (eCheck) {
-                        if (isAuthDeniedErr(eCheck)) {
-                          // Chỉ tạo mới trên study4_auth nếu chưa tồn tại (tránh ghi đè hash mới hơn)
-                          const rk = await deriveReadKey(k, legacyPh);
-                          await db(`study4_auth/${k}`, "PUT", {
-                            passwordHash: legacyPh,
-                            readKey: rk,
-                            prevPh: "__MIGRATE_NEW_ONLY__",
-                            updatedAt: Date.now()
-                          });
-                          safeToScrub = true;
-                        }
-                      }
-                      if (safeToScrub) {
-                        await dbSecureWrite("admin", `study4_users/${k}`, {}, adminPhNow);
-                        delete rec.passwordHash;
-                        delete rec.authProof;
-                      }
-                    } else {
-                      await dbSecureWrite("admin", `study4_users/${k}`, {}, adminPhNow);
-                      delete rec.authProof;
+          const currentUsers = users;
+          const legacyTargets = Object.keys(currentUsers).filter(k =>
+            currentUsers[k] && typeof currentUsers[k] === "object" && ["passwordHash", "authProof", "readKey", "check"].some(key =>
+              Object.prototype.hasOwnProperty.call(currentUsers[k], key)
+            )
+          );
+          if (legacyTargets.length) {
+            (async () => {
+              for (const k of legacyTargets) {
+                if (version !== loadVersion) break;
+                const rec = currentUsers[k];
+                const legacyPh = typeof rec.passwordHash === "string" ? rec.passwordHash : "";
+                try {
+                  if (legacyPh) {
+                    try {
+                      await db(`study4_auth/${k}/check/${legacyPh}`);
+                    } catch (eCheck) {
+                      if (!isAuthDeniedErr(eCheck)) throw eCheck;
+                      // Chỉ tạo mới trên study4_auth nếu chưa tồn tại (tránh ghi đè hash mới hơn)
+                      const rk = await deriveReadKey(k, legacyPh);
+                      await db(`study4_auth/${k}`, "PUT", {
+                        passwordHash: legacyPh,
+                        readKey: rk,
+                        prevPh: "__MIGRATE_NEW_ONLY__",
+                        updatedAt: Date.now()
+                      }, { authToken: token, ifMatch: "null_etag" });
                     }
-                  } catch (eMig) {}
-                }
-              })();
-            }
+                  }
+                  await dbSecureWrite("admin", `study4_users/${k}`, {}, "", { requireAdminAuth: true, authToken: token });
+                  delete rec.passwordHash;
+                  delete rec.authProof;
+                  delete rec.readKey;
+                  delete rec.check;
+                } catch (eMig) {}
+              }
+            })();
           }
         }
         msg = "";
         authErr = "";
       } catch (e) {
+        if (version !== loadVersion) return;
         if (isAuthDeniedErr(e)) {
           const st = loadFbAdminAuth();
           authRequired = true;
@@ -3188,7 +3286,7 @@
           </div>
           <p style="margin:0 0 10px 0;font-size:12.5px;color:var(--lg-ink-muted,#64748b);line-height:1.5;">
             ${activeEmail
-              ? `Email Admin đã lưu trên thiết bị này: <b>${esc(activeEmail)}</b>. Nhập mật khẩu Firebase Auth để mở khóa danh sách học viên (nếu mật khẩu <code>@admin</code> trùng mật khẩu Firebase Auth, hệ thống sẽ tự kết nối luôn ở lần đăng nhập sau).`
+              ? `Email Admin đã lưu trên thiết bị này: <b>${esc(activeEmail)}</b>. Nhập mật khẩu Firebase Auth để mở quyền quản trị (nếu mật khẩu <code>@admin</code> trùng mật khẩu Firebase Auth, hệ thống sẽ tự kết nối luôn ở lần đăng nhập sau).`
               : `Nhập Email và Mật khẩu tài khoản Firebase Authentication đã cấp quyền Admin trong nhánh <code>study4_admins</code> (email sẽ chỉ lưu cục bộ trên trình duyệt này, không ghi cứng trong mã nguồn).`}
           </p>
           ${authErr ? `<div class="s4-err" style="display:flex;align-items:flex-start;gap:6px;line-height:1.45;">${uiIcon("alert", 15)} <span>${esc(authErr)}</span></div>` : ""}
@@ -3367,7 +3465,7 @@
 
     function render() {
       const fbSt = loadFbAdminAuth();
-      const fbBanner = (tab === "users" && !authRequired && users) ? `
+      const fbBanner = fbVerified ? `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(22,163,74,0.09);border:1px solid rgba(22,163,74,0.25);padding:7px 10px;border-radius:10px;margin-bottom:10px;font-size:12px;">
           <span style="color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
             ${uiIcon("check", 14)} Firebase Admin: ${esc(fbSt.email || fbSt.uid || "Đã xác thực")}
@@ -3391,7 +3489,7 @@
         </div>
         ${msg ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(msg)}</span></span><button type="button" class="s4-mini" style="background:#dc2626;" data-act="retry-load">Thử lại</button></div>` : ""}
         ${loading ? `<div style="padding:20px;text-align:center;color:#64748b;">Đang tải dữ liệu từ máy chủ...</div>`
-          : tab === "users" ? (authRequired ? fbAuthGateHtml() : (users ? fbBanner + usersHtml() : "")) : settingsHtml()}
+          : authRequired ? fbAuthGateHtml() : fbVerified ? fbBanner + (tab === "users" ? usersHtml() : settingsHtml()) : ""}
       `;
 
       setupPassToggles(box);
@@ -3458,6 +3556,7 @@
       if (act === "retry-load") return load(false);
       if (act === "fb-logout") {
         clearFbAdminTokens(true);
+        loadVersion++; loading = false; fbVerified = false;
         users = null; resetRequests = null; authErr = ""; authDeniedUid = ""; authRequired = true;
         return render();
       }
@@ -3496,11 +3595,11 @@
           const migrated = await syncAuthSecret(v, ph, adminProof);
           if (!migrated) throw new Error("Không thể cập nhật mật khẩu trên nhánh bảo mật study4_auth.");
           if (prevMerged && prevMerged.data) {
-            await writeMergedProgressToReadKeyForAdmin(v, prevMerged, ph, adminProof).catch(() => {});
+            await writeMergedProgressToReadKeyForAdmin(v, prevMerged, ph).catch(() => {});
           }
           await dbSecureWrite("admin", "study4_reset_requests/" + v, null, adminProof, { delete: true }).catch(() => {});
           if (resetRequests) delete resetRequests[v];
-          if (session && session.username === v) { session.ph = ph; saveSession(); if (cache[v]) { cache[v].passwordHash = ph; saveCache(); } }
+          if (session && session.username === v) { session.ph = ph; saveSession(); }
         })) {
           msg = "";
           if (window.S4UI) {
@@ -3524,7 +3623,7 @@
         if (!okDel) return;
         if (await guard(async () => {
           const adminProof = (session && session.ph) || "";
-          await db("study4_auth/" + v, "PUT", { passwordHash: "DELETED_" + Date.now(), prevPh: adminProof, updatedAt: Date.now() }).catch(() => {});
+          await runWithAdminToken(token => db("study4_auth/" + v, "DELETE", undefined, { authToken: token }));
           try {
             await dbSecureWrite("admin", "study4_users/" + v, null, adminProof, { delete: true });
           } catch (e) {
@@ -3550,13 +3649,7 @@
         if (np && np.length < 6) { msg = "Mật khẩu Admin mới phải từ 6 ký tự."; return render(); }
 
         if (await guard(async () => {
-          config.contactNote = note;
-          config.bankCode = bCode;
-          config.bankAccount = bAcc;
-          config.bankOwner = bOwner;
-          config.transferMemo = memo;
-          saveConfig();
-          await pushConfig();
+          await pushConfig({ contactNote: note, bankCode: bCode, bankAccount: bAcc, bankOwner: bOwner, transferMemo: memo });
 
           if (np) {
             const oldAdminProof = (session && session.ph) || "";
@@ -3569,9 +3662,8 @@
             if (!migrated) throw new Error("Không thể cập nhật mật khẩu Admin trên nhánh bảo mật study4_auth.");
             session.ph = ph;
             saveSession();
-            if (cache.admin) { cache.admin.passwordHash = ph; saveCache(); }
             if (prevMerged && prevMerged.data) {
-              await writeMergedProgressToReadKeyForAdmin("admin", prevMerged, ph, ph).catch(() => {});
+              await writeMergedProgressToReadKeyForAdmin("admin", prevMerged, ph).catch(() => {});
             } else {
               await migrateProgressOnPwChange("admin", oldAdminProof, ph, prevRemoteFallback);
             }
@@ -3594,8 +3686,265 @@
   let deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; });
 
+  let androidUpdateState = null;
+  let androidToastShownVersion = 0;
+  let lastApkPendingFlag = false;
+
+  function isAndroidApk() {
+    try {
+      if (window.AndroidUpdater && typeof window.AndroidUpdater.getVersionJson === "function") return true;
+      if (window.AndroidBridge && typeof window.AndroidBridge.isAndroidApp === "function") return Boolean(window.AndroidBridge.isAndroidApp());
+    } catch (e) {}
+    return false;
+  }
+
+  function getAndroidAppVersion() {
+    try {
+      if (window.AndroidUpdater && typeof window.AndroidUpdater.getVersionJson === "function") {
+        return JSON.parse(window.AndroidUpdater.getVersionJson());
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.getAppVersionJson === "function") {
+        return JSON.parse(window.AndroidBridge.getAppVersionJson());
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function getAndroidUpdateState() {
+    try {
+      if (window.AndroidUpdater && typeof window.AndroidUpdater.getStateJson === "function") {
+        androidUpdateState = JSON.parse(window.AndroidUpdater.getStateJson());
+      }
+    } catch (e) {}
+    return androidUpdateState;
+  }
+
+  function hasPendingApkUpdate() {
+    if (!isAndroidApk()) return false;
+    const st = androidUpdateState || getAndroidUpdateState();
+    return Boolean(st && (st.state === "available" || st.state === "ready" || st.state === "needs_permission"));
+  }
+
+  function formatCacheSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function readAndroidCacheStats() {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getWebCacheStatsJson === "function") {
+        const stats = JSON.parse(window.AndroidBridge.getWebCacheStatsJson());
+        if (stats && typeof stats === "object") return stats;
+      }
+    } catch (e) {}
+    return { fileCount: 0, totalBytes: 0 };
+  }
+
+  function updateAndroidCacheStat(cs) {
+    const statEl = document.getElementById("lpAndroidCacheStat");
+    if (statEl) statEl.textContent = `${Number(cs.fileCount) || 0} tệp (${formatCacheSize(cs.totalBytes)})`;
+  }
+
+  window.addEventListener("lp-android-cache-cleared", (ev) => {
+    const detail = (ev && ev.detail) || {};
+    if (detail.cacheStats) updateAndroidCacheStat(detail.cacheStats);
+  });
+
+  async function clearAndroidServiceWorkerCache() {
+    try {
+      const sw = navigator.serviceWorker;
+      if (!sw) return null;
+      let worker = sw.controller;
+      if (!worker) {
+        const reg = await sw.getRegistration();
+        worker = reg && reg.active;
+      }
+      if (!worker) return null;
+      const channel = new MessageChannel();
+      let timer;
+      try {
+        return await new Promise(resolve => {
+          timer = setTimeout(() => resolve(false), 8000);
+          channel.port1.onmessage = (ev) => resolve(Boolean(ev.data && ev.data.ok));
+          worker.postMessage({ type: "lp-clear-cache", target: "all-temp" }, [channel.port2]);
+        });
+      } finally {
+        clearTimeout(timer);
+        channel.port1.close();
+      }
+    } catch (e) { return false; }
+  }
+
+  function renderAndroidUpdateCardHtml(st, ver) {
+    const state = (st && st.state) || "idle";
+    const curName = (ver && ver.versionName) || (st && st.currentVersionName) || "1.0.0";
+    const curCode = Number((ver && ver.versionCode) || (st && st.currentVersionCode)) || 1;
+    const nextName = (st && st.versionName) || "";
+    const notes = (st && st.notes) ? esc(st.notes).replace(/\r?\n/g, "<br>") : "";
+    const pct = Math.max(0, Math.min(100, Number(st && st.progress) || 0));
+    let msg = (st && st.message) ? esc(st.message) : "Nội dung học tự động đồng bộ mới nhất khi có mạng.";
+
+    let badge = `<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,0.16);color:#64748b;">v${esc(curName)} (${curCode})</span>`;
+    if (state === "available" || state === "ready" || state === "needs_permission") {
+      badge = `<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(22,163,74,0.16);color:#16a34a;">Có bản v${esc(nextName)}</span>`;
+    }
+
+    let actionBtns = "";
+    if (state === "checking") {
+      actionBtns = `<button class="s4-btn" disabled style="opacity:0.7;">${uiIcon("refresh", 14)} Đang kiểm tra...</button>`;
+    } else if (state === "downloading") {
+      actionBtns = `
+        <div style="margin-top:8px;">
+          <div style="height:8px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;">
+            <div id="lpApkProgressBar" style="width:${pct}%;height:100%;background:#16a34a;transition:width .2s ease;"></div>
+          </div>
+          <div style="font-size:12px;margin-top:6px;opacity:.85;">Đang tải &amp; xác thực SHA-256: <b id="lpApkProgressText">${pct}%</b></div>
+        </div>`;
+    } else if (state === "available") {
+      actionBtns = `
+        <div class="s4-apk-actions">
+          <button class="s4-btn" style="background:#16a34a;" id="btnApkDownloadInstall">${uiIcon("download", 14)} Tải &amp; cài đặt ngay</button>
+          <button class="s4-top-btn" style="color:inherit;" id="btnApkCheckUpdate">${uiIcon("refresh", 14)} Kiểm tra lại</button>
+        </div>`;
+    } else if (state === "ready" || state === "needs_permission" || state === "installing") {
+      const installing = state === "installing";
+      if (installing) msg = "Đang mở trình cài đặt Android...";
+      actionBtns = `
+        <div class="s4-apk-actions">
+          <button class="s4-btn" style="background:#16a34a;" id="btnApkDownloadInstall">${uiIcon("check", 14)} ${installing ? "Cài đặt lại bản cập nhật" : "Cài đặt bản cập nhật"}</button>
+          <button class="s4-top-btn" style="color:inherit;" id="btnApkCheckUpdate">${uiIcon("refresh", 14)} Kiểm tra lại</button>
+        </div>`;
+    } else if (state === "error") {
+      msg = (st && st.message) ? esc(st.message) : "Không thể cập nhật ứng dụng. Vui lòng thử lại.";
+      actionBtns = `
+        <div style="margin-top:10px;">
+          <button class="s4-btn" id="${nextName ? "btnApkDownloadInstall" : "btnApkCheckUpdate"}">${uiIcon("refresh", 14)} Thử lại</button>
+        </div>`;
+    } else {
+      actionBtns = `
+        <div style="margin-top:10px;">
+          <button class="s4-btn" style="background:#2563eb;" id="btnApkCheckUpdate">${uiIcon("refresh", 14)} Kiểm tra cập nhật</button>
+        </div>`;
+    }
+
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <b>${uiIcon("smartphone", 15)} Phiên bản ứng dụng</b>
+        ${badge}
+      </div>
+      <div${state === "error" ? ' role="alert"' : ""} style="margin-top:6px;font-size:13px;${state === "error" ? "color:#dc2626;font-weight:700;" : "opacity:.9;"}">${msg}</div>
+      ${nextName && notes ? `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(22,163,74,0.08);font-size:12.5px;"><b>Có gì mới ở v${esc(nextName)}:</b><br>${notes}</div>` : ""}
+      ${actionBtns}`;
+  }
+
+  function bindAndroidModalActions(box) {
+    const chk = box.querySelector("#btnApkCheckUpdate");
+    if (chk) chk.onclick = () => {
+      if (window.AndroidUpdater && typeof window.AndroidUpdater.checkUpdate === "function") {
+        window.AndroidUpdater.checkUpdate(false);
+      }
+    };
+    const dl = box.querySelector("#btnApkDownloadInstall");
+    if (dl) dl.onclick = () => {
+      if (window.AndroidUpdater && typeof window.AndroidUpdater.downloadAndInstall === "function") {
+        window.AndroidUpdater.downloadAndInstall();
+      }
+    };
+  }
+
+  window.addEventListener("lp-update-status", (ev) => {
+    const detail = (ev && ev.detail) || {};
+    const prevPending = lastApkPendingFlag;
+    androidUpdateState = detail;
+    lastApkPendingFlag = hasPendingApkUpdate();
+    if (lastApkPendingFlag !== prevPending) renderTopBar();
+
+    if (detail.silent && (detail.state === "available" || detail.state === "ready") && detail.versionCode && androidToastShownVersion !== detail.versionCode) {
+      androidToastShownVersion = detail.versionCode;
+      if (window.S4UI && typeof window.S4UI.toast === "function") {
+        window.S4UI.toast("info", "LinguaPath có bản cập nhật mới v" + (detail.versionName || "") + ". Mở mục Ứng dụng (hoặc Mục → Cập nhật App) để cài.");
+      }
+    }
+
+    const card = document.getElementById("lpAndroidUpdateCard");
+    const modalBox = card && card.closest(".s4-modal");
+    if (card && modalBox) {
+      if (detail.state === "downloading") {
+        const barEl = document.getElementById("lpApkProgressBar");
+        const txtEl = document.getElementById("lpApkProgressText");
+        if (barEl && card.contains(barEl)) {
+          const pct = Math.max(0, Math.min(100, Number(detail.progress) || 0));
+          barEl.style.width = pct + "%";
+          if (txtEl) txtEl.textContent = pct + "%";
+          return;
+        }
+      }
+      card.innerHTML = renderAndroidUpdateCardHtml(detail, getAndroidAppVersion());
+      bindAndroidModalActions(modalBox);
+    }
+  });
+
   function openInstallModal() {
     const { box } = newModal();
+    if (isAndroidApk()) {
+      const ver = getAndroidAppVersion() || {};
+      const st = getAndroidUpdateState() || {};
+      const cache = readAndroidCacheStats();
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="${getLogoPath()}" alt="Logo" style="width:32px;height:32px;border-radius:9px;">
+            <div>
+              <h3 style="margin:0;font-size:17px;display:flex;align-items:center;gap:6px;">${uiIcon("smartphone", 17)} Ứng dụng LinguaPath</h3>
+              <div style="font-size:11.5px;opacity:.72;">${esc(ver.packageName || "io.linguapath.community")}</div>
+            </div>
+          </div>
+          <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>
+        </div>
+        <div style="margin-top:12px;font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:10px;">
+          <div id="lpAndroidUpdateCard" style="background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.18);padding:12px 13px;border-radius:12px;">
+            ${renderAndroidUpdateCardHtml(st, ver)}
+          </div>
+          <div style="background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.18);padding:12px 13px;border-radius:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <b>${uiIcon("layers", 15)} Bộ nhớ đệm ngoại tuyến</b>
+              <span id="lpAndroidCacheStat" style="font-size:12px;font-weight:700;">${Number(cache.fileCount) || 0} tệp (${formatCacheSize(cache.totalBytes)})</span>
+            </div>
+            <div style="margin-top:6px;font-size:12.5px;opacity:.85;">
+              Trang web và bài học đã mở được lưu trên máy để học khi mất mạng, đồng thời tự động kiểm tra bản mới mỗi khi có bài học hoặc phiên bản mới. Dọn bộ nhớ đệm sẽ không làm mất tài khoản hay tiến độ học.
+            </div>
+            <div style="margin-top:10px;">
+              <button class="s4-top-btn" style="color:#dc2626;border-color:rgba(220,38,38,0.35);" id="btnApkClearCache">${uiIcon("trash", 14)} Dọn bộ nhớ đệm web</button>
+            </div>
+          </div>
+        </div>`;
+      box.querySelector("#s4Close").onclick = closeModals;
+      bindAndroidModalActions(box);
+      const clr = box.querySelector("#btnApkClearCache");
+      if (clr) clr.onclick = async () => {
+        const message = "Dọn bộ nhớ đệm web? Các bài học đã mở có thể cần tải lại.";
+        const confirmed = window.S4UI && typeof window.S4UI.confirm === "function"
+          ? await window.S4UI.confirm(message, { confirmText: "Dọn bộ nhớ đệm" })
+          : window.confirm(message);
+        if (!confirmed) return;
+        let nativeCleared = false;
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.clearWebCache === "function") {
+            nativeCleared = window.AndroidBridge.clearWebCache();
+          }
+        } catch (e) {}
+        updateAndroidCacheStat(readAndroidCacheStats());
+        const swCleared = await clearAndroidServiceWorkerCache();
+        const ok = nativeCleared && swCleared !== false;
+        if (window.S4UI && typeof window.S4UI.toast === "function") {
+          window.S4UI.toast(ok ? "success" : "warn", ok ? "Đã dọn bộ nhớ đệm web (dữ liệu học tập vẫn giữ nguyên)." : "Không thể dọn bộ nhớ đệm lúc này.");
+        }
+      };
+      return;
+    }
+    const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || "");
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div style="display:flex;align-items:center;gap:10px;">
@@ -3605,6 +3954,11 @@
         <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>
       </div>
       <div style="margin-top:12px;font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:10px;">
+        ${isIOS ? "" : `<div style="background:rgba(15,118,110,0.09);border:1px solid rgba(15,118,110,0.22);padding:11px 13px;border-radius:12px;">
+          <b>Ứng dụng Android (.apk) — Bản Cộng đồng:</b><br>
+          Nhẹ ~2 MB · Tự đồng bộ bài học mới ngay khi cập nhật · Hỗ trợ nghe nền màn hình khóa (Android 16) · Có tự kiểm tra cập nhật trong app.<br>
+          <a class="s4-btn" style="background:#0f766e;margin-top:8px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;" href="https://github.com/IMizuto/LinguaPath/releases/latest/download/LinguaPath.apk" target="_blank" rel="noopener noreferrer">${uiIcon("download", 15)} Tải LinguaPath.apk (Android)</a>
+        </div>`}
         <div style="background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.18);padding:11px 13px;border-radius:12px;">
           <b>iPhone / iPad (iOS — Safari):</b><br>
           1. Mở trang bằng <b>Safari</b> → bấm <b>Chia sẻ</b>.<br>
@@ -3642,6 +3996,8 @@
       hookSuspended = false;
     }
     HTML_CACHE_KEYS.forEach(k => rawRemove(k));
+    cache = {};
+    rawRemove(K.cache);
     clearFbAdminTokens(true);
     pendingOverwriteMem = null;
     session = null;
@@ -3697,6 +4053,7 @@
 
   /* ---------- Khởi động (Không chặn hiển thị bởi mạng) ---------- */
   async function boot() {
+    loadFbAdminAuth();
     try {
       if (!document.documentElement.lang) {
         document.documentElement.lang = 'vi';
@@ -3710,6 +4067,21 @@
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       const swPath = resolveFromRoot("sw.js", isHomePage() ? "./sw.js" : "../sw.js");
       navigator.serviceWorker.register(swPath).catch(() => {});
+    }
+
+    if (window.AndroidUpdater && typeof window.AndroidUpdater.checkUpdate === "function") {
+      try {
+        if (!sessionStorage.getItem("lp_apk_update_checked_v1")) {
+          setTimeout(() => {
+            try {
+              if (navigator.onLine !== false) {
+                sessionStorage.setItem("lp_apk_update_checked_v1", "1");
+                window.AndroidUpdater.checkUpdate(true);
+              }
+            } catch (e) {}
+          }, 1500);
+        }
+      } catch (e) {}
     }
 
     // Tải cấu hình QR Donate ngầm ở nền, không làm đứng trang 4 giây hay reload bất ngờ

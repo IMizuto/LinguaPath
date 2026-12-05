@@ -1,0 +1,594 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { afterEach, beforeEach, mock, test } from 'node:test';
+import worker, { __internals } from './ai-proxy-worker.js';
+
+const url = 'https://proxy.test/';
+const pages = 'https://imizuto.github.io';
+const android = 'https://appassets.androidplatform.net';
+const localhost = 'http://127.0.0.1:8899';
+const otherOrigin = 'https://other.test';
+const ip = '203.0.113.8';
+const judge = 'unit-test-judge';
+const judgeHeaders = { 'X-LP-Judge-Passkey': judge };
+const sttHeaders = { 'X-LP-Action': 'stt' };
+const dictPayload = { action: 'dict', mode: 'word', term: 'Example', lang: 'en' };
+const sttPayload = { action: 'stt', audioBase64: 'QUJDRA==', engine: 'nova-3' };
+const NativeResponse = Response;
+let deniedFetch;
+let loggedErrors;
+
+beforeEach(() => {
+  __internals.resetState();
+  deniedFetch = mock.method(globalThis, 'fetch', () => {
+    throw new Error('Network access is forbidden in these tests');
+  });
+  loggedErrors = mock.method(console, 'error', () => {});
+});
+
+afterEach(() => {
+  try {
+    assert.equal(deniedFetch.mock.callCount(), 0);
+  } finally {
+    mock.restoreAll();
+  }
+});
+
+function headersFor(origin, headers, clientIp) {
+  const result = new Headers({ 'CF-Connecting-IP': clientIp, ...headers });
+  if (origin !== null) result.set('Origin', origin);
+  return result;
+}
+
+function post(payload, { origin = pages, headers, clientIp = ip, env = {}, ctx, stream } = {}) {
+  return worker.fetch(new Request(url, {
+    method: 'POST',
+    headers: headersFor(origin, { 'Content-Type': 'application/json', ...headers }, clientIp),
+    body: stream || JSON.stringify(payload),
+    ...(stream && { duplex: 'half' })
+  }), env, ctx);
+}
+
+function ws(query = '', { origin = pages, headers, clientIp = ip, env = {} } = {}) {
+  return worker.fetch(new Request(url + query, {
+    headers: headersFor(origin, { Upgrade: 'websocket', ...headers }, clientIp)
+  }), env);
+}
+
+function mockUpgrade() {
+  mock.method(globalThis, 'Response', function (body, init) {
+    if (init?.status !== 101) return new NativeResponse(body, init);
+    const response = new NativeResponse(body, { ...init, status: 200 });
+    Object.defineProperties(response, {
+      status: { value: 101 },
+      webSocket: { value: init.webSocket }
+    });
+    return response;
+  });
+  const socket = { testSocket: true };
+  const run = mock.fn(async () => new Response(null, { status: 101, webSocket: socket }));
+  return { env: { AI: { run }, JUDGE_PASSKEY: judge }, run, socket };
+}
+
+function mockCache() {
+  const entries = new Map();
+  const match = mock.fn(async request => entries.get(request.url)?.clone());
+  const put = mock.fn(async (request, response) => entries.set(request.url, response.clone()));
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+  Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: { match, put } } });
+  return {
+    entries, match, put,
+    restore() {
+      if (previous) Object.defineProperty(globalThis, 'caches', previous);
+      else delete globalThis.caches;
+    }
+  };
+}
+
+async function mintTicket(env, clientIp = ip) {
+  const response = await post({ action: 'ws_ticket' }, { headers: judgeHeaders, env, clientIp });
+  assert.equal(response.status, 200);
+  const issued = await response.json();
+  assert.equal(issued.expiresInSec, 60);
+  return issued.ticket;
+}
+
+function expectRateLimit(response) {
+  assert.equal(response.status, 429);
+  assert.match(response.headers.get('Retry-After') || '', /^[1-9]\d*$/);
+}
+
+function idleStream() {
+  let pulls = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      pulls++;
+      controller.enqueue(new TextEncoder().encode('{}'));
+      controller.close();
+    }
+  }, { highWaterMark: 0 });
+  return { stream, pulls: () => pulls };
+}
+
+test('preflight reflects each production origin and includes security headers', async () => {
+  for (const origin of [pages, android]) {
+    const response = await worker.fetch(new Request(url, { method: 'OPTIONS', headers: { Origin: origin } }), {});
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin);
+    assert.equal(response.headers.get('Vary'), 'Origin');
+    assert.match(response.headers.get('Access-Control-Allow-Headers'), /X-LP-Action/);
+    assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+    assert.equal(response.headers.get('X-Frame-Options'), 'DENY');
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  }
+});
+
+test('preflight rejects unknown or missing origins and enables localhost only in dev', async () => {
+  const preflight = (origin, env) => worker.fetch(new Request(url, {
+    method: 'OPTIONS', headers: headersFor(origin, {}, ip)
+  }), env);
+  for (const origin of [null, otherOrigin, localhost]) {
+    const response = await preflight(origin, { ALLOW_LOCAL_ORIGINS: 'false', REQUIRE_ORIGIN: 'false' });
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
+  }
+  const response = await preflight(localhost, { ALLOW_LOCAL_ORIGINS: 'true' });
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), localhost);
+});
+
+test('POST and WebSocket require Origin by default and deny an unlisted origin', async () => {
+  for (const origin of [null, otherOrigin]) {
+    for (const response of await Promise.all([post({}, { origin }), ws('', { origin })])) {
+      assert.equal(response.status, 403);
+      assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
+    }
+  }
+});
+
+test('production clients can POST and the origin opt-out permits only absent origins', async () => {
+  const ai = { AI: { run: async () => ({ response: '{}' }) } };
+  for (const origin of [pages, android]) {
+    const response = await post({ userPrompt: 'Test' }, { origin, env: ai });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin);
+  }
+  const env = { ...ai, REQUIRE_ORIGIN: 'false' };
+  const allowed = await post({ userPrompt: 'Test' }, { origin: null, env });
+  assert.equal(allowed.status, 200);
+  assert.equal(allowed.headers.get('Access-Control-Allow-Origin'), null);
+  assert.equal((await post({ userPrompt: 'Test' }, { origin: otherOrigin, env })).status, 403);
+  assert.equal((await post({ userPrompt: 'Test' }, { origin: localhost, env })).status, 403);
+  assert.equal((await post({ userPrompt: 'Test' }, { origin: localhost, env: { ...ai, ALLOW_LOCAL_ORIGINS: 'true' } })).status, 200);
+});
+
+test('only root GET exposes the minimal healthcheck and other methods return 405', async () => {
+  const response = await worker.fetch(new Request(url), { AI: {} });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    ok: true, service: 'linguapath-ai-proxy', status: 'healthy',
+    capabilities: { llm: true, stt: true, sttWs: true, dictCache: true }
+  });
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal((await worker.fetch(new Request(url + 'other'), {})).status, 405);
+  assert.equal((await worker.fetch(new Request(url, { method: 'PUT' }), {})).status, 405);
+});
+
+test('ticket rate limit applies before rejecting a missing judge credential', async () => {
+  const env = { JUDGE_PASSKEY: judge };
+  await Promise.all(Array.from({ length: 30 }, () => mintTicket(env)));
+  expectRateLimit(await post({ action: 'ws_ticket' }, { env }));
+  expectRateLimit(await post({ action: 'ws_ticket' }, { env, headers: { 'X-LP-Judge-Passkey': 'old-passkey' } }));
+});
+
+test('invalid credentials lock after ten failures and the lock rejects before reading a POST', async () => {
+  const env = { JUDGE_PASSKEY: judge };
+  for (let n = 0; n < 10; n++) {
+    const payload = [{ userPrompt: 'Test' }, dictPayload, sttPayload, { action: 'ws_ticket' }][n % 4];
+    const response = await post(payload, { env, headers: { 'X-LP-Judge-Passkey': 'old-passkey' } });
+    assert.equal(response.status, 403);
+  }
+  const body = idleStream();
+  expectRateLimit(await post(null, { env, headers: judgeHeaders, stream: body.stream }));
+  assert.equal(body.pulls(), 0);
+  expectRateLimit(await ws('', { env, headers: judgeHeaders }));
+});
+
+test('a valid WebSocket ticket has a single winner and its replay returns 403', async () => {
+  const { env, run, socket } = mockUpgrade();
+  env.WS_TICKET_SECRET = 'unit-test-ticket-signing';
+  const ticket = await mintTicket(env);
+  const responses = await Promise.all([ws('?ticket=' + ticket, { env }), ws('?ticket=' + ticket, { env })]);
+  assert.deepEqual(responses.map(response => response.status).sort(), [101, 403]);
+  assert.equal(responses.find(response => response.status === 101).webSocket, socket);
+  assert.equal(run.mock.callCount(), 1);
+  assert.equal((await ws('?ticket=' + ticket, { env })).status, 403);
+});
+
+test('a ticket remains bound to the exact raw IP inside a shared IPv6 rate bucket', async () => {
+  const { env } = mockUpgrade();
+  const first = '2001:db8:1234:ab01::1';
+  const second = '2001:db8:1234:abfe::2';
+  const ticket = await mintTicket(env, first);
+  assert.equal((await ws('?ticket=' + ticket, { env, clientIp: second })).status, 403);
+  assert.equal((await ws('?ticket=' + ticket, { env, clientIp: first })).status, 101);
+});
+
+test('KV stores a ticket marker for at least 60 seconds and blocks a later isolate replay', async () => {
+  const { env } = mockUpgrade();
+  const markers = new Map();
+  env.LP_TICKETS = {
+    get: mock.fn(async key => markers.get(key)),
+    put: mock.fn(async (key, value) => markers.set(key, value))
+  };
+  const ticket = await mintTicket(env);
+  assert.equal((await ws('?ticket=' + ticket, { env })).status, 101);
+  assert.equal(env.LP_TICKETS.put.mock.callCount(), 1);
+  const [key, value, options] = env.LP_TICKETS.put.mock.calls[0].arguments;
+  assert.match(key, /^ws:[a-f0-9]{24}$/);
+  assert.equal(value, '1');
+  assert.ok(options.expirationTtl >= 60);
+  __internals.resetState();
+  assert.equal((await ws('?ticket=' + ticket, { env })).status, 403);
+});
+
+test('without KV, the cache stores ticket markers using a GET key', async () => {
+  const cache = mockCache();
+  try {
+    const { env } = mockUpgrade();
+    const ticket = await mintTicket(env);
+    assert.equal((await ws('?ticket=' + ticket, { env })).status, 101);
+    const [request] = cache.put.mock.calls[0].arguments;
+    assert.equal(request.method, 'GET');
+    assert.match(request.url, /^https:\/\/lp-ticket\.internal\/[a-f0-9]{24}$/);
+    __internals.resetState();
+    assert.equal((await ws('?ticket=' + ticket, { env })).status, 403);
+  } finally {
+    cache.restore();
+  }
+});
+
+test('empty WebSocket tickets stay public while invalid tickets count as auth failures', async () => {
+  const { env, run } = mockUpgrade();
+  assert.equal((await ws('?ticket=', { env })).status, 101);
+  const ticket = await mintTicket(env);
+  const invalid = ticket.slice(0, -1) + (ticket.endsWith('0') ? '1' : '0');
+  for (let attempt = 0; attempt < 10; attempt++) {
+    assert.equal((await ws('?ticket=' + invalid, { env })).status, 403);
+  }
+  expectRateLimit(await ws('?ticket=' + invalid, { env }));
+  assert.equal((await ws('?ticket=', { env })).status, 101);
+  assert.equal(run.mock.callCount(), 2);
+});
+
+test('rotating IPv6 /64s in a /56 share the auth bucket and IPv4 stays distinct', async () => {
+  for (let n = 0; n < 10; n++) {
+    const clientIp = '2001:0DB8:1234:ab0' + n + '::1';
+    assert.equal((await post({ action: 'ws_ticket' }, { clientIp })).status, 403);
+  }
+  const headers = { 'X-LP-Judge-Passkey': 'old-passkey' };
+  expectRateLimit(await post({}, { clientIp: '2001:db8:1234:abfe::8', headers }));
+  assert.equal((await post({ action: 'ws_ticket' }, { clientIp: '2001:db8:1234:ac00::1' })).status, 403);
+  assert.equal(__internals.normalizeRateLimitIp('::ffff:203.0.113.8'), ip);
+  assert.equal(__internals.normalizeRateLimitIp('2001:db8::1'), '2001:db8:0:0::/56');
+  assert.equal(__internals.normalizeRateLimitIp(ip), ip);
+});
+
+test('both state maps hold at most 2000 keys, pruning expired keys before live ones', async () => {
+  const { checkRateLimit, consumeWsTicket, issueWsTicket, stateSizes } = __internals;
+  let now = Date.now();
+  mock.method(Date, 'now', () => now);
+  checkRateLimit('oldest-live', 1);
+  for (let n = 0; n < 1999; n++) checkRateLimit('expired:' + n, 1, 1);
+  now += 2;
+  checkRateLimit('after-expiry', 1);
+  assert.equal(stateSizes().ipHits, 2);
+  assert.equal(checkRateLimit('oldest-live', 1).ok, false);
+  for (let n = 0; n < 2000; n++) checkRateLimit('live:' + n, 1);
+  assert.equal(stateSizes().ipHits, 2000);
+  assert.equal(checkRateLimit('oldest-live', 1).ok, true);
+
+  const env = { JUDGE_PASSKEY: judge };
+  for (let n = 0; n < 2001; n += 50) {
+    const batch = Array.from({ length: Math.min(50, 2001 - n) }, async () => {
+      const { ticket } = await issueWsTicket(env, ip);
+      assert.equal(await consumeWsTicket(env, ticket, ip), true);
+    });
+    await Promise.all(batch);
+  }
+  assert.equal(stateSizes().usedWsTickets, 2000);
+  now += 61000;
+  const { ticket } = await issueWsTicket(env, ip);
+  assert.equal(await consumeWsTicket(env, ticket, ip), true);
+  assert.equal(stateSizes().usedWsTickets, 1);
+});
+
+test('POST accepts JSON with a charset and rejects other media types', async () => {
+  const env = { AI: { run: async () => ({ response: '{}' }) } };
+  const good = await post({ userPrompt: 'Test' }, { headers: { 'Content-Type': 'application/json; charset=utf-8' }, env });
+  assert.equal(good.status, 200);
+  const bad = await post({ userPrompt: 'Test' }, { headers: { 'Content-Type': 'text/plain' }, env });
+  assert.equal(bad.status, 415);
+});
+
+test('Content-Length accepts only digits and applies both size ceilings before body reads', async () => {
+  for (const [cl, status, hint] of [
+    ['24.5', 400], ['-1', 400], ['abc', 400], ['4194305', 413], ['24577', 413, 'dict']
+  ]) {
+    const body = idleStream();
+    const headers = { 'Content-Length': cl, ...(hint && { 'X-LP-Action': hint }) };
+    assert.equal((await post(null, { headers, stream: body.stream })).status, status);
+    assert.equal(body.pulls(), 0);
+  }
+});
+
+test('a batch STT hint cannot increase the parsed LLM or ticket payload limit', async () => {
+  const oversized = 'a'.repeat(24 * 1024);
+  assert.equal((await post({ userPrompt: oversized }, { headers: sttHeaders })).status, 413);
+  const headers = { ...sttHeaders, ...judgeHeaders };
+  assert.equal((await post({ action: 'ws_ticket', note: oversized }, { headers, env: { JUDGE_PASSKEY: judge } })).status, 413);
+});
+
+test('local and binding pre-body limits short-circuit a waiting stream', async () => {
+  for (let n = 0; n < 1200; n++) __internals.checkRateLimit('pre:' + ip, 1200);
+  const local = idleStream();
+  expectRateLimit(await post(null, { stream: local.stream }));
+  assert.equal(local.pulls(), 0);
+
+  const binding = idleStream();
+  const limit = mock.fn(async () => ({ success: false }));
+  expectRateLimit(await post(null, {
+    clientIp: '2001:db8::1', stream: binding.stream, env: { RATE_LIMITER: { limit } }
+  }));
+  assert.equal(binding.pulls(), 0);
+  assert.deepEqual(limit.mock.calls[0].arguments, [{ key: 'pre:2001:db8:0:0::/56' }]);
+});
+
+test('hinted STT checks auth and exhausted quota without pulling audio', async () => {
+  for (let n = 0; n < 360; n++) __internals.checkRateLimit('stt:pub:' + ip, 360);
+  const body = idleStream();
+  expectRateLimit(await post(null, { headers: sttHeaders, stream: body.stream }));
+  assert.equal(body.pulls(), 0);
+
+  const headers = { ...sttHeaders, 'X-LP-Judge-Passkey': 'old-passkey' };
+  assert.equal((await post(null, { headers, stream: body.stream })).status, 403);
+  assert.equal(body.pulls(), 0);
+});
+
+test('legacy STT head probing tolerates split UTF-8 and over-limit streams are cancelled', async () => {
+  const audioBase64 = Buffer.alloc(20000).toString('base64');
+  const payloadBytes = Buffer.from(JSON.stringify({ note: 'Việt', ...sttPayload, audioBase64 }));
+  const split = payloadBytes.indexOf(Buffer.from('ệ')) + 1;
+  const legacy = new ReadableStream({
+    start(controller) {
+      controller.enqueue(payloadBytes.subarray(0, split));
+      controller.enqueue(payloadBytes.subarray(split));
+      controller.close();
+    }
+  });
+  const env = { AI: { run: async () => ({ text: 'OK' }) } };
+  assert.equal((await post(null, { stream: legacy, env })).status, 200);
+
+  let cancelled = false;
+  const over = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(24 * 1024 + 1)); },
+    cancel() { cancelled = true; }
+  }, { highWaterMark: 0 });
+  assert.equal((await post(null, { stream: over })).status, 413);
+  assert.equal(cancelled, true);
+});
+
+test('invalid base64 and decoder errors are safe 400 responses before inference', async () => {
+  const run = mock.fn();
+  const env = { AI: { run } };
+  for (const audioBase64 of ['', 'bad audio', 'YQ=', 'Y=Q=', 'YWE\n']) {
+    const response = await post({ ...sttPayload, audioBase64 }, { env });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, 'Invalid base64 audio');
+  }
+  mock.method(globalThis, 'atob', () => { throw new Error('decoder internals'); });
+  const response = await post(sttPayload, { env });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, 'Invalid base64 audio');
+  assert.equal(run.mock.callCount(), 0);
+});
+
+test('STT rejects unsupported MIME, engine, and language values before inference', async () => {
+  const run = mock.fn();
+  for (const extra of [{ mimeType: 'text/plain' }, { engine: 'other' }, { language: 'unknown' }]) {
+    assert.equal((await post({ ...sttPayload, ...extra }, { env: { AI: { run } } })).status, 400);
+  }
+  assert.equal(run.mock.callCount(), 0);
+});
+
+test('Android audio MIME types remain compatible with the STT backend', async () => {
+  const run = mock.fn(async () => ({ text: 'OK' }));
+  for (const mimeType of ['audio/webm;codecs=opus', 'audio/3gpp']) {
+    const response = await post({ ...sttPayload, mimeType, language: 'en-US' }, {
+      origin: android, headers: sttHeaders, env: { AI: { run } }
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).text, 'OK');
+  }
+  assert.deepEqual(run.mock.calls.map(call => call.arguments[1].audio.contentType), ['audio/webm', 'audio/3gpp']);
+});
+
+test('large audio never reaches Whisper Base during explicit selection or auto fallback', async () => {
+  const audioBase64 = Buffer.alloc(1.5 * 1024 * 1024 + 1).toString('base64');
+  const run = mock.fn(async () => ({ text: '' }));
+  const options = { headers: sttHeaders, env: { AI: { run } } };
+  const explicit = await post({ ...sttPayload, audioBase64, engine: 'whisper-base' }, options);
+  assert.equal(explicit.status, 413);
+  assert.equal(run.mock.callCount(), 0);
+  const auto = await post({ ...sttPayload, audioBase64, engine: 'auto' }, options);
+  assert.equal(auto.status, 502);
+  assert.equal(run.mock.callCount(), 2);
+  assert.ok(run.mock.calls.every(call => !Array.isArray(call.arguments[1].audio)));
+});
+
+test('invalid JSON shapes and empty LLM prompts are rejected', async () => {
+  for (const payload of [[], null, 1, 'text', true, {}, { userPrompt: '  ' }]) {
+    assert.equal((await post(payload)).status, 400);
+  }
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{'));
+      controller.close();
+    }
+  });
+  assert.equal((await post(null, { stream })).status, 400);
+});
+
+test('WebSocket validates encoding and language and clamps numeric options', async () => {
+  const { env, run } = mockUpgrade();
+  assert.equal((await ws('?encoding=other', { env })).status, 400);
+  assert.equal((await ws('?lang=unknown', { env })).status, 400);
+  assert.equal((await ws('?encoding=opus&sample_rate=99999&endpointing=12&lang=VI-VN', { env })).status, 101);
+  const [, options, init] = run.mock.calls[0].arguments;
+  assert.equal(options.encoding, 'opus');
+  assert.equal(options.sample_rate, '48000');
+  assert.equal(options.endpointing, '100');
+  assert.equal(options.language, 'vi');
+  assert.deepEqual(init, { websocket: true });
+  assert.equal((await ws('?lang=auto&sample_rate=not-a-number', { env })).status, 101);
+  assert.equal(run.mock.calls[1].arguments[1].sample_rate, '16000');
+  assert.equal(run.mock.calls[1].arguments[1].endpointing, '500');
+  assert.equal(run.mock.calls[1].arguments[1].language, undefined);
+});
+
+test('the dict cache skips long terms, control characters, and context', async () => {
+  const cache = mockCache();
+  try {
+    const env = { AI: { run: async () => ({ response: '{"vi":"ví dụ"}' }) } };
+    for (const extra of [{ term: 'a'.repeat(81) }, { term: 'two\nwords' }, { term: 'Example\n' }, { contextSentence: 'An example' }]) {
+      assert.equal((await post({ ...dictPayload, ...extra }, { env })).status, 200);
+    }
+    assert.equal(cache.match.mock.callCount(), 0);
+    assert.equal(cache.put.mock.callCount(), 0);
+  } finally {
+    cache.restore();
+  }
+});
+
+test('the dictionary uses a hashed shared key, waitUntil, and a separate cache-hit limit', async () => {
+  const cache = mockCache();
+  try {
+    const run = mock.fn(async () => ({ response: '{"vi":"ví dụ"}' }));
+    const env = { AI: { run } };
+    const ctx = { waitUntil: mock.fn() };
+    const fresh = await post(dictPayload, { env, ctx });
+    assert.equal(fresh.status, 200);
+    assert.equal((await fresh.json()).remainingQuota, 119);
+    assert.equal(ctx.waitUntil.mock.callCount(), 1);
+    await ctx.waitUntil.mock.calls[0].arguments[0];
+    const hash = createHash('sha256').update('word:en:example').digest('hex');
+    const [request, stored] = cache.put.mock.calls[0].arguments;
+    assert.equal(request.url, 'https://lp-dict-cache.internal/v2/' + hash);
+    assert.equal(request.method, 'GET');
+    assert.match(stored.headers.get('Cache-Control'), /max-age=2592000/);
+    assert.equal(Object.hasOwn(await stored.json(), 'remainingQuota'), false);
+
+    const cached = await post(dictPayload, { env, clientIp: '203.0.113.9' });
+    const data = await cached.json();
+    assert.equal(data.cached, true);
+    assert.equal(Object.hasOwn(data, 'remainingQuota'), false);
+    assert.equal(run.mock.callCount(), 1);
+    for (let n = 1; n < 600; n++) __internals.checkRateLimit('dict_hit:203.0.113.9', 600);
+    expectRateLimit(await post(dictPayload, { env, clientIp: '203.0.113.9' }));
+  } finally {
+    cache.restore();
+  }
+});
+
+test('dictionary cache requires a meaningful definition and a bounded entry size', async () => {
+  const cache = mockCache();
+  try {
+    for (const [n, data] of [{ vi: ' ', defEn: 42 }, { vi: 'a'.repeat(17000) }, { defEn: 'A model' }].entries()) {
+      const env = { AI: { run: async () => ({ response: JSON.stringify(data) }) } };
+      assert.equal((await post({ ...dictPayload, term: 'example' + n }, { env })).status, 200);
+    }
+    assert.equal(cache.put.mock.callCount(), 1);
+  } finally {
+    cache.restore();
+  }
+});
+
+test('upstream and unexpected errors return request IDs and redact secrets in logs', async () => {
+  const key = 'AIzaFakeSecretKeyForUnitTest123456';
+  const env = { GEMINI_API_KEY: key, JUDGE_PASSKEY: judge, WS_TICKET_SECRET: 'unit-test-ticket-signing' };
+  const upstream = 'internal provider error ' + key + ' ' + judge + ' ' + env.WS_TICKET_SECRET
+    + ' Bearer unit-test-bearer sk-unitTestFakeToken';
+  const stub = mock.method(globalThis, 'fetch', async (target, options) => {
+    assert.equal(new URL(target).hostname, 'generativelanguage.googleapis.com');
+    assert.ok(options.signal instanceof AbortSignal);
+    return Response.json({ error: { message: upstream } }, { status: 502 });
+  });
+  const response = await post({ userPrompt: 'Test' }, { env });
+  assert.equal(stub.mock.callCount(), 1);
+  assert.equal(response.status, 502);
+  const result = await response.json();
+  assert.deepEqual(Object.keys(result).sort(), ['code', 'error', 'requestId']);
+  assert.equal(result.error, 'Proxy inference failed');
+  assert.equal(result.code, 'LLM_FAILED');
+  assert.match(result.requestId, /^[0-9a-f-]{36}$/);
+  const log = JSON.parse(loggedErrors.mock.calls[0].arguments[0]);
+  assert.equal(log.requestId, result.requestId);
+  assert.match(log.message, /\[REDACTED\]/);
+  for (const value of [key, judge, env.WS_TICKET_SECRET, 'unit-test-bearer', 'sk-unitTestFakeToken']) {
+    assert.equal(log.message.includes(value), false);
+    assert.equal(JSON.stringify(result).includes(value), false);
+  }
+
+  const failed = await worker.fetch({ headers: { get: () => { throw new Error(upstream); } } }, env);
+  assert.equal(failed.status, 500);
+  const failedBody = await failed.json();
+  assert.equal(failedBody.error, 'Internal server error');
+  assert.equal(JSON.parse(loggedErrors.mock.calls[1].arguments[0]).requestId, failedBody.requestId);
+});
+
+test('WebSocket returns upstream 101 Response directly for workerd pass-through safety', async () => {
+  const { env } = mockUpgrade();
+  const upstream = new Response(null, { status: 101, webSocket: { direct: true } });
+  env.AI.run = async () => upstream;
+  const response = await ws('', { env });
+  assert.equal(response, upstream);
+});
+
+test('KV ticket storage errors fall back to cache and in-isolate map without 500', async () => {
+  const cache = mockCache();
+  try {
+    const { env } = mockUpgrade();
+    env.LP_TICKETS = {
+      get: mock.fn(async () => { throw new Error('KV daily write quota exceeded ' + judge); }),
+      put: mock.fn(async () => { throw new Error('KV write failed'); })
+    };
+    const issued = await (await post({ action: 'ws_ticket' }, { env, headers: judgeHeaders })).json();
+    const first = await ws('?ticket=' + issued.ticket, { env });
+    assert.equal(first.status, 101);
+    assert.equal(cache.put.mock.callCount(), 1);
+    const errLog = JSON.parse(loggedErrors.mock.calls[0].arguments[0]);
+    assert.equal(errLog.event, 'ws_ticket_kv_error');
+    assert.equal(errLog.message.includes(judge), false);
+    assert.equal((await ws('?ticket=' + issued.ticket, { env })).status, 403);
+    __internals.resetState();
+    assert.equal((await ws('?ticket=' + issued.ticket, { env })).status, 403);
+  } finally {
+    cache.restore();
+  }
+});
+
+test('empty judge passkey header is rejected on POST and STT base64 trims whitespace', async () => {
+  const env = { JUDGE_PASSKEY: judge, AI: { run: async () => ({ text: 'hello' }) } };
+  const emptyLlm = await post({ userPrompt: 'Hi' }, { env, headers: { 'X-LP-Judge-Passkey': '' } });
+  assert.equal(emptyLlm.status, 403);
+  const emptyStt = await post(sttPayload, { env, headers: { ...sttHeaders, 'X-LP-Judge-Passkey': '' } });
+  assert.equal(emptyStt.status, 403);
+
+  const padded = await post(
+    { ...sttPayload, audioBase64: 'data:audio/wav;base64, QUJDRA== \n' },
+    { env, headers: sttHeaders }
+  );
+  assert.equal(padded.status, 200);
+  assert.equal((await padded.json()).text, 'hello');
+});

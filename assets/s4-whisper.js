@@ -874,7 +874,7 @@
     var mimeType = String(o.mimeType || audioBlob.type || 'audio/wav').split(';')[0].trim() || 'audio/wav';
     return blobToBase64Audio(audioBlob).then(function (b64) {
       if (!b64) return { ok: false, transcript: '', reason: 'encode_failed' };
-      var headers = { 'Content-Type': 'application/json' };
+      var headers = { 'Content-Type': 'application/json', 'X-LP-Action': 'stt' };
       if (cfg.judgePasskey) headers['X-LP-Judge-Passkey'] = cfg.judgePasskey;
       var ctrl = typeof global.AbortController === 'function' ? new global.AbortController() : null;
       var timedOut = false;
