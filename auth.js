@@ -2423,7 +2423,7 @@
         <div class="s4-user-right">
           <button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>
           <button class="s4-top-btn" onclick="window.S4Auth.openLoginModal(false)">${uiIcon("user", 14)} Đăng nhập</button>
-          <button class="s4-top-btn" onclick="window.S4Auth.openInstallModal()">${uiIcon(inApk ? "smartphone" : "download", 14)} ${inApk ? "Ứng dụng" : "Cài App"}${apkDot}</button>
+          <button class="s4-top-btn" type="button" title="${inApk ? "Ứng dụng" : "Cài App"}" onclick="window.S4Auth.openInstallModal()">${uiIcon(inApk ? "smartphone" : "download", 14)} ${inApk ? "Ứng dụng" : "Cài App"}${apkDot}</button>
         </div>`;
       return;
     }
@@ -2453,7 +2453,7 @@
             <div class="s4-dd-sep"></div>
             ${u.role === "admin" ? `<button class="s4-dd-item" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 15)} Trung tâm Quản trị</button>` : ""}
             <button class="s4-dd-item" style="color:#e11d48;font-weight:700;" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 15)} Ủng hộ dự án</button>
-            <button class="s4-dd-item" onclick="window.S4Auth.openInstallModal()">${uiIcon(inApk ? "smartphone" : "download", 15)} ${inApk ? "Cập nhật &amp; Bộ nhớ App" : "Cài App vào MH chính"}${apkHasUpdate ? ` <span style="margin-left:auto;font-size:10.5px;background:#16a34a;color:#fff;padding:1px 6px;border-radius:999px;font-weight:700;">Mới</span>` : ""}</button>
+            <button class="s4-dd-item" onclick="window.S4Auth.openInstallModal()">${uiIcon(inApk ? "smartphone" : "download", 15)} ${inApk ? "Cập nhật &amp; Bộ nhớ App" : "Tải / Cài App"}${apkHasUpdate ? ` <span style="margin-left:auto;font-size:10.5px;background:#16a34a;color:#fff;padding:1px 6px;border-radius:999px;font-weight:700;">Mới</span>` : ""}</button>
             <div class="s4-dd-sep"></div>
             <button class="s4-dd-item" style="color:#dc2626;" onclick="window.S4Auth.logout()">${uiIcon("logout", 15)} Đăng xuất</button>
           </div>
@@ -3690,6 +3690,10 @@
   let androidToastShownVersion = 0;
   let lastApkPendingFlag = false;
 
+  const APK_DOWNLOAD_URL = "https://github.com/IMizuto/LinguaPath/releases/latest/download/LinguaPath.apk";
+  const APK_PROMO_KEY = "lp_apk_promo_state_v1";
+  let apkPromoFallback = "";
+
   function isAndroidApk() {
     try {
       if (window.AndroidUpdater && typeof window.AndroidUpdater.getVersionJson === "function") return true;
@@ -3697,6 +3701,47 @@
     } catch (e) {}
     return false;
   }
+
+  function isIOSDevice() {
+    return /iPad|iPhone|iPod/i.test(navigator.userAgent || "") ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function isStandalonePwa() {
+    return window.navigator.standalone === true ||
+      Boolean(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  }
+
+  function readApkPromoState() {
+    try {
+      return localStorage.getItem(APK_PROMO_KEY) || apkPromoFallback;
+    } catch (e) {
+      return apkPromoFallback;
+    }
+  }
+
+  function shouldShowApkPromo() {
+    return !isAndroidApk() && !isStandalonePwa() && !isIOSDevice() && !readApkPromoState();
+  }
+
+  function setApkPromoState(reason, silentToast) {
+    try {
+      rawSet(APK_PROMO_KEY, String(reason || "dismissed"));
+      apkPromoFallback = "";
+    } catch (e) {
+      apkPromoFallback = String(reason || "dismissed");
+    }
+    window.dispatchEvent(new CustomEvent("lp-apk-promo-change", { detail: { visible: shouldShowApkPromo(), reason } }));
+    if (!silentToast && window.S4UI && typeof window.S4UI.toast === "function") {
+      if (reason === "downloaded") {
+        window.S4UI.toast("info", "Đang tải LinguaPath.apk. Lần sau bạn có thể mở lại trong mục Cài App / Mục ▾.");
+      } else if (reason === "dismissed") {
+        window.S4UI.toast("info", "Đã thu gọn vào thanh Cài App / Mục ▾.");
+      }
+    }
+  }
+
+  window.addEventListener("appinstalled", () => setApkPromoState("installed", true));
 
   function getAndroidAppVersion() {
     try {
@@ -3750,6 +3795,9 @@
   window.addEventListener("lp-android-cache-cleared", (ev) => {
     const detail = (ev && ev.detail) || {};
     if (detail.cacheStats) updateAndroidCacheStat(detail.cacheStats);
+    if (detail.ok === false && window.S4UI && typeof window.S4UI.toast === "function") {
+      window.S4UI.toast("warn", "Không thể dọn bộ nhớ đệm native lúc này.");
+    }
   });
 
   async function clearAndroidServiceWorkerCache() {
@@ -3944,7 +3992,7 @@
       };
       return;
     }
-    const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || "");
+    const isIOS = isIOSDevice();
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div style="display:flex;align-items:center;gap:10px;">
@@ -3957,7 +4005,7 @@
         ${isIOS ? "" : `<div style="background:rgba(15,118,110,0.09);border:1px solid rgba(15,118,110,0.22);padding:11px 13px;border-radius:12px;">
           <b>Ứng dụng Android (.apk) — Bản Cộng đồng:</b><br>
           Nhẹ ~2 MB · Tự đồng bộ bài học mới ngay khi cập nhật · Hỗ trợ nghe nền màn hình khóa (Android 16) · Có tự kiểm tra cập nhật trong app.<br>
-          <a class="s4-btn" style="background:#0f766e;margin-top:8px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;" href="https://github.com/IMizuto/LinguaPath/releases/latest/download/LinguaPath.apk" target="_blank" rel="noopener noreferrer">${uiIcon("download", 15)} Tải LinguaPath.apk (Android)</a>
+          <a id="btnModalApkDownload" class="s4-btn" style="background:#0f766e;margin-top:8px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;" href="${APK_DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer">${uiIcon("download", 15)} Tải LinguaPath.apk (Android)</a>
         </div>`}
         <div style="background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.18);padding:11px 13px;border-radius:12px;">
           <b>iPhone / iPad (iOS — Safari):</b><br>
@@ -3972,6 +4020,8 @@
         </div>
       </div>`;
     box.querySelector("#s4Close").onclick = closeModals;
+    const apkDownload = box.querySelector("#btnModalApkDownload");
+    if (apkDownload) apkDownload.addEventListener("click", () => setApkPromoState("downloaded", false));
     const btn = box.querySelector("#btnNativeInstall");
     if (btn && deferredPrompt) btn.onclick = () => { deferredPrompt.prompt(); deferredPrompt = null; closeModals(); };
   }
@@ -4035,6 +4085,10 @@
     getCurrentUser, isFullAccess, isAdmin, daysRemaining,
     canAccessVocabTopic, canAccessGrammarSection,
     openLoginModal, openProfileModal, openDonateModal, openAdminModal, openInstallModal, closeModals,
+    shouldShowApkPromo,
+    markApkDownloaded: () => setApkPromoState("downloaded", false),
+    dismissApkPromo: () => setApkPromoState("dismissed", false),
+    apkDownloadUrl: APK_DOWNLOAD_URL,
     logout,
     syncNow: async (opts) => {
       if (opts && opts.push) return pushProgress();

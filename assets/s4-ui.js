@@ -36,6 +36,7 @@
     home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1"/>',
     menu: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
@@ -1055,14 +1056,83 @@
     return sentence.includes(selectedText) ? sentence : selectedText;
   }
 
+  function isTouchSelectionEnv() {
+    return Boolean(window.AndroidBridge || window.AndroidUpdater)
+      || Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+      || ((navigator.maxTouchPoints || 0) > 0 && window.innerWidth <= 1024);
+  }
+
+  function getVisualKeyboardInset() {
+    const viewport = window.visualViewport;
+    return viewport ? Math.max(0, Math.round(window.innerHeight - (viewport.height + viewport.offsetTop))) : 0;
+  }
+
+  function clearActiveSelection() {
+    try {
+      const s = window.getSelection && window.getSelection();
+      if (s && !s.isCollapsed) s.removeAllRanges();
+    } catch (error) {}
+  }
+
+  async function copyTextSafely(text) {
+    const toast = window.S4UI.toast;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        toast('success', 'Đã sao chép.');
+        return;
+      }
+    } catch (error) {}
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.readOnly = true;
+    textarea.style.cssText = 'position: fixed; top: 0; left: 0; opacity: 0; font-size: 16px;';
+    getMountHost().appendChild(textarea);
+    let copied = false;
+    try {
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      copied = document.execCommand('copy');
+    } catch (error) {
+    } finally {
+      textarea.remove();
+    }
+    toast(copied ? 'success' : 'warn', copied ? 'Đã sao chép.' : 'Không sao chép được.');
+  }
+
+  let pill = null;
+
+  function getSelectionDockRect() {
+    return pill?.classList.contains('is-open') && pill.classList.contains('is-dock')
+      ? pill.getBoundingClientRect()
+      : null;
+  }
+
   function initSelectionPill() {
     const excluded = 'input, textarea, select, [contenteditable="true"], #lpDictBackdrop, #lpSelectPill, #s4GlobalSearchOverlay, #lpTacticsBackdrop';
-    let pill, state, timer;
+    let state, timer;
+    let lastPillPosition = '';
+
+    function emitPillChange(open) {
+      const dock = Boolean(open && pill.classList.contains('is-dock'));
+      let position = '';
+      if (open) {
+        const { left, top, width, height } = pill.getBoundingClientRect();
+        position = [dock, ...[left, top, width, height].map(Math.round)].join(',');
+      }
+      if (position === lastPillPosition) return;
+      lastPillPosition = position;
+      window.dispatchEvent(new CustomEvent('lp-select-pill-change', { detail: { open: !!open, dock } }));
+    }
 
     function hide() {
       clearTimeout(timer);
       state = null;
-      if (pill) pill.classList.remove('is-open');
+      if (pill?.classList.contains('is-open')) {
+        pill.classList.remove('is-open');
+        emitPillChange(false);
+      }
     }
 
     function activate(event) {
@@ -1070,7 +1140,10 @@
       if (!button || !state) return;
       const { text, ctx, lang, course } = state;
       const action = button.dataset.pillAct;
+      if (action === 'copy') copyTextSafely(text);
+      clearActiveSelection();
       hide();
+      if (action === 'copy') return;
       if (action === 'speak') {
         if (lang === 'en') window.S4UI.speakEnglish(text, { lang: 'en-US' });
         else if (window.HskTTS && typeof window.HskTTS.speak === 'function') {
@@ -1100,20 +1173,42 @@
       toolbar.innerHTML = `<button type="button" class="lp-select-pill-btn" data-pill-act="context">${icon('reading', 15)} Dịch ngữ cảnh</button>
         <button type="button" class="lp-select-pill-btn" data-pill-act="word">${icon('search', 15)} Tra gốc từ</button>
         <span class="lp-select-pill-sep" aria-hidden="true"></span>
-        <button type="button" class="lp-select-pill-btn" data-pill-act="speak">${icon('volume', 15)} Nghe</button>`;
+        <button type="button" class="lp-select-pill-btn" data-pill-act="speak">${icon('volume', 15)} Nghe</button>
+        <button type="button" class="lp-select-pill-btn" data-pill-act="copy" aria-label="Sao chép">${icon('copy', 14)} Chép</button>`;
       toolbar.addEventListener('mousedown', e => e.preventDefault());
-      toolbar.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
-      // Canceling touchstart suppresses the native click. Forward a tap released on the same button.
+      let tapStart;
+      toolbar.addEventListener('touchstart', e => {
+        tapStart = e.touches.length === 1 ? e.changedTouches[0] : null;
+        // Let the browser pan the dock when its buttons overflow.
+        if (toolbar.scrollWidth <= toolbar.clientWidth) e.preventDefault();
+      }, { passive: false });
+      toolbar.addEventListener('touchmove', e => {
+        const touch = e.changedTouches[0];
+        if (tapStart && Math.hypot(touch.clientX - tapStart.clientX, touch.clientY - tapStart.clientY) > 10) {
+          tapStart = null;
+        }
+      }, { passive: true });
+      toolbar.addEventListener('touchcancel', () => { tapStart = null; });
+      // Forward taps while preserving the selection and allowing horizontal scrolling.
       toolbar.addEventListener('touchend', e => {
-        e.preventDefault();
         const touch = e.changedTouches[0];
         const button = e.target.closest('button');
-        if (!e.touches.length && button && button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
+        const isTap = tapStart && tapStart.identifier === touch.identifier && !e.touches.length;
+        tapStart = null;
+        if (isTap && button && button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
+          e.preventDefault();
           button.click();
         }
       }, { passive: false });
       toolbar.addEventListener('click', activate);
       return toolbar;
+    }
+
+    function refreshDockPosition() {
+      if (!state || !pill.classList.contains('is-dock')) return;
+      const bottomPx = 14 + getVisualKeyboardInset();
+      pill.style.bottom = 'calc(' + bottomPx + 'px + env(safe-area-inset-bottom, 0px))';
+      emitPillChange(true);
     }
 
     function update() {
@@ -1130,14 +1225,40 @@
       const host = getMountHost();
       if (pill.parentNode !== host) host.appendChild(pill);
       const shortWord = lang === 'zh' ? text.length <= 4 : text.length <= 36 && text.split(/\s+/).length <= 3;
+      const dock = isTouchSelectionEnv();
       pill.querySelector('[data-pill-act="word"]').hidden = !shortWord;
+      pill.querySelector('[data-pill-act="copy"]').hidden = !dock;
+      pill.classList.toggle('is-dock', dock);
       pill.classList.add('is-open');
+      if (dock) {
+        pill.style.left = '';
+        pill.style.top = '';
+        refreshDockPosition();
+        return;
+      }
+
+      pill.style.bottom = '';
       const { width, height } = pill.getBoundingClientRect();
-      const left = rect.left + (rect.width - width) / 2;
+      const center = rect.left + (rect.width - width) / 2;
+      const left = Math.max(8, Math.min(center, document.documentElement.clientWidth - width - 8));
       const above = rect.top - height - 8;
-      const top = above >= 8 ? above : rect.bottom + 8;
-      pill.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8)) + 'px';
-      pill.style.top = Math.max(8, Math.min(top, window.innerHeight - height - 8)) + 'px';
+      const below = rect.bottom + 8;
+      const maxTop = window.innerHeight - height - 8;
+      let top = Math.max(8, Math.min(above >= 8 ? above : below, maxTop));
+      for (const popup of document.querySelectorAll('.s4-cbt-hl-popup, #cbtHlPopover')) {
+        if (!popup.offsetWidth || !popup.offsetHeight) continue;
+        const hlRect = popup.getBoundingClientRect();
+        if (left >= hlRect.right || left + width <= hlRect.left || top >= hlRect.bottom || top + height <= hlRect.top) continue;
+        if (below <= maxTop && (below >= hlRect.bottom || below + height <= hlRect.top)) {
+          top = below;
+        } else {
+          top = Math.max(8, hlRect.top - height - 6);
+          if (top + height > hlRect.top && hlRect.bottom + 6 <= maxTop) top = hlRect.bottom + 6;
+        }
+      }
+      pill.style.left = left + 'px';
+      pill.style.top = top + 'px';
+      emitPillChange(true);
     }
 
     function schedule(event) {
@@ -1147,7 +1268,12 @@
     }
 
     ['mouseup', 'touchend', 'keyup', 'selectionchange'].forEach(type => document.addEventListener(type, schedule));
-    window.addEventListener('scroll', hide, true);
+    window.addEventListener('scroll', event => {
+      if (isTouchSelectionEnv()) schedule(event);
+      else hide();
+    }, true);
+    window.visualViewport?.addEventListener('resize', refreshDockPosition);
+    window.visualViewport?.addEventListener('scroll', refreshDockPosition);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
     document.addEventListener('click', e => {
       if (state && !pill.contains(e.target) && window.getSelection()?.isCollapsed) hide();
@@ -1330,6 +1456,9 @@
 
   window.S4UI = {
     ensureDictLoaded: ensureDictLoaded,
+    isTouchSelectionEnv,
+    getSelectionDockRect,
+    getVisualKeyboardInset,
     _testSelection: { detectSelectionLang, extractSelectionContext },
     keepDialogFocus: keepDialogFocus,
     openGlobalSearch: openGlobalSearch,

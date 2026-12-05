@@ -2658,3 +2658,36 @@ html.dark .lp-select-pill {
   background: var(--lg-surface-glass, rgba(29, 45, 37, 0.95));
   color: var(--lg-ink, #edf4ea);
 }
+
+.lp-select-pill.is-dock {
+  position: fixed;
+  z-index: 10250;
+  left: 50%;
+  top: auto;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  max-width: calc(100vw - 16px);
+  width: max-content;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 999px;
+  padding: 5px 6px;
+  gap: 2px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24), 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+.lp-select-pill.is-dock::-webkit-scrollbar { display: none; }
+.lp-select-pill.is-dock .lp-select-pill-sep { flex: 0 0 1px; }
+.lp-select-pill.is-dock .lp-select-pill-btn {
+  white-space: nowrap;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+html.dark .lp-select-pill.is-dock {
+  border-color: rgba(226, 242, 232, 0.28);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32);
+}

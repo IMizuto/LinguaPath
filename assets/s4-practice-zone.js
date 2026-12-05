@@ -681,6 +681,17 @@
     document.body.appendChild(hlPopupEl);
 
     hlPopupEl.onmousedown = (e) => e.preventDefault();
+    hlPopupEl.addEventListener('touchstart', e => {
+      if (e.target.closest('button')) e.preventDefault();
+    }, { passive: false });
+    hlPopupEl.addEventListener('touchend', e => {
+      const button = e.target.closest('button');
+      const touch = e.changedTouches[0];
+      if (button && !e.touches.length && button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
+        e.preventDefault();
+        button.click();
+      }
+    }, { passive: false });
 
     document.getElementById('s4BtnDoHl').onclick = () => {
       applySelectionHighlight(false);
@@ -854,6 +865,26 @@
     const pw = hlPopupEl.offsetWidth || 220;
     const ph = hlPopupEl.offsetHeight || 38;
     const safeTop = getSafePopupTopBound();
+    const ui = window.S4UI;
+    const touch = ui?.isTouchSelectionEnv?.() ?? (
+      Boolean(window.AndroidBridge || window.AndroidUpdater || window.matchMedia?.('(pointer: coarse)').matches)
+      || ((navigator.maxTouchPoints || 0) > 0 && window.innerWidth <= 1024)
+    );
+    if (touch) {
+      hlPopupEl.style.left = Math.max(8, Math.round((window.innerWidth - pw) / 2)) + 'px';
+      const dockRect = ui?.getSelectionDockRect?.();
+      if (dockRect && dockRect.height > 0) {
+        hlPopupEl.style.bottom = '';
+        hlPopupEl.style.top = Math.max(safeTop, Math.round(dockRect.top - ph - 8)) + 'px';
+      } else {
+        const kbInset = ui?.getVisualKeyboardInset?.() || 0;
+        hlPopupEl.style.top = 'auto';
+        hlPopupEl.style.bottom = 'calc(' + (14 + kbInset) + 'px + env(safe-area-inset-bottom, 0px))';
+      }
+      return true;
+    }
+
+    hlPopupEl.style.bottom = '';
     let top = rect.top - ph - 8;
     if (top < safeTop) {
       top = rect.bottom + 8;
@@ -875,6 +906,17 @@
     if (!hlSelectionChangeBound) {
       hlSelectionChangeBound = true;
       let selTimer = null;
+      const refreshHighlightPopup = () => {
+        if (!hlPopupEl?.offsetHeight || !lastValidSplitRange) return;
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed && sel.rangeCount && isRangeInsideSplitArea(sel.getRangeAt(0))) {
+          positionHighlightPopup(lastValidSplitRange);
+        } else {
+          hideHighlightPopup();
+        }
+      };
+      window.addEventListener('lp-select-pill-change', refreshHighlightPopup);
+      window.visualViewport?.addEventListener('resize', refreshHighlightPopup);
       document.addEventListener('selectionchange', () => {
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed && sel.rangeCount) {
@@ -888,8 +930,11 @@
                 positionHighlightPopup(cur.getRangeAt(0));
               }
             }, 80);
+            return;
           }
         }
+        clearTimeout(selTimer);
+        hideHighlightPopup();
       });
     }
 

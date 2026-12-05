@@ -4048,11 +4048,41 @@
         hlPopoverEl.style.display = "inline-flex";
         var pw = hlPopoverEl.offsetWidth || 168;
         var ph = hlPopoverEl.offsetHeight || 38;
+        var ui = window.S4UI;
+        var touch = ui?.isTouchSelectionEnv?.() ?? (
+          Boolean(window.AndroidBridge || window.AndroidUpdater || window.matchMedia?.("(pointer: coarse)").matches)
+          || ((navigator.maxTouchPoints || 0) > 0 && window.innerWidth <= 1024)
+        );
+        if (touch) {
+          hlPopoverEl.style.left = Math.max(8, Math.round((window.innerWidth - pw) / 2)) + "px";
+          var dockRect = ui?.getSelectionDockRect?.();
+          if (dockRect && dockRect.height > 0) {
+            hlPopoverEl.style.bottom = "";
+            hlPopoverEl.style.top = Math.max(54, Math.round(dockRect.top - ph - 8)) + "px";
+          } else {
+            var kbInset = ui?.getVisualKeyboardInset?.() || 0;
+            hlPopoverEl.style.top = "auto";
+            hlPopoverEl.style.bottom = "calc(" + (14 + kbInset) + "px + env(safe-area-inset-bottom, 0px))";
+          }
+          return;
+        }
+
+        hlPopoverEl.style.bottom = "";
         var top = rect.top - ph - 8;
         if (top < 54) top = rect.bottom + 8;
         var left = Math.max(8, Math.min(window.innerWidth - pw - 8, rect.left + rect.width / 2 - pw / 2));
         hlPopoverEl.style.top = Math.round(top) + "px";
         hlPopoverEl.style.left = Math.round(left) + "px";
+      }
+
+      function refreshHlPopover() {
+        if (!hlPopoverEl?.offsetHeight || !lastHlRange) return;
+        var sel = window.getSelection();
+        if (sel && !sel.isCollapsed && sel.rangeCount && isRangeInLeftPane(sel.getRangeAt(0))) {
+          positionHlPopover(lastHlRange);
+        } else {
+          hideHlPopover();
+        }
       }
 
       function updateHlCountUI() {
@@ -5264,7 +5294,20 @@
         setTimeout(checkLeftSelection, 60);
       });
       if (hlPopoverEl) {
+        window.addEventListener("lp-select-pill-change", refreshHlPopover);
+        window.visualViewport?.addEventListener("resize", refreshHlPopover);
         hlPopoverEl.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        hlPopoverEl.addEventListener("touchstart", function (e) {
+          if (e.target.closest("button")) e.preventDefault();
+        }, { passive: false });
+        hlPopoverEl.addEventListener("touchend", function (e) {
+          var button = e.target.closest("button");
+          var touch = e.changedTouches[0];
+          if (button && !e.touches.length && button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
+            e.preventDefault();
+            button.click();
+          }
+        }, { passive: false });
       }
       var btnApplyHl = document.getElementById("btnApplyHl");
       if (btnApplyHl) {
