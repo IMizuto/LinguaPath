@@ -116,11 +116,22 @@ try {
 
     if ($Publish) {
         $tag = "v$versionName"
-        $out = "protocol=https`nhost=github.com`npath=$repoSlug.git`n`n" | git credential fill
-        if ($LASTEXITCODE -ne 0) { throw "Git Credential Manager không trả về thông tin đăng nhập." }
-        $passwordLine = $out | Where-Object { $_ -match '^password=' } | Select-Object -First 1
-        $token = if ($passwordLine) { $passwordLine.Substring('password='.Length).Trim() }
-        if (-not $token) { throw "Không lấy được GitHub token từ Git Credential Manager." }
+        $token = if ($env:GITHUB_TOKEN) { $env:GITHUB_TOKEN.Trim() } else { "" }
+        if (-not $token) {
+            $ghCmd = Get-Command gh -ErrorAction SilentlyContinue
+            if ($ghCmd) {
+                $ghOut = (& $ghCmd.Source auth token 2>$null | Select-Object -First 1)
+                if ($LASTEXITCODE -eq 0 -and $ghOut) { $token = $ghOut.Trim() }
+            }
+        }
+        if (-not $token) {
+            $out = @("protocol=https", "host=github.com", "path=$repoSlug.git", "") | git credential fill 2>$null
+            if ($LASTEXITCODE -eq 0 -and $out) {
+                $passwordLine = $out | Where-Object { $_ -match '^password=' } | Select-Object -First 1
+                if ($passwordLine) { $token = $passwordLine.Substring('password='.Length).Trim() }
+            }
+        }
+        if (-not $token) { throw "Không lấy được GitHub token (hãy đăng nhập 'gh auth login', đặt GITHUB_TOKEN hoặc Git Credential Manager)." }
 
         $headers = @{
             Authorization          = "Bearer $token"
