@@ -2988,10 +2988,22 @@
         confusablesDone,
         activeSessions: readSessionMap()
       };
+      const fileName = "LinguaPath_TOEIC_Vocab_Backup_" + getTodayStr() + ".json";
+      const payload = JSON.stringify(data, null, 2);
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveTextFile === "function") {
+        if (payload.length > 8 * 1024 * 1024) {
+          if (window.S4UI && typeof window.S4UI.toast === "function") {
+            window.S4UI.toast("error", "Dữ liệu sao lưu vượt quá giới hạn 8 MB.");
+          }
+          return;
+        }
+        window.AndroidBridge.saveTextFile(fileName, payload, "application/json");
+        return;
+      }
       const a = document.createElement("a");
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const url = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
       a.href = url;
-      a.download = "LinguaPath_TOEIC_Vocab_Backup_" + getTodayStr() + ".json";
+      a.download = fileName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     }

@@ -1323,10 +1323,25 @@
     function backupAll() {
       const data = { app: "study4-all", version: 1, exportedAt: new Date().toISOString(), items: {} };
       appKeys().forEach(k => data.items[k] = localStorage.getItem(k));
+      const fileName = "LinguaPath_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
+      const payload = JSON.stringify(data);
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveTextFile === "function") {
+        if (payload.length > 8 * 1024 * 1024) {
+          if (window.S4UI && typeof window.S4UI.toast === "function") {
+            window.S4UI.toast("error", "Dữ liệu sao lưu vượt quá giới hạn 8 MB.");
+          }
+          return;
+        }
+        window.AndroidBridge.saveTextFile(fileName, payload, "application/json");
+        if (window.S4UI && typeof window.S4UI.toast === "function") {
+          window.S4UI.toast("info", "Chọn thư mục lưu file sao lưu trên điện thoại.");
+        }
+        return;
+      }
       const a = document.createElement("a");
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+      const url = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
       a.href = url;
-      a.download = "LinguaPath_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
+      a.download = fileName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       if (window.S4UI && typeof window.S4UI.toast === "function") {

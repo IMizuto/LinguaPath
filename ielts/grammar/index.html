@@ -961,7 +961,7 @@ window.S4FormatTheoryHtml = function(rawHtml) {
 
       let videoHtml = "";
       if (l.youtubeEmbedId) {
-        videoHtml = '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + l.youtubeEmbedId + '?rel=0" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen></iframe></div>';
+        videoHtml = '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + l.youtubeEmbedId + '?rel=0" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen></iframe></div>';
       }
 
       const isDone = !!completedMap[l.id];
@@ -972,7 +972,7 @@ window.S4FormatTheoryHtml = function(rawHtml) {
       if (l.localPdfPath) {
         btnsHtml += '<button class="btn btn-pdf" id="btnTogglePdf" onclick="togglePdf()">' + svgIcon("layers", 14) + '<span>Xem Slide PDF</span></button>';
         btnsHtml += '<a class="btn btn-pdf" style="background:#0284c7;" href="' + l.localPdfPath + '" target="_blank" title="Mở slide trong tab mới toàn màn hình">' + svgIcon("external", 14) + '<span>Mở tab mới</span></a>';
-        btnsHtml += '<a class="btn btn-pdf" style="background:#475569;" href="' + l.localPdfPath + '" download title="Lưu slide về máy">' + svgIcon("download", 14) + '<span>Tải PDF</span></a>';
+        btnsHtml += '<a class="btn btn-pdf" style="background:#475569;" href="' + l.localPdfPath + '" download onclick="return window.lpHandlePdfDownload(event, this)" title="Lưu slide về máy">' + svgIcon("download", 14) + '<span>Tải PDF</span></a>';
       }
       if (l.videoUrl) {
         btnsHtml += '<a class="btn btn-yt" href="' + l.videoUrl + '" target="_blank">' + svgIcon("play", 14) + '<span>Mở YouTube</span></a>';
@@ -1006,7 +1006,7 @@ window.S4FormatTheoryHtml = function(rawHtml) {
             <div style="color:var(--lg-ink-muted);display:flex;align-items:flex-start;gap:7px;">${svgIcon("smartphone", 16)}<span>Trình duyệt di động không hỗ trợ xem PDF nhúng trực tiếp. Vui lòng mở tab mới hoặc tải về máy:</span></div>
             <div class="pdf-mobile-actions">
               <a href="${l.localPdfPath}" target="_blank" rel="noopener" class="btn btn-pdf">${svgIcon("external", 14)}<span>Mở Slide PDF</span></a>
-              <a href="${l.localPdfPath}" download class="btn btn-done">${svgIcon("download", 14)}<span>Tải Slide PDF</span></a>
+              <a href="${l.localPdfPath}" download onclick="return window.lpHandlePdfDownload(event, this)" class="btn btn-done">${svgIcon("download", 14)}<span>Tải Slide PDF</span></a>
             </div>
           </div>
         </div>
@@ -1484,6 +1484,19 @@ window.S4FormatTheoryHtml = function(rawHtml) {
       if (!wrap || !frame) return;
       const isHidden = (wrap.style.display === "none" || !wrap.style.display);
       if (isHidden) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.openPdf === "function") {
+          const ds = frame.getAttribute("data-src");
+          if (ds) {
+            const now = Date.now();
+            if (now - (window.__lpPdfOpeningAt || 0) < 1200) return;
+            try {
+              const url = new URL(ds, window.location.href).href;
+              window.__lpPdfOpeningAt = now;
+              window.AndroidBridge.openPdf(url);
+              return;
+            } catch (e) {}
+          }
+        }
         wrap.style.display = "block";
         const isMobileFrameHidden = window.innerWidth <= 1024 || window.getComputedStyle(frame).display === "none" || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
         if (!isMobileFrameHidden && (!frame.src || frame.src === "about:blank" || frame.src === window.location.href)) {
@@ -1496,6 +1509,21 @@ window.S4FormatTheoryHtml = function(rawHtml) {
         wrap.style.display = "none";
         if (btn) btn.innerHTML = svgIcon("layers", 14) + "<span>Xem Slide PDF</span>";
       }
+    };
+
+    window.lpHandlePdfDownload = function(ev, anchorEl) {
+      if (!window.AndroidBridge || typeof window.AndroidBridge.downloadPdf !== "function") return true;
+      ev.preventDefault();
+      const now = Date.now();
+      if (now - (window.__lpPdfOpeningAt || 0) < 1200) return false;
+      const href = anchorEl.getAttribute("href");
+      if (!href) return false;
+      try {
+        const url = new URL(href, window.location.href).href;
+        window.__lpPdfOpeningAt = now;
+        window.AndroidBridge.downloadPdf(url);
+      } catch (e) {}
+      return false;
     };
 
     let grammarSearchTimer = null;
