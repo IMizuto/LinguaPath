@@ -249,6 +249,9 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
                 allowContentAccess = false
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 cacheMode = WebSettings.LOAD_DEFAULT
+                disabledActionModeMenuItems = WebSettings.MENU_ITEM_SHARE or
+                    WebSettings.MENU_ITEM_WEB_SEARCH or
+                    WebSettings.MENU_ITEM_PROCESS_TEXT
                 userAgentString = "$userAgentString LinguaPathAndroid/${BuildConfig.VERSION_NAME}"
             }
 

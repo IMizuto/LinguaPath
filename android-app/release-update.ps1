@@ -1,7 +1,7 @@
 ﻿param(
     [string]$JdkHome = "D:\AndroidTools\jdk17",
     [string]$SdkHome = "D:\AndroidTools\sdk",
-    [string]$Notes = "Phát hành LinguaPath Community cho Android 16 (tự đồng bộ bài học từ GitHub, chạy audio nền chuẩn MediaSession, tự cập nhật SHA-256).",
+    [string]$Notes = "v1.0.1: Gọn thanh chọn chữ Android 16 tránh đè dịch ngữ cảnh, tối ưu thanh dịch & Highlight neo đáy màn hình.",
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
     [string]$ExpectedCertSha256 = "88b93d0f23498327c3353b8dd7612d63a1e8bd48e58f71ed1970b73b794ca9b5",
     [switch]$SkipTests,
