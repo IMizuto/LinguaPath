@@ -27,8 +27,8 @@ android {
         applicationId = "io.linguapath.community"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.2.0"
 
         val updateFeedUrl = gradleProp(
             "app.updateFeedUrl",

@@ -1,7 +1,7 @@
 ﻿param(
     [string]$JdkHome = "D:\AndroidTools\jdk17",
     [string]$SdkHome = "D:\AndroidTools\sdk",
-    [string]$Notes = "v1.1.0: Chạy nền cứng Media3 ExoPlayer & Native TTS; tăng tốc mở app (SWR, lazy-load) & giảm lag di động; Back phân tầng 2 lần để thoát; nhập sách PDF offline bằng PDF.js tự lưu; đưa Global Search ra Web Worker.",
+    [string]$Notes = "v1.2.0: Điều hướng Back phân cấp chuẩn Web & Android; Trung tâm Cài đặt & giao diện Sổ tay mới; Từ điển AI/Tech (255 thuật ngữ CC BY-NC-SA 4.0) trong S4Dict & Spotlight; sửa lỗi 3 Lộ trình, phòng thi PZ/HSK/TOEIC và phản hồi giám khảo IELTS Speaking AI.",
     [ValidatePattern('^[0-9a-fA-F]{64}$')]
     [string]$ExpectedCertSha256 = "88b93d0f23498327c3353b8dd7612d63a1e8bd48e58f71ed1970b73b794ca9b5",
     [switch]$SkipTests,
