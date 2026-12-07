@@ -36,7 +36,8 @@
     { key: "ielts_vocab", label: "IELTS Vocab", icon: "vocab" },
     { key: "toeic_vocab", label: "TOEIC Vocab", icon: "toeic" },
     { key: "hsk_vocab", label: "HSK Vocab", icon: "hsk" },
-    { key: "grammar", label: "Ngữ pháp", icon: "grammar" }
+    { key: "grammar", label: "Ngữ pháp", icon: "grammar" },
+    { key: "ai_dict", label: "AI / Tech", icon: "sparkle" }
   ];
 
   var FALLBACK_SVG = {
@@ -72,7 +73,8 @@
     toeicVocab: { ready: false, count: 0, index: null },
     hskVocab: { ready: false, count: 0, index: null },
     grammar: { ready: false, count: 0, index: null },
-    ted: { ready: false, count: 0, index: null }
+    ted: { ready: false, count: 0, index: null },
+    aiDict: { ready: false, count: 0, index: null }
   };
 
   var loadPromise = null;
@@ -524,6 +526,44 @@
     store.ted.ready = true;
   }
 
+  function loadAiDictMainThread() {
+    if (store.aiDict.ready || !globalScope.S4SearchEngine || typeof fetch !== "function") return;
+    try {
+      var url = new URL("assets/packs/ai-dictionary/ai-dict-gloss.json?v=1", siteRoot).href;
+      fetch(url).then(function (res) {
+        return res && res.ok ? res.json() : null;
+      }).then(function (json) {
+        if (!json || !Array.isArray(json.terms) || store.aiDict.ready) return;
+        var slim = json.terms.map(function (t) {
+          return {
+            kind: "ai_dict",
+            slug: t.slug || "",
+            level: t.level || "beginner",
+            enTitle: t.enTitle || t.slug || "",
+            viTitle: t.viTitle || "",
+            enSummary: t.enSummary || "",
+            viSummary: t.viSummary || "",
+            aliasesText: Array.isArray(t.aliases) ? t.aliases.join(" • ") : ""
+          };
+        });
+        store.aiDict.count = slim.length;
+        store.aiDict.index = globalScope.S4SearchEngine.createIndex(slim, {
+          lazy: true,
+          fields: [
+            { name: "enTitle", get: function (it) { return it.enTitle; }, weight: 2.4 },
+            { name: "aliasesText", get: function (it) { return it.aliasesText; }, weight: 2.2 },
+            { name: "viTitle", get: function (it) { return it.viTitle; }, weight: 2.0 },
+            { name: "viSummary", get: function (it) { return it.viSummary; }, weight: 1.3 },
+            { name: "enSummary", get: function (it) { return it.enSummary; }, weight: 1.1 },
+            { name: "level", get: function (it) { return it.level; }, weight: 0.6 }
+          ]
+        });
+        store.aiDict.ready = true;
+        refreshLiveIfOpen();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function refreshLiveIfOpen() {
     if (!modalOpen) return;
     updateTabLabels();
@@ -579,7 +619,7 @@
   function initSearchWorker() {
     if (searchWorker || workerFailed || typeof Worker !== "function") return Boolean(searchWorker);
     try {
-      var workerUrl = new URL("assets/s4-search-worker.js?v=1", siteRoot).href;
+      var workerUrl = new URL("assets/s4-search-worker.js?v=2", siteRoot).href;
       var w = new Worker(workerUrl);
       w.onmessage = function (ev) {
         var msg = ev && ev.data;
@@ -596,6 +636,7 @@
             store.hskVocab.count = Number(msg.counts.hskVocab || 0);
             store.grammar.count = Number(msg.counts.grammar || 0);
             store.ted.count = Number(msg.counts.ted || 0);
+            store.aiDict.count = Number(msg.counts.aiDict || 0);
           }
           refreshLiveIfOpen();
         } else if (msg.type === "results") {
@@ -662,6 +703,7 @@
       if (globalScope.S4SearchEngine && typeof globalScope.S4SearchEngine.initWasm === "function") {
         globalScope.S4SearchEngine.initWasm(new URL("assets/s4-core.wasm?v=1", siteRoot).href).catch(function () {});
       }
+      loadAiDictMainThread();
       return Promise.all([
         loadScriptOnce("ielts/vocab/vocab_data.js"),
         loadScriptOnce("ielts/vocab/vocab_expansion_v2.js?v=1").catch(function () {})
@@ -770,6 +812,9 @@
       }
       return "tedtalks/index.html?id=" + encodeURIComponent(entry.item.id) + (qEnc ? "&q=" + qEnc : "");
     }
+    if (entry.bucket === "ai_dict") {
+      return "#ai-dict-" + encodeURIComponent(entry.item.slug || "");
+    }
     return "#";
   }
 
@@ -874,12 +919,23 @@
         };
       });
     }
+    if (bucketKey === "ai_dict" && store.aiDict.ready) {
+      return store.aiDict.index.search(q, { limit: limit }).map(function (h) {
+        return {
+          bucket: "ai_dict",
+          item: h.item,
+          rawScore: h.score,
+          normScore: Math.min(1000, Math.round(h.score / 2.2)),
+          matchedSubIdx: -1
+        };
+      });
+    }
     return [];
   }
 
   function searchAll(q, tab) {
     var trimmed = String(q || "").trim();
-    if (!trimmed) return { items: [], counts: { all: 0, lessons: 0, ielts_vocab: 0, toeic_vocab: 0, hsk_vocab: 0, grammar: 0, ted: 0 }, elapsedMs: 0 };
+    if (!trimmed) return { items: [], counts: { all: 0, lessons: 0, ielts_vocab: 0, toeic_vocab: 0, hsk_vocab: 0, grammar: 0, ted: 0, ai_dict: 0 }, elapsedMs: 0 };
 
     var t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     var targetTab = tab || activeTab || "all";
@@ -887,7 +943,7 @@
     if (targetTab !== "all") {
       var list = queryBucket(targetTab, trimmed, DEFAULTS.limitSingleTab);
       list.forEach(function (entry) { entry.href = new URL(buildDeepLink(entry, trimmed), siteRoot).href; });
-      var countsSingle = { all: list.length, lessons: 0, ielts_vocab: 0, toeic_vocab: 0, hsk_vocab: 0, grammar: 0, ted: 0 };
+      var countsSingle = { all: list.length, lessons: 0, ielts_vocab: 0, toeic_vocab: 0, hsk_vocab: 0, grammar: 0, ted: 0, ai_dict: 0 };
       countsSingle[targetTab] = list.length;
       var t1s = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
       return { items: list, counts: countsSingle, elapsedMs: Math.max(0.1, t1s - t0) };
@@ -899,9 +955,10 @@
     var bHsk = queryBucket("hsk_vocab", trimmed, DEFAULTS.limitPerBucketInAll);
     var bGram = queryBucket("grammar", trimmed, DEFAULTS.limitPerBucketInAll);
     var bTed = queryBucket("ted", trimmed, DEFAULTS.limitPerBucketInAll);
+    var bAiDict = queryBucket("ai_dict", trimmed, DEFAULTS.limitPerBucketInAll);
 
     // Đảm bảo mỗi phân hệ có kết quả tốt không bị kho lớn lấn át hết kết quả top
-    var buckets = [bLessons, bIelts, bToeic, bHsk, bGram, bTed];
+    var buckets = [bLessons, bIelts, bToeic, bHsk, bGram, bTed, bAiDict];
     var topLeads = [];
     var rest = [];
     for (var b = 0; b < buckets.length; b++) {
@@ -920,13 +977,14 @@
     return {
       items: merged,
       counts: {
-        all: bLessons.length + bIelts.length + bToeic.length + bHsk.length + bGram.length + bTed.length,
+        all: bLessons.length + bIelts.length + bToeic.length + bHsk.length + bGram.length + bTed.length + bAiDict.length,
         lessons: bLessons.length,
         ielts_vocab: bIelts.length,
         toeic_vocab: bToeic.length,
         hsk_vocab: bHsk.length,
         grammar: bGram.length,
-        ted: bTed.length
+        ted: bTed.length,
+        ai_dict: bAiDict.length
       },
       elapsedMs: Math.max(0.1, t1 - t0)
     };
@@ -973,6 +1031,7 @@
       ".lp-gs-badge.grammar { background: rgba(13, 148, 136, 0.15); color: #0f766e; }",
       ".lp-gs-badge.hsk_mw { background: rgba(217, 119, 6, 0.15); color: #b45309; }",
       ".lp-gs-badge.ted { background: rgba(234, 88, 12, 0.14); color: #c2410c; }",
+      ".lp-gs-badge.ai_dict { background: rgba(16, 185, 129, 0.14); color: #047857; }",
       "html.dark .lp-gs-badge.ielts_vocab, body.dark .lp-gs-badge.ielts_vocab { color: #93c5fd; }",
       "html.dark .lp-gs-badge.toeic_vocab, body.dark .lp-gs-badge.toeic_vocab, html.dark .lp-gs-badge.toeic_lesson, body.dark .lp-gs-badge.toeic_lesson { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }",
       "html.dark .lp-gs-badge.toeic_grammar, body.dark .lp-gs-badge.toeic_grammar { background: rgba(245, 158, 11, 0.18); color: #fde68a; }",
@@ -980,6 +1039,7 @@
       "html.dark .lp-gs-badge.grammar, body.dark .lp-gs-badge.grammar { color: #5eead4; }",
       "html.dark .lp-gs-badge.hsk_mw, body.dark .lp-gs-badge.hsk_mw { color: #fcd34d; }",
       "html.dark .lp-gs-badge.ted, body.dark .lp-gs-badge.ted { color: #fdba74; }",
+      "html.dark .lp-gs-badge.ai_dict, body.dark .lp-gs-badge.ai_dict { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }",
       ".lp-gs-title { font-size: 14.5px; font-weight: 800; line-height: 1.35; color: var(--lg-ink, #0f172a); }",
       ".lp-gs-submeta { font-size: 12px; color: var(--lg-ink-muted, var(--muted, #64748b)); font-family: monospace; }",
       ".lp-gs-desc { font-size: 13px; color: var(--lg-ink-sub, var(--muted, #475569)); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
@@ -1061,7 +1121,12 @@
       } else if (e.key === "Enter") {
         if (currentItems.length && currentItems[selectedIdx]) {
           e.preventDefault();
-          var targetHref = currentItems[selectedIdx].href;
+          var picked = currentItems[selectedIdx];
+          if (picked.bucket === "ai_dict" && picked.item) {
+            openAiTermInDict(picked.item.enTitle || picked.item.slug || "");
+            return;
+          }
+          var targetHref = picked.href;
           if (targetHref && targetHref !== "#") {
             saveSearchState(location.href);
             globalScope.location.href = targetHref;
@@ -1118,7 +1183,7 @@
     }
     var totalVocabCount = store.ieltsVocab.count + store.toeicVocab.count + store.hskVocab.count;
     var loadText = store.loadedAll
-      ? ("Sẵn sàng: " + totalVocabCount.toLocaleString("en-US") + " từ • " + store.grammar.count + " ngữ pháp & lượng từ" + (store.ted.count > 0 ? (" • " + store.ted.count + " TED") : ""))
+      ? ("Sẵn sàng: " + totalVocabCount.toLocaleString("en-US") + " từ • " + store.grammar.count + " ngữ pháp & lượng từ" + (store.ted.count > 0 ? (" • " + store.ted.count + " TED") : "") + (store.aiDict.count > 0 ? (" • " + store.aiDict.count + " AI/Tech") : ""))
       : ("Đang nạp dữ liệu (" + store.doneCount + "/" + store.totalSteps + ")...");
     if (res && currentQuery.trim()) {
       var right = "Khớp " + res.items.length + " kết quả (" + res.elapsedMs.toFixed(1) + " ms)";
@@ -1191,9 +1256,16 @@
       var snippet = entry.snippetEn || entry.snippetVi || it.unit || "";
       var extraLine = (entry.snippetEn && entry.snippetVi) ? (entry.snippetEn + " — " + entry.snippetVi) : snippet;
       descHtml = hlHtml(extraLine, q);
+    } else if (entry.bucket === "ai_dict") {
+      var aiLvlMap = { beginner: "Beginner", business: "Business", coder: "Coder" };
+      var aiLvlText = aiLvlMap[String(it.level || "").toLowerCase()] || "AI";
+      badge = '<span class="lp-gs-badge ai_dict">' + gsIcon("sparkle", 12) + '<span>AI / Tech • ' + escHtml(aiLvlText) + '</span></span>';
+      titleHtml = hlHtml(it.enTitle, q) + (it.viTitle && it.viTitle.toLowerCase() !== String(it.enTitle || "").toLowerCase() ? ' <span class="lp-gs-submeta">— ' + hlHtml(it.viTitle, q) + '</span>' : "");
+      descHtml = hlHtml(it.viSummary || it.enSummary || "", q);
     }
 
-    return '<a class="lp-gs-item' + sel + '" data-idx="' + idx + '" href="' + escHtml(entry.href) + '">' +
+    var aiAttr = entry.bucket === "ai_dict" ? ' data-ai-term="' + escHtml(it.enTitle || it.slug || "") + '"' : "";
+    return '<a class="lp-gs-item' + sel + '" data-idx="' + idx + '"' + aiAttr + ' href="' + escHtml(entry.href) + '">' +
       '<div class="lp-gs-item-head">' + badge + '<span class="lp-gs-title">' + titleHtml + '</span>' + metaHtml + '</div>' +
       (descHtml ? '<div class="lp-gs-desc">' + descHtml + '</div>' : "") +
       '</a>';
@@ -1364,8 +1436,34 @@
     }, true);
   }
 
+  function openAiTermInDict(term) {
+    var cleanTerm = String(term || "").trim();
+    if (!cleanTerm) return;
+    close();
+    var dictApi = globalScope.S4Dict || globalScope.LPDict || globalScope.S4WordDict;
+    if (dictApi && typeof dictApi.open === "function") {
+      dictApi.open(cleanTerm, { lang: "en", fromSearch: true });
+      return;
+    }
+    loadScriptOnce("assets/s4-word-dict.js?v=4").then(function () {
+      var loadedApi = globalScope.S4Dict || globalScope.LPDict || globalScope.S4WordDict;
+      if (loadedApi && typeof loadedApi.open === "function") {
+        loadedApi.open(cleanTerm, { lang: "en", fromSearch: true });
+      }
+    }).catch(function () {});
+  }
+
   document.addEventListener("click", function (event) {
-    if (modalOpen && event.target.closest(".lp-gs-item")) saveSearchState(location.href);
+    if (!modalOpen) return;
+    var itemEl = event.target.closest(".lp-gs-item");
+    if (!itemEl) return;
+    var aiTerm = itemEl.getAttribute("data-ai-term");
+    if (aiTerm) {
+      event.preventDefault();
+      openAiTermInDict(aiTerm);
+      return;
+    }
+    saveSearchState(location.href);
   });
   window.addEventListener("pageshow", function (event) {
     if (!event.persisted && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
@@ -1393,6 +1491,7 @@
         toeicCount: store.toeicVocab.count,
         hskCount: store.hskVocab.count,
         grammarCount: store.grammar.count,
+        aiDictCount: store.aiDict.count,
         tedCount: store.ted.count
       };
     }

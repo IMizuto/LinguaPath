@@ -353,7 +353,8 @@
   let timerRunning = false;
   let cbtFontClass = 'cbt-font-std'; // 'cbt-font-std' | 'cbt-font-lg' | 'cbt-font-xl'
   let cbtLeftPct = 50;
-  let cbtMobileView = 'split'; // 'split' (50/50 top-bottom) | 'left' (100% prompt) | 'right' (100% answers)
+  let cbtMobileView = (typeof window !== 'undefined' && window.innerWidth <= 820) ? 'left' : 'split'; // 'split' | 'left' | 'right'
+  let cbtUserPickedMobileView = false;
   let currentFocusedQid = null;
 
   function formatTimer(sec) {
@@ -432,7 +433,11 @@
   }
 
   function enterCbtExamMode(requestBrowserFs) {
+    if (typeof window !== 'undefined' && window.innerWidth <= 820 && !cbtUserPickedMobileView) {
+      cbtMobileView = 'left';
+    }
     document.body.classList.add('s4-cbt-mode');
+    window.S4UI?.notifyBackState?.();
     try {
       document.documentElement.lang = 'en';
     } catch (e) {}
@@ -461,7 +466,9 @@
   }
 
   function exitCbtExamMode() {
+    cbtUserPickedMobileView = false;
     document.body.classList.remove('s4-cbt-mode');
+    window.S4UI?.notifyBackState?.();
     try {
       document.documentElement.lang = 'vi';
     } catch (e) {}
@@ -510,8 +517,9 @@
     });
   };
 
-  window.s4CbtSetMobileView = function (mode) {
-    cbtMobileView = mode || 'split';
+  window.s4CbtSetMobileView = function (mode, isUserAction) {
+    if (isUserAction) cbtUserPickedMobileView = true;
+    cbtMobileView = mode || 'left';
     const splitEl = document.getElementById('s4CbtSplitArea');
     if (splitEl) {
       splitEl.classList.remove('mob-view-split', 'mob-view-left', 'mob-view-right');
@@ -1314,11 +1322,24 @@
     if (cntEl) cntEl.textContent = `${done}/${total}`;
     const mobCntEl = document.getElementById('s4CbtMobAnsCount');
     if (mobCntEl) mobCntEl.textContent = `${done}/${total}`;
+
+    // Keep mobile Row 1 part tab counts live as answers are toggled
+    const clusters = document.querySelectorAll('.s4-cbt-part-cluster');
+    const partTabs = document.querySelectorAll('.s4-cbt-part-tab');
+    clusters.forEach((cluster, idx) => {
+      const tab = partTabs[idx];
+      if (!tab) return;
+      const qBtns = cluster.querySelectorAll('.s4-pz-qnav-btn');
+      const doneInPart = cluster.querySelectorAll('.s4-pz-qnav-btn.answered, .s4-pz-qnav-btn.graded-correct, .s4-pz-qnav-btn.graded-wrong').length;
+      const labelEl = cluster.querySelector('.s4-cbt-part-label');
+      const baseName = labelEl ? labelEl.textContent.replace(/:$/, '').trim() : `Part ${idx + 1}`;
+      tab.textContent = `${baseName} (${doneInPart}/${qBtns.length})`;
+    });
   }
 
   window.s4PzScrollToQuestion = function (qid, partIdx) {
     if (window.innerWidth <= 820 && cbtMobileView === 'left') {
-      window.s4CbtSetMobileView('split');
+      window.s4CbtSetMobileView('right', false);
     }
     setFocusedQuestion(qid);
     if (typeof partIdx === 'number' && partIdx !== activePartIdx) {
@@ -1347,10 +1368,17 @@
       byPart.get(pIdx).questions.push(q);
     });
 
+    const entries = [...byPart.entries()];
     return `
       <div class="s4-cbt-bottom-bar">
+        <div class="s4-cbt-part-tabs" role="tablist" aria-label="Chọn phần câu hỏi">
+          ${entries.map(([pIdx, group]) => {
+            const doneInPart = group.questions.filter(q => q.isAnswered).length;
+            return `<button type="button" role="tab" aria-selected="${pIdx === activePartIdx}" class="s4-cbt-part-tab ${pIdx === activePartIdx ? 'active' : ''}" onclick="${onSelectPartFnName}(${pIdx})">${group.name} (${doneInPart}/${group.questions.length})</button>`;
+          }).join('')}
+        </div>
         <div class="s4-cbt-part-groups">
-          ${[...byPart.entries()].map(([pIdx, group]) => `
+          ${entries.map(([pIdx, group]) => `
             <div class="s4-cbt-part-cluster ${pIdx === activePartIdx ? 'active' : ''}" onclick="if(event.target===this||event.target.classList.contains('s4-cbt-part-label')) ${onSelectPartFnName}(${pIdx})">
               <span class="s4-cbt-part-label">${group.name}:</span>
               ${group.questions.map(q => {
@@ -1888,7 +1916,7 @@
             <div class="s4-cbt-timer-box" id="s4CbtTimerBox">
               <span class="s4-pz-inline-chip">${pzIcon('clock', 14)}</span>
               <span id="s4PzTimerText">${formatTimer(timerSeconds)}</span>
-              <select id="s4PzTimerSelect" style="background:transparent;border:none;color:inherit;font-weight:800;font-size:12px;cursor:pointer;outline:none;" onchange="window.s4PzChangeTimer(Number(this.value))">
+              <select id="s4PzTimerSelect" class="s4-cbt-timer-select" onchange="window.s4PzChangeTimer(Number(this.value))">
                 ${isFull ? `<option value="60" ${curTimerMins === 60 ? 'selected' : ''}>60 phút</option>` : ''}
                 <option value="40" ${curTimerMins === 40 ? 'selected' : ''}>40 phút</option>
                 <option value="20" ${curTimerMins === 20 ? 'selected' : ''}>20 phút</option>
@@ -1959,9 +1987,9 @@
 
         <!-- MOBILE VIEW SWITCHER (ONLY VISIBLE ON SCREENS <= 820px) -->
         <div class="s4-cbt-mobile-switcher" id="s4CbtMobileSwitcher">
-          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'split' ? 'active' : ''}" data-mview="split" onclick="window.s4CbtSetMobileView('split')">${pzIcon('split', 14)} Chia đôi</button>
-          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'left' ? 'active' : ''}" data-mview="left" onclick="window.s4CbtSetMobileView('left')">${pzIcon('reading', 14)} Bài đọc</button>
-          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'right' ? 'active' : ''}" data-mview="right" onclick="window.s4CbtSetMobileView('right')">${pzIcon('edit', 14)} Câu hỏi (<span id="s4CbtMobAnsCount">${answeredCount}/${allQ.length}</span>)</button>
+          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'split' ? 'active' : ''}" data-mview="split" onclick="window.s4CbtSetMobileView('split', true)">${pzIcon('split', 14)} Chia đôi</button>
+          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'left' ? 'active' : ''}" data-mview="left" onclick="window.s4CbtSetMobileView('left', true)">${pzIcon('reading', 14)} Bài đọc</button>
+          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'right' ? 'active' : ''}" data-mview="right" onclick="window.s4CbtSetMobileView('right', true)">${pzIcon('edit', 14)} Câu hỏi (<span id="s4CbtMobAnsCount">${answeredCount}/${allQ.length}</span>)</button>
           <button type="button" class="s4-cbt-mob-tab s4-cbt-mob-hl-btn" onmousedown="event.preventDefault()" onclick="window.s4CbtMobileQuickHighlight()" title="Tô vàng cụm từ đang bôi đen">${pzIcon('brush', 14)}</button>
         </div>
 
@@ -1998,9 +2026,23 @@
     `;
   }
 
+  function wrapCbtScrollableTables(container) {
+    if (!container) return;
+    container.querySelectorAll('table').forEach(tbl => {
+      if (tbl.closest('.s4-cbt-table-scroll')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 's4-cbt-table-scroll';
+      if (tbl.parentNode) {
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+      }
+    });
+  }
+
   function mountReadingDomEvents(currentLesson, allLessons) {
     const rootEl = document.getElementById('s4PzExamRoot');
     if (!rootEl) return;
+    wrapCbtScrollableTables(document.getElementById('synLeftCol'));
     const siblings = getReadingTestSiblings(currentLesson, allLessons);
     const isFull = readFullTestMode && siblings.length > 1;
     const sessionKey = isFull ? ('full_' + siblings[0].id) : ('single_' + currentLesson.id);
@@ -4071,7 +4113,7 @@ function renderListeningExamView(testObj, allLessonsParam) {
             <div class="s4-cbt-timer-box" id="s4CbtTimerBox">
               <span class="s4-pz-inline-chip">${pzIcon('clock', 14)}</span>
               <span id="s4PzTimerText">${formatTimer(timerSeconds)}</span>
-              <select id="s4PzTimerSelect" style="background:transparent;border:none;color:inherit;font-weight:800;font-size:12px;cursor:pointer;outline:none;" onchange="window.s4PzChangeTimer(Number(this.value))">
+              <select id="s4PzTimerSelect" class="s4-cbt-timer-select" onchange="window.s4PzChangeTimer(Number(this.value))">
                 <option value="40" ${curTimerMins === 40 ? 'selected' : ''}>40 phút</option>
                 <option value="30" ${curTimerMins === 30 ? 'selected' : ''}>30 phút</option>
                 <option value="20" ${curTimerMins === 20 ? 'selected' : ''}>20 phút</option>
@@ -4153,9 +4195,9 @@ function renderListeningExamView(testObj, allLessonsParam) {
 
         <!-- MOBILE VIEW SWITCHER (ONLY VISIBLE ON SCREENS <= 820px) -->
         <div class="s4-cbt-mobile-switcher" id="s4CbtMobileSwitcher">
-          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'split' ? 'active' : ''}" data-mview="split" onclick="window.s4CbtSetMobileView('split')">${pzIcon('split', 14)} Chia đôi</button>
-          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'left' ? 'active' : ''}" data-mview="left" onclick="window.s4CbtSetMobileView('left')">${pzIcon('reading', 14)} Đề bài</button>
-          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'right' ? 'active' : ''}" data-mview="right" onclick="window.s4CbtSetMobileView('right')">${pzIcon('edit', 14)} Đáp án (<span id="s4CbtMobAnsCount">${answeredCount}/${allQ.length}</span>)</button>
+          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'split' ? 'active' : ''}" data-mview="split" onclick="window.s4CbtSetMobileView('split', true)">${pzIcon('split', 14)} Chia đôi</button>
+          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'left' ? 'active' : ''}" data-mview="left" onclick="window.s4CbtSetMobileView('left', true)">${pzIcon('reading', 14)} Đề bài</button>
+          <button type="button" class="s4-cbt-mob-tab ${cbtMobileView === 'right' ? 'active' : ''}" data-mview="right" onclick="window.s4CbtSetMobileView('right', true)">${pzIcon('edit', 14)} Đáp án (<span id="s4CbtMobAnsCount">${answeredCount}/${allQ.length}</span>)</button>
           <button type="button" class="s4-cbt-mob-tab s4-cbt-mob-hl-btn" onmousedown="event.preventDefault()" onclick="window.s4CbtMobileQuickHighlight()" title="Tô vàng cụm từ đang bôi đen">${pzIcon('brush', 14)}</button>
         </div>
 
@@ -4280,6 +4322,7 @@ function renderListeningExamView(testObj, allLessonsParam) {
       }, isSubmitted, testObj.answers || {});
     }
 
+    wrapCbtScrollableTables(leftBody);
     initSplitResizer();
     restoreCbtMarksForKey('listen__' + sessionKey + '__p' + activePartIdx);
     bindHighlightPopupEvents();
@@ -4572,14 +4615,47 @@ function renderListeningExamView(testObj, allLessonsParam) {
     mountListeningDomEvents
   };
 
-  // Tự động đồng bộ số lượng bài làm trên Topbar khi tải trang
+  // Tự động đồng bộ số lượng bài làm trên Topbar khi tải trang & đăng ký BackHandler cho phòng thi CBT
   if (typeof document !== 'undefined') {
+    const bootPz = () => {
+      updateTopReadingHistoryCount();
+      updateTopListeningHistoryCount();
+      if (window.S4UI && typeof window.S4UI.registerBackHandler === 'function') {
+        window.S4UI.registerBackHandler('lp-cbt-exam', {
+          priority: 60,
+          isOpen: () => document.body.classList.contains('s4-cbt-mode') &&
+            Boolean(document.getElementById('s4PzExamRoot') || document.getElementById('s4PzListenExamRoot')),
+          close: () => {
+            const isListening = Boolean(document.getElementById('s4PzListenExamRoot'));
+            const isReading = Boolean(document.getElementById('s4PzExamRoot'));
+            const exitFn = isListening ? window.s4PzExitListeningExamToLobby : window.s4PzExitExamToLobby;
+            const sKey = isReading && lastReadingSessionContext
+              ? lastReadingSessionContext.sessionKey
+              : (isListening && activeListenTestId ? ('listen_' + activeListenTestId) : '');
+            const alreadyDone = isReading ? Boolean(sKey && readSubmittedMap[sKey]) : Boolean(sKey && listenSubmittedMap[sKey]);
+            const hasAns = isReading ? Object.keys(readAnswers || {}).length > 0 : Object.keys(listenAnswers || {}).length > 0;
+            if (alreadyDone || !hasAns) {
+              if (typeof exitFn === 'function') exitFn();
+              else exitCbtExamMode();
+              return true;
+            }
+            confirmCbtAction('Bạn đang làm bài thi Practice Zone. Thoát về sảnh thi? (Đáp án nháp vẫn được lưu cục bộ)', {
+              title: 'Thoát phòng thi CBT',
+              tone: 'warn',
+              confirmText: 'Về sảnh thi',
+              cancelText: 'Làm tiếp'
+            }).then(ok => {
+              if (ok && typeof exitFn === 'function') exitFn();
+            });
+            return true;
+          }
+        });
+      }
+    };
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
-        updateTopReadingHistoryCount(); updateTopListeningHistoryCount();
-      });
+      document.addEventListener('DOMContentLoaded', bootPz);
     } else {
-      updateTopReadingHistoryCount(); updateTopListeningHistoryCount();
+      bootPz();
     }
   }
 })();

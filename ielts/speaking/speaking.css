@@ -1716,7 +1716,11 @@ body.s4-cbt-mode .topbar,
 body.s4-cbt-mode .lp-topbar,
 body.s4-cbt-mode .top-switch,
 body.s4-cbt-mode .sidebar,
-body.s4-cbt-mode .sidebar-backdrop {
+body.s4-cbt-mode .sidebar-backdrop,
+body.s4-cbt-mode #practiceZoneLobby,
+body.s4-cbt-mode #studioContainer,
+body.s4-cbt-mode #vocabContainer,
+body.s4-cbt-mode #theoryContainer {
   display: none !important;
 }
 
@@ -1738,8 +1742,12 @@ body.s4-cbt-mode #practiceExamContainer {
   z-index: 9980 !important;
   display: flex !important;
   flex-direction: column !important;
-  background: transparent !important;
+  background: var(--bg, #f4f7f5) !important;
   overflow: hidden !important;
+}
+html.dark body.s4-cbt-mode #practiceExamContainer,
+body.dark.s4-cbt-mode #practiceExamContainer {
+  background: var(--bg, #0d1612) !important;
 }
 
 .sp-exam-shell .s4-cbt-header {
@@ -2195,6 +2203,26 @@ html:not(.dark) .sp-exam-shell .s4-cbt-exit-btn {
   color: var(--lg-ink);
   font-size: 13px;
   line-height: 1.55;
+}
+.sp-prev-reaction-box {
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--lg-wash, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--lg-hairline);
+  color: var(--lg-ink-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.sp-cur-q-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--lg-accent);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+.sp-cur-q-eyebrow.is-followup {
+  color: var(--lg-green);
 }
 
 .sp-shadow-head-row {

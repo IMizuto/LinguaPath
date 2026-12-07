@@ -48,7 +48,6 @@
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
 
   <style>
-    @view-transition { navigation: auto; }
     :root {
       --ok: #15803d;
       --ok-soft: rgba(22, 163, 74, 0.14);
@@ -189,6 +188,15 @@
     html.dark .btn-teal:hover:not(:disabled), html.dark .btn-teal.active { color: #0b1614; }
     .btn-ok { background: var(--ok); color: #fff; border-color: transparent; }
     .btn-ok:hover:not(:disabled) { background: var(--ok); filter: brightness(1.06); }
+    html.dark .btn-ok,
+    html.dark .btn-primary,
+    html.dark .seg-pill.active,
+    html.dark .exam-sec-btn.active,
+    html.dark .dock-part-btn.active,
+    html.dark .pal-num-btn.is-current,
+    html.dark .p6-blank-chip:hover {
+      color: #0b1120;
+    }
     .btn-danger { background: var(--err-soft); color: var(--err); border-color: rgba(220, 38, 38, 0.36); }
     .btn-danger:hover:not(:disabled) { background: var(--err); color: #fff; border-color: transparent; }
     .btn-sm { padding: 6px 11px; font-size: 12.2px; }
@@ -1429,6 +1437,12 @@
       align-items: center;
       gap: 4px;
     }
+    .dock-part-btn .mk-part-short { display: none; }
+    .part-tabs-scroll {
+      -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+      padding-right: 12px;
+    }
     .dock-part-btn:hover:not(.is-locked) { border-color: var(--lg-accent); color: var(--lg-ink); }
     .dock-part-btn.active { background: var(--lg-accent); color: #fff; border-color: transparent; }
     .dock-part-btn.is-locked { opacity: 0.48; cursor: not-allowed; }
@@ -2010,6 +2024,9 @@
       }
       .exam-bottom-dock { padding: 6px 7px; gap: 5px; border-radius: 14px; }
       .dock-part-btn { padding: 4px 7px; font-size: 10.8px; }
+      .dock-part-btn .mk-part-full { display: none; }
+      .dock-part-btn .mk-part-short { display: inline; }
+      .dock-part-btn:not(.active) .mk-part-cnt { display: none; }
       .pal-num-btn { min-width: 26px; height: 25px; font-size: 11px; }
 
       .report-hero { padding: 15px 13px; border-radius: 18px; }
@@ -2447,6 +2464,8 @@
           hideHlPopover();
         }
         document.body.classList.toggle("in-exam-view", name === "exam");
+        document.body.classList.toggle("in-cbt-mode", name === "exam");
+        window.S4UI?.notifyBackState?.();
         viewLobbyEl.classList.toggle("active", name === "lobby");
         viewExamEl.classList.toggle("active", name === "exam");
         viewReportEl.classList.toggle("active", name === "report");
@@ -3707,8 +3726,8 @@
           var isLocked = (p <= 4) && listeningLocked && examMode === "ets";
           return '<button type="button" class="dock-part-btn' + (examPart === p ? " active" : "") + (isLocked ? " is-locked" : "") + '" data-switch-part="' + p + '">'
             + (isLocked ? svgIcon("lock", 11) : "")
-            + '<span>Part ' + p + '</span>'
-            + '<span style="opacity:0.85;">(' + doneCnt + '/' + list.length + ')</span>'
+            + '<span class="mk-part-full">Part ' + p + '</span><span class="mk-part-short">P' + p + '</span>'
+            + '<span class="mk-part-cnt" style="opacity:0.85;">(' + doneCnt + '/' + list.length + ')</span>'
             + '</button>';
         }).join("");
 
@@ -3792,22 +3811,29 @@
 
       function syncPaletteInPlace() {
         if (!examIndex || !examShellEl) return;
-        // Update part tab counts
+        // Update part tab counts & keep active part visible
         [1, 2, 3, 4, 5, 6, 7].forEach(function (p) {
           var btn = examShellEl.querySelector('.dock-part-btn[data-switch-part="' + p + '"]');
           if (!btn) return;
           var list = examIndex.byPart[p] || [];
           var doneCnt = list.filter(function (q) { return typeof answers[q.num] === "number"; }).length;
-          var spans = btn.querySelectorAll("span");
-          if (spans.length >= 2) spans[1].textContent = "(" + doneCnt + "/" + list.length + ")";
+          var cntEl = btn.querySelector(".mk-part-cnt");
+          if (cntEl) cntEl.textContent = "(" + doneCnt + "/" + list.length + ")";
+          if (p === examPart) {
+            try { btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch (e) {}
+          }
         });
         // Update number pills
         var pills = examShellEl.querySelectorAll(".pal-num-btn[data-jump-num]");
         for (var i = 0; i < pills.length; i++) {
           var n = Number(pills[i].getAttribute("data-jump-num"));
+          var isCur = n === currentNum;
           pills[i].classList.toggle("is-answered", typeof answers[n] === "number");
-          pills[i].classList.toggle("is-current", n === currentNum);
+          pills[i].classList.toggle("is-current", isCur);
           pills[i].classList.toggle("is-flagged", Boolean(flagged[n]));
+          if (isCur) {
+            try { pills[i].scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch (e) {}
+          }
         }
       }
 
@@ -4910,6 +4936,43 @@
           defaultLabel: "TOEIC",
           roadmapUrl: "../roadmap/index.html",
           roadmapLabel: "Lộ trình"
+        });
+      }
+      if (window.S4UI && typeof window.S4UI.registerBackHandler === "function") {
+        window.S4UI.registerBackHandler("lp-toeic-dict", {
+          priority: 80,
+          isOpen: function () {
+            var m = document.getElementById("toeicDictPopup");
+            return Boolean(m && m.classList.contains("open"));
+          },
+          close: function () { closeDictPopup(); return true; }
+        });
+        window.S4UI.registerBackHandler("lp-toeic-history", {
+          priority: 75,
+          isOpen: function () {
+            var m = document.getElementById("toeicHistoryModal");
+            return Boolean(m && m.classList.contains("open"));
+          },
+          close: function () { closeHistoryModal(); return true; }
+        });
+        window.S4UI.registerBackHandler("lp-toeic-mock-exam", {
+          priority: 60,
+          isOpen: function () { return activeScreen === "exam"; },
+          close: function () {
+            window.S4UI.confirm("Bạn đang thi thử TOEIC. Lưu nháp và quay về sảnh chọn đề?", {
+              title: "Thoát phòng thi TOEIC",
+              tone: "warn",
+              confirmText: "Lưu nháp & Về sảnh",
+              cancelText: "Thi tiếp"
+            }).then(function (ok) {
+              if (!ok) return;
+              stopAudio(false);
+              saveDraft(true);
+              switchScreen("lobby");
+              renderLobby();
+            });
+            return true;
+          }
         });
       }
 

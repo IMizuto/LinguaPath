@@ -1,20 +1,23 @@
 /* ==========================================================================
-   STUDIO GHIBLI & DUAL-AXIS THEME ENGINE (ghibli-theme.js)
-   - Axis 1 (Theme Style):   🌿 Ghibli  | 🎨 Mặc định   (stored in 's4_theme_style')
-   - Axis 2 (Lighting Mode): 🌙 Tối     | ☀️ Sáng       (stored in 's4_vocab_dark')
-   Both axes work independently so the user can use Ghibli Dark (Rừng Đêm)
-   or Ghibli Light (Nắng Sớm), or Default Dark / Default Light at any time!
+   STUDIO GHIBLI & TRI-SKIN THEME ENGINE (ghibli-theme.js)
+   - Axis 1 (Theme Style):   Ghibli | Sổ tay | Gốc     ('s4_theme_style')
+   - Axis 2 (Lighting Mode): Tối | Sáng | Theo hệ thống ('s4_theme_mode' & 's4_vocab_dark')
+   - Preferences:            Reduced Motion ('s4_ghibli_lite'), Hide Dock ('s4_dock_hidden'), SFX ('lp_sfx_enabled')
    ========================================================================== */
 (function () {
-  const STYLE_KEY = 's4_theme_style'; // 'ghibli' | 'default'
+  const STYLE_KEY = 's4_theme_style'; // 'ghibli' | 'sotay' | 'default'
   const DARK_KEY = 's4_vocab_dark';   // '1' (dark) | '0' (light)
-  const LITE_KEY = 's4_ghibli_lite';  // '1' (lite mode: tắt hiệu ứng nặng) | '0' (full)
+  const MODE_KEY = 's4_theme_mode';   // 'light' | 'dark' | 'system'
+  const LITE_KEY = 's4_ghibli_lite';  // '1' (lite/reduced motion) | '0' (full)
   const DOCK_MIN_KEY = 's4_dock_min'; // '1' (thu gọn dock) | '0' (mở rộng)
+  const DOCK_HIDE_KEY = 's4_dock_hidden'; // '1' (ẩn hẳn dock) | '0' (hiện)
+  const SFX_KEY = 'lp_sfx_enabled';   // '0' (tắt âm hiệu ứng) | '1' (bật)
 
   const FALLBACK_SVG_MAP = {
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+    book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
     palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/>',
     sparkle: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
     chevronDown: '<path d="m6 9 6 6 6-6"/>'
@@ -67,7 +70,8 @@
     const isMin = dock.classList.contains('minimized');
     const style = getSavedStyle();
     if (isMin) {
-      toggleBtn.innerHTML = getSvgIcon(style === 'ghibli' ? 'leaf' : 'palette', 16);
+      const iconName = style === 'ghibli' ? 'leaf' : (style === 'sotay' ? 'book' : 'palette');
+      toggleBtn.innerHTML = getSvgIcon(iconName, 16);
       toggleBtn.title = 'Mở thanh tùy chỉnh giao diện';
       toggleBtn.setAttribute('aria-label', 'Mở thanh tùy chỉnh giao diện');
     } else {
@@ -107,17 +111,42 @@
 
   function getSavedStyle() {
     const s = localStorage.getItem(STYLE_KEY);
-    if (s === 'ghibli' || s === 'default') return s;
+    if (s === 'ghibli' || s === 'default' || s === 'sotay') return s;
     return 'ghibli';
   }
 
-  function getSavedDark() {
+  function getThemeMode() {
+    const m = localStorage.getItem(MODE_KEY);
+    if (m === 'light' || m === 'dark' || m === 'system') return m;
     const d = localStorage.getItem(DARK_KEY);
-    if (d === '0' || d === 'false') return false;
-    if (d === '1' || d === 'true') return true;
-    // Default to Dark Mode ('1') so the screen is gentle on the eyes!
-    localStorage.setItem(DARK_KEY, '1');
-    return true;
+    if (d === '0' || d === 'false') return 'light';
+    return 'dark';
+  }
+
+  function resolveIsDark(mode) {
+    const m = mode || getThemeMode();
+    if (m === 'system') {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+    return m === 'dark';
+  }
+
+  function getSavedDark() {
+    if (localStorage.getItem(MODE_KEY) === null && localStorage.getItem(DARK_KEY) === null) {
+      // Default to Dark Mode ('1') so the screen is gentle on the eyes!
+      localStorage.setItem(DARK_KEY, '1');
+      localStorage.setItem(MODE_KEY, 'dark');
+      return true;
+    }
+    return resolveIsDark();
+  }
+
+  function getDockHidden() {
+    return localStorage.getItem(DOCK_HIDE_KEY) === '1';
+  }
+
+  function getSfxEnabled() {
+    return localStorage.getItem(SFX_KEY) !== '0';
   }
 
   const isTouchMobile = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 900) ||
@@ -143,15 +172,23 @@
     const bodyEl = document.body;
 
     const isLite = getSavedLite();
+    const isDockHidden = getDockHidden();
+    localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
     syncMobileEffects();
     htmlEl.classList.toggle('theme-ghibli', style === 'ghibli');
+    htmlEl.classList.toggle('theme-sotay', style === 'sotay');
     htmlEl.classList.toggle('dark', isDark);
     htmlEl.classList.toggle('ghibli-lite', isLite && style === 'ghibli');
+    htmlEl.classList.toggle('lp-reduced-motion', isLite);
+    htmlEl.classList.toggle('s4-dock-hidden', isDockHidden);
 
     if (bodyEl) {
       bodyEl.classList.toggle('theme-ghibli', style === 'ghibli');
+      bodyEl.classList.toggle('theme-sotay', style === 'sotay');
       bodyEl.classList.toggle('dark', isDark);
       bodyEl.classList.toggle('ghibli-lite', isLite && style === 'ghibli');
+      bodyEl.classList.toggle('lp-reduced-motion', isLite);
+      bodyEl.classList.toggle('s4-dock-hidden', isDockHidden);
     }
 
     // Cập nhật trạng thái nút Chế độ Nhẹ
@@ -196,20 +233,26 @@
 
     // Đồng bộ nút bật/tắt Ghibli Theme trên thanh topbar (ví dụ trang Writing)
     document.querySelectorAll('button[onclick*="toggleGhibliTheme"]').forEach(btn => {
-      btn.innerHTML = getSvgIcon(style === 'ghibli' ? 'leaf' : 'palette', 16);
-      btn.title = style === 'ghibli' ? 'Đang bật Giao diện Ghibli — Bấm để về Mặc định' : 'Đang dùng Giao diện Mặc định — Bấm để bật Ghibli';
+      const iconName = style === 'ghibli' ? 'leaf' : (style === 'sotay' ? 'book' : 'palette');
+      btn.innerHTML = getSvgIcon(iconName, 16);
+      btn.title = style === 'ghibli'
+        ? 'Đang bật Giao diện Ghibli — Bấm để đổi'
+        : (style === 'sotay' ? 'Đang dùng Giao diện Sổ tay — Bấm để bật Ghibli' : 'Đang dùng Giao diện Gốc — Bấm để bật Ghibli');
     });
 
     // Cập nhật màu thanh trình duyệt (meta theme-color)
     const mt = document.getElementById('metaThemeColor');
     if (mt) {
-      mt.setAttribute('content', isDark ? (style === 'ghibli' ? '#121e1a' : '#0f172a') : (style === 'ghibli' ? '#f4efe1' : '#f1f5f9'));
+      const darkColor = style === 'ghibli' ? '#121e1a' : (style === 'sotay' ? '#18181b' : '#0f172a');
+      const lightColor = style === 'ghibli' ? '#f4efe1' : (style === 'sotay' ? '#faf6ee' : '#f1f5f9');
+      mt.setAttribute('content', isDark ? darkColor : lightColor);
     }
   }
 
-  // Independent control 1: Set Theme Style ('ghibli' | 'default')
+  // Independent control 1: Set Theme Style ('ghibli' | 'sotay' | 'default')
   window.setThemeStyle = function (style) {
-    localStorage.setItem(STYLE_KEY, style === 'ghibli' ? 'ghibli' : 'default');
+    const normalized = (style === 'ghibli' || style === 'sotay') ? style : 'default';
+    localStorage.setItem(STYLE_KEY, normalized);
     applyThemeState();
     if (typeof requestIdleCallback === 'function') {
       requestIdleCallback(ensureGhibliFontAsync, { timeout: 1200 });
@@ -217,16 +260,20 @@
       setTimeout(ensureGhibliFontAsync, 80);
     }
   };
+
+  window.getThemeStyle = getSavedStyle;
+  window.getThemeMode = getThemeMode;
 
   // Toggle between Ghibli and Default theme style
   window.toggleGhibliTheme = function () {
     window.setThemeStyle(getSavedStyle() === 'ghibli' ? 'default' : 'ghibli');
   };
 
-  // Independent control 2: Set Lighting Mode ('dark' | 'light')
-  window.setLightMode = function (mode) {
-    const isDark = mode === 'dark';
-    localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
+  // Independent control 2: Set Lighting Mode ('dark' | 'light' | 'system')
+  window.setThemeMode = function (mode) {
+    const normalized = (mode === 'light' || mode === 'dark' || mode === 'system') ? mode : 'dark';
+    localStorage.setItem(MODE_KEY, normalized);
+    localStorage.setItem(DARK_KEY, resolveIsDark(normalized) ? '1' : '0');
     applyThemeState();
     if (typeof requestIdleCallback === 'function') {
       requestIdleCallback(ensureGhibliFontAsync, { timeout: 1200 });
@@ -235,23 +282,36 @@
     }
   };
 
-  // Toggle dark/light only (keeps current Ghibli/Default theme intact!)
+  window.setLightMode = function (mode) {
+    window.setThemeMode(mode === 'system' ? 'system' : (mode === 'dark' ? 'dark' : 'light'));
+  };
+
+  // Toggle dark/light only (keeps current Theme Style intact!)
   window.toggleDarkModeOnly = function () {
-    const nextDark = !getSavedDark();
-    localStorage.setItem(DARK_KEY, nextDark ? '1' : '0');
+    const nextMode = resolveIsDark() ? 'light' : 'dark';
+    window.setThemeMode(nextMode);
+  };
+
+  window.getReducedMotion = getSavedLite;
+  window.setReducedMotion = function (enabled) {
+    localStorage.setItem(LITE_KEY, enabled ? '1' : '0');
     applyThemeState();
-    if (typeof requestIdleCallback === 'function') {
-      requestIdleCallback(ensureGhibliFontAsync, { timeout: 1200 });
-    } else {
-      setTimeout(ensureGhibliFontAsync, 80);
-    }
+  };
+
+  window.getDockHidden = getDockHidden;
+  window.setDockHidden = function (hidden) {
+    localStorage.setItem(DOCK_HIDE_KEY, hidden ? '1' : '0');
+    applyThemeState();
+  };
+
+  window.getSfxEnabled = getSfxEnabled;
+  window.setSfxEnabled = function (enabled) {
+    localStorage.setItem(SFX_KEY, enabled ? '1' : '0');
   };
 
   // Toggle Chế độ Nhẹ cho Ghibli (Tắt bớt hiệu ứng cho máy yếu)
   window.toggleGhibliLite = function () {
-    const nextLite = !getSavedLite();
-    localStorage.setItem(LITE_KEY, nextLite ? '1' : '0');
-    applyThemeState();
+    window.setReducedMotion(!getSavedLite());
     if (typeof requestIdleCallback === 'function') {
       requestIdleCallback(ensureGhibliFontAsync, { timeout: 1200 });
     } else {
@@ -343,13 +403,24 @@
   // 🔄 ĐỒNG BỘ THỜI GIAN THỰC GIỮA TẤT CẢ CÁC TAB / CỬA SỔ TRÌNH DUYỆT (Real-time Cross-tab Sync)
   window.addEventListener('storage', function (e) {
     if (!e) return;
-    if (e.key === STYLE_KEY || e.key === DARK_KEY || e.key === LITE_KEY) {
+    if (e.key === STYLE_KEY || e.key === DARK_KEY || e.key === MODE_KEY || e.key === LITE_KEY || e.key === DOCK_HIDE_KEY) {
       applyThemeState();
     }
     if (e.key === DOCK_MIN_KEY) {
       window.toggleThemeDockMinimize(e.newValue === '1');
     }
   });
+
+  if (window.matchMedia) {
+    try {
+      const mql = window.matchMedia('(prefers-color-scheme: dark)');
+      const onSchemeChange = function () {
+        if (getThemeMode() === 'system') applyThemeState();
+      };
+      if (typeof mql.addEventListener === 'function') mql.addEventListener('change', onSchemeChange);
+      else if (typeof mql.addListener === 'function') mql.addListener(onSchemeChange);
+    } catch (e) {}
+  }
 
   // Tự động kiểm tra và đồng bộ lại khi người dùng quay lại tab (focus / visibility)
   document.addEventListener('visibilitychange', function () {
@@ -411,6 +482,7 @@
 
   let audioCtx = null;
   function playGhibliChime() {
+    if (!getSfxEnabled()) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -495,6 +567,9 @@
       dock.innerHTML = `
         <button type="button" class="s4-theme-opt" data-style-opt="ghibli" onclick="event.stopPropagation();setThemeStyle('ghibli')" title="Chủ đề Studio Ghibli">
           <span class="s4-opt-icon">${getSvgIcon('leaf', 14)}</span><span class="s4-opt-text"> Ghibli</span>
+        </button>
+        <button type="button" class="s4-theme-opt" data-style-opt="sotay" onclick="event.stopPropagation();setThemeStyle('sotay')" title="Chủ đề Sổ tay giấy kem">
+          <span class="s4-opt-icon">${getSvgIcon('book', 14)}</span><span class="s4-opt-text"> Sổ tay</span>
         </button>
         <button type="button" class="s4-theme-opt" data-style-opt="default" onclick="event.stopPropagation();setThemeStyle('default')" title="Chủ đề Mặc định">
           <span class="s4-opt-icon">${getSvgIcon('palette', 14)}</span><span class="s4-opt-text"> Gốc</span>

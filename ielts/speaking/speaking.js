@@ -5671,11 +5671,15 @@
         ], o.usedTemplates, (o.seed || 0) + transcript.length);
         return {
           stopLines: [stopLine],
+          bridge: bridgeTpl,
+          roundingOffQ: roundingOffQ,
           roundingIntro: bridgeTpl + ' ' + roundingOffQ
         };
       }
       return {
         stopLines: [stopLine],
+        bridge: '',
+        roundingOffQ: roundingOffQ,
         roundingIntro: roundingOffQ
       };
     }
@@ -6136,21 +6140,63 @@
       });
     }
 
+    function sanitizeExaminerReaction(rawReaction, fallbackReaction) {
+      var clean = String(rawReaction || '').replace(/\s+/g, ' ').trim();
+      var fb = String(fallbackReaction || '').replace(/\s+/g, ' ').trim() || 'Thank you.';
+      if (!clean) return fb;
+
+      // Chặn các câu hỏi ẩn (dấu ? hoặc mệnh đề nghi vấn nối sau dấu ; / — / , hoặc đứng đầu câu)
+      var hasQuestionMark = clean.indexOf('?') !== -1;
+      var hasJoinedInterrogative = /(?:[;—–-]|\.\s)\s*(?:what|why|how|where|when|who|which|do\s+you|did\s+you|can\s+you|could\s+you|would\s+you|are\s+you|is\s+there|are\s+there|have\s+you)\b/i.test(clean);
+      var startsWithQuestion = /^(?:what|why|how|where|when|who|which|do\s+you|did\s+you|can\s+you|could\s+you|would\s+you|are\s+you|is\s+there|are\s+there|have\s+you|tell\s+me\s+(?:about|why|how|what))\b/i.test(clean);
+
+      if (hasQuestionMark || hasJoinedInterrogative || startsWithQuestion) {
+        // Thử giữ lại các câu trần thuật hoàn chỉnh đứng trước dấu ? (nếu kết bằng . hoặc ! và đủ nghĩa >= 4 từ)
+        var kept = [];
+        var segments = clean.match(/[^.!?]+[.!?]?/g) || [];
+        for (var i = 0; i < segments.length; i++) {
+          var seg = segments[i].trim();
+          if (!seg) continue;
+          if (
+            seg.indexOf('?') !== -1 ||
+            /[;—–-]\s*(?:what|why|how|where|when|who|which|do\s+you|did\s+you|can\s+you|could\s+you|would\s+you|are\s+you|is\s+there|are\s+there|have\s+you)\b/i.test(seg) ||
+            /^(?:what|why|how|where|when|who|which|do\s+you|did\s+you|can\s+you|could\s+you|would\s+you|are\s+you|is\s+there|are\s+there|have\s+you|tell\s+me\s+(?:about|why|how|what))\b/i.test(seg)
+          ) {
+            break;
+          }
+          if (/[.!]$/.test(seg)) kept.push(seg);
+        }
+        var keptText = kept.join(' ').trim();
+        var keptWords = keptText ? keptText.split(/\s+/).filter(Boolean) : [];
+        if (keptWords.length >= 4) {
+          clean = keptText;
+        } else {
+          return fb;
+        }
+      }
+
+      var words = clean.split(' ').filter(Boolean);
+      if (words.length > 48) {
+        clean = words.slice(0, 48).join(' ').replace(/[,:;]+$/, '') + '.';
+      }
+      return clean;
+    }
+
+    function buildPart2StopReactionFallback(input, offlinePart2) {
+      return (offlinePart2 && offlinePart2.bridge) || '';
+    }
+
     function parseAndValidateAiDecision(rawText, input, offlineDecision) {
       var parsed = JSON.parse(stripCodeFenceJson(rawText));
       if (!parsed || typeof parsed !== 'object') {
         throw new Error('Invalid JSON structure');
       }
 
-      var reaction = String(parsed.examinerReaction || '').replace(/\s+/g, ' ').trim();
-      if (!reaction) {
+      var rawReaction = String(parsed.examinerReaction || '').replace(/\s+/g, ' ').trim();
+      if (!rawReaction) {
         throw new Error('Missing examinerReaction');
       }
-      // Giữ phản hồi gọn tự nhiên chuẩn phòng thi (tối đa ~45 từ)
-      var reactionWords = reaction.split(' ').filter(Boolean);
-      if (reactionWords.length > 48) {
-        reaction = reactionWords.slice(0, 48).join(' ').replace(/[,:;]+$/, '') + '.';
-      }
+      var reaction = sanitizeExaminerReaction(rawReaction, offlineDecision.examinerReaction);
 
       if (input.phase === 'warmup' && input.warmupStep === 0) {
         var aiName = PzDialogueEngine.extractCandidateName(parsed.detectedName || '') || offlineDecision.candidateName;
@@ -6170,7 +6216,7 @@
         ? rawAction
         : 'advance';
 
-      if (validAction === 'followup' && !input.canFollowUp) {
+      if ((input.phase === 'warmup' && input.warmupStep >= 1) || (validAction === 'followup' && !input.canFollowUp)) {
         validAction = 'advance';
       }
 
@@ -6255,16 +6301,18 @@
         : 'If canFollowUp is true AND the answer is brief, unclear, Yes/No without explanation, or opens an interesting angle, set action="followup" and ask 1 short natural IELTS follow-up probe matching your examiner persona.';
 
       var systemPrompt = [
-        'You are ' + persona.name + ' (' + (persona.accent || 'UK') + '), conducting a live two-way IELTS Speaking conversation.',
+        'You are ' + persona.name + ' (' + (persona.accent || 'UK') + '), conducting a live IELTS Speaking test.',
         'ACTIVE EXAMINER STYLE (' + styleProfile.id + '): ' + styleProfile.promptBrief,
-        'STRICT EXAM INTEGRITY RULE: The official test questions are fixed and handled by the exam runner. NEVER skip, replace, alter, or invent main test questions, and NEVER include nextOfficialQuestionLockedByRunner inside your response.',
+        'STRICT EXAM INTEGRITY: Official questions are locked by the runner. NEVER invent/alter main questions or output nextOfficialQuestionLockedByRunner.',
         reactionLimitRule,
-        'ANTI-REPETITION RULE: Vary your phrasing naturally across every turn. NEVER repeat sentence openings, templates, or exact wording listed in avoidOpeners.',
-        'If phase==="warmup" and warmupStep===0, acknowledge their name warmly/formally per your style, extract detectedName, and set followUpQuestion to a fresh natural IELTS warm-up question (e.g., hometown, neighborhood, work/studies, daily routine, or comfort check) matching your persona.',
+        'NO QUESTIONS IN examinerReaction: examinerReaction MUST be a purely declarative statement (NO "?", NO trailing question). Only followUpQuestion may ask a question when action="followup".',
+        'ANTI-REPETITION: Vary openings naturally; NEVER copy avoidOpeners.',
+        'If phase==="warmup" and warmupStep===0, greet/use detectedName and set followUpQuestion to 1 polite warm-up question (hometown/study/work).',
+        'If phase==="warmup" and warmupStep>=1, give 1 brief polite declarative acknowledgement (5-15 words, NEVER criticize hometown/job, NO question) and ALWAYS set action="advance".',
         followUpGuidance,
-        'If candidate explicitly asks to explain or rephrase the question, set action="rephrase" and rewrite ONLY the current question in simpler everyday English.',
-        'Otherwise set action="advance" so the exam runner seamlessly delivers the next official question after your examinerReaction.',
-        'Return strict JSON with keys: detectedName, action, examinerReaction, followUpQuestion, rephraseText.'
+        'If candidate asks to rephrase, set action="rephrase" and simplify ONLY currentQuestion.',
+        'Otherwise set action="advance".',
+        'Return strict JSON: {detectedName, action, examinerReaction, followUpQuestion, rephraseText}.'
       ].join(' ');
 
       var userPrompt = JSON.stringify({
@@ -6331,10 +6379,13 @@
         liveTurn: true
       }).then(function (raw) {
         var obj = JSON.parse(stripCodeFenceJson(raw));
-        var bridge = String((obj && obj.bridge) || '').replace(/\s+/g, ' ').trim();
-        if (!bridge) throw new Error('Empty Part 2 bridge');
+        var rawBridge = String((obj && obj.bridge) || '').replace(/\s+/g, ' ').trim();
+        if (!rawBridge) throw new Error('Empty Part 2 bridge');
+        var bridge = sanitizeExaminerReaction(rawBridge, buildPart2StopReactionFallback(o, offlinePart2) || 'Thank you for sharing that.');
         return {
           stopLines: [stopLine],
+          bridge: bridge,
+          roundingOffQ: roundingOffQ,
           roundingIntro: bridge + ' ' + roundingOffQ,
           source: 'gemini'
         };
@@ -6459,6 +6510,7 @@
       callGeminiJson: callGeminiJson,
       stripCodeFenceJson: stripCodeFenceJson,
       normalizeModel: normalizeModel,
+      sanitizeExaminerReaction: sanitizeExaminerReaction,
       parseAndValidateAiDecision: parseAndValidateAiDecision,
       getNextCanonicalQuestion: getNextCanonicalQuestion
     };
@@ -7661,6 +7713,18 @@
     };
 
     document.body.classList.add('s4-cbt-mode');
+    var pzLobbyHide = document.getElementById('practiceZoneLobby');
+    if (pzLobbyHide) {
+      pzLobbyHide.style.display = 'none';
+      pzLobbyHide.setAttribute('aria-hidden', 'true');
+      if ('inert' in pzLobbyHide) pzLobbyHide.inert = true;
+    }
+    var pzExamBox = document.getElementById('practiceExamContainer');
+    if (pzExamBox) {
+      pzExamBox.setAttribute('role', 'dialog');
+      pzExamBox.setAttribute('aria-modal', 'true');
+    }
+    window.S4UI?.notifyBackState?.();
     updatePzHeaderChrome();
     enterPzPhase('warmup', 0);
   }
@@ -7685,7 +7749,12 @@
       if (tBox) tBox.style.display = 'none';
       if (sBox) sBox.style.display = 'none';
       var pzBox = document.getElementById('practiceZoneLobby');
-      if (pzBox) pzBox.style.display = 'block';
+      if (pzBox) {
+        pzBox.style.display = 'block';
+        pzBox.removeAttribute('aria-hidden');
+        if ('inert' in pzBox) pzBox.inert = false;
+      }
+      window.S4UI?.notifyBackState?.();
       if (pzExam.lesson || activeLesson) renderPzLobby(pzExam.lesson || activeLesson);
     };
 
@@ -7796,8 +7865,8 @@
     pzExam.activeFollowUpQ = '';
     pzExam.clarifyShown = false;
     pzExam.clarifyText = '';
-    pzExam.lastExaminerReaction = o.bridgeLine || '';
-    pzExam.lastReactionSource = o.reactionSource || '';
+    pzExam.lastExaminerReaction = o.hideBanner ? '' : (o.bridgeLine || '');
+    pzExam.lastReactionSource = o.hideBanner ? '' : (o.reactionSource || '');
     if (phase === 'warmup' && !o.keepWarmupStep) {
       pzExam.warmupStep = 0;
     }
@@ -7879,8 +7948,11 @@
       });
     } else if (phase === 'part2_round') {
       setPzTimerText('Rounding');
-      var roQ = o.roundingIntro || (L.part2 && L.part2.roundingOffQ) || 'Do you still think about this experience today?';
-      speakExaminerLines([exLine(roQ, 'question', 'Rounding-off', o.reactionSource)]);
+      var roQ = o.roundingOffQ || (L.part2 && L.part2.roundingOffQ) || 'Do you still think about this experience today?';
+      var roLines = [];
+      if (o.bridgeLine) roLines.push(exLine(o.bridgeLine, 'reaction', bridgeTag, o.reactionSource));
+      roLines.push(exLine(roQ, 'question', 'Rounding-off', o.reactionSource));
+      speakExaminerLines(roLines);
     } else if (phase === 'part3') {
       var p3Qs = (L.part3 && L.part3.questions) || [];
       var p3q = p3Qs[pzExam.stepIndex];
@@ -8116,8 +8188,11 @@
           speakExaminerLines(tagSpokenLines(reaction.stopLines, 'transition', 'Chuyển Part 2', reaction.source || 'offline'), function () {
             if (!pzExam.active || pzExam.startedAt !== sessionStartedAt) return;
             enterPzPhase('part2_round', 0, {
+              bridgeLine: reaction.bridge || '',
+              roundingOffQ: reaction.roundingOffQ || (pzExam.lesson.part2 && pzExam.lesson.part2.roundingOffQ),
               roundingIntro: reaction.roundingIntro,
-              reactionSource: reaction.source || 'offline'
+              reactionSource: reaction.source || 'offline',
+              hideBanner: false
             });
           });
         });
@@ -8320,7 +8395,9 @@
 
     var curtainContent = showText
       ? '<div style="font-size:18px;font-weight:800;color:var(--lg-ink);line-height:1.45;">'
-        + (activeTurn.isFollowUp ? '<div style="font-size:11.5px;font-weight:800;color:var(--lg-green);margin-bottom:4px;text-transform:uppercase;">Giám khảo hỏi đào sâu (Follow-up)</div>' : '')
+        + (activeTurn.isFollowUp
+          ? '<div class="sp-cur-q-eyebrow is-followup">FOLLOW-UP — CẦN TRẢ LỜI</div>'
+          : '<div class="sp-cur-q-eyebrow">CÂU HỎI HIỆN TẠI</div>')
         + escHtml(activeQPrompt)
         + '</div>'
       : '<div class="sp-curtain-blurred" aria-hidden="true">' + escHtml(activeQPrompt) + '</div><div style="font-size:13px;font-weight:700;color:var(--lg-ink-muted);">Chế độ Thi Thật đang ẩn câu hỏi — Lắng nghe Giám khảo hoặc dùng nút Repeat / Hiện chữ ở góc trên</div>';
@@ -8331,14 +8408,14 @@
         ? '<span class="sp-tag-pill" style="margin-left:6px;background:var(--lg-green-soft);color:var(--lg-green);">' + spIcon('sparkle', 11) + ' AI Examiner</span>'
         : '<span class="sp-tag-pill" style="margin-left:6px;">' + spIcon('zap', 11) + ' Offline 2 chiều</span>';
       reactionBanner = showText
-        ? '<div class="sp-rephrase-box" style="border-color:rgba(16,185,129,0.35);"><b>Phản hồi của Giám khảo:</b> ' + escHtml(pzExam.lastExaminerReaction) + srcBadge + '</div>'
-        : '<div class="sp-rephrase-box" style="border-color:rgba(16,185,129,0.35);">Giám khảo vừa phản hồi trực tiếp nội dung bạn nói (bấm Hiện chữ nếu muốn xem text).' + srcBadge + '</div>';
+        ? '<div class="sp-prev-reaction-box"><b>Nhận xét lượt trước:</b> ' + escHtml(pzExam.lastExaminerReaction) + srcBadge + '</div>'
+        : '<div class="sp-prev-reaction-box">Giám khảo vừa nhận xét ngắn lượt trước (bấm Hiện chữ nếu muốn xem text).' + srcBadge + '</div>';
     }
 
     var rephraseBanner = '';
     var shownRephrase = pzExam.activeRephraseText || meta.rephraseText;
-    if (meta.rephraseText && pzExam.rephraseShown) {
-      if (showText && shownRephrase) {
+    if (shownRephrase && pzExam.rephraseShown) {
+      if (showText) {
         rephraseBanner = '<div class="sp-rephrase-box"><b>Giám khảo diễn đạt lại:</b> ' + escHtml(shownRephrase) + '</div>';
       } else {
         rephraseBanner = '<div class="sp-rephrase-box">Giám khảo đang đọc câu diễn đạt lại bằng âm thanh...</div>';
@@ -8536,7 +8613,6 @@
     if (!useHybridAi) {
       pzExam.clarifyShown = true;
       pzExam.clarifyText = offlineHint;
-      pzExam.lastReactionSource = 'offline';
       speakExaminerLines([exLine(offlineHint, 'clarify', 'Gợi ý / Clarify', 'offline')]);
       return;
     }
@@ -8563,7 +8639,6 @@
       }
       pzExam.clarifyShown = true;
       pzExam.clarifyText = hint;
-      pzExam.lastReactionSource = src;
       speakExaminerLines([exLine(hint, 'clarify', 'Gợi ý / Clarify', src)]);
     });
   };
@@ -8718,6 +8793,7 @@
     if (bridgeLine) opts.bridgeLine = bridgeLine;
     if (reactionSource) opts.reactionSource = reactionSource;
     if (pzExam.phase === 'warmup') {
+      opts.hideBanner = true;
       if (getCurrentPzP1Questions(L).length) enterPzPhase('part1', 0, opts);
       else if (L.part2 && L.part2.prompt) enterPzPhase('part2_prep', 0, opts);
       else enterPzPhase('part3', 0, opts);
@@ -8726,12 +8802,14 @@
       if (pzExam.stepIndex + 1 < p1.length) {
         enterPzPhase('part1', pzExam.stepIndex + 1, opts);
       } else if (L.part2 && L.part2.prompt) {
+        opts.hideBanner = true;
         enterPzPhase('part2_prep', 0, opts);
       } else {
         finishPzExamToReport(bridgeLine);
       }
     } else if (pzExam.phase === 'part2_round') {
       var p3List = (L.part3 && L.part3.questions) || [];
+      opts.hideBanner = true;
       if (p3List.length) enterPzPhase('part3', 0, opts);
       else finishPzExamToReport(bridgeLine);
     } else if (pzExam.phase === 'part3') {
@@ -9760,6 +9838,16 @@
         defaultLabel: 'IELTS',
         roadmapUrl: '../roadmap/index.html',
         roadmapLabel: 'Lộ trình'
+      });
+    }
+    if (global.S4UI && typeof global.S4UI.registerBackHandler === 'function') {
+      global.S4UI.registerBackHandler('lp-speaking-pz', {
+        priority: 60,
+        isOpen: function () { return Boolean(pzExam && pzExam.active); },
+        close: function () {
+          if (typeof global.exitPzExamToLobby === 'function') global.exitPzExamToLobby();
+          return true;
+        }
       });
     }
 

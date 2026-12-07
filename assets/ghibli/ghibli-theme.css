@@ -17,8 +17,8 @@
    Ensures pages originally written in dark-slate (reading, listening) also
    render cleanly in Standard Light Mode!
    -------------------------------------------------------------------------- */
-html:not(.theme-ghibli):not(.dark),
-html:not(.theme-ghibli):not(.dark) body {
+html:not(.theme-ghibli):not(.theme-sotay):not(.dark),
+html:not(.theme-ghibli):not(.theme-sotay):not(.dark) body {
   --bg: #f1f5f9 !important;
   --panel: #ffffff !important;
   --panel-hover: #f8fafc !important;
@@ -37,16 +37,16 @@ html:not(.theme-ghibli):not(.dark) body {
   background: #f1f5f9 !important;
   color: #0f172a !important;
 }
-html:not(.theme-ghibli):not(.dark):has(.lp-aurora-layer, .rm-aurora-layer),
-html:not(.theme-ghibli):not(.dark) body:has(.lp-aurora-layer, .rm-aurora-layer) {
+html:not(.theme-ghibli):not(.theme-sotay):not(.dark):has(.lp-aurora-layer, .rm-aurora-layer),
+html:not(.theme-ghibli):not(.theme-sotay):not(.dark) body:has(.lp-aurora-layer, .rm-aurora-layer) {
   background: transparent !important;
 }
 
 /* --------------------------------------------------------------------------
    2. DEFAULT THEME + DARK MODE (🎨 Mặc định + 🌙 Tối)
    -------------------------------------------------------------------------- */
-html.dark:not(.theme-ghibli),
-html.dark:not(.theme-ghibli) body {
+html.dark:not(.theme-ghibli):not(.theme-sotay),
+html.dark:not(.theme-ghibli):not(.theme-sotay) body {
   --bg: #0f172a;
   --panel: #1e293b;
   --panel-hover: #334155;
@@ -63,8 +63,8 @@ html.dark:not(.theme-ghibli) body {
   --vi-text: #bae6fd;
   color-scheme: dark;
 }
-html.dark:not(.theme-ghibli):has(.lp-aurora-layer, .rm-aurora-layer),
-html.dark:not(.theme-ghibli) body:has(.lp-aurora-layer, .rm-aurora-layer) {
+html.dark:not(.theme-ghibli):not(.theme-sotay):has(.lp-aurora-layer, .rm-aurora-layer),
+html.dark:not(.theme-ghibli):not(.theme-sotay) body:has(.lp-aurora-layer, .rm-aurora-layer) {
   background: transparent !important;
 }
 
@@ -868,6 +868,10 @@ body.in-cbt-mode .s4-theme-dock,
 body.in-cbt-mode .ghibli-sprites-stage,
 body.s4-cbt-mode .s4-theme-dock,
 body.s4-cbt-mode .ghibli-sprites-stage,
+body.in-exam-view .s4-theme-dock,
+body.in-exam-view .ghibli-sprites-stage,
+body.cbt-exam-active .s4-theme-dock,
+body.cbt-exam-active .ghibli-sprites-stage,
 body.s4-kbd-open .s4-theme-dock,
 body.s4-kbd-open .ghibli-sprites-stage {
   display: none !important;
@@ -1885,7 +1889,7 @@ body:not(.s4-cbt-mode) #practiceZoneContainer {
 body:not(.s4-cbt-mode) .s4-cbt-shell {
   position: relative;
   width: 100%;
-  height: calc(100vh - 76px);
+  height: calc(100dvh - 76px);
   border: 1.5px solid var(--border);
   border-radius: 14px;
   z-index: 10;
@@ -2010,14 +2014,42 @@ body:not(.s4-cbt-mode) .s4-cbt-shell {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--box-sub);
   border: 1.5px solid var(--border);
   color: var(--text);
   font-size: 14px;
   font-weight: 800;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+.s4-cbt-timer-box #s4PzTimerText {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+.s4-cbt-timer-select {
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--border);
+  color: inherit;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1.2;
+  height: 22px;
+  padding: 0 2px 0 6px;
+  margin: 0;
+  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  outline: none;
+}
+.s4-cbt-timer-box select option {
+  background: var(--card, #1e293b);
+  color: var(--text, #f8fafc);
 }
 .s4-cbt-timer-box.warn-10m {
   background: rgba(245, 158, 11, 0.18);
@@ -2100,10 +2132,25 @@ body:not(.s4-cbt-mode) .s4-cbt-shell {
   position: relative;
 }
 .syn-col-title {
-    gap: 8px !important;
-    flex-wrap: wrap !important;
-    font-size: 11.5px !important;
-  }
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px !important;
+  flex-wrap: wrap !important;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px !important;
+  font-weight: 800;
+  color: var(--hl-cyan, var(--primary));
+}
+.s4-cbt-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 8px 0;
+}
   .s4-cbt-pane-left {
   width: var(--cbt-left-pct, 50%);
   min-width: 280px;
@@ -2211,17 +2258,23 @@ body:not(.s4-cbt-mode) .s4-cbt-shell {
     display: none !important;
   }
   .s4-cbt-timer-box {
-    padding: 3px 7px !important;
+    padding: 4px 8px !important;
     font-size: 12.5px !important;
-    gap: 3px !important;
+    gap: 5px !important;
   }
-  .s4-cbt-timer-box select {
-    font-size: 10.5px !important;
+  .s4-cbt-timer-box select,
+  .s4-cbt-timer-select {
+    font-size: 11px !important;
+    height: 20px;
+    padding-left: 5px;
   }
   .s4-cbt-header-right {
     gap: 4px !important;
     flex-wrap: nowrap;
     margin-left: auto;
+  }
+  .s4-cbt-mode-chip {
+    display: none !important;
   }
   .s4-cbt-font-group .s4-cbt-font-btn[data-font="cbt-font-xl"] {
     display: none !important;
@@ -2302,9 +2355,14 @@ body:not(.s4-cbt-mode) .s4-cbt-shell {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    padding: 12px 12px 200px !important;
+    padding: 12px 12px 64px !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
+  }
+  .s4-cbt-pane-left .context-content td,
+  .s4-cbt-pane-left .context-content th {
+    padding: 6px 8px !important;
+    font-size: 13px !important;
   }
   /* Mặc định mob-view-split: Nửa trên (44%) Bài đọc/Notes, Nửa dưới (56%) Câu hỏi */
   .s4-cbt-split-area.mob-view-split .s4-cbt-pane-left {
@@ -2331,31 +2389,6 @@ body:not(.s4-cbt-mode) .s4-cbt-shell {
   .s4-cbt-split-area.mob-view-right .s4-cbt-pane-right {
     height: 100% !important;
     flex: 1 1 100% !important;
-  }
-
-  /* 5. Thanh Câu hỏi 1..40 ở đáy Điện thoại: Cuộn ngang mượt + Ghim cụm Review/Mũi tên bên phải */
-  .s4-cbt-bottom-bar {
-    min-height: 46px !important;
-    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)) 8px !important;
-    gap: 6px !important;
-    overflow-x: hidden !important;
-  }
-  .s4-cbt-part-groups {
-    flex: 1;
-    min-width: 0;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .s4-cbt-part-groups::-webkit-scrollbar {
-    display: none;
-  }
-  .s4-cbt-bottom-actions {
-    gap: 4px !important;
-  }
-  .s4-cbt-bottom-actions .s4-cbt-ctrl-btn {
-    padding: 4px 7px !important;
-    font-size: 11px !important;
   }
 }
 
@@ -2424,37 +2457,68 @@ html:not(.dark) .s4-cbt-user-hl {
 /* 7. Thanh Điều Hướng Câu Hỏi 1..40 Ở Đáy Màn Hình (Bottom Question Palette chuẩn Inspera) */
 .s4-cbt-bottom-bar {
   min-height: 46px;
-  padding: 4px 8px;
+  padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
   background: var(--card);
   border-top: 2px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   z-index: 30;
-  width: 100vw !important;
-  max-width: 100vw !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.s4-cbt-part-tabs {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+  flex: 1 1 0%;
+}
+.s4-cbt-part-tabs::-webkit-scrollbar {
+  display: none;
+}
+.s4-cbt-part-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--box-sub);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.s4-cbt-part-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
 }
 .s4-cbt-part-groups {
   display: flex;
   align-items: center;
   gap: 4px;
   scroll-padding-inline: 16px;
-  overflow-x: auto !important;
-  padding: 2px 0;
-  flex: 1 1 0% !important;
-  min-width: 0 !important;
-  scrollbar-width: none;
-}
-.s4-cbt-part-groups::-webkit-scrollbar {
-  display: none;
+  overflow-x: auto;
+  padding: 2px 12px 2px 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(to right, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 94%, transparent 100%);
 }
 .s4-cbt-part-cluster {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   padding: 2px 5px;
   flex-shrink: 0;
   border-radius: 8px;
@@ -2464,9 +2528,9 @@ html:not(.dark) .s4-cbt-user-hl {
   transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s, opacity 0.15s, box-shadow 0.15s;
 }
 .s4-cbt-part-cluster .s4-pz-qnav-btn {
-  min-width: 20px;
-  height: 21px;
-  padding: 0 2px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 3px;
   font-size: 10.5px;
 }
 .s4-cbt-part-cluster.active {
@@ -2509,6 +2573,75 @@ html:not(.dark) .s4-cbt-user-hl {
 .s4-cbt-bottom-actions .s4-cbt-ctrl-btn {
   padding: 4px 7px;
   font-size: 11.5px;
+}
+
+@media (max-width: 860px) {
+  .s4-cbt-bottom-bar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
+  }
+  .s4-cbt-part-tabs {
+    display: flex;
+    order: 1;
+  }
+  .s4-cbt-bottom-actions {
+    order: 2;
+  }
+  .s4-cbt-bottom-actions .s4-cbt-ctrl-btn {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+  .s4-cbt-part-groups {
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    padding: 2px 10px 2px 0;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+  }
+  .s4-cbt-part-groups::-webkit-scrollbar {
+    display: none;
+  }
+  .s4-cbt-part-cluster:not(.active) {
+    display: none;
+  }
+  .s4-cbt-part-cluster.active {
+    display: inline-flex;
+    width: max-content;
+    min-width: 100%;
+    border: none;
+    background: transparent;
+    padding: 1px 0;
+    gap: 4px;
+  }
+  .s4-cbt-part-cluster.active .s4-cbt-part-label {
+    display: none;
+  }
+  .s4-cbt-part-cluster.active .s4-pz-qnav-btn {
+    min-width: 26px;
+    height: 26px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .s4-cbt-part-tabs {
+    gap: 3px;
+  }
+  .s4-cbt-part-tab {
+    padding: 4px 7px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .s4-cbt-bottom-actions {
+    gap: 3px;
+  }
+  .s4-cbt-bottom-actions .s4-cbt-ctrl-btn {
+    padding: 4px 6px;
+    font-size: 10.5px;
+  }
 }
 
 /* ================================================================
@@ -2775,7 +2908,7 @@ header.topbar {
   }
   .s4-cbt-pane-right {
     min-width: 170px !important;
-    padding: 12px calc(14px + env(safe-area-inset-right, 0px)) 240px 14px !important;
+    padding: 12px calc(14px + env(safe-area-inset-right, 0px)) 72px 14px !important;
   }
   .s4-cbt-resizer {
     width: 12px !important;
@@ -3829,5 +3962,118 @@ a.btn {
 }
 
 html.ghibli-mobile-effects #s4ThemeDock.minimized ~ #ghibliSpritesStage {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. SKIN #3: SỔ TAY (html.theme-sotay) — Giấy kem & Mực than không hiệu ứng bay
+   -------------------------------------------------------------------------- */
+html.theme-sotay .ghibli-backdrop-layer,
+html.theme-sotay .ghibli-sprites-stage,
+html.theme-sotay .lp-aurora-layer,
+html.theme-sotay .rm-aurora-layer {
+  display: none !important;
+}
+
+html.theme-sotay:not(.dark),
+html.theme-sotay:not(.dark) body {
+  --bg: #faf6ee !important;
+  --panel: #fffdf8 !important;
+  --panel-hover: #f3ecdd !important;
+  --card: #fffdf8 !important;
+  --text: #27221d !important;
+  --sub-text: #52493f !important;
+  --muted: #786e62 !important;
+  --border: #e2d8c3 !important;
+  --hl-gold: #9a5b13 !important;
+  --hl-green: #15803d !important;
+  --hl-cyan: #0369a1 !important;
+  --box-sub: #f4eee1 !important;
+  --vi-bg: rgba(154, 91, 19, 0.08) !important;
+  --vi-text: #27221d !important;
+  --lg-surface: linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(250, 246, 238, 0.96) 100%) !important;
+  --lg-surface-strong: #fffdf8 !important;
+  --lg-surface-soft: rgba(244, 238, 225, 0.9) !important;
+  --lg-ink: #27221d !important;
+  --lg-ink-sub: #52493f !important;
+  --lg-ink-muted: #786e62 !important;
+  --lg-hairline: rgba(120, 110, 98, 0.24) !important;
+  --lg-hairline-strong: rgba(120, 110, 98, 0.42) !important;
+  --lg-wash: rgba(154, 91, 19, 0.09) !important;
+  --lg-wash-hover: rgba(154, 91, 19, 0.16) !important;
+  --lg-accent: #15803d !important;
+  --lg-accent-soft: rgba(21, 128, 61, 0.12) !important;
+  --lg-seg-track: #efe8d8 !important;
+  --lg-seg-active: #fffdf8 !important;
+  --lg-modal-surface: #fffdf8 !important;
+  --lg-blur: none !important;
+  --lg-shadow: 0 2px 10px rgba(72, 56, 36, 0.07) !important;
+  color-scheme: light !important;
+  color: #27221d !important;
+  background-color: #faf6ee !important;
+  background-image:
+    linear-gradient(to right, rgba(120, 110, 98, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 110, 98, 0.075) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+}
+
+html.theme-sotay.dark,
+html.theme-sotay.dark body {
+  --bg: #18181b !important;
+  --panel: #202024 !important;
+  --panel-hover: #2a2a30 !important;
+  --card: #222227 !important;
+  --text: #f4f1ea !important;
+  --sub-text: #d6cfc2 !important;
+  --muted: #a89f91 !important;
+  --border: rgba(214, 207, 194, 0.18) !important;
+  --hl-gold: #fbbf24 !important;
+  --hl-green: #4ade80 !important;
+  --hl-cyan: #38bdf8 !important;
+  --box-sub: #27272d !important;
+  --vi-bg: rgba(251, 191, 36, 0.10) !important;
+  --vi-text: #fde68a !important;
+  --lg-surface: linear-gradient(180deg, rgba(34, 34, 39, 0.98) 0%, rgba(26, 26, 30, 0.96) 100%) !important;
+  --lg-surface-strong: #242429 !important;
+  --lg-surface-soft: rgba(39, 39, 45, 0.92) !important;
+  --lg-ink: #f4f1ea !important;
+  --lg-ink-sub: #d6cfc2 !important;
+  --lg-ink-muted: #a89f91 !important;
+  --lg-hairline: rgba(214, 207, 194, 0.18) !important;
+  --lg-hairline-strong: rgba(214, 207, 194, 0.34) !important;
+  --lg-wash: rgba(251, 191, 36, 0.10) !important;
+  --lg-wash-hover: rgba(251, 191, 36, 0.18) !important;
+  --lg-accent: #4ade80 !important;
+  --lg-accent-soft: rgba(74, 222, 128, 0.14) !important;
+  --lg-seg-track: #27272d !important;
+  --lg-seg-active: #34343c !important;
+  --lg-modal-surface: #222227 !important;
+  --lg-blur: none !important;
+  --lg-shadow: 0 4px 16px rgba(0, 0, 0, 0.36) !important;
+  color-scheme: dark !important;
+  color: #f4f1ea !important;
+  background-color: #18181b !important;
+  background-image:
+    linear-gradient(to right, rgba(255, 248, 235, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 248, 235, 0.04) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+}
+
+/* Reduced Motion & Dock Visibility Controls */
+html.lp-reduced-motion *,
+html.lp-reduced-motion *::before,
+html.lp-reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+html.lp-reduced-motion .ghibli-sprites-stage,
+html.lp-reduced-motion .ghibli-backdrop-layer {
+  display: none !important;
+}
+html.s4-dock-hidden #s4ThemeDock,
+html.s4-dock-hidden .s4-theme-dock,
+html.s4-dock-hidden #ghibliSpritesStage {
   display: none !important;
 }

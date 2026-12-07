@@ -274,7 +274,7 @@
           storageKey: "lp_hsk_mw_done_v1",
           offset: 0,
           target: 30,
-          defaultUrl: "hsk/grammar/index.html?mode=mw",
+          defaultUrl: "hsk/grammar/index.html?mode=mw&level=1",
           unitLabel: "lượng từ"
         },
         {
@@ -338,6 +338,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: ["sh_1", "sh_2", "sh_7"],
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=1",
           unitLabel: "bài"
         },
@@ -419,7 +420,7 @@
           storageKey: "lp_hsk_mw_done_v1",
           offset: 30,
           target: 30,
-          defaultUrl: "hsk/grammar/index.html?mode=mw",
+          defaultUrl: "hsk/grammar/index.html?mode=mw&level=2",
           unitLabel: "lượng từ"
         },
         {
@@ -483,6 +484,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: ["sh_3", "sh_4", "sh_8"],
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=2",
           unitLabel: "bài"
         },
@@ -495,6 +497,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: HSKK_BEG_IDS,
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=2",
           unitLabel: "mục"
         },
@@ -576,7 +579,7 @@
           storageKey: "lp_hsk_mw_done_v1",
           offset: 60,
           target: 35,
-          defaultUrl: "hsk/grammar/index.html?mode=mw",
+          defaultUrl: "hsk/grammar/index.html?mode=mw&level=3",
           unitLabel: "lượng từ"
         },
         {
@@ -656,6 +659,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: ["sh_5", "sh_6", "sh_9"],
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=3",
           unitLabel: "bài"
         },
@@ -668,6 +672,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: HSKK_MID_P1_IDS,
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=3",
           unitLabel: "mục"
         },
@@ -749,7 +754,7 @@
           storageKey: "lp_hsk_mw_done_v1",
           offset: 95,
           target: 35,
-          defaultUrl: "hsk/grammar/index.html?mode=mw",
+          defaultUrl: "hsk/grammar/index.html?mode=mw&level=4",
           unitLabel: "lượng từ"
         },
         {
@@ -793,7 +798,7 @@
           prefix: "pw3_",
           offset: 10,
           target: 10,
-          defaultUrl: "hsk/writing/index.html?level=4",
+          defaultUrl: "hsk/writing/index.html?tab=pinyin&level=3",
           unitLabel: "bài"
         },
         {
@@ -808,7 +813,7 @@
           prefix: "ms4_",
           offset: 0,
           target: 20,
-          defaultUrl: "hsk/writing/index.html?level=4",
+          defaultUrl: "hsk/writing/index.html?tab=sentence&level=4",
           unitLabel: "bài"
         },
         {
@@ -844,6 +849,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: ["sh_10", "sh_11", "sh_12"],
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=4",
           unitLabel: "bài"
         },
@@ -856,6 +862,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: HSKK_MID_P2_IDS,
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=4",
           unitLabel: "mục"
         },
@@ -937,7 +944,7 @@
           storageKey: "lp_hsk_mw_done_v1",
           offset: 130,
           target: 38,
-          defaultUrl: "hsk/grammar/index.html?mode=mw",
+          defaultUrl: "hsk/grammar/index.html?mode=mw&level=5",
           unitLabel: "lượng từ"
         },
         {
@@ -988,6 +995,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: ["sh_13", "sh_14", "sh_15"],
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=5",
           unitLabel: "bài"
         },
@@ -1000,6 +1008,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: HSKK_ADV_P1_IDS,
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=5",
           unitLabel: "mục"
         },
@@ -1081,7 +1090,7 @@
           storageKey: "lp_hsk_mw_done_v1",
           offset: 168,
           target: 8,
-          defaultUrl: "hsk/grammar/index.html?mode=mw",
+          defaultUrl: "hsk/grammar/index.html?mode=mw&level=6",
           unitLabel: "lượng từ"
         },
         {
@@ -1146,6 +1155,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: ["sh_16", "sh_17", "sh_18"],
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=6",
           unitLabel: "bài"
         },
@@ -1158,6 +1168,7 @@
           evalType: "id_list",
           storageKey: "lp_hsk_speaking_done_v1",
           ids: HSKK_ADV_P2_IDS,
+          basePath: "hsk/speaking/index.html",
           defaultUrl: "hsk/speaking/index.html?level=6",
           unitLabel: "mục"
         },

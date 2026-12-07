@@ -619,7 +619,16 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
     }
 
     private fun fallbackNativeBack() {
-        if (webView.canGoBack()) {
+        val atPortalRoot = webIsPortalRoot || BackNavigationPolicy.isPortalRootUrl(currentMainUrl)
+        if (atPortalRoot) {
+            armDoubleBackExit()
+            return
+        }
+        val parentUrl = BackNavigationPolicy.resolveParentUrl(currentMainUrl, BuildConfig.WEB_BASE_URL)
+        if (!parentUrl.isNullOrBlank()) {
+            webView.loadUrl(parentUrl)
+            syncBackCallbackState()
+        } else if (webView.canGoBack()) {
             webView.goBack()
             syncBackCallbackState()
         } else {
@@ -647,10 +656,12 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
 
     private fun syncBackCallbackState() {
         if (::backCallback.isInitialized && ::webView.isInitialized) {
+            val atPortalRoot = webIsPortalRoot || BackNavigationPolicy.isPortalRootUrl(currentMainUrl)
             backCallback.isEnabled = BackNavigationPolicy.shouldInterceptBack(
                 hasCustomView = customView != null,
                 webCanHandleBack = webCanHandleBack,
                 webViewCanGoBack = webView.canGoBack(),
+                isPortalRoot = atPortalRoot,
                 isExitArmed = BackNavigationPolicy.isExitArmed(SystemClock.elapsedRealtime(), exitArmedUntilElapsedMs)
             )
         }

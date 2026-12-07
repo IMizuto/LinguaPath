@@ -183,7 +183,7 @@
     return base + sep + "from=roadmap" + hash;
   }
 
-  function resolveDueSrsTarget(dueBreakdown, urlPrefix) {
+  function resolveDueSrsTarget(dueBreakdown, urlPrefix, fromRoadmap) {
     var bd = dueBreakdown || {};
     var stores = [
       { key: "vocab", label: "Vocab", due: Number(bd.vocab || 0), path: "ielts/vocab/index.html?topic=ALL_DUE" },
@@ -203,11 +203,12 @@
       }
     }
     var hint = parts.length ? parts.join(" • ") : "Ôn tập từ vựng đến hạn";
+    var rawTarget = applyUrlPrefix(best.path, urlPrefix);
     return {
       key: best.key,
       label: best.label,
       due: best.due,
-      url: appendFromRoadmap(applyUrlPrefix(best.path, urlPrefix)),
+      url: fromRoadmap === false ? rawTarget : appendFromRoadmap(rawTarget),
       hint: hint
     };
   }
@@ -613,7 +614,7 @@
       speaking: dSpeak.due
     };
     var dueWordsTotal = Object.keys(dueBreakdown).reduce(function (total, key) { return total + dueBreakdown[key]; }, 0);
-    var dueTarget = resolveDueSrsTarget(dueBreakdown, urlPrefix);
+    var dueTarget = resolveDueSrsTarget(dueBreakdown, urlPrefix, opts.fromRoadmap !== false);
 
     var stagesOut = [];
     var activeStage = null;

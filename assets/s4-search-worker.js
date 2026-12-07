@@ -21,7 +21,8 @@
     toeicVocab: { ready: false, count: 0, index: null },
     hskVocab: { ready: false, count: 0, index: null },
     grammar: { ready: false, count: 0, index: null },
-    ted: { ready: false, count: 0, index: null }
+    ted: { ready: false, count: 0, index: null },
+    aiDict: { ready: false, count: 0, index: null }
   };
 
   function stripHtmlToText(raw) {
@@ -67,7 +68,8 @@
       toeicVocab: store.toeicVocab.count,
       hskVocab: store.hskVocab.count,
       grammar: store.grammar.count,
-      ted: store.ted.count
+      ted: store.ted.count,
+      aiDict: store.aiDict.count
     };
   }
 
@@ -373,6 +375,44 @@
     store.grammar.ready = true;
   }
 
+  function loadAiDictAsync() {
+    if (store.aiDict.ready || !workerScope.S4SearchEngine || typeof fetch !== "function") return;
+    try {
+      var url = new URL("assets/packs/ai-dictionary/ai-dict-gloss.json?v=1", siteRoot).href;
+      fetch(url).then(function (res) {
+        return res && res.ok ? res.json() : null;
+      }).then(function (json) {
+        if (!json || !Array.isArray(json.terms) || store.aiDict.ready) return;
+        var slim = json.terms.map(function (t) {
+          return {
+            kind: "ai_dict",
+            slug: t.slug || "",
+            level: t.level || "beginner",
+            enTitle: t.enTitle || t.slug || "",
+            viTitle: t.viTitle || "",
+            enSummary: t.enSummary || "",
+            viSummary: t.viSummary || "",
+            aliasesText: Array.isArray(t.aliases) ? t.aliases.join(" • ") : ""
+          };
+        });
+        store.aiDict.count = slim.length;
+        store.aiDict.index = workerScope.S4SearchEngine.createIndex(slim, {
+          lazy: true,
+          fields: [
+            { name: "enTitle", get: function (it) { return it.enTitle; }, weight: 2.4 },
+            { name: "aliasesText", get: function (it) { return it.aliasesText; }, weight: 2.2 },
+            { name: "viTitle", get: function (it) { return it.viTitle; }, weight: 2.0 },
+            { name: "viSummary", get: function (it) { return it.viSummary; }, weight: 1.3 },
+            { name: "enSummary", get: function (it) { return it.enSummary; }, weight: 1.1 },
+            { name: "level", get: function (it) { return it.level; }, weight: 0.6 }
+          ]
+        });
+        store.aiDict.ready = true;
+        emitProgress();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function queryBucket(bucketKey, q, limit, selectedCourse, libraryBooks) {
     if (bucketKey === "lessons") {
       var key = normalizeLessonText(q);
@@ -437,6 +477,11 @@
         return { bucket: "grammar", item: h.item, rawScore: h.score, normScore: Math.min(1000, Math.round(h.score / 2.4)), matchedSubIdx: -1 };
       });
     }
+    if (bucketKey === "ai_dict" && store.aiDict.ready) {
+      return store.aiDict.index.search(q, { limit: limit }).map(function (h) {
+        return { bucket: "ai_dict", item: h.item, rawScore: h.score, normScore: Math.min(1000, Math.round(h.score / 2.2)), matchedSubIdx: -1 };
+      });
+    }
     return [];
   }
 
@@ -445,7 +490,7 @@
     if (!trimmed) {
       return {
         items: [],
-        counts: { all: 0, lessons: 0, ielts_vocab: 0, toeic_vocab: 0, hsk_vocab: 0, grammar: 0, ted: 0 },
+        counts: { all: 0, lessons: 0, ielts_vocab: 0, toeic_vocab: 0, hsk_vocab: 0, grammar: 0, ted: 0, ai_dict: 0 },
         elapsedMs: 0
       };
     }
@@ -454,7 +499,7 @@
 
     if (targetTab !== "all") {
       var list = queryBucket(targetTab, trimmed, DEFAULTS.limitSingleTab, selectedCourse, libraryBooks);
-      var countsSingle = { all: list.length, lessons: 0, ielts_vocab: 0, toeic_vocab: 0, hsk_vocab: 0, grammar: 0, ted: 0 };
+      var countsSingle = { all: list.length, lessons: 0, ielts_vocab: 0, toeic_vocab: 0, hsk_vocab: 0, grammar: 0, ted: 0, ai_dict: 0 };
       countsSingle[targetTab] = list.length;
       var t1s = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
       return { items: list, counts: countsSingle, elapsedMs: Math.max(0.1, t1s - t0) };
@@ -465,8 +510,9 @@
     var bToeic = queryBucket("toeic_vocab", trimmed, DEFAULTS.limitPerBucketInAll, selectedCourse, libraryBooks);
     var bHsk = queryBucket("hsk_vocab", trimmed, DEFAULTS.limitPerBucketInAll, selectedCourse, libraryBooks);
     var bGram = queryBucket("grammar", trimmed, DEFAULTS.limitPerBucketInAll, selectedCourse, libraryBooks);
+    var bAiDict = queryBucket("ai_dict", trimmed, DEFAULTS.limitPerBucketInAll, selectedCourse, libraryBooks);
 
-    var buckets = [bLessons, bIelts, bToeic, bHsk, bGram];
+    var buckets = [bLessons, bIelts, bToeic, bHsk, bGram, bAiDict];
     var topLeads = [];
     var rest = [];
     for (var b = 0; b < buckets.length; b++) {
@@ -484,13 +530,14 @@
     return {
       items: merged,
       counts: {
-        all: bLessons.length + bIelts.length + bToeic.length + bHsk.length + bGram.length,
+        all: bLessons.length + bIelts.length + bToeic.length + bHsk.length + bGram.length + bAiDict.length,
         lessons: bLessons.length,
         ielts_vocab: bIelts.length,
         toeic_vocab: bToeic.length,
         hsk_vocab: bHsk.length,
         grammar: bGram.length,
-        ted: 0
+        ted: 0,
+        ai_dict: bAiDict.length
       },
       elapsedMs: Math.max(0.1, t1 - t0)
     };
@@ -514,6 +561,7 @@
       if (typeof workerScope.S4SearchEngine.initWasm === "function") {
         workerScope.S4SearchEngine.initWasm(new URL("assets/s4-core.wasm?v=1", siteRoot).href).catch(function () {});
       }
+      loadAiDictAsync();
       initialized = true;
       emitProgress();
     } catch (err) {

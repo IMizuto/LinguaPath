@@ -45,6 +45,8 @@
   let renderToken = 0;
   let releaseFocus = null;
   let escBound = false;
+  let aiDictPromise = null;
+  let aiDictState = null;
 
   // ---------------------------------------------------------------------------
   // 1. Storage & Preferences
@@ -257,6 +259,71 @@
       return loadLegacyEnIndex();
     })();
     return loadedEnChunks[bucket];
+  }
+  function ensureAiDictLoaded() {
+    if (aiDictState) return Promise.resolve(true);
+    if (aiDictPromise) return aiDictPromise;
+    const isFileProto = typeof location !== "undefined" && location.protocol === "file:";
+    if (isFileProto || typeof fetch !== "function") return Promise.resolve(false);
+    aiDictPromise = (async () => {
+      try {
+        const url = new URL("assets/packs/ai-dictionary/ai-dict-gloss.json?v=1", SITE_ROOT).href;
+        const res = await fetch(url);
+        if (!res || !res.ok) return false;
+        const json = await res.json();
+        const terms = json && Array.isArray(json.terms) ? json.terms : [];
+        const bySlug = Object.create(null);
+        const byAlias = Object.create(null);
+        const registerAlias = (raw, item) => {
+          const k = String(raw || "").trim().toLowerCase().replace(/\s+/g, " ");
+          if (k.length >= 2 && !byAlias[k]) byAlias[k] = item;
+        };
+        for (let i = 0; i < terms.length; i++) {
+          const t = terms[i];
+          if (!t || !t.slug) continue;
+          bySlug[t.slug] = t;
+          registerAlias(t.slug, t);
+          registerAlias(t.slug.replace(/-/g, " "), t);
+          registerAlias(t.enTitle, t);
+        }
+        for (let i = 0; i < terms.length; i++) {
+          const t = terms[i];
+          if (!t || !Array.isArray(t.aliases)) continue;
+          for (let j = 0; j < t.aliases.length; j++) registerAlias(t.aliases[j], t);
+        }
+        aiDictState = { meta: json, bySlug, byAlias, terms };
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })();
+    return aiDictPromise;
+  }
+  function resolveAiTerm(rawTerm) {
+    if (!aiDictState) return null;
+    const exactLower = String(rawTerm || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const cleanLower = stripPosTag(rawTerm).trim().toLowerCase().replace(/\s+/g, " ");
+    const normKey = normEn(rawTerm);
+    const probes = [];
+    const pushProbe = (v) => {
+      const s = String(v || "").trim().toLowerCase();
+      if (s && probes.indexOf(s) === -1) probes.push(s);
+    };
+    pushProbe(exactLower);
+    pushProbe(cleanLower);
+    pushProbe(normKey);
+    const cands = lemmaCandidates(normKey);
+    for (let i = 0; i < cands.length; i++) {
+      pushProbe(cands[i]);
+      pushProbe(cands[i].replace(/-/g, " "));
+      pushProbe(cands[i].replace(/\s+/g, "-"));
+    }
+    for (let i = 0; i < probes.length; i++) {
+      const p = probes[i];
+      if (aiDictState.bySlug[p]) return aiDictState.bySlug[p];
+      if (aiDictState.byAlias[p]) return aiDictState.byAlias[p];
+    }
+    return null;
   }
   function ensureHskBridgeLoaded() {
     return loadScriptOnce("assets/s4-dict-hsk-bridge.js?v=1", "LP_DICT_HSK_BRIDGE", 12000);
@@ -519,7 +586,8 @@
       roots: null,
       relatedSyns: [],
       relatedCols: [],
-      relatedWf: []
+      relatedWf: [],
+      aiTerm: resolveAiTerm(cleanDisplay || rawTerm)
     };
 
     // 1. Roots analysis (offline, instant)
@@ -642,6 +710,9 @@
     }
 
     // 6. Synthesize smart pedagogical Context when not explicitly provided
+    if (!data.domain && data.aiTerm) {
+      data.domain = "AI / Tech";
+    }
     if (!data.ctx) {
       const o = opts || {};
       const domLabel = data.domain === "TOEIC"
@@ -1252,6 +1323,56 @@
     ].join("");
   }
 
+  function renderAiTechBlockHtml(aiTerm, activeTerm, isPrimary) {
+    if (!aiTerm) return "";
+    const levelMap = { beginner: "Beginner", business: "Business", coder: "Coder" };
+    const lvlKey = String(aiTerm.level || "beginner").toLowerCase();
+    const lvlLabel = levelMap[lvlKey] || "AI";
+    const enTitle = String(aiTerm.enTitle || activeTerm || "");
+    const viTitle = String(aiTerm.viTitle || "");
+    const showTitleLine = enTitle && (
+      enTitle.toLowerCase() !== String(activeTerm || "").trim().toLowerCase() ||
+      (viTitle && viTitle.toLowerCase() !== enTitle.toLowerCase())
+    );
+    const titleHtml = showTitleLine
+      ? `<div class="lp-dict-ai-title">${esc(enTitle)}${viTitle && viTitle.toLowerCase() !== enTitle.toLowerCase() ? ` <span class="lp-dict-ai-vititle">— ${esc(viTitle)}</span>` : ""}</div>`
+      : "";
+
+    const relatedSlugs = Array.isArray(aiTerm.related) ? aiTerm.related.slice(0, 6) : [];
+    const relHtml = relatedSlugs.length
+      ? `<div class="lp-dict-ai-rel"><span class="lp-dict-sub-lbl">Liên quan:</span>${relatedSlugs.map((relSlug) => {
+          const relObj = aiDictState && aiDictState.bySlug && aiDictState.bySlug[relSlug];
+          const label = relObj ? relObj.enTitle.replace(/\s*\([^)]+\)\s*$/, "") : relSlug.replace(/-/g, " ");
+          return `<button type="button" class="lp-dict-chip is-ai" data-dict-jump="${esc(label)}" data-dict-lang="en" data-dict-kind="ai" data-dict-parent="${esc(activeTerm)}">${esc(label)}</button>`;
+        }).join("")}</div>`
+      : "";
+
+    const blobBase = (aiDictState && aiDictState.meta && aiDictState.meta.repoBlobBase) || "https://github.com/dat-santa/ai-dictionary/blob/main/";
+    const slugEnc = encodeURIComponent(aiTerm.slug || "");
+    const viUrl = `${blobBase}vi/terms/${slugEnc}.md`;
+    const enUrl = `${blobBase}terms/${slugEnc}.md`;
+
+    return `<section class="lp-dict-sec is-ai-tech${isPrimary ? " is-primary" : ""}">
+      <div class="lp-dict-sec-hd">
+        ${dIcon("sparkle", 14)}<span>Ngữ cảnh AI / Tech</span>
+        <span class="lp-dict-badge is-ai-level is-lvl-${esc(lvlKey)}">${esc(lvlLabel)}</span>
+      </div>
+      <div class="lp-dict-ai-card">
+        ${titleHtml}
+        ${aiTerm.viSummary ? `<div class="lp-dict-ai-vi">${esc(aiTerm.viSummary)}</div>` : ""}
+        ${aiTerm.enSummary ? `<div class="lp-dict-ai-en">${linkifyEnglishSentence(aiTerm.enSummary, activeTerm)}</div>` : ""}
+        ${relHtml}
+        <div class="lp-dict-ai-src">
+          <span>AI Dictionary — Dat Santa (CC BY-NC-SA 4.0)</span>
+          <span class="lp-dict-ai-links">
+            <a href="${viUrl}" target="_blank" rel="noopener noreferrer">${dIcon("extLink", 11)} Sơ đồ VI</a>
+            <a href="${enUrl}" target="_blank" rel="noopener noreferrer">EN</a>
+          </span>
+        </div>
+      </div>
+    </section>`;
+  }
+
   function renderEnglishHtml(data, hskMatches, crossHskOn, loadingState, opts, deepState) {
     const domText = formatDomainBadge(data.domain, false);
     const domBadge = domText ? `<span class="lp-dict-badge is-dom">${esc(domText)}</span>` : "";
@@ -1262,6 +1383,9 @@
       ? "Đang nạp kho từ điển ngoại tuyến..."
       : "Đang tra bổ sung dịch nghĩa &amp; ví dụ trực tuyến...";
 
+    const hasGeneralMeaning = Boolean(data.vi || data.defEn);
+    const aiBlock = data.aiTerm ? renderAiTechBlockHtml(data.aiTerm, data.term, !hasGeneralMeaning) : "";
+
     const meaningBlock = data.vi
       ? `<div class="lp-dict-meaning-vi">${esc(data.vi)}</div>${data.defEn ? `<div class="lp-dict-meaning-en">${esc(data.defEn)}</div>` : ""}`
       : (data.defEn
@@ -1269,6 +1393,13 @@
         : (loadingState
           ? `<div class="lp-dict-loading">${loadingText}</div>`
           : `<div class="lp-dict-empty-note">Chưa có bản dịch riêng cho từ/cụm này trong kho offline. Bạn có thể tra thêm trên Cambridge Dictionary bên dưới.</div>`));
+
+    const meaningSection = (hasGeneralMeaning || loadingState || !aiBlock)
+      ? `<section class="lp-dict-sec">
+        <div class="lp-dict-sec-hd">${dIcon("book", 14)}<span>${data.vi ? "Giải nghĩa tiếng Việt" : (data.defEn ? "Giải nghĩa tiếng Anh" : "Giải nghĩa")}</span></div>
+        ${meaningBlock}
+      </section>`
+      : "";
 
     const contextBlock = data.ctx
       ? `<section class="lp-dict-sec">
@@ -1348,10 +1479,8 @@
         </div>
       </div>
 
-      <section class="lp-dict-sec">
-        <div class="lp-dict-sec-hd">${dIcon("book", 14)}<span>${data.vi ? "Giải nghĩa tiếng Việt" : (data.defEn ? "Giải nghĩa tiếng Anh" : "Giải nghĩa")}</span></div>
-        ${meaningBlock}
-      </section>
+      ${meaningSection}
+      ${aiBlock}
 
       ${renderRootsBlockHtml(data.roots)}
       <button type="button" id="lpDictDeepBtn" class="lp-dict-deep-btn"${deepState === "ready" || deepState === "error" ? "" : " disabled"}>
@@ -1517,8 +1646,8 @@
       bookCourse: (opts && opts.course) || defaultC,
       phonetic: d.ipa || "",
       pos: d.pos || "",
-      meaningVi: d.vi || "",
-      meaningEn: d.defEn || "",
+      meaningVi: d.vi || (d.aiTerm ? d.aiTerm.viSummary : ""),
+      meaningEn: d.defEn || (d.aiTerm ? d.aiTerm.enSummary : ""),
       hanViet: "",
       hskLevel: 0,
       contextSentence: (opts && opts.contextSentence) || "",
@@ -1683,7 +1812,7 @@
     }
 
     const crossHskOn = getBoolPref(KEYS.crossHsk, false);
-    const localReady = Promise.all([ensureRootsLoaded(), ensureEnIndexLoaded(cleanInput), crossHskOn && ensureHskBridgeLoaded()]);
+    const localReady = Promise.all([ensureRootsLoaded(), ensureEnIndexLoaded(cleanInput), ensureAiDictLoaded(), crossHskOn && ensureHskBridgeLoaded()]);
     let data = resolveEnglishOffline(cleanInput, opts);
     const wordBase = "word:en:" + data.key;
     const deepBase = "deep:en:" + data.key;
@@ -1728,7 +1857,7 @@
     // Only an exact sentence hit can satisfy a context-dependent enrichment.
     const merged = Object.assign({}, data, word, deep);
     const needsOnline = allowOnline && canFetch() &&
-      (!merged.vi || !merged.exEn || (!merged.pos && !merged.ipa && merged.domain === "IELTS-S"));
+      (!merged.vi ? !merged.aiTerm : (!merged.exEn || (!merged.pos && !merged.ipa && merged.domain === "IELTS-S")));
     loading = needsOnline ? "online" : false;
     paint();
     if (needsOnline) {

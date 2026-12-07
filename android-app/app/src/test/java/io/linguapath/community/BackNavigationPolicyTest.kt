@@ -1,6 +1,8 @@
 package io.linguapath.community
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -10,18 +12,18 @@ class BackNavigationPolicyTest {
     @Test
     fun internalBackTargetsKeepCallbackEnabledEvenDuringExitWindow() {
         for (armed in listOf(false, true)) {
-            assertTrue(policy.shouldInterceptBack(true, false, false, armed))
-            assertTrue(policy.shouldInterceptBack(false, true, false, armed))
-            assertTrue(policy.shouldInterceptBack(false, false, true, armed))
+            assertTrue(policy.shouldInterceptBack(true, false, false, false, armed))
+            assertTrue(policy.shouldInterceptBack(false, true, false, false, armed))
+            assertTrue(policy.shouldInterceptBack(false, false, true, false, armed))
         }
     }
 
     @Test
-    fun rootReleasesBackToSystemOnlyDuringTwoSecondWindow() {
+    fun portalRootIgnoresStaleWebViewHistoryAndReleasesDuringExitWindow() {
         val firstBack = 5_000L
         val deadline = firstBack + policy.EXIT_WINDOW_MS
         fun intercept(now: Long, until: Long) =
-            policy.shouldInterceptBack(false, false, false, policy.isExitArmed(now, until))
+            policy.shouldInterceptBack(false, false, true, true, policy.isExitArmed(now, until))
 
         assertTrue(intercept(firstBack, 0L))
         assertFalse(intercept(firstBack + 1, deadline))
@@ -41,5 +43,25 @@ class BackNavigationPolicyTest {
         assertFalse(policy.isPortalRootUrl(origin + "/LinguaPath"))
         assertFalse(policy.isPortalRootUrl(null))
         assertFalse(policy.isPortalRootUrl("invalid url"))
+    }
+
+    @Test
+    fun resolvesCanonicalParentAcrossAllCourseTiers() {
+        val base = "https://appassets.androidplatform.net/assets/www/"
+        val prefix = "https://appassets.androidplatform.net/assets/www/"
+
+        assertNull(policy.resolveParentUrl("${prefix}index.html", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}index.html#ielts", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}hsk/index.html", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}toeic/index.html", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}tedtalks/index.html", base))
+        assertEquals("${prefix}ielts/roadmap/index.html", policy.resolveParentUrl("${prefix}tedtalks/index.html?from=roadmap", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}library/index.html", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}settings/index.html", base))
+        assertEquals("${prefix}index.html#ielts", policy.resolveParentUrl("${prefix}ielts/roadmap/index.html", base))
+        assertEquals("${prefix}index.html#ielts", policy.resolveParentUrl("${prefix}ielts/vocab/index.html", base))
+        assertEquals("${prefix}ielts/roadmap/index.html", policy.resolveParentUrl("${prefix}ielts/vocab/index.html?from=roadmap", base))
+        assertEquals("${prefix}hsk/index.html", policy.resolveParentUrl("${prefix}hsk/vocab/index.html", base))
+        assertEquals("${prefix}hsk/roadmap/index.html", policy.resolveParentUrl("${prefix}hsk/vocab/index.html?from=roadmap", base))
     }
 }

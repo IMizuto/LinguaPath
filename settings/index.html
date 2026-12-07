@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="vi" data-glass-tier="portal" data-course="ielts">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" id="metaThemeColor" content="#0d1813">
+  <script>
+  (function () {
+    try {
+      var s = localStorage.getItem("s4_theme_style");
+      if (s === null) { s = "ghibli"; localStorage.setItem("s4_theme_style", "ghibli"); }
+      var m = localStorage.getItem("s4_theme_mode");
+      var d = localStorage.getItem("s4_vocab_dark");
+      if (m === null && d === null) { d = "1"; m = "dark"; localStorage.setItem("s4_vocab_dark", "1"); localStorage.setItem("s4_theme_mode", "dark"); }
+      var isDark = (m === "system")
+        ? Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+        : (m === "light" ? false : (m === "dark" ? true : !(d === "0" || d === "false")));
+      var cl = document.documentElement.classList;
+      cl.toggle("theme-ghibli", s === "ghibli");
+      cl.toggle("theme-sotay", s === "sotay");
+      cl.toggle("dark", isDark);
+      cl.toggle("lp-reduced-motion", localStorage.getItem("s4_ghibli_lite") === "1");
+      cl.toggle("s4-dock-hidden", localStorage.getItem("s4_dock_hidden") === "1");
+      var mt = document.getElementById("metaThemeColor");
+      if (mt) {
+        var darkColor = s === "ghibli" ? "#0d1813" : (s === "sotay" ? "#18181b" : "#0b1120");
+        var lightColor = s === "ghibli" ? "#efe8d5" : (s === "sotay" ? "#faf6ee" : "#eaf1fb");
+        mt.setAttribute("content", isDark ? darkColor : lightColor);
+      }
+      function syncSafeTop() {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isPortrait = window.innerHeight >= window.innerWidth;
+        var maxDim = Math.max(window.screen.height || 0, window.screen.width || 0);
+        var isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || (isIOS && isPortrait && Math.abs(window.innerHeight - maxDim) < 28);
+        document.documentElement.style.setProperty("--s4-safe-top", (isIOS && isStandalone && isPortrait) ? (maxDim >= 812 ? "50px" : "24px") : "0px");
+      }
+      syncSafeTop();
+      window.addEventListener("resize", syncSafeTop);
+      window.addEventListener("orientationchange", function () { setTimeout(syncSafeTop, 80); });
+    } catch (e) {}
+  })();
+  </script>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <title>Trung tâm Cài đặt — LinguaPath</title>
+  <link rel="stylesheet" href="../assets/s4-ui.css?v=74">
+  <link rel="stylesheet" href="../assets/ghibli/ghibli-theme.css?v=33">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      background: transparent !important;
+      color: var(--lg-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    html.theme-ghibli, html.theme-ghibli body {
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    }
+
+    .st-shell {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding:
+        calc(12px + var(--s4-safe-top, 0px))
+        calc(16px + env(safe-area-inset-right, 0px))
+        calc(92px + env(safe-area-inset-bottom, 0px))
+        calc(16px + env(safe-area-inset-left, 0px));
+    }
+
+    .st-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: calc(8px + var(--s4-safe-top, 0px));
+      z-index: 40;
+    }
+    .st-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .st-title-wrap {
+      min-width: 0;
+    }
+    .st-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--lg-ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .st-sub {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--lg-ink-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .st-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .st-icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-wash);
+      color: var(--lg-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+    .st-icon-btn:hover {
+      background: var(--lg-wash-hover);
+      border-color: var(--lg-hairline-strong);
+    }
+
+    .st-anchor-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 2px 10px;
+      margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .st-anchor-nav::-webkit-scrollbar { display: none; }
+    .st-anchor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-surface);
+      color: var(--lg-ink-sub);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .st-anchor-pill:hover,
+    .st-anchor-pill.active {
+      background: var(--lg-accent-soft);
+      border-color: var(--lg-accent);
+      color: var(--lg-ink);
+    }
+
+    .st-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 899px) {
+      .st-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+      .st-sub { display: none; }
+    }
+
+    .st-card {
+      border-radius: 20px;
+      padding: 18px;
+      scroll-margin-top: 84px;
+    }
+    .st-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .st-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .st-card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--lg-accent-soft);
+      color: var(--lg-accent);
+      flex-shrink: 0;
+    }
+    .st-card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--lg-ink);
+    }
+    .st-card-desc {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--lg-ink-sub);
+    }
+    .st-saved-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(22, 163, 74, 0.16);
+      color: #15803d;
+      opacity: 0;
+      transform: translateY(-2px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    html.dark .st-saved-badge {
+      color: #4ade80;
+    }
+    .st-saved-badge.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .st-field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--lg-ink-sub);
+      margin: 12px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .st-field-label:first-child { margin-top: 0; }
+
+    .st-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .st-choice-grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (max-width: 560px) {
+      .st-choice-grid.cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .st-choice-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .st-choice-btn {
+      min-height: 48px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--lg-hairline);
+      background: var(--lg-wash);
+      color: var(--lg-ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .st-choice-btn small {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--lg-ink-muted);
+      line-height: 1.2;
+    }
+    .st-choice-btn:hover {
+      background: var(--lg-wash-hover);
+      border-color: var(--lg-hairline-strong);
+    }
+    .st-choice-btn.active {
+      background: var(--lg-accent-soft);
+      border-color: var(--lg-accent);
+      box-shadow: inset 0 0 0 1px var(--lg-accent);
+    }
+
+    .st-toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .st-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-wash);
+      min-height: 52px;
+    }
+    .st-toggle-text strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--lg-ink);
+    }
+    .st-toggle-text span {
+      display: block;
+      font-size: 12px;
+      color: var(--lg-ink-sub);
+      margin-top: 2px;
+    }
+    .st-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--lg-hairline-strong);
+      background: rgba(148, 163, 184, 0.35);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, border-color 0.18s ease;
+      padding: 0;
+    }
+    .st-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      transition: transform 0.18s ease;
+    }
+    .st-switch[aria-checked="true"] {
+      background: var(--lg-accent);
+      border-color: var(--lg-accent);
+    }
+    .st-switch[aria-checked="true"]::after {
+      transform: translateX(20px);
+    }
+
+    .st-pron-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-wash);
+    }
+    .st-pron-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .st-pron-word {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--lg-ink);
+    }
+    .st-pron-ipa {
+      font-size: 12.5px;
+      color: var(--lg-ink-sub);
+      margin-top: 3px;
+    }
+    .st-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .st-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-wash);
+      color: var(--lg-ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .st-btn:hover {
+      background: var(--lg-wash-hover);
+      border-color: var(--lg-hairline-strong);
+    }
+    .st-btn.primary {
+      background: var(--lg-accent);
+      border-color: var(--lg-accent);
+      color: #ffffff;
+    }
+    html.dark .st-btn.primary {
+      color: #0b1120;
+    }
+    .st-btn.danger {
+      border-color: rgba(220, 38, 38, 0.45);
+      background: rgba(220, 38, 38, 0.12);
+      color: #dc2626;
+    }
+    html.dark .st-btn.danger {
+      color: #fca5a5;
+    }
+
+    .st-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .st-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .st-input, .st-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--lg-hairline-strong);
+      background: var(--lg-surface-strong);
+      color: var(--lg-ink);
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    .st-offline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .st-offline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-wash);
+    }
+    .st-offline-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .st-offline-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--lg-ink);
+    }
+    .st-offline-status {
+      display: block;
+      font-size: 12px;
+      color: var(--lg-ink-sub);
+      margin-top: 2px;
+    }
+    .st-offline-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--lg-hairline-strong);
+      background: var(--lg-surface-strong);
+      color: var(--lg-ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .st-profile-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--lg-hairline);
+      background: var(--lg-wash);
+      margin-bottom: 12px;
+    }
+    .st-profile-meta h4 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--lg-ink);
+    }
+    .st-profile-meta p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--lg-ink-sub);
+    }
+
+    .st-danger-zone {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(220, 38, 38, 0.45);
+      background: rgba(220, 38, 38, 0.06);
+    }
+    .st-danger-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--lg-ink);
+      margin: 10px 0;
+      cursor: pointer;
+      min-height: 32px;
+    }
+    .st-danger-check input {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      flex-shrink: 0;
+      accent-color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <div class="lp-aurora-layer" aria-hidden="true"></div>
+  <main class="st-shell">
+    <header class="st-topbar lp-glass">
+      <div class="st-topbar-left">
+        <a href="../index.html" class="lp-back-pill" id="lpBackBtn" style="min-height:44px;text-decoration:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Trang chủ</span>
+        </a>
+        <div class="st-title-wrap">
+          <h1 class="st-title">Trung tâm Cài đặt</h1>
+          <p class="st-sub">Giao diện, giọng đọc, mục tiêu, học liệu ngoại tuyến &amp; sao lưu</p>
+        </div>
+      </div>
+      <div class="st-topbar-right">
+        <button type="button" class="st-icon-btn" id="stQuickDarkBtn" data-lp-theme-toggle="1" title="Đổi chế độ Sáng/Tối" aria-label="Đổi chế độ Sáng/Tối"></button>
+      </div>
+    </header>
+
+    <nav class="st-anchor-nav" aria-label="Điều hướng nhanh cài đặt">
+      <a class="st-anchor-pill active" href="#sec-appearance">Giao diện</a>
+      <a class="st-anchor-pill" href="#sec-speech">Giọng đọc</a>
+      <a class="st-anchor-pill" href="#sec-goals">Mục tiêu</a>
+      <a class="st-anchor-pill" href="#sec-profile">Hồ sơ</a>
+      <a class="st-anchor-pill" href="#sec-data">Offline &amp; Sao lưu</a>
+      <a class="st-anchor-pill" href="#sec-account">Tài khoản</a>
+    </nav>
+
+    <div class="st-grid">
+      <!-- 1. Giao diện & Hiệu năng -->
+      <section class="st-card lp-glass" id="sec-appearance">
+        <div class="st-card-head">
+          <div class="st-card-title-group">
+            <div class="st-card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg>
+            </div>
+            <div>
+              <h2 class="st-card-title">Giao diện &amp; Hiệu năng</h2>
+              <p class="st-card-desc">Chọn phong cách hiển thị và tối ưu mượt mà cho thiết bị</p>
+            </div>
+          </div>
+          <span class="st-saved-badge" id="badge-appearance" role="status" aria-live="polite">✓ Đã lưu</span>
+        </div>
+
+        <span class="st-field-label">Phong cách nền (Skin)</span>
+        <div class="st-choice-grid" role="group" aria-label="Phong cách nền">
+          <button type="button" class="st-choice-btn" data-skin-choice="ghibli"><span>Ghibli</span><small>Thảo nguyên êm mắt</small></button>
+          <button type="button" class="st-choice-btn" data-skin-choice="sotay"><span>Sổ tay</span><small>Giấy kẻ tĩnh tâm</small></button>
+          <button type="button" class="st-choice-btn" data-skin-choice="default"><span>Gốc</span><small>Kính Aurora hiện đại</small></button>
+        </div>
+
+        <span class="st-field-label">Chế độ ánh sáng</span>
+        <div class="st-choice-grid" role="group" aria-label="Chế độ ánh sáng">
+          <button type="button" class="st-choice-btn" data-mode-choice="light"><span>Sáng</span><small>Ban ngày rõ nét</small></button>
+          <button type="button" class="st-choice-btn" data-mode-choice="dark"><span>Tối</span><small>Dịu mắt ban đêm</small></button>
+          <button type="button" class="st-choice-btn" data-mode-choice="system"><span>Hệ thống</span><small>Theo máy tự động</small></button>
+        </div>
+
+        <div class="st-toggle-list">
+          <div class="st-toggle-row">
+            <div class="st-toggle-text">
+              <strong>Giảm chuyển động (Chế độ nhẹ)</strong>
+              <span>Tắt hiệu ứng bay/mờ nặng, tiết kiệm pin và RAM</span>
+            </div>
+            <button type="button" class="st-switch" id="swReducedMotion" role="switch" aria-checked="false" aria-label="Giảm chuyển động"></button>
+          </div>
+          <div class="st-toggle-row">
+            <div class="st-toggle-text">
+              <strong>Ẩn thanh nổi góc dưới (Dock)</strong>
+              <span>Mở rộng không gian đọc trên màn hình nhỏ</span>
+            </div>
+            <button type="button" class="st-switch" id="swHideDock" role="switch" aria-checked="false" aria-label="Ẩn thanh nổi góc dưới"></button>
+          </div>
+          <div class="st-toggle-row">
+            <div class="st-toggle-text">
+              <strong>Âm thanh hiệu ứng nhẹ</strong>
+              <span>Chuông phản hồi khi cổ vũ học tập</span>
+            </div>
+            <button type="button" class="st-switch" id="swSfx" role="switch" aria-checked="true" aria-label="Âm thanh hiệu ứng nhẹ"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Giọng đọc tiếng Anh -->
+      <section class="st-card lp-glass" id="sec-speech">
+        <div class="st-card-head">
+          <div class="st-card-title-group">
+            <div class="st-card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </div>
+            <div>
+              <h2 class="st-card-title">Giọng đọc tiếng Anh</h2>
+              <p class="st-card-desc">Áp dụng cho Flashcard, Dictation, Nghe hiểu và TED</p>
+            </div>
+          </div>
+          <span class="st-saved-badge" id="badge-speech" role="status" aria-live="polite">✓ Đã lưu</span>
+        </div>
+
+        <span class="st-field-label">Giọng ưu tiên mặc định</span>
+        <div class="st-choice-grid" role="group" aria-label="Giọng ưu tiên">
+          <button type="button" class="st-choice-btn" data-accent-choice="en-GB"><span>Anh – Anh (UK)</span><small>Chuẩn IPA IELTS</small></button>
+          <button type="button" class="st-choice-btn" data-accent-choice="en-US"><span>Anh – Mỹ (US)</span><small>Phổ biến TOEIC/TED</small></button>
+          <button type="button" class="st-choice-btn" data-accent-choice="en-AU"><span>Anh – Úc (AU)</span><small>Đa dạng luyện nghe</small></button>
+        </div>
+
+        <span class="st-field-label">Tốc độ đọc mặc định</span>
+        <div class="st-choice-grid cols-4" role="group" aria-label="Tốc độ đọc">
+          <button type="button" class="st-choice-btn" data-rate-choice="0.8"><span>0.8x</span><small>Chậm rõ</small></button>
+          <button type="button" class="st-choice-btn" data-rate-choice="0.9"><span>0.9x</span><small>Vừa nghe</small></button>
+          <button type="button" class="st-choice-btn" data-rate-choice="1"><span>1.0x</span><small>Tự nhiên</small></button>
+          <button type="button" class="st-choice-btn" data-rate-choice="1.1"><span>1.1x</span><small>Nhanh nhẹ</small></button>
+        </div>
+
+        <div class="st-pron-box">
+          <div class="st-pron-row">
+            <div>
+              <div class="st-pron-word">So sánh mẫu: <code>schedule</code></div>
+              <div class="st-pron-ipa">UK: /ˈʃedjuːl/ &nbsp;•&nbsp; US: /ˈskedʒuːl/</div>
+            </div>
+            <div class="st-btn-row">
+              <button type="button" class="st-btn" id="btnTestUk">Nghe UK</button>
+              <button type="button" class="st-btn" id="btnTestUs">Nghe US</button>
+              <button type="button" class="st-btn primary" id="btnTestCurrentVoice">Nghe thử cấu hình</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Mục tiêu học tập -->
+      <section class="st-card lp-glass" id="sec-goals">
+        <div class="st-card-head">
+          <div class="st-card-title-group">
+            <div class="st-card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <div>
+              <h2 class="st-card-title">Mục tiêu học tập</h2>
+              <p class="st-card-desc">Định mức ôn tập hằng ngày và đích đến kỳ thi</p>
+            </div>
+          </div>
+          <span class="st-saved-badge" id="badge-goals" role="status" aria-live="polite">✓ Đã lưu</span>
+        </div>
+
+        <span class="st-field-label">Chỉ tiêu từ vựng mỗi ngày</span>
+        <div class="st-choice-grid cols-4" role="group" aria-label="Chỉ tiêu từ vựng">
+          <button type="button" class="st-choice-btn" data-goal-choice="10"><span>10 từ</span><small>Thư giãn</small></button>
+          <button type="button" class="st-choice-btn" data-goal-choice="20"><span>20 từ</span><small>Tiêu chuẩn</small></button>
+          <button type="button" class="st-choice-btn" data-goal-choice="35"><span>35 từ</span><small>Tăng tốc</small></button>
+          <button type="button" class="st-choice-btn" data-goal-choice="50"><span>50 từ</span><small>Nước rút</small></button>
+        </div>
+
+        <div class="st-form-grid" style="margin-top:12px;">
+          <div>
+            <label class="st-field-label" for="selTargetIelts" style="margin-top:0;">Mục tiêu IELTS Band</label>
+            <select class="st-select" id="selTargetIelts">
+              <option value="5.5">Band 5.5 (Nền tảng)</option>
+              <option value="6.0">Band 6.0</option>
+              <option value="6.5">Band 6.5</option>
+              <option value="7.0">Band 7.0</option>
+              <option value="7.5">Band 7.5</option>
+              <option value="8.0">Band 8.0</option>
+              <option value="8.5">Band 8.5+</option>
+            </select>
+          </div>
+          <div>
+            <label class="st-field-label" for="selTargetToeic" style="margin-top:0;">Mục tiêu TOEIC</label>
+            <select class="st-select" id="selTargetToeic">
+              <option value="450">450+ Cơ bản</option>
+              <option value="600">600+ Giao tiếp công sở</option>
+              <option value="750">750+ Khá giỏi</option>
+              <option value="850">850+ Thành thạo</option>
+              <option value="950">900+ Xuất sắc</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label class="st-field-label" for="selTargetHsk" style="margin-top:0;">Mục tiêu HSK / Khung CEFR</label>
+          <select class="st-select" id="selTargetHsk">
+            <option value="hsk1-2">HSK 1–2 (CEFR A1–A2 Nhập môn)</option>
+            <option value="hsk3-4">HSK 3–4 (CEFR B1–B2 Trung cấp)</option>
+            <option value="hsk5-6">HSK 5–6 (CEFR C1 Cao cấp)</option>
+            <option value="hsk7-9">HSK 7–9 (CEFR C2 Học thuật)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- 4. Hồ sơ cá nhân -->
+      <section class="st-card lp-glass" id="sec-profile">
+        <div class="st-card-head">
+          <div class="st-card-title-group">
+            <div class="st-card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <h2 class="st-card-title">Hồ sơ cá nhân</h2>
+              <p class="st-card-desc">Tên hiển thị, ảnh đại diện và mục tiêu đồng bộ trên máy chủ</p>
+            </div>
+          </div>
+          <span class="st-saved-badge" id="badge-profile" role="status" aria-live="polite">✓ Đã lưu</span>
+        </div>
+        <div id="stProfileMount"></div>
+      </section>
+
+      <!-- 5. Gói Offline & Sao lưu JSON -->
+      <section class="st-card lp-glass" id="sec-data">
+        <div class="st-card-head">
+          <div class="st-card-title-group">
+            <div class="st-card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <div>
+              <h2 class="st-card-title">Gói Offline &amp; Sao lưu JSON</h2>
+              <p class="st-card-desc">Lưu học liệu khi mất mạng và xuất dữ liệu cá nhân an toàn</p>
+            </div>
+          </div>
+          <span class="st-saved-badge" id="badge-data" role="status" aria-live="polite">✓ Đã lưu</span>
+        </div>
+
+        <div class="st-offline-list">
+          <div class="st-offline-row" data-offline-item>
+            <div class="st-offline-meta">
+              <div class="st-offline-name">IELTS Mốc 0 (Foundation)</div>
+              <span class="st-offline-status" data-offline-status role="status">Hội thoại A0–A2, Nghe/Đọc &amp; Từ vựng cốt lõi</span>
+            </div>
+            <button type="button" class="st-offline-btn" data-offline-compact="1" data-offline-pack="foundation"><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="st-offline-row" data-offline-item>
+            <div class="st-offline-meta">
+              <div class="st-offline-name">HSK &amp; Pinyin cốt lõi</div>
+              <span class="st-offline-status" data-offline-status role="status">Bài giảng thanh điệu, HSK 3.0 &amp; đề thi thử</span>
+            </div>
+            <button type="button" class="st-offline-btn" data-offline-compact="1" data-offline-pack="hsk"><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="st-offline-row" data-offline-item>
+            <div class="st-offline-meta">
+              <div class="st-offline-name">IELTS Speaking</div>
+              <span class="st-offline-status" data-offline-status role="status">Kho câu hỏi Studio &amp; bài mẫu Part 1–3</span>
+            </div>
+            <button type="button" class="st-offline-btn" data-offline-compact="1" data-offline-pack="speaking"><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="st-offline-row" data-offline-item>
+            <div class="st-offline-meta">
+              <div class="st-offline-name">TED Talks Transcript</div>
+              <span class="st-offline-status" data-offline-status role="status">Phụ đề song ngữ Anh–Việt (202 bài)</span>
+            </div>
+            <button type="button" class="st-offline-btn" data-offline-compact="1" data-offline-pack="ted"><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="st-offline-row" data-offline-item>
+            <div class="st-offline-meta">
+              <div class="st-offline-name">TOEIC 0–990 cốt lõi</div>
+              <span class="st-offline-status" data-offline-status role="status">3,470 từ SRS, 56 ngữ pháp &amp; đề ETS</span>
+            </div>
+            <button type="button" class="st-offline-btn" data-offline-compact="1" data-offline-pack="toeic"><span data-offline-label>Tải gói</span></button>
+          </div>
+        </div>
+
+        <div class="st-btn-row">
+          <button type="button" class="st-btn" id="btnExportBackup">Xuất sao lưu JSON</button>
+          <button type="button" class="st-btn" id="btnImportBackup">Khôi phục từ JSON</button>
+          <input type="file" id="stRestoreFile" accept=".json" style="display:none">
+        </div>
+      </section>
+
+      <!-- 6. Tài khoản & Vùng nguy hiểm -->
+      <section class="st-card lp-glass" id="sec-account">
+        <div class="st-card-head">
+          <div class="st-card-title-group">
+            <div class="st-card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <h2 class="st-card-title">Tài khoản &amp; Vùng nguy hiểm</h2>
+              <p class="st-card-desc">Đồng bộ đám mây, cài đặt ứng dụng và đặt lại dữ liệu</p>
+            </div>
+          </div>
+          <span class="st-saved-badge" id="badge-account" role="status" aria-live="polite">✓ Đã xong</span>
+        </div>
+
+        <div id="stAccountActions"></div>
+
+        <div class="st-danger-zone">
+          <strong style="font-size:13.5px;color:var(--lg-ink);">Vùng nguy hiểm: Đặt lại toàn bộ tiến độ</strong>
+          <p style="margin:4px 0 0;font-size:12.5px;color:var(--lg-ink-sub);">Xóa toàn bộ tiến độ từ vựng, ngữ pháp, lịch sử bài thi và khóa API AI cá nhân trên thiết bị. Hãy xuất file JSON trước khi thực hiện.</p>
+          <label class="st-danger-check">
+            <input type="checkbox" id="chkConfirmReset">
+            <span>Tôi hiểu hành động này sẽ xóa tiến độ hiện tại và không thể tự hoàn tác.</span>
+          </label>
+          <button type="button" class="st-btn danger" id="btnResetProgress" disabled>Đặt lại toàn bộ tiến độ</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../assets/s4-ui.js?v=71"></script>
+  <script src="../assets/s4-offline.js"></script>
+  <script src="../auth.js?v=44"></script>
+  <script src="../assets/ghibli/ghibli-theme.js?v=30"></script>
+  <script>
+  (function () {
+    const EXTRA_BACKUP_KEYS = [
+      "lp_submissions_history", "lp_reading_submissions_v1", "lp_listening_submissions_v1",
+      "lp_speaking_done_v1", "lp_speaking_last_v1", "lp_speaking_notes_v1",
+      "lp_speaking_submissions_v1", "lp_speaking_prefs_v1",
+      "lp_speaking_vocab_srs_v1", "lp_speaking_vocab_days_v1",
+      "lp_speaking_vocab_settings_v1", "lp_speaking_vocab_session_v1",
+      "lp_hsk_vocab_srs_v1", "lp_hsk_vocab_days_v1",
+      "lp_hsk_vocab_settings_v1", "lp_hsk_vocab_session_v1",
+      "lp_library_vocab_v1", "lp_library_meta_v1",
+      "lp_hsk_lessons_done_v1", "lp_hsk_lessons_last_v1", "lp_hsk_workbook_done_v1",
+      "lp_hsk_grammar_done_v1", "lp_hsk_grammar_last_v1", "lp_hsk_mw_done_v1",
+      "lp_hsk_writing_done_v1", "lp_hsk_writing_drafts_v1",
+      "lp_hsk_listening_done_v1", "lp_hsk_listening_last_v1",
+      "lp_hsk_reading_done_v1", "lp_hsk_reading_last_v1",
+      "lp_hsk_speaking_done_v1", "lp_hsk_mock_results_v1", "lp_hskk_mock_results_v1",
+      "lp_hsk_shooter_best_v1", "lp_hsk_shooter_prefs_v1",
+      "lp_hsk_roadmap_v1", "lp_ted_shadow_lang",
+      "lp_ielts_roadmap_v1", "lp_ielts_foundation_done_v1", "lp_ielts_foundation_srs_v1"
+    ];
+    const HTML_CACHE_KEYS = [
+      "s4_listen_last_rendered_html", "s4_listen_last_sidebar_html", "s4_listen_last_lesson_cache",
+      "s4_read_last_rendered_html", "s4_read_last_sidebar_html", "s4_read_last_lesson_cache"
+    ];
+    const SENSITIVE_KEYS = [
+      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "s4_fb_admin_auth_v1"
+    ];
+
+    function isProgressKey(k) {
+      if (!k) return false;
+      if (EXTRA_BACKUP_KEYS.includes(k) || k.startsWith("lp_pz_draft_") || k.startsWith("lp_toeic_")) return true;
+      if (!k.startsWith("s4_") || k.startsWith("s4_auth_") || k === "s4_fb_admin_auth_v1") return false;
+      if (k === "s4_vocab_dark" || k === "s4_theme_style" || k === "s4_theme_mode" || k === "s4_dock_min" || k === "s4_dock_hidden" || k.startsWith("s4_ghibli_")) return false;
+      if (k.endsWith("_last_rendered_html") || k.endsWith("_last_sidebar_html") || k.endsWith("_last_lesson_cache")) return false;
+      return true;
+    }
+
+    const badgeTimers = {};
+    function flashSaved(sectionKey) {
+      const el = document.getElementById("badge-" + sectionKey);
+      if (!el) return;
+      el.classList.add("show");
+      clearTimeout(badgeTimers[sectionKey]);
+      badgeTimers[sectionKey] = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function syncAppearanceUi() {
+      const style = window.getThemeStyle ? window.getThemeStyle() : (localStorage.getItem("s4_theme_style") || "ghibli");
+      const mode = window.getThemeMode ? window.getThemeMode() : (localStorage.getItem("s4_theme_mode") || "dark");
+      const reduced = window.getReducedMotion ? window.getReducedMotion() : (localStorage.getItem("s4_ghibli_lite") === "1");
+      const dockHidden = window.getDockHidden ? window.getDockHidden() : (localStorage.getItem("s4_dock_hidden") === "1");
+      const sfx = window.getSfxEnabled ? window.getSfxEnabled() : (localStorage.getItem("lp_sfx_enabled") !== "0");
+
+      document.querySelectorAll("[data-skin-choice]").forEach(btn => {
+        const active = btn.getAttribute("data-skin-choice") === style;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      document.querySelectorAll("[data-mode-choice]").forEach(btn => {
+        const active = btn.getAttribute("data-mode-choice") === mode;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      const swRed = document.getElementById("swReducedMotion");
+      const swDock = document.getElementById("swHideDock");
+      const swSfx = document.getElementById("swSfx");
+      if (swRed) swRed.setAttribute("aria-checked", reduced ? "true" : "false");
+      if (swDock) swDock.setAttribute("aria-checked", dockHidden ? "true" : "false");
+      if (swSfx) swSfx.setAttribute("aria-checked", sfx ? "true" : "false");
+    }
+
+    function syncSpeechUi() {
+      const accent = window.S4UI?.getPreferredEnglishAccent ? window.S4UI.getPreferredEnglishAccent() : (localStorage.getItem("lp_en_accent") || "en-GB");
+      const rate = window.S4UI?.getPreferredSpeechRate ? window.S4UI.getPreferredSpeechRate() : (Number(localStorage.getItem("lp_en_rate")) || 1.0);
+      document.querySelectorAll("[data-accent-choice]").forEach(btn => {
+        const active = btn.getAttribute("data-accent-choice") === accent;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      document.querySelectorAll("[data-rate-choice]").forEach(btn => {
+        const val = Number(btn.getAttribute("data-rate-choice"));
+        const active = Math.abs(val - rate) < 0.03;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function syncGoalsUi() {
+      const daily = String(localStorage.getItem("lp_daily_vocab_goal") || "20");
+      document.querySelectorAll("[data-goal-choice]").forEach(btn => {
+        const active = btn.getAttribute("data-goal-choice") === daily;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      const u = window.S4Auth?.getCurrentUser?.();
+      const ieltsEl = document.getElementById("selTargetIelts");
+      const toeicEl = document.getElementById("selTargetToeic");
+      const hskEl = document.getElementById("selTargetHsk");
+      if (ieltsEl) ieltsEl.value = (u && u.targetBand) || localStorage.getItem("lp_target_ielts_band") || "7.0";
+      if (toeicEl) toeicEl.value = localStorage.getItem("lp_target_toeic_score") || "750";
+      if (hskEl) hskEl.value = localStorage.getItem("lp_target_hsk_level") || "hsk3-4";
+    }
+
+    function renderProfileAndAccount() {
+      const profileMount = document.getElementById("stProfileMount");
+      const accountMount = document.getElementById("stAccountActions");
+      const u = window.S4Auth?.getCurrentUser?.();
+
+      if (profileMount) {
+        if (!u) {
+          profileMount.innerHTML = `
+            <div class="st-profile-head">
+              <div class="st-card-icon" style="width:46px;height:46px;border-radius:999px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <div class="st-profile-meta">
+                <h4>Chế độ Khách (Lưu trên trình duyệt)</h4>
+                <p>Đăng nhập để đồng bộ từ vựng SRS, lộ trình và điểm thi thử giữa máy tính &amp; điện thoại.</p>
+              </div>
+            </div>
+            <div class="st-btn-row">
+              <button type="button" class="st-btn primary" id="btnSettingsLogin">Đăng nhập / Tạo tài khoản</button>
+            </div>
+          `;
+          profileMount.querySelector("#btnSettingsLogin")?.addEventListener("click", () => window.S4Auth?.openLoginModal?.(false));
+        } else {
+          const avHtml = window.S4Auth?.renderAvatarHtml
+            ? window.S4Auth.renderAvatarHtml(u.avatar, 48, u.displayName || u.username)
+            : "";
+          const bands = ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0"]
+            .map(b => `<option value="${b}" ${String(u.targetBand || "7.0") === b ? "selected" : ""}>Band ${b}</option>`).join("");
+          profileMount.innerHTML = `
+            <div class="st-profile-head">
+              ${avHtml}
+              <div class="st-profile-meta">
+                <h4>${window.S4UI?.escapeHtml?.(u.displayName || u.username) || ""}</h4>
+                <p>@${window.S4UI?.escapeHtml?.(u.username || "")} &nbsp;•&nbsp; Mục tiêu Band ${window.S4UI?.escapeHtml?.(u.targetBand || "7.0")}</p>
+              </div>
+            </div>
+            <div class="st-form-grid">
+              <div>
+                <label class="st-field-label" for="inpQuickName" style="margin-top:0;">Tên hiển thị</label>
+                <input class="st-input" id="inpQuickName" maxlength="40" value="${window.S4UI?.escapeHtml?.(u.displayName || u.username) || ""}">
+              </div>
+              <div>
+                <label class="st-field-label" for="selQuickBand" style="margin-top:0;">Mục tiêu Band</label>
+                <select class="st-select" id="selQuickBand">${bands}</select>
+              </div>
+            </div>
+            <div class="st-btn-row" style="margin-top:12px;">
+              <button type="button" class="st-btn primary" id="btnSaveQuickProfile">Lưu thay đổi hồ sơ</button>
+              <button type="button" class="st-btn" id="btnOpenFullProfile">Đổi Avatar &amp; Mật khẩu</button>
+            </div>
+          `;
+          profileMount.querySelector("#btnSaveQuickProfile")?.addEventListener("click", async (ev) => {
+            const btn = ev.currentTarget;
+            const nextName = profileMount.querySelector("#inpQuickName")?.value || "";
+            const nextBand = profileMount.querySelector("#selQuickBand")?.value || "7.0";
+            btn.disabled = true;
+            try {
+              await window.S4Auth.updateQuickProfile({ displayName: nextName, targetBand: nextBand });
+              localStorage.setItem("lp_target_ielts_band", nextBand);
+              syncGoalsUi();
+              renderProfileAndAccount();
+              flashSaved("profile");
+              window.S4UI?.toast?.("success", "Đã cập nhật hồ sơ cá nhân.");
+            } catch (err) {
+              window.S4UI?.toast?.("warn", "Chưa lưu được lên máy chủ. Vui lòng kiểm tra mạng.");
+            } finally {
+              btn.disabled = false;
+            }
+          });
+          profileMount.querySelector("#btnOpenFullProfile")?.addEventListener("click", () => window.S4Auth?.openProfileModal?.("edit"));
+        }
+      }
+
+      if (accountMount) {
+        if (!u) {
+          accountMount.innerHTML = `
+            <p style="margin:0 0 10px;font-size:13px;color:var(--lg-ink-sub);">Bạn chưa đăng nhập tài khoản đám mây. Dữ liệu đang được lưu cục bộ trên trình duyệt này.</p>
+            <div class="st-btn-row">
+              <button type="button" class="st-btn primary" id="btnAccLogin">Đăng nhập đồng bộ</button>
+              <button type="button" class="st-btn" id="btnAccInstall">Tải / Cài App PWA &amp; APK</button>
+            </div>
+          `;
+          accountMount.querySelector("#btnAccLogin")?.addEventListener("click", () => window.S4Auth?.openLoginModal?.(false));
+          accountMount.querySelector("#btnAccInstall")?.addEventListener("click", () => window.S4Auth?.openInstallModal?.());
+        } else {
+          accountMount.innerHTML = `
+            <p style="margin:0 0 10px;font-size:13px;color:var(--lg-ink-sub);">Đang đăng nhập dưới tên <strong>@${window.S4UI?.escapeHtml?.(u.username || "")}</strong> — 100% phi lợi nhuận cho cộng đồng.</p>
+            <div class="st-btn-row">
+              <button type="button" class="st-btn primary" id="btnSyncNow">Đồng bộ Cloud ngay</button>
+              <button type="button" class="st-btn" id="btnAccInstall">Cài đặt / Cập nhật App</button>
+              <button type="button" class="st-btn danger" id="btnSettingsLogout">Đăng xuất</button>
+            </div>
+          `;
+          accountMount.querySelector("#btnSyncNow")?.addEventListener("click", async (ev) => {
+            const btn = ev.currentTarget;
+            btn.disabled = true;
+            try {
+              await window.S4Auth.syncNow({ push: true });
+              flashSaved("account");
+              window.S4UI?.toast?.("success", "Đã đẩy và đồng bộ tiến độ lên Cloud.");
+            } catch (e) {
+              window.S4UI?.toast?.("warn", "Không thể đồng bộ lúc này.");
+            } finally {
+              btn.disabled = false;
+            }
+          });
+          accountMount.querySelector("#btnAccInstall")?.addEventListener("click", () => window.S4Auth?.openInstallModal?.());
+          accountMount.querySelector("#btnSettingsLogout")?.addEventListener("click", () => window.S4Auth?.logout?.());
+        }
+      }
+    }
+
+    // Appearance events
+    document.querySelectorAll("[data-skin-choice]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        window.setThemeStyle?.(btn.getAttribute("data-skin-choice"));
+        syncAppearanceUi();
+        flashSaved("appearance");
+      });
+    });
+    document.querySelectorAll("[data-mode-choice]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        window.setThemeMode?.(btn.getAttribute("data-mode-choice"));
+        syncAppearanceUi();
+        flashSaved("appearance");
+      });
+    });
+    document.getElementById("swReducedMotion")?.addEventListener("click", () => {
+      const next = !(window.getReducedMotion ? window.getReducedMotion() : false);
+      window.setReducedMotion?.(next);
+      syncAppearanceUi();
+      flashSaved("appearance");
+    });
+    document.getElementById("swHideDock")?.addEventListener("click", () => {
+      const next = !(window.getDockHidden ? window.getDockHidden() : false);
+      window.setDockHidden?.(next);
+      syncAppearanceUi();
+      flashSaved("appearance");
+    });
+    document.getElementById("swSfx")?.addEventListener("click", () => {
+      const next = !(window.getSfxEnabled ? window.getSfxEnabled() : true);
+      window.setSfxEnabled?.(next);
+      syncAppearanceUi();
+      flashSaved("appearance");
+    });
+
+    // Speech events
+    document.querySelectorAll("[data-accent-choice]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        window.S4UI?.setPreferredEnglishAccent?.(btn.getAttribute("data-accent-choice"));
+        syncSpeechUi();
+        flashSaved("speech");
+      });
+    });
+    document.querySelectorAll("[data-rate-choice]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        window.S4UI?.setPreferredSpeechRate?.(Number(btn.getAttribute("data-rate-choice")));
+        syncSpeechUi();
+        flashSaved("speech");
+      });
+    });
+    document.getElementById("btnTestUk")?.addEventListener("click", () => {
+      window.S4UI?.speakEnglish?.("Schedule. Let us review our study schedule.", { lang: "en-GB" });
+    });
+    document.getElementById("btnTestUs")?.addEventListener("click", () => {
+      window.S4UI?.speakEnglish?.("Schedule. Let us review our study schedule.", { lang: "en-US" });
+    });
+    document.getElementById("btnTestCurrentVoice")?.addEventListener("click", () => {
+      window.S4UI?.speakEnglish?.("Consistency beats intensity. Every small lesson builds lasting fluency.");
+    });
+
+    // Goals events
+    document.querySelectorAll("[data-goal-choice]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        localStorage.setItem("lp_daily_vocab_goal", btn.getAttribute("data-goal-choice"));
+        syncGoalsUi();
+        flashSaved("goals");
+      });
+    });
+    document.getElementById("selTargetIelts")?.addEventListener("change", (ev) => {
+      const val = ev.target.value;
+      localStorage.setItem("lp_target_ielts_band", val);
+      flashSaved("goals");
+      if (window.S4Auth?.getCurrentUser?.()) {
+        window.S4Auth.updateQuickProfile({ targetBand: val }).then(() => renderProfileAndAccount()).catch(() => {});
+      }
+    });
+    document.getElementById("selTargetToeic")?.addEventListener("change", (ev) => {
+      localStorage.setItem("lp_target_toeic_score", ev.target.value);
+      flashSaved("goals");
+    });
+    document.getElementById("selTargetHsk")?.addEventListener("change", (ev) => {
+      localStorage.setItem("lp_target_hsk_level", ev.target.value);
+      flashSaved("goals");
+    });
+
+    // Anchor pill active highlight
+    document.querySelectorAll(".st-anchor-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".st-anchor-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+      });
+    });
+
+    // Export / Import JSON Backup
+    document.getElementById("btnExportBackup")?.addEventListener("click", () => {
+      const items = {};
+      Object.keys(localStorage).filter(isProgressKey).forEach(k => {
+        items[k] = localStorage.getItem(k);
+      });
+      const fileName = "LinguaPath_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
+      const payload = JSON.stringify({ app: "study4-all", version: 1, exportedAt: new Date().toISOString(), items });
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveTextFile === "function") {
+        if (payload.length > 8 * 1024 * 1024) {
+          window.S4UI?.toast?.("error", "Dữ liệu sao lưu vượt quá giới hạn 8 MB.");
+          return;
+        }
+        window.AndroidBridge.saveTextFile(fileName, payload, "application/json");
+        flashSaved("data");
+        window.S4UI?.toast?.("info", "Chọn thư mục lưu file sao lưu trên điện thoại.");
+        return;
+      }
+      const blob = new Blob([payload], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      flashSaved("data");
+      window.S4UI?.toast?.("success", "Đã xuất tệp sao lưu tiến độ JSON.");
+    });
+
+    const restoreInput = document.getElementById("stRestoreFile");
+    document.getElementById("btnImportBackup")?.addEventListener("click", () => restoreInput?.click());
+    restoreInput?.addEventListener("change", (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(reader.result);
+          if ((obj.app !== "study4-all" && obj.app !== "linguapath-all") || !obj.items) throw new Error("invalid");
+          const doRestore = async () => {
+            const validItems = {};
+            Object.keys(obj.items).forEach(k => {
+              if (isProgressKey(k)) validItems[k] = obj.items[k];
+            });
+            if (window.S4Auth?.replaceLocalProgress) {
+              await window.S4Auth.replaceLocalProgress(validItems, { resetTombstones: true, syncNow: true });
+            } else {
+              Object.keys(localStorage).filter(isProgressKey).forEach(k => localStorage.removeItem(k));
+              Object.keys(validItems).forEach(k => localStorage.setItem(k, validItems[k]));
+            }
+            syncGoalsUi();
+            renderProfileAndAccount();
+            flashSaved("data");
+            window.S4UI?.toast?.("success", "Đã khôi phục tiến độ thành công.");
+          };
+          if (window.S4UI?.confirm) {
+            window.S4UI.confirm("Dữ liệu hiện tại sẽ được thay bằng tệp sao lưu. Tiếp tục?", {
+              title: "Khôi phục dữ liệu học", tone: "warn", confirmText: "Khôi phục"
+            }).then(ok => { if (ok) doRestore(); });
+          } else if (confirm("Khôi phục tiến độ từ tệp sao lưu?")) {
+            doRestore();
+          }
+        } catch (err) {
+          window.S4UI?.alert?.("Tệp sao lưu JSON không hợp lệ.", { tone: "danger", title: "Lỗi khôi phục" });
+        }
+      };
+      reader.readAsText(f);
+    });
+
+    // Two-step danger reset
+    const chkReset = document.getElementById("chkConfirmReset");
+    const btnReset = document.getElementById("btnResetProgress");
+    if (chkReset && btnReset) {
+      chkReset.addEventListener("change", () => {
+        btnReset.disabled = !chkReset.checked;
+      });
+      btnReset.addEventListener("click", async () => {
+        if (!chkReset.checked) return;
+        const ok = window.S4UI?.confirm
+          ? await window.S4UI.confirm("Xác nhận lần cuối: Xóa TOÀN BỘ tiến độ học và khóa API cá nhân?", {
+              title: "Đặt lại dữ liệu học", tone: "danger", confirmText: "Xóa toàn bộ"
+            })
+          : confirm("Xác nhận lần cuối: Xóa TOÀN BỘ tiến độ học?");
+        if (!ok) return;
+        if (window.S4Auth?.replaceLocalProgress) {
+          await window.S4Auth.replaceLocalProgress({}, { resetTombstones: true, syncNow: true });
+        } else {
+          Object.keys(localStorage).filter(isProgressKey).forEach(k => localStorage.removeItem(k));
+        }
+        HTML_CACHE_KEYS.forEach(k => {
+          try { localStorage.removeItem(k); } catch (e) {}
+        });
+        SENSITIVE_KEYS.forEach(k => {
+          try { localStorage.removeItem(k); } catch (e) {}
+          try { sessionStorage.removeItem(k); } catch (e) {}
+        });
+        chkReset.checked = false;
+        btnReset.disabled = true;
+        syncGoalsUi();
+        renderProfileAndAccount();
+        flashSaved("account");
+        window.S4UI?.toast?.("success", "Đã đặt lại tiến độ học tập.");
+      });
+    }
+
+    syncAppearanceUi();
+    syncSpeechUi();
+    syncGoalsUi();
+    renderProfileAndAccount();
+    window.addEventListener("storage", () => {
+      syncAppearanceUi();
+      syncSpeechUi();
+      syncGoalsUi();
+    });
+  })();
+  </script>
+</body>
+</html>

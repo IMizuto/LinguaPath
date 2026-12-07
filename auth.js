@@ -2450,6 +2450,7 @@
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('overview')">${uiIcon("chart", 15)} Hồ sơ &amp; Tiến độ</button>
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('edit')">${uiIcon("edit", 15)} Đổi Tên &amp; Avatar</button>
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('pw')">${uiIcon("lock", 15)} Đổi mật khẩu</button>
+            <a class="s4-dd-item" href="${esc(resolveFromRoot("settings/index.html"))}" style="text-decoration:none;">${uiIcon("settings", 15)} Trung tâm Cài đặt</a>
             <div class="s4-dd-sep"></div>
             ${u.role === "admin" ? `<button class="s4-dd-item" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 15)} Trung tâm Quản trị</button>` : ""}
             <button class="s4-dd-item" style="color:#e11d48;font-weight:700;" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 15)} Ủng hộ dự án</button>
@@ -4115,7 +4116,25 @@
     getProgressStats: () => progressStats(readProgress()),
     isToeicMockDraftKey: isToeicMockDraftKey,
     allowOverwriteOnce: allowOverwriteOnce,
-    resolveAppUrl: resolveFromRoot
+    resolveAppUrl: resolveFromRoot,
+    renderAvatarHtml: renderAvatarHtml,
+    updateQuickProfile: async (opts) => {
+      const curU = getCurrentUser();
+      if (!curU) throw new Error("not_logged_in");
+      const o = opts || {};
+      const nextName = o.displayName !== undefined
+        ? (String(o.displayName).trim() || curU.username).slice(0, 40)
+        : curU.displayName;
+      const nextBand = o.targetBand !== undefined
+        ? String(o.targetBand).trim()
+        : (curU.targetBand || "7.0");
+      const patch = { displayName: nextName, targetBand: nextBand };
+      await dbSecureWrite(curU.username, `study4_users/${curU.username}`, patch, (session && session.ph) || "");
+      Object.assign(cache[curU.username], patch);
+      saveCache();
+      renderTopBar();
+      return Object.assign({}, cache[curU.username]);
+    }
   };
 
   /* ---------- Khởi động (Không chặn hiển thị bởi mạng) ---------- */

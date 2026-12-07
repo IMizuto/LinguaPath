@@ -9,14 +9,24 @@
     try {
       var s = localStorage.getItem("s4_theme_style");
       if (s === null) { s = "ghibli"; localStorage.setItem("s4_theme_style", "ghibli"); }
+      var m = localStorage.getItem("s4_theme_mode");
       var d = localStorage.getItem("s4_vocab_dark");
-      if (d === null) { d = "1"; localStorage.setItem("s4_vocab_dark", "1"); }
-      var isDark = !(d === "0" || d === "false");
+      if (m === null && d === null) { d = "1"; m = "dark"; localStorage.setItem("s4_vocab_dark", "1"); localStorage.setItem("s4_theme_mode", "dark"); }
+      var isDark = (m === "system")
+        ? Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+        : (m === "light" ? false : (m === "dark" ? true : !(d === "0" || d === "false")));
       var cl = document.documentElement.classList;
-      if (s === "ghibli") cl.add("theme-ghibli"); else cl.remove("theme-ghibli");
-      if (isDark) cl.add("dark"); else cl.remove("dark");
+      cl.toggle("theme-ghibli", s === "ghibli");
+      cl.toggle("theme-sotay", s === "sotay");
+      cl.toggle("dark", isDark);
+      cl.toggle("lp-reduced-motion", localStorage.getItem("s4_ghibli_lite") === "1");
+      cl.toggle("s4-dock-hidden", localStorage.getItem("s4_dock_hidden") === "1");
       var mt = document.getElementById("metaThemeColor");
-      if (mt) mt.setAttribute("content", isDark ? (s === "ghibli" ? "#0d1813" : "#0b1120") : (s === "ghibli" ? "#efe8d5" : "#eaf1fb"));
+      if (mt) {
+        var darkColor = s === "ghibli" ? "#0d1813" : (s === "sotay" ? "#18181b" : "#0b1120");
+        var lightColor = s === "ghibli" ? "#efe8d5" : (s === "sotay" ? "#faf6ee" : "#eaf1fb");
+        mt.setAttribute("content", isDark ? darkColor : lightColor);
+      }
       function syncSafeTop() {
         var ua = navigator.userAgent || "";
         var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -39,16 +49,12 @@
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>LinguaPath — Nền tảng Tự học Đa ngôn ngữ</title>
-  <link rel="stylesheet" href="assets/s4-ui.css?v=73">
+  <link rel="stylesheet" href="assets/s4-ui.css?v=74">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/ghibli/ghibli-theme.css?v=32">
+  <link rel="stylesheet" href="assets/ghibli/ghibli-theme.css?v=33">
 
   <style>
-    @media (prefers-reduced-motion: no-preference) {
-      @view-transition { navigation: auto; }
-    }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
@@ -654,6 +660,7 @@
           <kbd class="lp-gs-kbd">Ctrl+K</kbd>
         </button>
         <div id="s4UserTopBar"></div>
+        <a href="settings/index.html" class="lp-icon-btn" id="btnHomeSettings" title="Trung tâm Cài đặt" aria-label="Trung tâm Cài đặt" style="text-decoration:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></a>
         <button type="button" class="lp-icon-btn" id="homeDarkBtn" data-lp-theme-toggle="1" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối"></button>
       </div>
     </header>
@@ -806,7 +813,7 @@
           <div class="lp-sum-num" id="statVocabLearned">0 / 16,565</div>
           <div class="lp-sum-lbl" id="statVocabLabel">Từ vựng SRS đã học</div>
         </div>
-        <a class="lp-sum-cell clickable" id="statDueLink" href="ielts/vocab/index.html?topic=ALL_DUE&amp;from=roadmap" title="Mở ôn tập các từ SRS đến hạn">
+        <a class="lp-sum-cell clickable" id="statDueLink" href="ielts/vocab/index.html?topic=ALL_DUE" title="Mở ôn tập các từ SRS đến hạn">
           <div class="lp-sum-num is-due" id="statVocabDue">0</div>
           <div class="lp-sum-lbl" id="statDueLabel">Từ cần ôn hôm nay</div>
         </a>
@@ -1061,11 +1068,15 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
         <span>Đặt lại tiến độ</span>
       </button>
+      <a href="settings/index.html" class="lp-ghost-btn" style="text-decoration:none;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>Cài đặt</span>
+      </a>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreAll(event)">
     </div>
   </div>
 
-  <script src="assets/s4-ui.js?v=70"></script>
+  <script src="assets/s4-ui.js?v=71"></script>
   <script>
     (function initApkBanner() {
       const banner = document.getElementById("lpApkBanner");
@@ -1193,7 +1204,6 @@
 
     let enteredIeltsFromPortal = false;
     function applyViewFromHash() {
-      window.S4UI?.notifyBackState?.();
       const hash = (location.hash || "").replace(/^#/, "").toLowerCase();
       enteredIeltsFromPortal = hash === "ielts" && history.state?.enteredIeltsFromPortal === true;
       const portalEl = document.getElementById("viewPortal");
@@ -1215,6 +1225,7 @@
         if (titleEl) titleEl.textContent = "LinguaPath";
         if (document.body) document.body.classList.remove("in-ielts-view");
       }
+      window.S4UI?.notifyBackState?.();
       window.scrollTo({ top: 0, behavior: "instant" });
     }
 
@@ -1239,6 +1250,7 @@
           return;
         }
         history.replaceState({ view: "portal" }, document.title, window.location.pathname + window.location.search);
+        window.S4UI?.resetNavTrail?.(window.location.pathname + window.location.search);
       }
       applyViewFromHash();
     }
@@ -1368,7 +1380,7 @@
         document.getElementById("portalIeltsBar").style.width = overallIeltsPct + "%";
 
         if (window.LPIeltsRoadmap && typeof window.LPIeltsRoadmap.evaluateRoadmap === "function") {
-          const rm = window.LPIeltsRoadmap.evaluateRoadmap({ urlPrefix: "" });
+          const rm = window.LPIeltsRoadmap.evaluateRoadmap({ urlPrefix: "", fromRoadmap: false });
           if (rm) {
             const rmTag = document.getElementById("ieltsRoadmapStageTag");
             const rmSum = document.getElementById("ieltsRoadmapSummary");
@@ -1511,7 +1523,7 @@
     function isAppProgressKey(k) {
       if (EXTRA_BACKUP_KEYS.includes(k) || k.startsWith("lp_pz_draft_") || k.startsWith("lp_toeic_")) return true;
       if (!k.startsWith("s4_") || k.startsWith("s4_auth_")) return false;
-      if (k === "s4_vocab_dark" || k === "s4_theme_style" || k === "s4_dock_min" || k.startsWith("s4_ghibli_")) return false;
+      if (k === "s4_vocab_dark" || k === "s4_theme_style" || k === "s4_theme_mode" || k === "s4_dock_min" || k === "s4_dock_hidden" || k.startsWith("s4_ghibli_") || k === "s4_fb_admin_auth_v1") return false;
       if (k.endsWith("_last_rendered_html") || k.endsWith("_last_sidebar_html") || k.endsWith("_last_lesson_cache")) return false;
       return true;
     }
@@ -1702,7 +1714,7 @@
     updateDashboardStats();
     applyViewFromHash();
   </script>
-  <script src="assets/s4-global-search.js?v=6"></script>
+  <script src="assets/s4-global-search.js?v=8"></script>
   <script src="assets/s4-offline.js"></script>
   <script>
     const loadCoach = () => ensureAiCoachScripts().catch(() => {});
@@ -1723,7 +1735,7 @@
     coachHost.addEventListener("pointerdown", loadCoachWhisper, true);
     coachHost.addEventListener("click", loadCoachWhisper, true);
   </script>
-  <script src="auth.js?v=43"></script>
-  <script src="assets/ghibli/ghibli-theme.js?v=29"></script>
+  <script src="auth.js?v=44"></script>
+  <script src="assets/ghibli/ghibli-theme.js?v=30"></script>
 </body>
 </html>

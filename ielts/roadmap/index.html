@@ -48,9 +48,6 @@
   <!-- Dùng trực tiếp bộ token Liquid Glass 2 tầng (portal) từ s4-ui.css & ghibli-theme.css -->
   <style>
     #startFirstLesson[hidden] { display: none; }
-    @media (prefers-reduced-motion: no-preference) {
-      @view-transition { navigation: auto; }
-    }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -783,8 +780,8 @@
       background: var(--lg-modal-backdrop, rgba(15, 23, 42, 0.36));
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      padding: 16px;
-      overflow-y: auto;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      overflow: hidden;
       align-items: center;
       justify-content: center;
     }
@@ -793,10 +790,11 @@
       max-width: 600px;
       border-radius: 22px;
       padding: 18px;
-      margin: auto;
+      margin: 0;
       background: var(--lg-modal-surface, var(--lg-surface-strong));
-      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 24px);
       overflow-y: auto;
+      overscroll-behavior: contain;
     }
     .rm-pt-q {
       padding: 11px 12px;
@@ -905,7 +903,7 @@
         <div>
           <div class="rm-seg-label">Xuất phát điểm</div>
           <div class="rm-seg-track" id="startLevelChips"></div>
-          <a class="rm-cta-btn" id="startFirstLesson" href="../foundation/index.html?id=m0_c1" style="margin-top:7px;">Bắt đầu bài đầu tiên</a>
+          <a class="rm-cta-btn" id="startFirstLesson" href="../foundation/index.html?id=m0_c1&amp;from=roadmap" style="margin-top:7px;">Bắt đầu bài đầu tiên</a>
         </div>
         <div>
           <div class="rm-seg-label">Nhịp học / ngày</div>
@@ -937,8 +935,8 @@
     <section id="stagesContainer" aria-label="Chi tiết 5 mốc lộ trình"></section>
   </div>
 
-  <div id="placementModal" class="rm-modal-backdrop" role="dialog" aria-modal="true" aria-label="Đánh giá đầu vào IELTS nhanh 5 phút">
-    <div class="rm-modal-card rm-glass">
+  <div id="placementModal" class="rm-modal-backdrop">
+    <div class="rm-modal-card rm-glass" role="dialog" aria-modal="true" aria-label="Đánh giá đầu vào IELTS nhanh 5 phút">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
         <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--lg-ink);">Đánh giá đầu vào IELTS (10 câu • ~5 phút)</h3>
         <button type="button" class="rm-ghost-btn" onclick="window.__rmClosePlacement()">Đóng</button>
@@ -1218,6 +1216,10 @@
           }).join("") : '<div style="grid-column:1/-1;font-size:13px;color:var(--lg-ink-muted);padding:6px 2px;">Mốc này không có học phần thuộc bộ lọc kỹ năng đang chọn.</div>'; }
           stageBodyRenderers[st.id] = renderTasks;
 
+          var stageCountLabel = st.preCompletedByLevel
+            ? ('Đã vượt theo đầu vào' + (st.doneTaskCount > 0 ? (' · ' + st.doneTaskCount + '/' + st.totalTaskCount + ' luyện thêm') : ''))
+            : (st.doneTaskCount + '/' + st.totalTaskCount + ' học phần');
+          var stagePctLabel = st.preCompletedByLevel ? 'Đã qua' : (st.pct + '%');
           return '<article class="rm-stage rm-glass' + (isOpen ? " open" : "") + (isCur ? " is-current" : "") + '" id="stageCard_' + esc(st.id) + '">'
             + '<div class="rm-stage-head" role="button" tabindex="0" aria-expanded="' + isOpen + '" onclick="window.__rmToggleStage(\'' + esc(st.id) + '\')">'
             + '  <div class="rm-stage-left">'
@@ -1229,11 +1231,11 @@
             +          statusBadge
             + '      </div>'
             + '      <h3 class="rm-stage-title">' + esc(st.title) + '</h3>'
-            + '      <div class="rm-stage-meta">' + svgIcon("clock", 13) + '<span>Lịch tham khảo: ' + esc(st.estWeeks) + ' • ' + st.doneTaskCount + '/' + st.totalTaskCount + ' học phần</span></div>'
+            + '      <div class="rm-stage-meta">' + svgIcon("clock", 13) + '<span>Lịch tham khảo: ' + esc(st.estWeeks) + ' • ' + stageCountLabel + '</span></div>'
             + '    </div>'
             + '  </div>'
             + '  <div class="rm-stage-right">'
-            + '    <span class="rm-stage-pct">' + st.pct + '%</span>'
+            + '    <span class="rm-stage-pct">' + stagePctLabel + '</span>'
             + '    <span class="rm-chevron">' + svgIcon("chevronDown", 15) + '</span>'
             + '  </div>'
             + '</div>'
@@ -1411,19 +1413,31 @@
       }
 
       var releasePlacementFocus;
+      var unregisterPlacementBack;
       window.__rmOpenPlacement = function () {
         ptAns = {};
         ptSubmitted = false;
         var m = document.getElementById("placementModal");
         if (m) m.style.display = "flex";
+        document.body.style.overflow = "hidden";
         renderPlacementModal();
         if (!releasePlacementFocus && m) releasePlacementFocus = window.S4UI?.keepDialogFocus(m);
+        if (!unregisterPlacementBack && window.S4UI?.registerBackHandler) {
+          unregisterPlacementBack = window.S4UI.registerBackHandler("rm-placement-modal", {
+            priority: 90,
+            isOpen: function () { return Boolean(m && m.style.display === "flex"); },
+            close: function () { window.__rmClosePlacement(); return true; }
+          });
+        }
+        window.S4UI?.notifyBackState?.();
       };
       window.__rmClosePlacement = function () {
         var m = document.getElementById("placementModal");
         if (m) m.style.display = "none";
+        document.body.style.overflow = "";
         if (releasePlacementFocus) releasePlacementFocus();
         releasePlacementFocus = null;
+        window.S4UI?.notifyBackState?.();
         try { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); } catch (e) {}
       };
       window.__rmPtPick = function (qid, oi) {

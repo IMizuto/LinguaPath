@@ -127,6 +127,171 @@
     return "";
   }
 
+  const NAV_TRAIL_KEY = "lp_nav_trail_v1";
+
+  function getUiSiteRootSafe() {
+    if (typeof getUiSiteRoot === "function") return getUiSiteRoot();
+    return "./";
+  }
+
+  function normalizeRouteKey(urlStr) {
+    try {
+      const u = new URL(urlStr || location.href, location.href);
+      let p = (u.pathname || "/").replace(/\/+/g, "/").replace(/\/index\.html?$/i, "/");
+      if (!p.startsWith("/")) p = "/" + p;
+      const h = (u.hash || "").toLowerCase() === "#ielts" ? "#ielts" : "";
+      return p + h;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function readNavTrail() {
+    try {
+      const raw = sessionStorage.getItem(NAV_TRAIL_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && x) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeNavTrail(trail) {
+    try {
+      sessionStorage.setItem(NAV_TRAIL_KEY, JSON.stringify((trail || []).slice(-25)));
+    } catch (e) {}
+  }
+
+  function resetNavTrail(urlStr) {
+    const key = normalizeRouteKey(urlStr || location.href);
+    writeNavTrail(key ? [key] : []);
+  }
+
+  function syncNavTrail() {
+    const cur = normalizeRouteKey(location.href);
+    if (!cur) return [];
+    let trail = readNavTrail();
+    const existingIdx = trail.lastIndexOf(cur);
+    if (existingIdx !== -1) {
+      trail = trail.slice(0, existingIdx + 1);
+    } else {
+      trail.push(cur);
+    }
+    writeNavTrail(trail);
+    return trail;
+  }
+
+  function resolveParentUrl(opts) {
+    const o = opts || {};
+    let siteRootUrl;
+    try {
+      siteRootUrl = new URL(getUiSiteRootSafe(), location.href);
+    } catch (e) {
+      siteRootUrl = new URL("./", location.href);
+    }
+    const sitePath = (siteRootUrl.pathname || "/").replace(/\/+/g, "/");
+    const curPath = (location.pathname || "/").replace(/\/+/g, "/");
+    let rel = curPath;
+    if (curPath.toLowerCase().startsWith(sitePath.toLowerCase())) {
+      rel = curPath.slice(sitePath.length);
+    }
+    rel = rel.replace(/^\/+/, "").replace(/index\.html?$/i, "");
+    const hash = (location.hash || "").toLowerCase();
+    let fromParam = "";
+    try {
+      fromParam = String(new URLSearchParams(location.search).get("from") || "").toLowerCase();
+    } catch (e) {
+      fromParam = "";
+    }
+    const cameFromRoadmap = fromParam === "roadmap";
+
+    if (!rel) {
+      if (hash === "#ielts") {
+        return new URL("index.html", siteRootUrl).href;
+      }
+      return null;
+    }
+
+    if (rel === "tedtalks/") {
+      if (cameFromRoadmap) return o.roadmapUrl || new URL("ielts/roadmap/index.html", siteRootUrl).href;
+      return o.defaultUrl || new URL("index.html", siteRootUrl).href;
+    }
+
+    if (rel === "hsk/" || rel === "toeic/" || rel === "library/" || rel === "settings/") {
+      return o.defaultUrl || new URL("index.html", siteRootUrl).href;
+    }
+
+    const parts = rel.split("/").filter(Boolean);
+    const course = parts[0] ? parts[0].toLowerCase() : "";
+    const sub = parts[1] ? parts[1].toLowerCase() : "";
+
+    if (course === "ielts") {
+      if (sub === "roadmap") return new URL("index.html#ielts", siteRootUrl).href;
+      if (cameFromRoadmap) return o.roadmapUrl || new URL("ielts/roadmap/index.html", siteRootUrl).href;
+      return o.defaultUrl || new URL("index.html#ielts", siteRootUrl).href;
+    }
+
+    if (course === "hsk" || course === "toeic") {
+      if (sub === "roadmap") return new URL(course + "/index.html", siteRootUrl).href;
+      if (cameFromRoadmap) return o.roadmapUrl || new URL(course + "/roadmap/index.html", siteRootUrl).href;
+      return o.defaultUrl || new URL(course + "/index.html", siteRootUrl).href;
+    }
+
+    return o.defaultUrl || new URL("index.html", siteRootUrl).href;
+  }
+
+  function navigateUp(targetHref) {
+    const resolvedHref = targetHref
+      ? new URL(targetHref, location.href).href
+      : resolveParentUrl();
+    if (!resolvedHref) return false;
+
+    const targetKey = normalizeRouteKey(resolvedHref);
+    const curKey = normalizeRouteKey(location.href);
+
+    // Same-document #ielts -> Portal root
+    if (
+      typeof window.openPortal === "function" &&
+      curKey.endsWith("/#ielts") &&
+      targetKey === curKey.replace(/#ielts$/, "")
+    ) {
+      window.openPortal();
+      return true;
+    }
+
+    const trail = syncNavTrail();
+    const prevKey = trail.length >= 2 ? trail[trail.length - 2] : "";
+    if (prevKey && prevKey === targetKey && window.history.length > 1) {
+      writeNavTrail(trail.slice(0, -1));
+      window.history.back();
+      return true;
+    }
+
+    const parentIdx = trail.lastIndexOf(targetKey);
+    if (parentIdx !== -1) {
+      writeNavTrail(trail.slice(0, parentIdx + 1));
+    } else {
+      const nextTrail = trail.length > 1 ? trail.slice(0, -1) : [];
+      nextTrail.push(targetKey);
+      writeNavTrail(nextTrail);
+    }
+    window.location.replace(resolvedHref);
+    return true;
+  }
+
+  function bindUpNavigation(el) {
+    if (!el || el.id === "btnBackPortal") return;
+    if (el.dataset && el.dataset.lpUpBound === "1") return;
+    if (el.dataset) el.dataset.lpUpBound = "1";
+    el.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const href = (el.tagName === "A" ? el.getAttribute("href") : el.getAttribute("data-lp-up-href")) || resolveParentUrl();
+      if (!href) return;
+      e.preventDefault();
+      navigateUp(href);
+    });
+  }
+
   function initSmartBackButton(opts) {
     const o = opts || {};
     const el = typeof o.element === "string"
@@ -150,10 +315,11 @@
 
     if (el.tagName === "A") {
       el.setAttribute("href", targetHref);
+      bindUpNavigation(el);
     } else if (cameFromRoadmap) {
       el.onclick = function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        location.href = targetHref;
+        navigateUp(targetHref);
       };
     }
     if (targetTitle) el.setAttribute("title", targetTitle);
@@ -715,11 +881,42 @@
       .trim();
   }
 
+  const EN_ACCENT_KEY = "lp_en_accent";
+  const EN_RATE_KEY = "lp_en_rate";
+
   function normalizeEnglishLang(lang) {
-    const l = String(lang || "en-US").toLowerCase();
+    const l = String(lang || "en-GB").toLowerCase();
     if (l.startsWith("en-gb") || l === "uk" || l === "gb") return "en-GB";
     if (l.startsWith("en-au") || l === "au") return "en-AU";
     return "en-US";
+  }
+
+  function getPreferredEnglishAccent() {
+    try {
+      const saved = localStorage.getItem(EN_ACCENT_KEY);
+      if (saved === "en-GB" || saved === "en-US" || saved === "en-AU") return saved;
+    } catch (e) {}
+    return "en-GB";
+  }
+
+  function setPreferredEnglishAccent(accent) {
+    const norm = normalizeEnglishLang(accent);
+    try { localStorage.setItem(EN_ACCENT_KEY, norm); } catch (e) {}
+    return norm;
+  }
+
+  function getPreferredSpeechRate() {
+    try {
+      const raw = Number(localStorage.getItem(EN_RATE_KEY));
+      if (Number.isFinite(raw) && raw >= 0.7 && raw <= 1.35) return Math.round(raw * 20) / 20;
+    } catch (e) {}
+    return 1.0;
+  }
+
+  function setPreferredSpeechRate(rate) {
+    const clamped = Math.max(0.75, Math.min(1.25, Math.round((Number(rate) || 1.0) * 20) / 20));
+    try { localStorage.setItem(EN_RATE_KEY, String(clamped)); } catch (e) {}
+    return clamped;
   }
 
   function pickEnglishVoice(lang) {
@@ -865,8 +1062,8 @@
   async function speakEnglish(text, opts) {
     const o = opts || {};
     const clean = cleanEnglishForSpeech(text);
-    const lang = normalizeEnglishLang(o.lang || "en-US");
-    const rate = Math.max(0.6, Math.min(1.5, Number(o.rate) || 0.95));
+    const lang = normalizeEnglishLang(o.lang || getPreferredEnglishAccent());
+    const rate = Math.max(0.6, Math.min(1.5, Number(o.rate) || getPreferredSpeechRate()));
     const audioUrl = String(o.audioUrl || "").trim();
     const isPrivateTts = audioUrl && (audioUrl.includes("/ai_services/tts") || audioUrl.includes("study4.com/login"));
 
@@ -991,14 +1188,14 @@
   }
 
   function inferCourseFromPath() {
-    const match = location.pathname.match(/\/(hsk|toeic|ielts|library|tedtalks)(?:\/|$)/i);
+    const match = location.pathname.match(/\/(hsk|toeic|ielts|library|tedtalks|settings)(?:\/|$)/i);
     return match ? match[1].toLowerCase() : '';
   }
 
   function getUiSiteRoot() {
     const s = document.querySelector('script[src*="s4-ui.js"]');
     if (s && s.src) return new URL('../', s.src).href;
-    const path = location.pathname.match(/\/(?:hsk|toeic|ielts|library|tedtalks)\/(.*)$/i);
+    const path = location.pathname.match(/\/(?:hsk|toeic|ielts|library|tedtalks|settings)\/(.*)$/i);
     return path ? '../'.repeat(path[1].split('/').length) : './';
   }
 
@@ -1507,8 +1704,8 @@
     clearTimeout(backTimer);
     backTimer = setTimeout(() => {
       const canHandle = canHandleBack();
-      const rootPath = ["/", "/index.html", "/LinguaPath/", "/LinguaPath/index.html"].includes(location.pathname);
-      window.AndroidBridge.setWebCanHandleBack(canHandle, rootPath && location.hash.toLowerCase() !== "#ielts" && !canHandle);
+      const isPortalRoot = resolveParentUrl() === null;
+      window.AndroidBridge.setWebCanHandleBack(canHandle, isPortalRoot && !canHandle);
     }, 25);
   }
 
@@ -1516,6 +1713,10 @@
   window.S4UI = {
     BackStack,
     ...BackStack,
+    resolveParentUrl,
+    navigateUp,
+    resetNavTrail,
+    bindUpNavigation,
     ensureDictLoaded: ensureDictLoaded,
     isTouchSelectionEnv,
     getSelectionDockRect,
@@ -1546,6 +1747,10 @@
     renderStepBadge: renderStepBadge,
     renderSpeakingRecorderHtml: renderSpeakingRecorderHtml,
     cleanEnglishForSpeech: cleanEnglishForSpeech,
+    getPreferredEnglishAccent: getPreferredEnglishAccent,
+    setPreferredEnglishAccent: setPreferredEnglishAccent,
+    getPreferredSpeechRate: getPreferredSpeechRate,
+    setPreferredSpeechRate: setPreferredSpeechRate,
     pickEnglishVoice: pickEnglishVoice,
     speakEnglish: speakEnglish,
     stopEnglish: stopEnglish,
@@ -1555,12 +1760,24 @@
   window.__lpHandleBack = () => window.S4UI.handleBack();
 
   function initBackSync() {
+    syncNavTrail();
+    document.querySelectorAll('#lpBackBtn, .lp-back-pill, .rm-back-pill, #btnBackHome, a.back-btn').forEach(bindUpNavigation);
+    ["hashchange", "popstate", "pageshow"].forEach(event => window.addEventListener(event, syncNavTrail));
+
     // All lesson drawers use one of these two body classes and a clickable backdrop.
     const drawerBackdrop = document.querySelector("#sidebarBackdrop, .drawer-backdrop");
     if (drawerBackdrop) registerBackHandler("lp-lesson-drawer", {
       priority: 60,
       isOpen: () => document.body.classList.contains("sidebar-open") || document.body.classList.contains("drawer-open"),
       close: () => drawerBackdrop.click()
+    });
+    registerBackHandler("lp-hierarchical-up", {
+      priority: 5,
+      isOpen: () => Boolean(window.AndroidBridge?.setWebCanHandleBack) && Boolean(resolveParentUrl()),
+      close: () => {
+        const parent = resolveParentUrl();
+        return parent ? navigateUp(parent) : false;
+      }
     });
     if (window.AndroidBridge?.setWebCanHandleBack) {
       let mutationTimer;
