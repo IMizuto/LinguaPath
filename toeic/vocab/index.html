@@ -599,6 +599,7 @@
   <script src="../../assets/s4-ui.js?v=70"></script>
   <script src="../../assets/s4-word-dict.js?v=4"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
+  <script src="../../assets/s4-offline.js?v=2"></script>
   <script src="../../auth.js?v=42"></script>
   <script src="data/vocab_manifest.js?v=2"></script>
   <script src="data/confusables_data.js?v=1"></script>
@@ -1615,7 +1616,31 @@
         } catch (e) {}
       }
     }
-    function playAudio(src, word, lang) {
+    function tryPlayAudioEl(p, url, token) {
+      return new Promise((resolve) => {
+        if (!p || !url || token !== audioPlayToken) return resolve(false);
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          p.onplaying = null;
+          p.onerror = null;
+          resolve(ok);
+        };
+        p.onplaying = () => done(true);
+        p.onerror = () => done(false);
+        try {
+          p.src = url;
+          const pr = p.play();
+          if (pr && typeof pr.then === "function") {
+            pr.then(() => done(true), () => done(false));
+          }
+        } catch (e) {
+          done(false);
+        }
+      });
+    }
+    async function playAudio(src, word, lang, fallbackSrc) {
       const token = ++audioPlayToken;
       const p = $("audioPlayer");
       if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
@@ -1623,24 +1648,37 @@
       } else if ("speechSynthesis" in window) {
         try { speechSynthesis.cancel(); } catch (e) {}
       }
-      if (p) { try { p.pause(); } catch (e) {} }
-      if (src && p) {
-        p.src = src;
-        p.play().catch(() => {
-          if (token !== audioPlayToken) return;
-          speakWithLang(word, lang, token);
-        });
-      } else {
-        speakWithLang(word, lang, token);
+      if (p) {
+        p.onplaying = null;
+        p.onerror = null;
+        try { p.pause(); } catch (e) {}
       }
+      const candidates = [];
+      if (src) candidates.push(src);
+      if (fallbackSrc && fallbackSrc !== src) candidates.push(fallbackSrc);
+      for (let i = 0; i < candidates.length; i++) {
+        if (token !== audioPlayToken) return;
+        const ok = await tryPlayAudioEl(p, candidates[i], token);
+        if (ok) {
+          if (window.S4UI && typeof window.S4UI.hideOfflineAudioHint === "function") {
+            window.S4UI.hideOfflineAudioHint();
+          }
+          return;
+        }
+      }
+      if (token !== audioPlayToken) return;
+      speakWithLang(word, lang, token);
     }
     function playVocab(id, accent) {
       const v = VOCAB_BY_ID.get(id);
       if (!v) return;
       const acc = accent === "mix" ? ["us", "uk", "au"][rint(0, 2)] : (accent || userSettings.defaultAccent || "us");
-      if (acc === "uk") playAudio(v.localUkAudio, v.word, "en-GB");
-      else if (acc === "au") playAudio("", v.word, "en-AU");
-      else playAudio(v.localUsAudio, v.word, "en-US");
+      if (acc === "uk") playAudio(v.localUkAudio, v.word, "en-GB", v.localUsAudio);
+      else if (acc === "au") {
+        const fb = (typeof navigator !== "undefined" && navigator.onLine === false) ? (v.localUsAudio || v.localUkAudio || "") : "";
+        playAudio(fb, v.word, "en-AU", fb === v.localUsAudio ? v.localUkAudio : "");
+      }
+      else playAudio(v.localUsAudio, v.word, "en-US", v.localUkAudio);
     }
     function playConfusableWord(wordStr, accent) {
       const wText = String(wordStr || "").trim();
@@ -1648,9 +1686,14 @@
       const acc = accent === "mix" ? ["us", "uk", "au"][rint(0, 2)] : (accent || userSettings.defaultAccent || "us");
       const lower = wText.toLowerCase();
       const found = LOADED_WORDS.find(item => item && item.word && item.word.toLowerCase() === lower);
-      if (acc === "uk") playAudio(found ? found.localUkAudio : "", wText, "en-GB");
-      else if (acc === "au") playAudio("", wText, "en-AU");
-      else playAudio(found ? found.localUsAudio : "", wText, "en-US");
+      const ukSrc = found ? found.localUkAudio : "";
+      const usSrc = found ? found.localUsAudio : "";
+      if (acc === "uk") playAudio(ukSrc, wText, "en-GB", usSrc);
+      else if (acc === "au") {
+        const fb = (typeof navigator !== "undefined" && navigator.onLine === false) ? (usSrc || ukSrc || "") : "";
+        playAudio(fb, wText, "en-AU", fb === usSrc ? ukSrc : "");
+      }
+      else playAudio(usSrc, wText, "en-US", ukSrc);
     }
     function autoPlayIfNeeded() {
       if (lastPlayedSerial === cardSerial || !studyQueue.length || currentMode === "list" || currentMode === "match" || currentMode === "confusables") return;
@@ -2120,6 +2163,7 @@
           <div class="stats-btns">
             <button type="button" class="mode-btn ${panel === "stats" ? "active" : ""}" onclick="togglePanel('stats')">${vIcon("chart", 14)} <span class="v-btn-lbl">Chi tiết</span></button>
             <button type="button" class="mode-btn ${panel === "calendar" ? "active" : ""}" onclick="togglePanel('calendar')" title="Lịch sử học theo ngày">${vIcon("calendar", 14)}<span class="v-cal-lbl"> Lịch</span></button>
+            <button type="button" class="mode-btn ${panel === "offline" ? "active" : ""}" onclick="togglePanel('offline')" title="Tải âm thanh offline" aria-label="Tải âm thanh offline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span class="v-btn-lbl">Âm thanh</span></button>
             <button type="button" class="mode-btn v-set-btn ${panel === "settings" ? "active" : ""}" onclick="togglePanel('settings')" title="Cài đặt học từ" aria-label="Cài đặt học từ">${vIcon("settings", 14)}</button>
           </div>
         </div>
@@ -2134,7 +2178,14 @@
         </div>` : ""}
         ${panel === "settings" ? settingsHtml() : ""}
         ${panel === "calendar" ? `<div class="panel">${calendarHtml()}</div>` : ""}
+        ${panel === "offline" ? `<div class="panel" id="lpOfflineAudioHost" style="display:block;"></div>` : ""}
       </div>`;
+      if (panel === "offline") {
+        const host = $("lpOfflineAudioHost");
+        if (host && window.LinguaPathOffline && typeof window.LinguaPathOffline.mountAudioManager === "function") {
+          window.LinguaPathOffline.mountAudioManager(host, { course: "toeic" });
+        }
+      }
     }
 
     /* ---------- 14. Vũ khí 2 & 3: Minh họa 3 tầng + Khung phân tích TOEIC ---------- */
@@ -3192,6 +3243,11 @@
     Object.assign(window, {
       toggleSidebar, setLevelFilter, setBookFilter, toggleTrapOnly, clearAllFilters, toggleLevelGroup, selectTopic,
       setMode, exitConfusablesMode, togglePanel, shiftCalMonth, setOpt, addBonusNewWords,
+      openOfflineAudioPanel: function () {
+        panel = "offline";
+        document.body.classList.toggle("scroll-mode", currentMode === "list" || !!panel);
+        renderStats();
+      },
       startFreePractice, exitPractice, startDueReview, restartSession,
       playVocab, playConfusableWord, flipCard, rateBtn, introDone, ignoreCurrentWord, unignoreWord, markKnown,
       setConfusablesCategory, onConfusablesSearch, clearConfusablesSearch, answerConfusableQuiz, retryConfusableQuiz,

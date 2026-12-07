@@ -1,7 +1,10 @@
 const CACHE_PREFIX = "lp-free-";
-const CACHE_NAME = "lp-free-shell-v177";
+const CACHE_NAME = "lp-free-shell-v181";
 const OFFLINE_CACHE = "lp-free-offline-v1";
 const WHISPER_CACHE = "lp-free-whisper-v1";
+const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
+const STATIC_AUDIO_EXT_RE = /\.(mp3|m4a|aac|wav|ogg)$/i;
+const ALLOWED_JSDELIVR_PINYIN_PREFIX = "/gh/davinfifield/mp3-chinese-pinyin-sound/mp3/";
 const OWNED_LEGACY_CACHES = new Set([]);
 const SHARED_LEGACY_SHELLS = new Set(["linguapath-cache-v167"]);
 const SHARED_LEGACY_OFFLINE = "linguapath-offline-packs-v1";
@@ -56,6 +59,7 @@ const OFFLINE_PACKS = {
     "./hsk/lessons/index.html", "./hsk/lessons/lessons_data.js", "./hsk/lessons/lessons-slides-workbook.js",
     "./hsk/lessons/lessons_hsk2.js", "./hsk/lessons/lessons_hsk3.js", "./hsk/lessons/lessons_hsk4.js",
     "./hsk/lessons/lessons_hsk5.js", "./hsk/lessons/lessons_hsk6.js",
+    "./hsk/vocab/index.html", "./hsk/vocab/vocab_data.js", "./hsk/vocab/hsk-shooter.js",
     "./hsk/vocab/vocab_examples_vi.js", "./hsk/vocab/vocab_hsk3_modern.js",
     "./hsk/hsk-lecture-audio.js", "./hsk/hsk-lectures-modal.js",
     "./hsk/listening/listening_lectures.js", "./hsk/reading/reading_lectures.js",
@@ -65,6 +69,12 @@ const OFFLINE_PACKS = {
     "./hsk/mock/mock_full_13.js", "./hsk/mock/mock_full_13_p2.js",
     "./hsk/mock/mock_full_46.js", "./hsk/mock/mock_full_46_p2.js",
     "./hsk/mock/mock_hskk_data.js", "./hsk/mock/mock_hskk_p2.js"
+  ],
+  ielts_vocab: [
+    "./ielts/vocab/index.html", "./ielts/vocab/vocab_data.js",
+    "./ielts/vocab/vocab_collocations.js", "./ielts/vocab/vocab_expansion_v2.js",
+    "./assets/s4-search-engine.js", "./assets/lp-ipa-audio.js",
+    "./assets/packs/vocab-audio-manifest.json"
   ],
   speaking: [
     "./ielts/speaking/index.html", "./ielts/speaking/speaking_data.js", "./ielts/speaking/speaking_toolkit_data.js",
@@ -192,6 +202,33 @@ function isInCurrentScope(rawUrl) {
   if (!base) return false;
   try {
     return new URL(rawUrl, base).href.startsWith(base);
+  } catch (e) {
+    return false;
+  }
+}
+
+function isStaticAudioUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl, self.location.href);
+    return STATIC_AUDIO_EXT_RE.test(u.pathname);
+  } catch (e) {
+    return false;
+  }
+}
+
+function isAllowedCrossOriginAudioUrl(url) {
+  if (!url) return false;
+  return url.protocol === "https:"
+    && url.hostname === "cdn.jsdelivr.net"
+    && url.pathname.startsWith(ALLOWED_JSDELIVR_PINYIN_PREFIX)
+    && url.pathname.endsWith(".mp3");
+}
+
+function isAllowedOfflineAssetUrl(rawUrl) {
+  if (isInCurrentScope(rawUrl)) return true;
+  try {
+    const u = new URL(rawUrl, self.location.href);
+    return isAllowedCrossOriginAudioUrl(u);
   } catch (e) {
     return false;
   }
@@ -352,19 +389,24 @@ function storeOfflineCanonical(rawUrl, response, preToken) {
   recordOfflineWriteSeq(key, mySeq);
   const clone = typeof response.clone === "function" ? response.clone() : response;
   const isStaleWrite = () => isStaleOfflineWrite(key, myEpoch, mySeq);
-  const job = offlineWriteChain
-    .catch(() => {})
+  const job = Promise.resolve()
     .then(async () => {
       if (isStaleWrite()) return { ok: false, stale: true };
       const stamped = await withOfflineTimestamp(clone);
       if (isStaleWrite()) return { ok: false, stale: true };
-      const cache = await caches.open(OFFLINE_CACHE);
-      if (isStaleWrite()) return { ok: false, stale: true };
-      await cache.put(key, stamped);
-      return { ok: true };
+      const putJob = offlineWriteChain
+        .catch(() => {})
+        .then(async () => {
+          if (isStaleWrite()) return { ok: false, stale: true };
+          const cache = await caches.open(OFFLINE_CACHE);
+          if (isStaleWrite()) return { ok: false, stale: true };
+          await cache.put(key, stamped);
+          return { ok: true };
+        });
+      offlineWriteChain = putJob.then(() => {}, () => {});
+      return putJob;
     })
     .catch((error) => ({ ok: false, stale: false, error }));
-  offlineWriteChain = job.then(() => {}, () => {});
   return job;
 }
 async function pruneRuntimeCache(cache) {
@@ -573,6 +615,29 @@ function whisperRuntimeUrl(url) {
     || (url.hostname === "huggingface.co" && url.pathname.startsWith("/Xenova/whisper-tiny.en/resolve/")));
 }
 
+const cancelledOfflineJobs = new Set();
+
+function markOfflineJobCancelled(jobId) {
+  const id = String(jobId || "").trim();
+  if (!id) return;
+  cancelledOfflineJobs.add(id);
+  if (cancelledOfflineJobs.size > 100) {
+    cancelledOfflineJobs.delete(cancelledOfflineJobs.values().next().value);
+  }
+}
+
+function isAudioPackName(pack) {
+  return pack === "ipa_audio"
+    || pack === "hsk_audio_pinyin"
+    || /^ielts_audio_(?:us|uk|all)$/.test(pack)
+    || /^ielts_audio_tier:vt[1-4]:(?:us|uk|all)$/.test(pack)
+    || /^toeic_audio_(?:us|uk|all)$/.test(pack);
+}
+
+function isCrossOriginAudioPack(pack) {
+  return pack === "hsk_audio_pinyin";
+}
+
 function assetPaths(pack) {
   if (Object.prototype.hasOwnProperty.call(OFFLINE_PACKS, pack)) return OFFLINE_PACKS[pack];
   const reading = /^reading:(\d+)$/.exec(pack);
@@ -587,6 +652,347 @@ function assetPaths(pack) {
       "./toeic/mock/data/tests/" + toeicTest[1] + ".json"];
   }
   return [];
+}
+
+async function loadAudioManifest(preferFresh) {
+  const key = canonicalCacheKey(AUDIO_MANIFEST_PATH);
+  const offline = await caches.open(OFFLINE_CACHE);
+  if (!preferFresh) {
+    const cached = await offline.match(key);
+    if (cached) {
+      try {
+        return await cached.clone().json();
+      } catch (e) {}
+    }
+  }
+  try {
+    const epoch = offlineWriteEpoch;
+    const token = beginOfflineWrite(key, epoch);
+    const resp = await fetch(key, { cache: "no-cache" });
+    if (resp && resp.ok && resp.status === 200) {
+      const data = await resp.clone().json();
+      if (offlineClearDepth === 0 && epoch === offlineWriteEpoch) {
+        await storeOfflineCanonical(key, resp, token);
+      }
+      return data;
+    }
+  } catch (e) {}
+  const fallback = (await offline.match(key)) || (await matchInOwnedCaches(key, undefined, true));
+  if (fallback) {
+    try {
+      return await fallback.clone().json();
+    } catch (e) {}
+  }
+  return null;
+}
+
+function collectIeltsFilesFromManifest(ielts, tierFilter, accent) {
+  if (!ielts) return [];
+  const base = ielts.mediaBase || "./ielts/vocab/media/";
+  const out = new Set();
+  const addList = (list) => {
+    if (!Array.isArray(list)) return;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i]) out.add(base + list[i]);
+    }
+  };
+  const pickTier = (t) => {
+    if (!t) return;
+    if (accent === "uk" || accent === "all") addList(t.uk);
+    if (accent === "us" || accent === "all") addList(t.us);
+  };
+  if (tierFilter) {
+    pickTier(ielts.tiers && ielts.tiers[tierFilter]);
+  } else {
+    const tiers = ielts.tiers ? Object.values(ielts.tiers) : [];
+    for (let i = 0; i < tiers.length; i++) pickTier(tiers[i]);
+    pickTier(ielts.extra);
+  }
+  return Array.from(out);
+}
+
+async function resolvePackUrls(pack, preferFresh) {
+  if (pack === "ielts_vocab") {
+    const base = OFFLINE_PACKS.ielts_vocab.slice();
+    const manifest = await loadAudioManifest(preferFresh);
+    if (manifest && manifest.ipa && Array.isArray(manifest.ipa.files)) {
+      const ipaBase = manifest.ipa.base || "./assets/audio/ipa/";
+      for (let i = 0; i < manifest.ipa.files.length; i++) {
+        base.push(ipaBase + manifest.ipa.files[i]);
+      }
+    }
+    return base;
+  }
+  const direct = assetPaths(pack);
+  if (direct.length) return direct;
+
+  const manifest = await loadAudioManifest(preferFresh);
+  if (!manifest) return [];
+
+  if (pack === "ipa_audio" && manifest.ipa && Array.isArray(manifest.ipa.files)) {
+    const ipaBase = manifest.ipa.base || "./assets/audio/ipa/";
+    return manifest.ipa.files.map((f) => ipaBase + f);
+  }
+
+  const ieltsAll = /^ielts_audio_(us|uk|all)$/.exec(pack);
+  if (ieltsAll) {
+    return collectIeltsFilesFromManifest(manifest.ielts, "", ieltsAll[1]);
+  }
+
+  const ieltsTier = /^ielts_audio_tier:(vt[1-4]):(us|uk|all)$/.exec(pack);
+  if (ieltsTier) {
+    return collectIeltsFilesFromManifest(manifest.ielts, ieltsTier[1], ieltsTier[2]);
+  }
+
+  const toeicMatch = /^toeic_audio_(us|uk|all)$/.exec(pack);
+  if (toeicMatch && manifest.toeic) {
+    const base = manifest.toeic.mediaBase || "./ielts/vocab/media/";
+    const acc = toeicMatch[1];
+    const out = new Set();
+    if ((acc === "uk" || acc === "all") && Array.isArray(manifest.toeic.uk)) {
+      manifest.toeic.uk.forEach((f) => out.add(base + f));
+    }
+    if ((acc === "us" || acc === "all") && Array.isArray(manifest.toeic.us)) {
+      manifest.toeic.us.forEach((f) => out.add(base + f));
+    }
+    return Array.from(out);
+  }
+
+  if (pack === "hsk_audio_pinyin" && manifest.hsk && Array.isArray(manifest.hsk.pinyinKeys)) {
+    const pyBase = manifest.hsk.pinyinBase || "https://cdn.jsdelivr.net/gh/davinfifield/mp3-chinese-pinyin-sound/mp3/";
+    return manifest.hsk.pinyinKeys.map((k) => pyBase + (String(k).endsWith(".mp3") ? k : (k + ".mp3")));
+  }
+
+  return [];
+}
+
+function normalizeOfflineUrls(rawUrls) {
+  if (!Array.isArray(rawUrls)) return [];
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < rawUrls.length; i++) {
+    const raw = rawUrls[i];
+    if (typeof raw !== "string" || !raw.trim()) continue;
+    if (!isAllowedOfflineAssetUrl(raw)) continue;
+    const key = canonicalCacheKey(raw);
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(key);
+    }
+  }
+  return out;
+}
+
+function sleepMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchWithRetry(url, isCrossOrigin, retries) {
+  const maxRetries = Number.isFinite(retries) ? retries : 2;
+  let lastErr = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const resp = await fetch(url, isCrossOrigin ? { mode: "cors", cache: "no-cache" } : { cache: "no-cache" });
+      if (resp && resp.ok && resp.status === 200) return resp;
+      lastErr = new Error("HTTP " + (resp ? resp.status : 0) + " cho " + url);
+    } catch (e) {
+      lastErr = e;
+    }
+    if (attempt < maxRetries) {
+      await sleepMs(attempt === 0 ? 350 : 900);
+    }
+  }
+  throw lastErr || new Error("Không tải được " + url);
+}
+
+async function statusUrls(rawUrls) {
+  const urls = normalizeOfflineUrls(rawUrls);
+  if (!urls.length) return { ready: false, cached: 0, total: 0, bytes: 0 };
+  const offline = await caches.open(OFFLINE_CACHE);
+  const allKeys = await caches.keys();
+  const legacyCache = allKeys.includes(SHARED_LEGACY_OFFLINE) ? await caches.open(SHARED_LEGACY_OFFLINE) : null;
+  const cachedKeySet = new Set((await offline.keys()).map((r) => canonicalCacheKey(r.url)));
+  const legacyKeySet = legacyCache
+    ? new Set((await legacyCache.keys()).filter((r) => isInCurrentScope(r.url)).map((r) => canonicalCacheKey(r.url)))
+    : null;
+
+  const hits = [];
+  for (let i = 0; i < urls.length; i++) {
+    const u = urls[i];
+    if (cachedKeySet.has(u)) hits.push({ url: u, cache: offline });
+    else if (legacyKeySet && legacyKeySet.has(u)) hits.push({ url: u, cache: legacyCache });
+  }
+
+  let bytes = 0;
+  const largeBatch = urls.length > 100;
+  const CONC = 24;
+  for (let i = 0; i < hits.length; i += CONC) {
+    const chunk = hits.slice(i, i + CONC);
+    const sizes = await Promise.all(chunk.map(async (item) => {
+      try {
+        const resp = await item.cache.match(item.url);
+        if (!resp) return 0;
+        const hdr = getHeaderByteSize(resp);
+        if (Number.isFinite(hdr)) return hdr;
+        return largeBatch ? 0 : await measureResponseBytes(resp);
+      } catch (e) {
+        return 0;
+      }
+    }));
+    for (let j = 0; j < sizes.length; j++) bytes += sizes[j];
+  }
+
+  return {
+    ready: hits.length === urls.length,
+    cached: hits.length,
+    total: urls.length,
+    bytes
+  };
+}
+
+async function deleteUrls(rawUrls) {
+  const urls = normalizeOfflineUrls(rawUrls);
+  if (!urls.length) return { ok: true, deleted: 0 };
+  const offline = await caches.open(OFFLINE_CACHE);
+  const allKeys = await caches.keys();
+  const legacyCache = allKeys.includes(SHARED_LEGACY_OFFLINE) ? await caches.open(SHARED_LEGACY_OFFLINE) : null;
+  let deleted = 0;
+  for (let i = 0; i < urls.length; i++) {
+    const u = urls[i];
+    try {
+      if (await offline.delete(u)) deleted++;
+      if (legacyCache && isInCurrentScope(u)) {
+        await legacyCache.delete(u);
+      }
+    } catch (e) {}
+  }
+  return { ok: true, deleted };
+}
+
+async function downloadUrlsBatch(rawUrls, opts) {
+  const o = opts || {};
+  const urls = normalizeOfflineUrls(rawUrls);
+  if (!urls.length) throw new Error("Gói tài liệu không tồn tại.");
+  const skipCached = o.skipCached !== false;
+  const concurrency = Math.max(1, Math.min(8, Number(o.concurrency) || 6));
+  const jobId = typeof o.jobId === "string" ? o.jobId.trim() : "";
+  const allowPartial = Boolean(o.allowPartialFailures);
+  const packEpoch = o.packEpoch !== undefined ? o.packEpoch : offlineWriteEpoch;
+  const onProgress = typeof o.onProgress === "function" ? o.onProgress : null;
+
+  const isCancelled = () => Boolean(jobId && cancelledOfflineJobs.has(jobId));
+  const isChanged = () => offlineClearDepth > 0 || packEpoch !== offlineWriteEpoch;
+  const abortError = () => new Error(isCancelled() ? "Đã hủy tải gói ngoại tuyến." : "Bộ nhớ đệm đã thay đổi trong lúc tải.");
+
+  if (isCancelled() || isChanged()) throw abortError();
+
+  const offline = await caches.open(OFFLINE_CACHE);
+  let pending = urls;
+  let skipped = 0;
+  if (skipCached) {
+    const existingSet = new Set((await offline.keys()).map((r) => canonicalCacheKey(r.url)));
+    pending = [];
+    for (let i = 0; i < urls.length; i++) {
+      if (existingSet.has(urls[i])) skipped++;
+      else pending.push(urls[i]);
+    }
+  }
+
+  let downloaded = 0;
+  let failed = 0;
+  let done = skipped;
+  const total = urls.length;
+  let lastReportedDone = -1;
+  let lastReportAt = 0;
+
+  const emitProgress = (force) => {
+    if (!onProgress) return;
+    const now = Date.now();
+    if (!force && total > 50 && (done - lastReportedDone) < 6 && (now - lastReportAt) < 150) return;
+    lastReportedDone = done;
+    lastReportAt = now;
+    onProgress({ done, total, downloaded, skipped, failed });
+  };
+
+  if (skipped > 0 && pending.length > 0) emitProgress(true);
+
+  if (pending.length) {
+    let cursor = 0;
+    let fatalError = null;
+    const workerCount = Math.min(concurrency, pending.length);
+
+    const runWorker = async () => {
+      while (!fatalError) {
+        if (isCancelled() || isChanged()) {
+          fatalError = abortError();
+          return;
+        }
+        const idx = cursor++;
+        if (idx >= pending.length) return;
+        const url = pending[idx];
+        let isCrossOrigin = false;
+        try {
+          isCrossOrigin = new URL(url).origin !== self.location.origin;
+        } catch (e) {}
+
+        try {
+          const dlToken = beginOfflineWrite(url, packEpoch);
+          const response = await fetchWithRetry(url, isCrossOrigin, 2);
+          if (isCancelled() || isChanged()) {
+            fatalError = abortError();
+            return;
+          }
+          const res = await storeOfflineCanonical(url, response, dlToken);
+          if (!res || !res.ok) {
+            if (isCancelled() || isChanged()) {
+              fatalError = abortError();
+              return;
+            }
+            if (res && res.error) throw res.error;
+            throw new Error("Không thể lưu " + url + " vào bộ nhớ ngoại tuyến.");
+          }
+          downloaded++;
+          done++;
+          emitProgress(done === total);
+        } catch (err) {
+          if (isCancelled() || isChanged()) {
+            fatalError = abortError();
+            return;
+          }
+          if (allowPartial) {
+            failed++;
+            done++;
+            emitProgress(done === total);
+            const maxAllowedFail = Math.max(5, Math.floor(total * 0.03));
+            if (failed > maxAllowedFail) {
+              fatalError = new Error("Quá nhiều tệp âm thanh lỗi mạng (" + failed + "/" + total + "). Vui lòng thử lại.");
+              return;
+            }
+          } else {
+            fatalError = err instanceof Error ? err : new Error(String(err || "Không thể tải gói ngoại tuyến."));
+            return;
+          }
+        }
+      }
+    };
+
+    await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+    if (fatalError) throw fatalError;
+  }
+
+  if (isCancelled() || isChanged()) throw abortError();
+  emitProgress(true);
+
+  const cached = skipped + downloaded;
+  return {
+    ready: failed === 0 && cached === total,
+    done,
+    total,
+    cached,
+    downloaded,
+    skipped,
+    failed
+  };
 }
 
 async function measureCacheBucket(cacheName, filterFn) {
@@ -779,53 +1185,97 @@ self.addEventListener("message", event => {
     return;
   }
 
+  if (message.type === "lp-cancel-offline") {
+    if (typeof message.jobId === "string" && message.jobId.trim()) {
+      markOfflineJobCancelled(message.jobId);
+    }
+    port.postMessage({ ok: true });
+    return;
+  }
+
+  if (["lp-status-urls", "lp-download-urls", "lp-delete-urls"].includes(message.type)) {
+    const rawUrls = Array.isArray(message.urls) ? message.urls : [];
+    const normalized = normalizeOfflineUrls(rawUrls);
+    if (!normalized.length) {
+      return port.postMessage({ error: "Danh sách tệp ngoại tuyến trống hoặc không hợp lệ." });
+    }
+    if (message.type === "lp-status-urls") {
+      event.waitUntil(
+        statusUrls(normalized)
+          .then((res) => port.postMessage(res))
+          .catch((error) => port.postMessage({ error: (error && error.message) || "Không thể kiểm tra gói ngoại tuyến." }))
+      );
+      return;
+    }
+    if (message.type === "lp-delete-urls") {
+      event.waitUntil(
+        deleteUrls(normalized)
+          .then((res) => port.postMessage(res))
+          .catch((error) => port.postMessage({ error: (error && error.message) || "Không thể xóa gói ngoại tuyến." }))
+      );
+      return;
+    }
+    if (offlineClearDepth > 0) {
+      return port.postMessage({ error: "Bộ nhớ đệm đang được dọn, vui lòng thử lại." });
+    }
+    const packEpoch = offlineWriteEpoch;
+    event.waitUntil(
+      downloadUrlsBatch(normalized, {
+        skipCached: message.skipCached !== false,
+        concurrency: message.concurrency || 6,
+        jobId: message.jobId || "",
+        allowPartialFailures: Boolean(message.allowPartialFailures),
+        packEpoch,
+        onProgress: (prog) => port.postMessage(prog)
+      })
+        .then((res) => port.postMessage(res))
+        .catch((error) => port.postMessage({ error: (error && error.message) || "Không thể tải gói ngoại tuyến." }))
+    );
+    return;
+  }
+
   if (typeof message.pack !== "string"
-      || !["lp-download-offline", "lp-status-offline"].includes(message.type)) return;
-  const files = assetPaths(message.pack);
-  if (!files.length) return port.postMessage({ error: "Gói tài liệu không tồn tại." });
+      || !["lp-download-offline", "lp-status-offline", "lp-delete-offline"].includes(message.type)) return;
+
   if (message.type === "lp-download-offline" && offlineClearDepth > 0) {
     return port.postMessage({ error: "Bộ nhớ đệm đang được dọn, vui lòng thử lại." });
   }
   const packEpoch = offlineWriteEpoch;
+  const packName = message.pack;
 
-  event.waitUntil(caches.open(OFFLINE_CACHE).then(async cache => {
-    if (message.type === "lp-status-offline") {
-      const allKeys = await caches.keys();
-      const legacyCache = allKeys.includes(SHARED_LEGACY_OFFLINE) ? await caches.open(SHARED_LEGACY_OFFLINE) : null;
-      const matches = await Promise.all(files.map(async (p) => {
-        const url = canonicalCacheKey(p);
-        const hit = await cache.match(url);
-        if (hit) return hit;
-        if (legacyCache && isInCurrentScope(url)) return await legacyCache.match(url);
-        return undefined;
-      }));
-      port.postMessage({ ready: matches.every(Boolean) });
+  event.waitUntil((async () => {
+    const isStatus = message.type === "lp-status-offline";
+    const isDelete = message.type === "lp-delete-offline";
+    const files = await resolvePackUrls(packName, !isStatus && !isDelete);
+    if (!files.length) {
+      if (isStatus && isAudioPackName(packName)) {
+        port.postMessage({ ready: false, cached: 0, total: 0, bytes: 0 });
+        return;
+      }
+      port.postMessage({ error: "Gói tài liệu không tồn tại." });
       return;
     }
-    let done = 0;
-    for (const path of files) {
-      if (offlineClearDepth > 0 || packEpoch !== offlineWriteEpoch) {
-        throw new Error("Bộ nhớ đệm đã thay đổi trong lúc tải.");
-      }
-      const url = canonicalCacheKey(path);
-      const dlToken = beginOfflineWrite(url, packEpoch);
-      const response = await fetch(url, { cache: "no-cache" });
-      if (!response.ok || response.status !== 200) throw new Error("Không tải được " + path);
-      const res = await storeOfflineCanonical(url, response, dlToken);
-      if (!res || !res.ok) {
-        if (offlineClearDepth > 0 || packEpoch !== offlineWriteEpoch) {
-          throw new Error("Bộ nhớ đệm đã thay đổi trong lúc tải.");
-        }
-        if (res && res.error) throw res.error;
-        throw new Error("Không thể lưu " + path + " vào bộ nhớ ngoại tuyến.");
-      }
-      port.postMessage({ done: ++done, total: files.length });
+    if (isStatus) {
+      const res = await statusUrls(files);
+      port.postMessage(res);
+      return;
     }
-    if (offlineClearDepth > 0 || packEpoch !== offlineWriteEpoch) {
-      throw new Error("Bộ nhớ đệm đã thay đổi trong lúc tải.");
+    if (isDelete) {
+      const res = await deleteUrls(files);
+      port.postMessage(res);
+      return;
     }
-    port.postMessage({ ready: true });
-  }).catch(error => port.postMessage({ error: error.message || "Không thể tải gói ngoại tuyến." })));
+    const defaultSkip = isAudioPackName(packName) ? (message.skipCached !== false) : Boolean(message.skipCached);
+    const res = await downloadUrlsBatch(files, {
+      skipCached: defaultSkip,
+      concurrency: message.concurrency || 6,
+      jobId: message.jobId || "",
+      allowPartialFailures: message.allowPartialFailures !== undefined ? Boolean(message.allowPartialFailures) : isCrossOriginAudioPack(packName),
+      packEpoch,
+      onProgress: (prog) => port.postMessage(prog)
+    });
+    port.postMessage(res);
+  })().catch((error) => port.postMessage({ error: (error && error.message) || "Không thể tải gói ngoại tuyến." })));
 });
 
 async function mediaRange(request, range) {
@@ -859,6 +1309,25 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) {
+    if (isAllowedCrossOriginAudioUrl(url)) {
+      const range = request.headers.get("range");
+      if (range) {
+        event.respondWith(mediaRange(request, range));
+        return;
+      }
+      event.respondWith((async () => {
+        const key = canonicalCacheKey(request.url);
+        const offline = await caches.open(OFFLINE_CACHE);
+        const cached = await offline.match(key);
+        if (cached) return cached;
+        try {
+          return await fetch(request);
+        } catch (e) {
+          return Response.error();
+        }
+      })());
+      return;
+    }
     if (request.headers.has("range") || !whisperRuntimeUrl(url)) return;
     event.respondWith(caches.open(WHISPER_CACHE).then(async cache => {
       const cached = await cache.match(request);
@@ -896,7 +1365,7 @@ self.addEventListener("fetch", event => {
   const offline = caches.open(OFFLINE_CACHE);
   const downloaded = offline.then(cache => cache.match(key));
   const refresh = downloaded.then(async cached => {
-    if (!cached || !isOfflineCacheStale(cached)) return;
+    if (!cached || isStaticAudioUrl(key) || !isOfflineCacheStale(cached)) return;
     try {
       const refreshToken = beginCanonicalWrite(key, reqEpoch, reqSeq);
       const offlineToken = beginOfflineWrite(key, reqOfflineEpoch, reqSeq);

@@ -296,7 +296,9 @@
         "accountable (adj)",
         "accountably (adv)",
         "unaccountable (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_accountability_w_1827.mp3",
+      "localUsAudio": "media/us_accountability_w_1827.mp3"
     },
     {
       "order": 1828,
@@ -327,7 +329,9 @@
       "wordFamily": [
         "allocation (n)",
         "reallocate (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_allocate_w_1828.mp3",
+      "localUsAudio": "media/us_allocate_w_1828.mp3"
     },
     {
       "order": 1829,
@@ -358,7 +362,9 @@
       "wordFamily": [
         "amend (v)",
         "amended (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_amendment_w_1829.mp3",
+      "localUsAudio": "media/us_amendment_w_1829.mp3"
     },
     {
       "order": 1830,
@@ -390,7 +396,9 @@
         "audit (v)",
         "auditor (n)",
         "auditing (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_audit_w_1830.mp3",
+      "localUsAudio": "media/us_audit_w_1830.mp3"
     },
     {
       "order": 1831,
@@ -421,7 +429,9 @@
       "wordFamily": [
         "austere (adj)",
         "austerely (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_austerity_w_1831.mp3",
+      "localUsAudio": "media/us_austerity_w_1831.mp3"
     },
     {
       "order": 1832,
@@ -451,7 +461,9 @@
       ],
       "wordFamily": [
         "bail out (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_bailout_w_1832.mp3",
+      "localUsAudio": "media/us_bailout_w_1832.mp3"
     },
     {
       "order": 1833,
@@ -482,7 +494,9 @@
       "wordFamily": [
         "ballot (v)",
         "balloting (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_ballot_w_1833.mp3",
+      "localUsAudio": "media/us_ballot_w_1833.mp3"
     },
     {
       "order": 1834,
@@ -513,7 +527,9 @@
       "wordFamily": [
         "bipartisanship (n)",
         "partisan (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_bipartisan_w_1834.mp3",
+      "localUsAudio": "media/us_bipartisan_w_1834.mp3"
     },
     {
       "order": 1835,
@@ -544,7 +560,9 @@
       "wordFamily": [
         "bureaucratic (adj)",
         "bureaucrat (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_bureaucracy_w_1835.mp3",
+      "localUsAudio": "media/us_bureaucracy_w_1835.mp3"
     },
     {
       "order": 1836,
@@ -575,7 +593,9 @@
       "wordFamily": [
         "civics (n)",
         "civilian (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_civic_w_1836.mp3",
+      "localUsAudio": "media/us_civic_w_1836.mp3"
     },
     {
       "order": 1837,
@@ -606,7 +626,9 @@
       "wordFamily": [
         "comply (v)",
         "compliant (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_compliance_w_1837.mp3",
+      "localUsAudio": "media/us_compliance_w_1837.mp3"
     },
     {
       "order": 1838,
@@ -637,7 +659,9 @@
       "wordFamily": [
         "constituent (n)",
         "constitute (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_constituency_w_1838.mp3",
+      "localUsAudio": "media/us_constituency_w_1838.mp3"
     },
     {
       "order": 1839,
@@ -668,7 +692,9 @@
       "wordFamily": [
         "constitutional (adj)",
         "unconstitutional (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_constitution_w_1839.mp3",
+      "localUsAudio": "media/us_constitution_w_1839.mp3"
     },
     {
       "order": 1840,
@@ -699,7 +725,9 @@
       "wordFamily": [
         "corrupt (adj)",
         "corruptible (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_corruption_w_1840.mp3",
+      "localUsAudio": "media/us_corruption_w_1840.mp3"
     },
     {
       "order": 1841,
@@ -729,7 +757,9 @@
       ],
       "wordFamily": [
         "councillor (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_council_w_1841.mp3",
+      "localUsAudio": "media/us_council_w_1841.mp3"
     },
     {
       "order": 1842,
@@ -760,7 +790,9 @@
       "wordFamily": [
         "deficient (adj)",
         "deficiency (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_deficit_w_1842.mp3",
+      "localUsAudio": "media/us_deficit_w_1842.mp3"
     },
     {
       "order": 1843,
@@ -791,7 +823,9 @@
       "wordFamily": [
         "democratic (adj)",
         "democratically (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_democracy_w_1843.mp3",
+      "localUsAudio": "media/us_democracy_w_1843.mp3"
     },
     {
       "order": 1844,
@@ -822,7 +856,9 @@
       "wordFamily": [
         "deregulate (v)",
         "regulate (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_deregulation_w_1844.mp3",
+      "localUsAudio": "media/us_deregulation_w_1844.mp3"
     },
     {
       "order": 1845,
@@ -853,7 +889,9 @@
       "wordFamily": [
         "diplomatic (adj)",
         "diplomat (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_diplomacy_w_1845.mp3",
+      "localUsAudio": "media/us_diplomacy_w_1845.mp3"
     },
     {
       "order": 1846,
@@ -883,7 +921,9 @@
       ],
       "wordFamily": [
         "disparate (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_disparity_w_1846.mp3",
+      "localUsAudio": "media/us_disparity_w_1846.mp3"
     },
     {
       "order": 1847,
@@ -915,7 +955,9 @@
         "elect (v)",
         "election (n)",
         "electoral (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_electorate_w_1847.mp3",
+      "localUsAudio": "media/us_electorate_w_1847.mp3"
     },
     {
       "order": 1848,
@@ -946,7 +988,9 @@
       "wordFamily": [
         "entitle (v)",
         "entitled (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_entitlement_w_1848.mp3",
+      "localUsAudio": "media/us_entitlement_w_1848.mp3"
     },
     {
       "order": 1849,
@@ -977,7 +1021,9 @@
       "wordFamily": [
         "equitable (adj)",
         "equitably (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_equity_w_1849.mp3",
+      "localUsAudio": "media/us_equity_w_1849.mp3"
     },
     {
       "order": 1850,
@@ -1008,7 +1054,9 @@
       "wordFamily": [
         "exempt (v)",
         "exempt (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_exemption_w_1850.mp3",
+      "localUsAudio": "media/us_exemption_w_1850.mp3"
     },
     {
       "order": 1851,
@@ -1039,7 +1087,9 @@
       "wordFamily": [
         "expend (v)",
         "expense (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_expenditure_w_1851.mp3",
+      "localUsAudio": "media/us_expenditure_w_1851.mp3"
     },
     {
       "order": 1852,
@@ -1070,7 +1120,9 @@
       "wordFamily": [
         "federation (n)",
         "federalism (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_federal_w_1852.mp3",
+      "localUsAudio": "media/us_federal_w_1852.mp3"
     },
     {
       "order": 1853,
@@ -1100,7 +1152,9 @@
       ],
       "wordFamily": [
         "fiscally (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_fiscal_w_1853.mp3",
+      "localUsAudio": "media/us_fiscal_w_1853.mp3"
     },
     {
       "order": 1854,
@@ -1131,7 +1185,9 @@
       "wordFamily": [
         "govern (v)",
         "government (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_governance_w_1854.mp3",
+      "localUsAudio": "media/us_governance_w_1854.mp3"
     },
     {
       "order": 1855,
@@ -1161,7 +1217,9 @@
       ],
       "wordFamily": [
         "grassroots (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_grassroots_w_1855.mp3",
+      "localUsAudio": "media/us_grassroots_w_1855.mp3"
     },
     {
       "order": 1856,
@@ -1191,7 +1249,9 @@
       ],
       "wordFamily": [
         "incentivize (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_incentive_w_1856.mp3",
+      "localUsAudio": "media/us_incentive_w_1856.mp3"
     },
     {
       "order": 1857,
@@ -1222,7 +1282,9 @@
       "wordFamily": [
         "inequitable (adj)",
         "equal (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_inequality_w_1857.mp3",
+      "localUsAudio": "media/us_inequality_w_1857.mp3"
     },
     {
       "order": 1858,
@@ -1253,7 +1315,9 @@
       "wordFamily": [
         "inflate (v)",
         "inflationary (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_inflation_w_1858.mp3",
+      "localUsAudio": "media/us_inflation_w_1858.mp3"
     },
     {
       "order": 1859,
@@ -1283,7 +1347,9 @@
       ],
       "wordFamily": [
         "jurisdictional (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_jurisdiction_w_1859.mp3",
+      "localUsAudio": "media/us_jurisdiction_w_1859.mp3"
     },
     {
       "order": 1860,
@@ -1314,7 +1380,9 @@
       "wordFamily": [
         "legislate (v)",
         "legislative (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_legislation_w_1860.mp3",
+      "localUsAudio": "media/us_legislation_w_1860.mp3"
     },
     {
       "order": 1861,
@@ -1344,7 +1412,9 @@
       ],
       "wordFamily": [
         "levy (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_levy_w_1861.mp3",
+      "localUsAudio": "media/us_levy_w_1861.mp3"
     },
     {
       "order": 1862,
@@ -1375,7 +1445,9 @@
       "wordFamily": [
         "lobby (v)",
         "lobbyist (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_lobbying_w_1862.mp3",
+      "localUsAudio": "media/us_lobbying_w_1862.mp3"
     },
     {
       "order": 1863,
@@ -1406,7 +1478,9 @@
       "wordFamily": [
         "mandate (v)",
         "mandatory (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_mandate_w_1863.mp3",
+      "localUsAudio": "media/us_mandate_w_1863.mp3"
     },
     {
       "order": 1864,
@@ -1437,7 +1511,9 @@
       "wordFamily": [
         "mandate (n)",
         "mandatorily (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_mandatory_w_1864.mp3",
+      "localUsAudio": "media/us_mandatory_w_1864.mp3"
     },
     {
       "order": 1865,
@@ -1468,7 +1544,9 @@
       "wordFamily": [
         "minister (n)",
         "ministerial (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_ministry_w_1865.mp3",
+      "localUsAudio": "media/us_ministry_w_1865.mp3"
     },
     {
       "order": 1866,
@@ -1498,7 +1576,9 @@
       ],
       "wordFamily": [
         "municipality (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_municipal_w_1866.mp3",
+      "localUsAudio": "media/us_municipal_w_1866.mp3"
     },
     {
       "order": 1867,
@@ -1529,7 +1609,9 @@
       "wordFamily": [
         "nationalization (n)",
         "national (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_nationalize_w_1867.mp3",
+      "localUsAudio": "media/us_nationalize_w_1867.mp3"
     },
     {
       "order": 1868,
@@ -1560,7 +1642,9 @@
       "wordFamily": [
         "oversee (v)",
         "overseer (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_oversight_w_1868.mp3",
+      "localUsAudio": "media/us_oversight_w_1868.mp3"
     },
     {
       "order": 1869,
@@ -1591,7 +1675,9 @@
       "wordFamily": [
         "parliamentary (adj)",
         "parliamentarian (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_parliament_w_1869.mp3",
+      "localUsAudio": "media/us_parliament_w_1869.mp3"
     },
     {
       "order": 1870,
@@ -1622,7 +1708,9 @@
       "wordFamily": [
         "policymaker (n)",
         "policymaking (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_policy_w_1870.mp3",
+      "localUsAudio": "media/us_policy_w_1870.mp3"
     },
     {
       "order": 1871,
@@ -1653,7 +1741,9 @@
       "wordFamily": [
         "privatize (v)",
         "private (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_privatization_w_1871.mp3",
+      "localUsAudio": "media/us_privatization_w_1871.mp3"
     },
     {
       "order": 1872,
@@ -1684,7 +1774,9 @@
       "wordFamily": [
         "public (adj)",
         "sector (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_public_sector_w_1872.mp3",
+      "localUsAudio": "media/us_public_sector_w_1872.mp3"
     },
     {
       "order": 1873,
@@ -1715,7 +1807,9 @@
       "wordFamily": [
         "spend (v)",
         "public (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_public_spending_w_1873.mp3",
+      "localUsAudio": "media/us_public_spending_w_1873.mp3"
     },
     {
       "order": 1874,
@@ -1746,7 +1840,9 @@
       "wordFamily": [
         "ratification (n)",
         "ratified (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_ratify_w_1874.mp3",
+      "localUsAudio": "media/us_ratify_w_1874.mp3"
     },
     {
       "order": 1875,
@@ -1777,7 +1873,9 @@
       "wordFamily": [
         "recessionary (adj)",
         "recede (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_recession_w_1875.mp3",
+      "localUsAudio": "media/us_recession_w_1875.mp3"
     },
     {
       "order": 1876,
@@ -1807,7 +1905,9 @@
       ],
       "wordFamily": [
         "referenda (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_referendum_w_1876.mp3",
+      "localUsAudio": "media/us_referendum_w_1876.mp3"
     },
     {
       "order": 1877,
@@ -1838,7 +1938,9 @@
       "wordFamily": [
         "regulatory (adj)",
         "regulator (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_regulate_w_1877.mp3",
+      "localUsAudio": "media/us_regulate_w_1877.mp3"
     },
     {
       "order": 1878,
@@ -1868,7 +1970,9 @@
       ],
       "wordFamily": [
         "revenue-generating (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_revenue_w_1878.mp3",
+      "localUsAudio": "media/us_revenue_w_1878.mp3"
     },
     {
       "order": 1879,
@@ -1898,7 +2002,9 @@
       ],
       "wordFamily": [
         "scrutinize (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_scrutiny_w_1879.mp3",
+      "localUsAudio": "media/us_scrutiny_w_1879.mp3"
     },
     {
       "order": 1880,
@@ -1929,7 +2035,9 @@
       "wordFamily": [
         "welfare (n)",
         "protection (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_social_safety_net_w_1880.mp3",
+      "localUsAudio": "media/us_social_safety_net_w_1880.mp3"
     },
     {
       "order": 1881,
@@ -1960,7 +2068,9 @@
       "wordFamily": [
         "sovereign (adj)",
         "sovereign (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_sovereignty_w_1881.mp3",
+      "localUsAudio": "media/us_sovereignty_w_1881.mp3"
     },
     {
       "order": 1882,
@@ -1991,7 +2101,9 @@
       "wordFamily": [
         "state (n)",
         "ownership (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_state_owned_w_1882.mp3",
+      "localUsAudio": "media/us_state_owned_w_1882.mp3"
     },
     {
       "order": 1883,
@@ -2022,7 +2134,9 @@
       "wordFamily": [
         "subsidy (n)",
         "subsidization (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_subsidize_w_1883.mp3",
+      "localUsAudio": "media/us_subsidize_w_1883.mp3"
     },
     {
       "order": 1884,
@@ -2052,7 +2166,9 @@
       ],
       "wordFamily": [
         "surplus (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_surplus_w_1884.mp3",
+      "localUsAudio": "media/us_surplus_w_1884.mp3"
     },
     {
       "order": 1885,
@@ -2082,7 +2198,9 @@
       ],
       "wordFamily": [
         "tariff-free (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_tariff_w_1885.mp3",
+      "localUsAudio": "media/us_tariff_w_1885.mp3"
     },
     {
       "order": 1886,
@@ -2114,7 +2232,9 @@
         "tax (n)",
         "taxable (adj)",
         "taxpayer (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_taxation_w_1886.mp3",
+      "localUsAudio": "media/us_taxation_w_1886.mp3"
     },
     {
       "order": 1887,
@@ -2145,7 +2265,9 @@
       "wordFamily": [
         "tax (v)",
         "taxation (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_taxpayer_w_1887.mp3",
+      "localUsAudio": "media/us_taxpayer_w_1887.mp3"
     },
     {
       "order": 1888,
@@ -2176,7 +2298,9 @@
       "wordFamily": [
         "transparent (adj)",
         "transparently (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_transparency_w_1888.mp3",
+      "localUsAudio": "media/us_transparency_w_1888.mp3"
     },
     {
       "order": 1889,
@@ -2206,7 +2330,9 @@
       ],
       "wordFamily": [
         "treasurer (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_treasury_w_1889.mp3",
+      "localUsAudio": "media/us_treasury_w_1889.mp3"
     },
     {
       "order": 1890,
@@ -2236,7 +2362,9 @@
       ],
       "wordFamily": [
         "veto (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_veto_w_1890.mp3",
+      "localUsAudio": "media/us_veto_w_1890.mp3"
     },
     {
       "order": 1891,
@@ -2266,7 +2394,9 @@
       ],
       "wordFamily": [
         "welfare-dependent (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_welfare_w_1891.mp3",
+      "localUsAudio": "media/us_welfare_w_1891.mp3"
     },
     {
       "order": 1892,
@@ -2297,7 +2427,9 @@
       "wordFamily": [
         "absent (adj)",
         "absentee (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_absenteeism_w_1892.mp3",
+      "localUsAudio": "media/us_absenteeism_w_1892.mp3"
     },
     {
       "order": 1893,
@@ -2327,7 +2459,9 @@
       ],
       "wordFamily": [
         "apprentice (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_apprenticeship_w_1893.mp3",
+      "localUsAudio": "media/us_apprenticeship_w_1893.mp3"
     },
     {
       "order": 1894,
@@ -2358,7 +2492,9 @@
       "wordFamily": [
         "apt (adj)",
         "aptly (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_aptitude_w_1894.mp3",
+      "localUsAudio": "media/us_aptitude_w_1894.mp3"
     },
     {
       "order": 1895,
@@ -2389,7 +2525,9 @@
       "wordFamily": [
         "autonomous (adj)",
         "autonomously (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_autonomy_w_1895.mp3",
+      "localUsAudio": "media/us_autonomy_w_1895.mp3"
     },
     {
       "order": 1896,
@@ -2419,7 +2557,9 @@
       ],
       "wordFamily": [
         "white-collar (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_blue_collar_w_1896.mp3",
+      "localUsAudio": "media/us_blue_collar_w_1896.mp3"
     },
     {
       "order": 1897,
@@ -2449,7 +2589,9 @@
       ],
       "wordFamily": [
         "bonus-driven (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_bonus_w_1897.mp3",
+      "localUsAudio": "media/us_bonus_w_1897.mp3"
     },
     {
       "order": 1898,
@@ -2480,7 +2622,9 @@
       "wordFamily": [
         "burn out (v)",
         "burned-out (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_burnout_w_1898.mp3",
+      "localUsAudio": "media/us_burnout_w_1898.mp3"
     },
     {
       "order": 1899,
@@ -2511,7 +2655,9 @@
       "wordFamily": [
         "certify (v)",
         "certified (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_certification_w_1899.mp3",
+      "localUsAudio": "media/us_certification_w_1899.mp3"
     },
     {
       "order": 1900,
@@ -2542,7 +2688,9 @@
       "wordFamily": [
         "collaboration (n)",
         "collaborative (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_collaborate_w_1900.mp3",
+      "localUsAudio": "media/us_collaborate_w_1900.mp3"
     },
     {
       "order": 1901,
@@ -2572,7 +2720,9 @@
       ],
       "wordFamily": [
         "commensurately (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_commensurate_w_1901.mp3",
+      "localUsAudio": "media/us_commensurate_w_1901.mp3"
     },
     {
       "order": 1902,
@@ -2603,7 +2753,9 @@
       "wordFamily": [
         "compensate (v)",
         "compensatory (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_compensation_w_1902.mp3",
+      "localUsAudio": "media/us_compensation_w_1902.mp3"
     },
     {
       "order": 1903,
@@ -2634,7 +2786,9 @@
       "wordFamily": [
         "competent (adj)",
         "competently (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_competency_w_1903.mp3",
+      "localUsAudio": "media/us_competency_w_1903.mp3"
     },
     {
       "order": 1904,
@@ -2664,7 +2818,9 @@
       ],
       "wordFamily": [
         "credentialed (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_credential_w_1904.mp3",
+      "localUsAudio": "media/us_credential_w_1904.mp3"
     },
     {
       "order": 1905,
@@ -2694,7 +2850,9 @@
       ],
       "wordFamily": [
         "deadline-driven (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_deadline_w_1905.mp3",
+      "localUsAudio": "media/us_deadline_w_1905.mp3"
     },
     {
       "order": 1906,
@@ -2725,7 +2883,9 @@
       "wordFamily": [
         "delegation (n)",
         "delegate (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_delegate_w_1906.mp3",
+      "localUsAudio": "media/us_delegate_w_1906.mp3"
     },
     {
       "order": 1907,
@@ -2755,7 +2915,9 @@
       ],
       "wordFamily": [
         "dismiss (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_dismissal_w_1907.mp3",
+      "localUsAudio": "media/us_dismissal_w_1907.mp3"
     },
     {
       "order": 1908,
@@ -2785,7 +2947,9 @@
       ],
       "wordFamily": [
         "downsize (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_downsizing_w_1908.mp3",
+      "localUsAudio": "media/us_downsizing_w_1908.mp3"
     },
     {
       "order": 1909,
@@ -2815,7 +2979,9 @@
       ],
       "wordFamily": [
         "entrepreneurial (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_entrepreneurship_w_1909.mp3",
+      "localUsAudio": "media/us_entrepreneurship_w_1909.mp3"
     },
     {
       "order": 1910,
@@ -2846,7 +3012,9 @@
       "wordFamily": [
         "ergonomics (n)",
         "ergonomically (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_ergonomic_w_1910.mp3",
+      "localUsAudio": "media/us_ergonomic_w_1910.mp3"
     },
     {
       "order": 1911,
@@ -2877,7 +3045,9 @@
       "wordFamily": [
         "freelancer (n)",
         "freelance (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_freelance_w_1911.mp3",
+      "localUsAudio": "media/us_freelance_w_1911.mp3"
     },
     {
       "order": 1912,
@@ -2908,7 +3078,9 @@
       "wordFamily": [
         "fulfil (v)",
         "fulfilling (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_fulfilment_w_1912.mp3",
+      "localUsAudio": "media/us_fulfilment_w_1912.mp3"
     },
     {
       "order": 1913,
@@ -2939,7 +3111,9 @@
       "wordFamily": [
         "gig (n)",
         "economy (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_gig_economy_w_1913.mp3",
+      "localUsAudio": "media/us_gig_economy_w_1913.mp3"
     },
     {
       "order": 1914,
@@ -2970,7 +3144,9 @@
       "wordFamily": [
         "barrier (n)",
         "advancement (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_glass_ceiling_w_1914.mp3",
+      "localUsAudio": "media/us_glass_ceiling_w_1914.mp3"
     },
     {
       "order": 1915,
@@ -3001,7 +3177,9 @@
       "wordFamily": [
         "hierarchical (adj)",
         "hierarchically (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_hierarchy_w_1915.mp3",
+      "localUsAudio": "media/us_hierarchy_w_1915.mp3"
     },
     {
       "order": 1916,
@@ -3032,7 +3210,9 @@
       "wordFamily": [
         "resource (n)",
         "human (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_human_resources_w_1916.mp3",
+      "localUsAudio": "media/us_human_resources_w_1916.mp3"
     },
     {
       "order": 1917,
@@ -3063,7 +3243,9 @@
       "wordFamily": [
         "intern (n)",
         "intern (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_internship_w_1917.mp3",
+      "localUsAudio": "media/us_internship_w_1917.mp3"
     },
     {
       "order": 1918,
@@ -3093,7 +3275,9 @@
       ],
       "wordFamily": [
         "lay off (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_layoff_w_1918.mp3",
+      "localUsAudio": "media/us_layoff_w_1918.mp3"
     },
     {
       "order": 1919,
@@ -3124,7 +3308,9 @@
       "wordFamily": [
         "lead (v)",
         "leader (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_leadership_w_1919.mp3",
+      "localUsAudio": "media/us_leadership_w_1919.mp3"
     },
     {
       "order": 1920,
@@ -3155,7 +3341,9 @@
       "wordFamily": [
         "live (v)",
         "lively (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_livelihood_w_1920.mp3",
+      "localUsAudio": "media/us_livelihood_w_1920.mp3"
     },
     {
       "order": 1921,
@@ -3185,7 +3373,9 @@
       ],
       "wordFamily": [
         "lucratively (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_lucrative_w_1921.mp3",
+      "localUsAudio": "media/us_lucrative_w_1921.mp3"
     },
     {
       "order": 1922,
@@ -3217,7 +3407,9 @@
         "mentor (n)",
         "mentor (v)",
         "mentee (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_mentorship_w_1922.mp3",
+      "localUsAudio": "media/us_mentorship_w_1922.mp3"
     },
     {
       "order": 1923,
@@ -3248,7 +3440,9 @@
       "wordFamily": [
         "merit (n)",
         "meritocratic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_meritocracy_w_1923.mp3",
+      "localUsAudio": "media/us_meritocracy_w_1923.mp3"
     },
     {
       "order": 1924,
@@ -3278,7 +3472,9 @@
       ],
       "wordFamily": [
         "minimum (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_minimum_wage_w_1924.mp3",
+      "localUsAudio": "media/us_minimum_wage_w_1924.mp3"
     },
     {
       "order": 1925,
@@ -3308,7 +3504,9 @@
       ],
       "wordFamily": [
         "morale-boosting (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_morale_w_1925.mp3",
+      "localUsAudio": "media/us_morale_w_1925.mp3"
     },
     {
       "order": 1926,
@@ -3338,7 +3536,9 @@
       ],
       "wordFamily": [
         "multitask (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_multitasking_w_1926.mp3",
+      "localUsAudio": "media/us_multitasking_w_1926.mp3"
     },
     {
       "order": 1927,
@@ -3369,7 +3569,9 @@
       "wordFamily": [
         "network (n)",
         "network (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_networking_w_1927.mp3",
+      "localUsAudio": "media/us_networking_w_1927.mp3"
     },
     {
       "order": 1928,
@@ -3399,7 +3601,9 @@
       ],
       "wordFamily": [
         "onboard (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_onboarding_w_1928.mp3",
+      "localUsAudio": "media/us_onboarding_w_1928.mp3"
     },
     {
       "order": 1929,
@@ -3429,7 +3633,9 @@
       ],
       "wordFamily": [
         "outsource (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_outsourcing_w_1929.mp3",
+      "localUsAudio": "media/us_outsourcing_w_1929.mp3"
     },
     {
       "order": 1930,
@@ -3460,7 +3666,9 @@
       "wordFamily": [
         "pay (n)",
         "gap (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_pay_gap_w_1930.mp3",
+      "localUsAudio": "media/us_pay_gap_w_1930.mp3"
     },
     {
       "order": 1931,
@@ -3491,7 +3699,9 @@
       "wordFamily": [
         "pensioner (n)",
         "pensionable (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_pension_w_1931.mp3",
+      "localUsAudio": "media/us_pension_w_1931.mp3"
     },
     {
       "order": 1932,
@@ -3521,7 +3731,9 @@
       ],
       "wordFamily": [
         "probationary (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_probation_w_1932.mp3",
+      "localUsAudio": "media/us_probation_w_1932.mp3"
     },
     {
       "order": 1933,
@@ -3552,7 +3764,9 @@
       "wordFamily": [
         "productive (adj)",
         "productively (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_productivity_w_1933.mp3",
+      "localUsAudio": "media/us_productivity_w_1933.mp3"
     },
     {
       "order": 1934,
@@ -3583,7 +3797,9 @@
       "wordFamily": [
         "proficient (adj)",
         "proficiently (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_proficiency_w_1934.mp3",
+      "localUsAudio": "media/us_proficiency_w_1934.mp3"
     },
     {
       "order": 1935,
@@ -3613,7 +3829,9 @@
       ],
       "wordFamily": [
         "promotional (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_promotion_w_1935.mp3",
+      "localUsAudio": "media/us_promotion_w_1935.mp3"
     },
     {
       "order": 1936,
@@ -3644,7 +3862,9 @@
       "wordFamily": [
         "recruit (v)",
         "recruiter (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_recruitment_w_1936.mp3",
+      "localUsAudio": "media/us_recruitment_w_1936.mp3"
     },
     {
       "order": 1937,
@@ -3674,7 +3894,9 @@
       ],
       "wordFamily": [
         "redundantly (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_redundancy_w_1937.mp3",
+      "localUsAudio": "media/us_redundancy_w_1937.mp3"
     },
     {
       "order": 1938,
@@ -3705,7 +3927,9 @@
       "wordFamily": [
         "remunerate (v)",
         "remunerative (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_remuneration_w_1938.mp3",
+      "localUsAudio": "media/us_remuneration_w_1938.mp3"
     },
     {
       "order": 1939,
@@ -3735,7 +3959,9 @@
       ],
       "wordFamily": [
         "resign (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_resignation_w_1939.mp3",
+      "localUsAudio": "media/us_resignation_w_1939.mp3"
     },
     {
       "order": 1940,
@@ -3766,7 +3992,9 @@
       "wordFamily": [
         "retain (v)",
         "retentive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_retention_w_1940.mp3",
+      "localUsAudio": "media/us_retention_w_1940.mp3"
     },
     {
       "order": 1941,
@@ -3796,7 +4024,9 @@
       ],
       "wordFamily": [
         "sabbatical (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_sabbatical_w_1941.mp3",
+      "localUsAudio": "media/us_sabbatical_w_1941.mp3"
     },
     {
       "order": 1942,
@@ -3826,7 +4056,9 @@
       ],
       "wordFamily": [
         "sever (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_severance_w_1942.mp3",
+      "localUsAudio": "media/us_severance_w_1942.mp3"
     },
     {
       "order": 1943,
@@ -3856,7 +4088,9 @@
       ],
       "wordFamily": [
         "shift (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_shift_work_w_1943.mp3",
+      "localUsAudio": "media/us_shift_work_w_1943.mp3"
     },
     {
       "order": 1944,
@@ -3887,7 +4121,9 @@
       "wordFamily": [
         "skill (n)",
         "skilled (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_skillset_w_1944.mp3",
+      "localUsAudio": "media/us_skillset_w_1944.mp3"
     },
     {
       "order": 1945,
@@ -3917,7 +4153,9 @@
       ],
       "wordFamily": [
         "stake (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_stakeholder_w_1945.mp3",
+      "localUsAudio": "media/us_stakeholder_w_1945.mp3"
     },
     {
       "order": 1946,
@@ -3948,7 +4186,9 @@
       "wordFamily": [
         "subordinate (adj)",
         "subordination (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_subordinate_w_1946.mp3",
+      "localUsAudio": "media/us_subordinate_w_1946.mp3"
     },
     {
       "order": 1947,
@@ -3979,7 +4219,9 @@
       "wordFamily": [
         "supervise (v)",
         "supervisor (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_supervision_w_1947.mp3",
+      "localUsAudio": "media/us_supervision_w_1947.mp3"
     },
     {
       "order": 1948,
@@ -4010,7 +4252,9 @@
       "wordFamily": [
         "telecommuting (n)",
         "telecommuter (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_telecommute_w_1948.mp3",
+      "localUsAudio": "media/us_telecommute_w_1948.mp3"
     },
     {
       "order": 1949,
@@ -4040,7 +4284,9 @@
       ],
       "wordFamily": [
         "turn over (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_turnover_w_1949.mp3",
+      "localUsAudio": "media/us_turnover_w_1949.mp3"
     },
     {
       "order": 1950,
@@ -4070,7 +4316,9 @@
       ],
       "wordFamily": [
         "unemployed (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_unemployment_w_1950.mp3",
+      "localUsAudio": "media/us_unemployment_w_1950.mp3"
     },
     {
       "order": 1951,
@@ -4101,7 +4349,9 @@
       "wordFamily": [
         "unionize (v)",
         "unionization (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_union_w_1951.mp3",
+      "localUsAudio": "media/us_union_w_1951.mp3"
     },
     {
       "order": 1952,
@@ -4131,7 +4381,9 @@
       ],
       "wordFamily": [
         "upskilling (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_upskill_w_1952.mp3",
+      "localUsAudio": "media/us_upskill_w_1952.mp3"
     },
     {
       "order": 1953,
@@ -4161,7 +4413,9 @@
       ],
       "wordFamily": [
         "vacant (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_vacancy_w_1953.mp3",
+      "localUsAudio": "media/us_vacancy_w_1953.mp3"
     },
     {
       "order": 1954,
@@ -4192,7 +4446,9 @@
       "wordFamily": [
         "vocation (n)",
         "vocationally (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_vocational_w_1954.mp3",
+      "localUsAudio": "media/us_vocational_w_1954.mp3"
     },
     {
       "order": 1955,
@@ -4222,7 +4478,9 @@
       ],
       "wordFamily": [
         "blue-collar (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_white_collar_w_1955.mp3",
+      "localUsAudio": "media/us_white_collar_w_1955.mp3"
     },
     {
       "order": 1956,
@@ -4252,7 +4510,9 @@
       ],
       "wordFamily": [
         "balanced (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_work_life_balance_w_1956.mp3",
+      "localUsAudio": "media/us_work_life_balance_w_1956.mp3"
     },
     {
       "order": 1957,
@@ -4283,7 +4543,9 @@
       "wordFamily": [
         "accessible (adj)",
         "access (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_accessibility_w_1957.mp3",
+      "localUsAudio": "media/us_accessibility_w_1957.mp3"
     },
     {
       "order": 1958,
@@ -4313,7 +4575,9 @@
       ],
       "wordFamily": [
         "artery (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_arterial_w_1958.mp3",
+      "localUsAudio": "media/us_arterial_w_1958.mp3"
     },
     {
       "order": 1959,
@@ -4343,7 +4607,9 @@
       ],
       "wordFamily": [
         "aviator (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_aviation_w_1959.mp3",
+      "localUsAudio": "media/us_aviation_w_1959.mp3"
     },
     {
       "order": 1960,
@@ -4373,7 +4639,9 @@
       ],
       "wordFamily": [
         "bottlenecked (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_bottleneck_w_1960.mp3",
+      "localUsAudio": "media/us_bottleneck_w_1960.mp3"
     },
     {
       "order": 1961,
@@ -4404,7 +4672,9 @@
       "wordFamily": [
         "carpool (v)",
         "carpool (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_carpooling_w_1961.mp3",
+      "localUsAudio": "media/us_carpooling_w_1961.mp3"
     },
     {
       "order": 1962,
@@ -4434,7 +4704,9 @@
       ],
       "wordFamily": [
         "carriage (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_carriageway_w_1962.mp3",
+      "localUsAudio": "media/us_carriageway_w_1962.mp3"
     },
     {
       "order": 1963,
@@ -4465,7 +4737,9 @@
       "wordFamily": [
         "commute (n)",
         "commuter (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_commute_w_1963.mp3",
+      "localUsAudio": "media/us_commute_w_1963.mp3"
     },
     {
       "order": 1964,
@@ -4496,7 +4770,9 @@
       "wordFamily": [
         "commute (v)",
         "commuting (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_commuter_w_1964.mp3",
+      "localUsAudio": "media/us_commuter_w_1964.mp3"
     },
     {
       "order": 1965,
@@ -4527,7 +4803,9 @@
       "wordFamily": [
         "connect (v)",
         "connected (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_connectivity_w_1965.mp3",
+      "localUsAudio": "media/us_connectivity_w_1965.mp3"
     },
     {
       "order": 1966,
@@ -4557,7 +4835,9 @@
       ],
       "wordFamily": [
         "corridor-wide (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_corridor_w_1966.mp3",
+      "localUsAudio": "media/us_corridor_w_1966.mp3"
     },
     {
       "order": 1967,
@@ -4588,7 +4868,9 @@
       "wordFamily": [
         "cross (v)",
         "walk (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_crosswalk_w_1967.mp3",
+      "localUsAudio": "media/us_crosswalk_w_1967.mp3"
     },
     {
       "order": 1968,
@@ -4619,7 +4901,9 @@
       "wordFamily": [
         "cycle (v)",
         "cycling (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_cyclist_w_1968.mp3",
+      "localUsAudio": "media/us_cyclist_w_1968.mp3"
     },
     {
       "order": 1969,
@@ -4650,7 +4934,9 @@
       "wordFamily": [
         "decarbonization (n)",
         "carbon (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_decarbonize_w_1969.mp3",
+      "localUsAudio": "media/us_decarbonize_w_1969.mp3"
     },
     {
       "order": 1970,
@@ -4680,7 +4966,9 @@
       ],
       "wordFamily": [
         "derail (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_derailment_w_1970.mp3",
+      "localUsAudio": "media/us_derailment_w_1970.mp3"
     },
     {
       "order": 1971,
@@ -4710,7 +4998,9 @@
       ],
       "wordFamily": [
         "detour (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_detour_w_1971.mp3",
+      "localUsAudio": "media/us_detour_w_1971.mp3"
     },
     {
       "order": 1972,
@@ -4741,7 +5031,9 @@
       "wordFamily": [
         "electrify (v)",
         "electric (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_electrification_w_1972.mp3",
+      "localUsAudio": "media/us_electrification_w_1972.mp3"
     },
     {
       "order": 1973,
@@ -4771,7 +5063,9 @@
       ],
       "wordFamily": [
         "express (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_expressway_w_1973.mp3",
+      "localUsAudio": "media/us_expressway_w_1973.mp3"
     },
     {
       "order": 1974,
@@ -4801,7 +5095,9 @@
       ],
       "wordFamily": [
         "fare-free (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_fare_w_1974.mp3",
+      "localUsAudio": "media/us_fare_w_1974.mp3"
     },
     {
       "order": 1975,
@@ -4831,7 +5127,9 @@
       ],
       "wordFamily": [
         "freighter (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_freight_w_1975.mp3",
+      "localUsAudio": "media/us_freight_w_1975.mp3"
     },
     {
       "order": 1976,
@@ -4861,7 +5159,9 @@
       ],
       "wordFamily": [
         "gridlocked (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_gridlock_w_1976.mp3",
+      "localUsAudio": "media/us_gridlock_w_1976.mp3"
     },
     {
       "order": 1977,
@@ -4891,7 +5191,9 @@
       ],
       "wordFamily": [
         "railway (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_high_speed_rail_w_1977.mp3",
+      "localUsAudio": "media/us_high_speed_rail_w_1977.mp3"
     },
     {
       "order": 1978,
@@ -4921,7 +5223,9 @@
       ],
       "wordFamily": [
         "highwayman (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_highway_w_1978.mp3",
+      "localUsAudio": "media/us_highway_w_1978.mp3"
     },
     {
       "order": 1979,
@@ -4951,7 +5255,9 @@
       ],
       "wordFamily": [
         "hub-and-spoke (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_hub_w_1979.mp3",
+      "localUsAudio": "media/us_hub_w_1979.mp3"
     },
     {
       "order": 1980,
@@ -4982,7 +5288,9 @@
       "wordFamily": [
         "interchange (v)",
         "interchangeable (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_interchange_w_1980.mp3",
+      "localUsAudio": "media/us_interchange_w_1980.mp3"
     },
     {
       "order": 1981,
@@ -5012,7 +5320,9 @@
       ],
       "wordFamily": [
         "city (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_intercity_w_1981.mp3",
+      "localUsAudio": "media/us_intercity_w_1981.mp3"
     },
     {
       "order": 1982,
@@ -5042,7 +5352,9 @@
       ],
       "wordFamily": [
         "intersect (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_intersection_w_1982.mp3",
+      "localUsAudio": "media/us_intersection_w_1982.mp3"
     },
     {
       "order": 1983,
@@ -5072,7 +5384,9 @@
       ],
       "wordFamily": [
         "multi-lane (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_lane_w_1983.mp3",
+      "localUsAudio": "media/us_lane_w_1983.mp3"
     },
     {
       "order": 1984,
@@ -5103,7 +5417,9 @@
       "wordFamily": [
         "logistic (adj)",
         "logistical (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_logistics_w_1984.mp3",
+      "localUsAudio": "media/us_logistics_w_1984.mp3"
     },
     {
       "order": 1985,
@@ -5133,7 +5449,9 @@
       ],
       "wordFamily": [
         "maintain (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_maintenance_w_1985.mp3",
+      "localUsAudio": "media/us_maintenance_w_1985.mp3"
     },
     {
       "order": 1986,
@@ -5163,7 +5481,9 @@
       ],
       "wordFamily": [
         "mariner (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_maritime_w_1986.mp3",
+      "localUsAudio": "media/us_maritime_w_1986.mp3"
     },
     {
       "order": 1987,
@@ -5193,7 +5513,9 @@
       ],
       "wordFamily": [
         "transit (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_mass_transit_w_1987.mp3",
+      "localUsAudio": "media/us_mass_transit_w_1987.mp3"
     },
     {
       "order": 1988,
@@ -5223,7 +5545,9 @@
       ],
       "wordFamily": [
         "metropolitan (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_metro_w_1988.mp3",
+      "localUsAudio": "media/us_metro_w_1988.mp3"
     },
     {
       "order": 1989,
@@ -5254,7 +5578,9 @@
       "wordFamily": [
         "mobile (adj)",
         "immobile (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_mobility_w_1989.mp3",
+      "localUsAudio": "media/us_mobility_w_1989.mp3"
     },
     {
       "order": 1990,
@@ -5284,7 +5610,9 @@
       ],
       "wordFamily": [
         "rail (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_monorail_w_1990.mp3",
+      "localUsAudio": "media/us_monorail_w_1990.mp3"
     },
     {
       "order": 1991,
@@ -5315,7 +5643,9 @@
       "wordFamily": [
         "motor (n)",
         "motoring (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_motorist_w_1991.mp3",
+      "localUsAudio": "media/us_motorist_w_1991.mp3"
     },
     {
       "order": 1992,
@@ -5345,7 +5675,9 @@
       ],
       "wordFamily": [
         "motor (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_motorway_w_1992.mp3",
+      "localUsAudio": "media/us_motorway_w_1992.mp3"
     },
     {
       "order": 1993,
@@ -5375,7 +5707,9 @@
       ],
       "wordFamily": [
         "underpass (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_overpass_w_1993.mp3",
+      "localUsAudio": "media/us_overpass_w_1993.mp3"
     },
     {
       "order": 1994,
@@ -5406,7 +5740,9 @@
       "wordFamily": [
         "pave (v)",
         "paved (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_pavement_w_1994.mp3",
+      "localUsAudio": "media/us_pavement_w_1994.mp3"
     },
     {
       "order": 1995,
@@ -5437,7 +5773,9 @@
       "wordFamily": [
         "pedestrianize (v)",
         "pedestrianized (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_pedestrian_w_1995.mp3",
+      "localUsAudio": "media/us_pedestrian_w_1995.mp3"
     },
     {
       "order": 1996,
@@ -5468,7 +5806,9 @@
       "wordFamily": [
         "pedestrianization (n)",
         "pedestrian (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_pedestrianize_w_1996.mp3",
+      "localUsAudio": "media/us_pedestrianize_w_1996.mp3"
     },
     {
       "order": 1997,
@@ -5498,7 +5838,9 @@
       ],
       "wordFamily": [
         "transit (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_public_transit_w_1997.mp3",
+      "localUsAudio": "media/us_public_transit_w_1997.mp3"
     },
     {
       "order": 1998,
@@ -5528,7 +5870,9 @@
       ],
       "wordFamily": [
         "rail (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_railway_w_1998.mp3",
+      "localUsAudio": "media/us_railway_w_1998.mp3"
     },
     {
       "order": 1999,
@@ -5558,7 +5902,9 @@
       ],
       "wordFamily": [
         "road (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_ring_road_w_1999.mp3",
+      "localUsAudio": "media/us_ring_road_w_1999.mp3"
     },
     {
       "order": 2000,
@@ -5589,7 +5935,9 @@
       "wordFamily": [
         "road (n)",
         "work (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_roadwork_w_2000.mp3",
+      "localUsAudio": "media/us_roadwork_w_2000.mp3"
     },
     {
       "order": 2001,
@@ -5619,7 +5967,9 @@
       ],
       "wordFamily": [
         "round (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_roundabout_w_2001.mp3",
+      "localUsAudio": "media/us_roundabout_w_2001.mp3"
     },
     {
       "order": 2002,
@@ -5650,7 +6000,9 @@
       "wordFamily": [
         "route (v)",
         "reroute (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_route_w_2002.mp3",
+      "localUsAudio": "media/us_route_w_2002.mp3"
     },
     {
       "order": 2003,
@@ -5680,7 +6032,9 @@
       ],
       "wordFamily": [
         "run (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_runway_w_2003.mp3",
+      "localUsAudio": "media/us_runway_w_2003.mp3"
     },
     {
       "order": 2004,
@@ -5711,7 +6065,9 @@
       "wordFamily": [
         "speed (n)",
         "limit (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_speed_limit_w_2004.mp3",
+      "localUsAudio": "media/us_speed_limit_w_2004.mp3"
     },
     {
       "order": 2005,
@@ -5741,7 +6097,9 @@
       ],
       "wordFamily": [
         "way (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_subway_w_2005.mp3",
+      "localUsAudio": "media/us_subway_w_2005.mp3"
     },
     {
       "order": 2006,
@@ -5772,7 +6130,9 @@
       "wordFamily": [
         "terminate (v)",
         "terminus (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_terminal_w_2006.mp3",
+      "localUsAudio": "media/us_terminal_w_2006.mp3"
     },
     {
       "order": 2007,
@@ -5802,7 +6162,9 @@
       ],
       "wordFamily": [
         "time (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_timetable_w_2007.mp3",
+      "localUsAudio": "media/us_timetable_w_2007.mp3"
     },
     {
       "order": 2008,
@@ -5832,7 +6194,9 @@
       ],
       "wordFamily": [
         "toll-free (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_toll_w_2008.mp3",
+      "localUsAudio": "media/us_toll_w_2008.mp3"
     },
     {
       "order": 2009,
@@ -5862,7 +6226,9 @@
       ],
       "wordFamily": [
         "congested (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_traffic_congestion_w_2009.mp3",
+      "localUsAudio": "media/us_traffic_congestion_w_2009.mp3"
     },
     {
       "order": 2010,
@@ -5892,7 +6258,9 @@
       ],
       "wordFamily": [
         "tramway (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_tram_w_2010.mp3",
+      "localUsAudio": "media/us_tram_w_2010.mp3"
     },
     {
       "order": 2011,
@@ -5923,7 +6291,9 @@
       "wordFamily": [
         "transit (v)",
         "transitional (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_transit_w_2011.mp3",
+      "localUsAudio": "media/us_transit_w_2011.mp3"
     },
     {
       "order": 2012,
@@ -5954,7 +6324,9 @@
       "wordFamily": [
         "tunnel (v)",
         "tunnelling (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_tunnel_w_2012.mp3",
+      "localUsAudio": "media/us_tunnel_w_2012.mp3"
     },
     {
       "order": 2013,
@@ -5984,7 +6356,9 @@
       ],
       "wordFamily": [
         "overpass (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_underpass_w_2013.mp3",
+      "localUsAudio": "media/us_underpass_w_2013.mp3"
     },
     {
       "order": 2014,
@@ -6014,7 +6388,9 @@
       ],
       "wordFamily": [
         "duct (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_viaduct_w_2014.mp3",
+      "localUsAudio": "media/us_viaduct_w_2014.mp3"
     },
     {
       "order": 2015,
@@ -6045,7 +6421,9 @@
       "wordFamily": [
         "walkable (adj)",
         "walk (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_walkability_w_2015.mp3",
+      "localUsAudio": "media/us_walkability_w_2015.mp3"
     },
     {
       "order": 2016,
@@ -6076,7 +6454,9 @@
       "wordFamily": [
         "water (n)",
         "way (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_waterway_w_2016.mp3",
+      "localUsAudio": "media/us_waterway_w_2016.mp3"
     },
     {
       "order": 2017,
@@ -6107,7 +6487,9 @@
       "wordFamily": [
         "acculturate (v)",
         "acculturative (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_acculturation_w_2017.mp3",
+      "localUsAudio": "media/us_acculturation_w_2017.mp3"
     },
     {
       "order": 2018,
@@ -6138,7 +6520,9 @@
       "wordFamily": [
         "affluent (adj)",
         "affluently (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_affluence_w_2018.mp3",
+      "localUsAudio": "media/us_affluence_w_2018.mp3"
     },
     {
       "order": 2019,
@@ -6169,7 +6553,9 @@
       "wordFamily": [
         "alienate (v)",
         "alienated (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_alienation_w_2019.mp3",
+      "localUsAudio": "media/us_alienation_w_2019.mp3"
     },
     {
       "order": 2020,
@@ -6201,7 +6587,9 @@
         "altruistic (adj)",
         "altruist (n)",
         "altruistically (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_altruism_w_2020.mp3",
+      "localUsAudio": "media/us_altruism_w_2020.mp3"
     },
     {
       "order": 2021,
@@ -6232,7 +6620,9 @@
       "wordFamily": [
         "ancestor (n)",
         "ancestral (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_ancestry_w_2021.mp3",
+      "localUsAudio": "media/us_ancestry_w_2021.mp3"
     },
     {
       "order": 2022,
@@ -6263,7 +6653,9 @@
       "wordFamily": [
         "assimilate (v)",
         "assimilated (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_assimilation_w_2022.mp3",
+      "localUsAudio": "media/us_assimilation_w_2022.mp3"
     },
     {
       "order": 2023,
@@ -6294,7 +6686,9 @@
       "wordFamily": [
         "bigot (n)",
         "bigoted (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_bigotry_w_2023.mp3",
+      "localUsAudio": "media/us_bigotry_w_2023.mp3"
     },
     {
       "order": 2024,
@@ -6325,7 +6719,9 @@
       "wordFamily": [
         "ceremony (n)",
         "ceremonially (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_ceremonial_w_2024.mp3",
+      "localUsAudio": "media/us_ceremonial_w_2024.mp3"
     },
     {
       "order": 2025,
@@ -6356,7 +6752,9 @@
       "wordFamily": [
         "coexist (v)",
         "coexistent (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_coexistence_w_2025.mp3",
+      "localUsAudio": "media/us_coexistence_w_2025.mp3"
     },
     {
       "order": 2026,
@@ -6388,7 +6786,9 @@
         "cohesive (adj)",
         "cohere (v)",
         "cohesively (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_cohesion_w_2026.mp3",
+      "localUsAudio": "media/us_cohesion_w_2026.mp3"
     },
     {
       "order": 2027,
@@ -6419,7 +6819,9 @@
       "wordFamily": [
         "collective (adj)",
         "collectivist (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_collectivism_w_2027.mp3",
+      "localUsAudio": "media/us_collectivism_w_2027.mp3"
     },
     {
       "order": 2028,
@@ -6450,7 +6852,9 @@
       "wordFamily": [
         "commemoration (n)",
         "commemorative (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_commemorate_w_2028.mp3",
+      "localUsAudio": "media/us_commemorate_w_2028.mp3"
     },
     {
       "order": 2029,
@@ -6482,7 +6886,9 @@
         "conform (v)",
         "conformist (n)",
         "nonconformity (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_conformity_w_2029.mp3",
+      "localUsAudio": "media/us_conformity_w_2029.mp3"
     },
     {
       "order": 2030,
@@ -6513,7 +6919,9 @@
       "wordFamily": [
         "appropriate (v)",
         "appropriation (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_cultural_appropriation_w_2030.mp3",
+      "localUsAudio": "media/us_cultural_appropriation_w_2030.mp3"
     },
     {
       "order": 2031,
@@ -6544,7 +6952,9 @@
       "wordFamily": [
         "erode (v)",
         "erosion (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_cultural_erosion_w_2031.mp3",
+      "localUsAudio": "media/us_cultural_erosion_w_2031.mp3"
     },
     {
       "order": 2032,
@@ -6575,7 +6985,9 @@
       "wordFamily": [
         "custom (n)",
         "customarily (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_customary_w_2032.mp3",
+      "localUsAudio": "media/us_customary_w_2032.mp3"
     },
     {
       "order": 2033,
@@ -6606,7 +7018,9 @@
       "wordFamily": [
         "deprive (v)",
         "deprived (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_deprivation_w_2033.mp3",
+      "localUsAudio": "media/us_deprivation_w_2033.mp3"
     },
     {
       "order": 2034,
@@ -6636,7 +7050,9 @@
       ],
       "wordFamily": [
         "destitute (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_destitution_w_2034.mp3",
+      "localUsAudio": "media/us_destitution_w_2034.mp3"
     },
     {
       "order": 2035,
@@ -6666,7 +7082,9 @@
       ],
       "wordFamily": [
         "diasporic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_diaspora_w_2035.mp3",
+      "localUsAudio": "media/us_diaspora_w_2035.mp3"
     },
     {
       "order": 2036,
@@ -6697,7 +7115,9 @@
       "wordFamily": [
         "discriminate (v)",
         "discriminatory (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_discrimination_w_2036.mp3",
+      "localUsAudio": "media/us_discrimination_w_2036.mp3"
     },
     {
       "order": 2037,
@@ -6728,7 +7148,9 @@
       "wordFamily": [
         "disenfranchise (v)",
         "disenfranchisement (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_disenfranchised_w_2037.mp3",
+      "localUsAudio": "media/us_disenfranchised_w_2037.mp3"
     },
     {
       "order": 2038,
@@ -6758,7 +7180,9 @@
       ],
       "wordFamily": [
         "egalitarianism (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_egalitarian_w_2038.mp3",
+      "localUsAudio": "media/us_egalitarian_w_2038.mp3"
     },
     {
       "order": 2039,
@@ -6789,7 +7213,9 @@
       "wordFamily": [
         "emancipate (v)",
         "emancipated (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_emancipation_w_2039.mp3",
+      "localUsAudio": "media/us_emancipation_w_2039.mp3"
     },
     {
       "order": 2040,
@@ -6819,7 +7245,9 @@
       ],
       "wordFamily": [
         "etiquette-based (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_etiquette_w_2040.mp3",
+      "localUsAudio": "media/us_etiquette_w_2040.mp3"
     },
     {
       "order": 2041,
@@ -6850,7 +7278,9 @@
       "wordFamily": [
         "exclude (v)",
         "exclusive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_exclusion_w_2041.mp3",
+      "localUsAudio": "media/us_exclusion_w_2041.mp3"
     },
     {
       "order": 2042,
@@ -6881,7 +7311,9 @@
       "wordFamily": [
         "folkloric (adj)",
         "folklorist (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_folklore_w_2042.mp3",
+      "localUsAudio": "media/us_folklore_w_2042.mp3"
     },
     {
       "order": 2043,
@@ -6912,7 +7344,9 @@
       "wordFamily": [
         "gentrify (v)",
         "gentrified (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_gentrification_w_2043.mp3",
+      "localUsAudio": "media/us_gentrification_w_2043.mp3"
     },
     {
       "order": 2044,
@@ -6943,7 +7377,9 @@
       "wordFamily": [
         "homogenize (v)",
         "homogeneous (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_homogenization_w_2044.mp3",
+      "localUsAudio": "media/us_homogenization_w_2044.mp3"
     },
     {
       "order": 2045,
@@ -6974,7 +7410,9 @@
       "wordFamily": [
         "include (v)",
         "inclusive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_inclusion_w_2045.mp3",
+      "localUsAudio": "media/us_inclusion_w_2045.mp3"
     },
     {
       "order": 2046,
@@ -7005,7 +7443,9 @@
       "wordFamily": [
         "indigeneity (n)",
         "indigenously (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_indigenous_w_2046.mp3",
+      "localUsAudio": "media/us_indigenous_w_2046.mp3"
     },
     {
       "order": 2047,
@@ -7036,7 +7476,9 @@
       "wordFamily": [
         "individual (n)",
         "individualistic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_individualism_w_2047.mp3",
+      "localUsAudio": "media/us_individualism_w_2047.mp3"
     },
     {
       "order": 2048,
@@ -7067,7 +7509,9 @@
       "wordFamily": [
         "integrate (v)",
         "integrated (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_integration_w_2048.mp3",
+      "localUsAudio": "media/us_integration_w_2048.mp3"
     },
     {
       "order": 2049,
@@ -7098,7 +7542,9 @@
       "wordFamily": [
         "generation (n)",
         "generational (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_intergenerational_w_2049.mp3",
+      "localUsAudio": "media/us_intergenerational_w_2049.mp3"
     },
     {
       "order": 2050,
@@ -7129,7 +7575,9 @@
       "wordFamily": [
         "intolerant (adj)",
         "tolerance (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_intolerance_w_2050.mp3",
+      "localUsAudio": "media/us_intolerance_w_2050.mp3"
     },
     {
       "order": 2051,
@@ -7160,7 +7608,9 @@
       "wordFamily": [
         "kin (n)",
         "kinsman (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_kinship_w_2051.mp3",
+      "localUsAudio": "media/us_kinship_w_2051.mp3"
     },
     {
       "order": 2052,
@@ -7190,7 +7640,9 @@
       ],
       "wordFamily": [
         "long-lived (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_longevity_w_2052.mp3",
+      "localUsAudio": "media/us_longevity_w_2052.mp3"
     },
     {
       "order": 2053,
@@ -7221,7 +7673,9 @@
       "wordFamily": [
         "marginalization (n)",
         "marginal (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_marginalize_w_2053.mp3",
+      "localUsAudio": "media/us_marginalize_w_2053.mp3"
     },
     {
       "order": 2054,
@@ -7252,7 +7706,9 @@
       "wordFamily": [
         "normal (adj)",
         "normative (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_norm_w_2054.mp3",
+      "localUsAudio": "media/us_norm_w_2054.mp3"
     },
     {
       "order": 2055,
@@ -7283,7 +7739,9 @@
       "wordFamily": [
         "patriarchy (n)",
         "patriarch (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_patriarchal_w_2055.mp3",
+      "localUsAudio": "media/us_patriarchal_w_2055.mp3"
     },
     {
       "order": 2056,
@@ -7314,7 +7772,9 @@
       "wordFamily": [
         "philanthropic (adj)",
         "philanthropist (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_philanthropy_w_2056.mp3",
+      "localUsAudio": "media/us_philanthropy_w_2056.mp3"
     },
     {
       "order": 2057,
@@ -7345,7 +7805,9 @@
       "wordFamily": [
         "pluralistic (adj)",
         "plural (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_pluralism_w_2057.mp3",
+      "localUsAudio": "media/us_pluralism_w_2057.mp3"
     },
     {
       "order": 2058,
@@ -7376,7 +7838,9 @@
       "wordFamily": [
         "preserve (v)",
         "preservative (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_preservation_w_2058.mp3",
+      "localUsAudio": "media/us_preservation_w_2058.mp3"
     },
     {
       "order": 2059,
@@ -7407,7 +7871,9 @@
       "wordFamily": [
         "revitalization (n)",
         "vitality (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_revitalize_w_2059.mp3",
+      "localUsAudio": "media/us_revitalize_w_2059.mp3"
     },
     {
       "order": 2060,
@@ -7438,7 +7904,9 @@
       "wordFamily": [
         "ritualistic (adj)",
         "ritually (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_ritual_w_2060.mp3",
+      "localUsAudio": "media/us_ritual_w_2060.mp3"
     },
     {
       "order": 2061,
@@ -7469,7 +7937,9 @@
       "wordFamily": [
         "secularism (n)",
         "secularize (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_secular_w_2061.mp3",
+      "localUsAudio": "media/us_secular_w_2061.mp3"
     },
     {
       "order": 2062,
@@ -7500,7 +7970,9 @@
       "wordFamily": [
         "segregate (v)",
         "segregated (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_segregation_w_2062.mp3",
+      "localUsAudio": "media/us_segregation_w_2062.mp3"
     },
     {
       "order": 2063,
@@ -7531,7 +8003,9 @@
       "wordFamily": [
         "mobile (adj)",
         "mobility (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_social_mobility_w_2063.mp3",
+      "localUsAudio": "media/us_social_mobility_w_2063.mp3"
     },
     {
       "order": 2064,
@@ -7562,7 +8036,9 @@
       "wordFamily": [
         "stratify (v)",
         "stratified (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_social_stratification_w_2064.mp3",
+      "localUsAudio": "media/us_social_stratification_w_2064.mp3"
     },
     {
       "order": 2065,
@@ -7592,7 +8068,9 @@
       ],
       "wordFamily": [
         "solidify (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_solidarity_w_2065.mp3",
+      "localUsAudio": "media/us_solidarity_w_2065.mp3"
     },
     {
       "order": 2066,
@@ -7623,7 +8101,9 @@
       "wordFamily": [
         "stereotype (v)",
         "stereotypical (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_stereotype_w_2066.mp3",
+      "localUsAudio": "media/us_stereotype_w_2066.mp3"
     },
     {
       "order": 2067,
@@ -7654,7 +8134,9 @@
       "wordFamily": [
         "stigmatize (v)",
         "stigmatization (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_stigma_w_2067.mp3",
+      "localUsAudio": "media/us_stigma_w_2067.mp3"
     },
     {
       "order": 2068,
@@ -7685,7 +8167,9 @@
       "wordFamily": [
         "stigma (n)",
         "stigmatization (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_stigmatize_w_2068.mp3",
+      "localUsAudio": "media/us_stigmatize_w_2068.mp3"
     },
     {
       "order": 2069,
@@ -7716,7 +8200,9 @@
       "wordFamily": [
         "subcultural (adj)",
         "culture (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_subculture_w_2069.mp3",
+      "localUsAudio": "media/us_subculture_w_2069.mp3"
     },
     {
       "order": 2070,
@@ -7746,7 +8232,9 @@
       ],
       "wordFamily": [
         "taboo (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_taboo_w_2070.mp3",
+      "localUsAudio": "media/us_taboo_w_2070.mp3"
     },
     {
       "order": 2071,
@@ -7778,7 +8266,9 @@
         "tradition (n)",
         "traditional (adj)",
         "traditionalist (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_traditionalism_w_2071.mp3",
+      "localUsAudio": "media/us_traditionalism_w_2071.mp3"
     },
     {
       "order": 2072,
@@ -7808,7 +8298,9 @@
       ],
       "wordFamily": [
         "upheave (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_upheaval_w_2072.mp3",
+      "localUsAudio": "media/us_upheaval_w_2072.mp3"
     },
     {
       "order": 2073,
@@ -7839,7 +8331,9 @@
       "wordFamily": [
         "veneration (n)",
         "venerable (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_venerate_w_2073.mp3",
+      "localUsAudio": "media/us_venerate_w_2073.mp3"
     },
     {
       "order": 2074,
@@ -7869,7 +8363,9 @@
       ],
       "wordFamily": [
         "vernacular (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_vernacular_w_2074.mp3",
+      "localUsAudio": "media/us_vernacular_w_2074.mp3"
     },
     {
       "order": 2075,
@@ -7900,7 +8396,9 @@
       "wordFamily": [
         "vulnerability (n)",
         "vulnerably (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_vulnerable_w_2075.mp3",
+      "localUsAudio": "media/us_vulnerable_w_2075.mp3"
     },
     {
       "order": 2076,
@@ -7931,7 +8429,9 @@
       "wordFamily": [
         "xenophobic (adj)",
         "xenophobe (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_xenophobia_w_2076.mp3",
+      "localUsAudio": "media/us_xenophobia_w_2076.mp3"
     },
     {
       "order": 2077,
@@ -7962,7 +8462,9 @@
       "wordFamily": [
         "ambivalent (adj)",
         "ambivalently (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_ambivalence_w_2077.mp3",
+      "localUsAudio": "media/us_ambivalence_w_2077.mp3"
     },
     {
       "order": 2078,
@@ -7993,7 +8495,9 @@
       "wordFamily": [
         "apathetic (adj)",
         "apathetically (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_apathy_w_2078.mp3",
+      "localUsAudio": "media/us_apathy_w_2078.mp3"
     },
     {
       "order": 2079,
@@ -8024,7 +8528,9 @@
       "wordFamily": [
         "apprehensive (adj)",
         "apprehensively (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_apprehension_w_2079.mp3",
+      "localUsAudio": "media/us_apprehension_w_2079.mp3"
     },
     {
       "order": 2080,
@@ -8056,7 +8562,9 @@
         "assert (v)",
         "assertive (adj)",
         "assertively (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_assertiveness_w_2080.mp3",
+      "localUsAudio": "media/us_assertiveness_w_2080.mp3"
     },
     {
       "order": 2081,
@@ -8087,7 +8595,9 @@
       "wordFamily": [
         "attach (v)",
         "attached (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_attachment_w_2081.mp3",
+      "localUsAudio": "media/us_attachment_w_2081.mp3"
     },
     {
       "order": 2082,
@@ -8118,7 +8628,9 @@
       "wordFamily": [
         "attribute (v)",
         "attributable (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_attribution_w_2082.mp3",
+      "localUsAudio": "media/us_attribution_w_2082.mp3"
     },
     {
       "order": 2083,
@@ -8148,7 +8660,9 @@
       ],
       "wordFamily": [
         "cathartic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_catharsis_w_2083.mp3",
+      "localUsAudio": "media/us_catharsis_w_2083.mp3"
     },
     {
       "order": 2084,
@@ -8179,7 +8693,9 @@
       "wordFamily": [
         "dissonant (adj)",
         "dissonance (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_cognitive_dissonance_w_2084.mp3",
+      "localUsAudio": "media/us_cognitive_dissonance_w_2084.mp3"
     },
     {
       "order": 2085,
@@ -8210,7 +8726,9 @@
       "wordFamily": [
         "compassionate (adj)",
         "compassionately (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_compassion_w_2085.mp3",
+      "localUsAudio": "media/us_compassion_w_2085.mp3"
     },
     {
       "order": 2086,
@@ -8241,7 +8759,9 @@
       "wordFamily": [
         "complacent (adj)",
         "complacently (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_complacency_w_2086.mp3",
+      "localUsAudio": "media/us_complacency_w_2086.mp3"
     },
     {
       "order": 2087,
@@ -8272,7 +8792,9 @@
       "wordFamily": [
         "compulsion (n)",
         "compulsively (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_compulsive_w_2087.mp3",
+      "localUsAudio": "media/us_compulsive_w_2087.mp3"
     },
     {
       "order": 2088,
@@ -8303,7 +8825,9 @@
       "wordFamily": [
         "condition (v)",
         "conditioned (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_conditioning_w_2088.mp3",
+      "localUsAudio": "media/us_conditioning_w_2088.mp3"
     },
     {
       "order": 2089,
@@ -8334,7 +8858,9 @@
       "wordFamily": [
         "confirm (v)",
         "biased (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_confirmation_bias_w_2089.mp3",
+      "localUsAudio": "media/us_confirmation_bias_w_2089.mp3"
     },
     {
       "order": 2090,
@@ -8365,7 +8891,9 @@
       "wordFamily": [
         "conscientiousness (n)",
         "conscientiously (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_conscientious_w_2090.mp3",
+      "localUsAudio": "media/us_conscientious_w_2090.mp3"
     },
     {
       "order": 2091,
@@ -8396,7 +8924,9 @@
       "wordFamily": [
         "cope (v)",
         "mechanism (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_coping_mechanism_w_2091.mp3",
+      "localUsAudio": "media/us_coping_mechanism_w_2091.mp3"
     },
     {
       "order": 2092,
@@ -8427,7 +8957,9 @@
       "wordFamily": [
         "defer (v)",
         "gratify (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_deferred_gratification_w_2092.mp3",
+      "localUsAudio": "media/us_deferred_gratification_w_2092.mp3"
     },
     {
       "order": 2093,
@@ -8458,7 +8990,9 @@
       "wordFamily": [
         "delude (v)",
         "delusional (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_delusion_w_2093.mp3",
+      "localUsAudio": "media/us_delusion_w_2093.mp3"
     },
     {
       "order": 2094,
@@ -8489,7 +9023,9 @@
       "wordFamily": [
         "deny (v)",
         "denialist (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_denial_w_2094.mp3",
+      "localUsAudio": "media/us_denial_w_2094.mp3"
     },
     {
       "order": 2095,
@@ -8520,7 +9056,9 @@
       "wordFamily": [
         "desensitization (n)",
         "sensitive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_desensitize_w_2095.mp3",
+      "localUsAudio": "media/us_desensitize_w_2095.mp3"
     },
     {
       "order": 2096,
@@ -8551,7 +9089,9 @@
       "wordFamily": [
         "detach (v)",
         "detached (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_detachment_w_2096.mp3",
+      "localUsAudio": "media/us_detachment_w_2096.mp3"
     },
     {
       "order": 2097,
@@ -8582,7 +9122,9 @@
       "wordFamily": [
         "dispose (v)",
         "disposed (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_disposition_w_2097.mp3",
+      "localUsAudio": "media/us_disposition_w_2097.mp3"
     },
     {
       "order": 2098,
@@ -8613,7 +9155,9 @@
       "wordFamily": [
         "egocentrism (n)",
         "ego (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_egocentric_w_2098.mp3",
+      "localUsAudio": "media/us_egocentric_w_2098.mp3"
     },
     {
       "order": 2099,
@@ -8643,7 +9187,9 @@
       ],
       "wordFamily": [
         "emotionally intelligent (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_emotional_intelligence_w_2099.mp3",
+      "localUsAudio": "media/us_emotional_intelligence_w_2099.mp3"
     },
     {
       "order": 2100,
@@ -8674,7 +9220,9 @@
       "wordFamily": [
         "empathize (v)",
         "empathetic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_empathy_w_2100.mp3",
+      "localUsAudio": "media/us_empathy_w_2100.mp3"
     },
     {
       "order": 2101,
@@ -8704,7 +9252,9 @@
       ],
       "wordFamily": [
         "euphoric (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_euphoria_w_2101.mp3",
+      "localUsAudio": "media/us_euphoria_w_2101.mp3"
     },
     {
       "order": 2102,
@@ -8735,7 +9285,9 @@
       "wordFamily": [
         "extrovert (n)",
         "extroverted (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_extroversion_w_2102.mp3",
+      "localUsAudio": "media/us_extroversion_w_2102.mp3"
     },
     {
       "order": 2103,
@@ -8765,7 +9317,9 @@
       ],
       "wordFamily": [
         "instinctive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_fight_or_flight_w_2103.mp3",
+      "localUsAudio": "media/us_fight_or_flight_w_2103.mp3"
     },
     {
       "order": 2104,
@@ -8796,7 +9350,9 @@
       "wordFamily": [
         "fixate (v)",
         "fixated (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_fixation_w_2104.mp3",
+      "localUsAudio": "media/us_fixation_w_2104.mp3"
     },
     {
       "order": 2105,
@@ -8827,7 +9383,9 @@
       "wordFamily": [
         "grieve (v)",
         "grieving (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_grief_w_2105.mp3",
+      "localUsAudio": "media/us_grief_w_2105.mp3"
     },
     {
       "order": 2106,
@@ -8857,7 +9415,9 @@
       ],
       "wordFamily": [
         "conformist (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_herd_mentality_w_2106.mp3",
+      "localUsAudio": "media/us_herd_mentality_w_2106.mp3"
     },
     {
       "order": 2107,
@@ -8887,7 +9447,9 @@
       ],
       "wordFamily": [
         "impostor (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_impostor_syndrome_w_2107.mp3",
+      "localUsAudio": "media/us_impostor_syndrome_w_2107.mp3"
     },
     {
       "order": 2108,
@@ -8918,7 +9480,9 @@
       "wordFamily": [
         "inhibit (v)",
         "inhibited (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_inhibition_w_2108.mp3",
+      "localUsAudio": "media/us_inhibition_w_2108.mp3"
     },
     {
       "order": 2109,
@@ -8949,7 +9513,9 @@
       "wordFamily": [
         "innately (adv)",
         "innateness (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_innate_w_2109.mp3",
+      "localUsAudio": "media/us_innate_w_2109.mp3"
     },
     {
       "order": 2110,
@@ -8979,7 +9545,9 @@
       ],
       "wordFamily": [
         "intrinsically (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_intrinsic_w_2110.mp3",
+      "localUsAudio": "media/us_intrinsic_w_2110.mp3"
     },
     {
       "order": 2111,
@@ -9010,7 +9578,9 @@
       "wordFamily": [
         "introspective (adj)",
         "introspect (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_introspection_w_2111.mp3",
+      "localUsAudio": "media/us_introspection_w_2111.mp3"
     },
     {
       "order": 2112,
@@ -9041,7 +9611,9 @@
       "wordFamily": [
         "intuitive (adj)",
         "intuitively (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_intuition_w_2112.mp3",
+      "localUsAudio": "media/us_intuition_w_2112.mp3"
     },
     {
       "order": 2113,
@@ -9072,7 +9644,9 @@
       "wordFamily": [
         "irrationality (n)",
         "irrationally (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_irrational_w_2113.mp3",
+      "localUsAudio": "media/us_irrational_w_2113.mp3"
     },
     {
       "order": 2114,
@@ -9103,7 +9677,9 @@
       "wordFamily": [
         "adapt (v)",
         "adaptive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_maladaptive_w_2114.mp3",
+      "localUsAudio": "media/us_maladaptive_w_2114.mp3"
     },
     {
       "order": 2115,
@@ -9133,7 +9709,9 @@
       ],
       "wordFamily": [
         "melancholic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_melancholy_w_2115.mp3",
+      "localUsAudio": "media/us_melancholy_w_2115.mp3"
     },
     {
       "order": 2116,
@@ -9164,7 +9742,9 @@
       "wordFamily": [
         "mindful (adj)",
         "mindfully (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_mindfulness_w_2116.mp3",
+      "localUsAudio": "media/us_mindfulness_w_2116.mp3"
     },
     {
       "order": 2117,
@@ -9195,7 +9775,9 @@
       "wordFamily": [
         "narcissist (n)",
         "narcissistic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_narcissism_w_2117.mp3",
+      "localUsAudio": "media/us_narcissism_w_2117.mp3"
     },
     {
       "order": 2118,
@@ -9225,7 +9807,9 @@
       ],
       "wordFamily": [
         "neurotic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_neurosis_w_2118.mp3",
+      "localUsAudio": "media/us_neurosis_w_2118.mp3"
     },
     {
       "order": 2119,
@@ -9256,7 +9840,9 @@
       "wordFamily": [
         "neurotransmission (n)",
         "transmit (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_neurotransmitter_w_2119.mp3",
+      "localUsAudio": "media/us_neurotransmitter_w_2119.mp3"
     },
     {
       "order": 2120,
@@ -9286,7 +9872,9 @@
       ],
       "wordFamily": [
         "overthink (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_overthinking_w_2120.mp3",
+      "localUsAudio": "media/us_overthinking_w_2120.mp3"
     },
     {
       "order": 2121,
@@ -9317,7 +9905,9 @@
       "wordFamily": [
         "peer (n)",
         "pressure (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_peer_pressure_w_2121.mp3",
+      "localUsAudio": "media/us_peer_pressure_w_2121.mp3"
     },
     {
       "order": 2122,
@@ -9348,7 +9938,9 @@
       "wordFamily": [
         "perceive (v)",
         "perceptive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_perception_w_2122.mp3",
+      "localUsAudio": "media/us_perception_w_2122.mp3"
     },
     {
       "order": 2123,
@@ -9379,7 +9971,9 @@
       "wordFamily": [
         "persevere (v)",
         "persevering (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_perseverance_w_2123.mp3",
+      "localUsAudio": "media/us_perseverance_w_2123.mp3"
     },
     {
       "order": 2124,
@@ -9409,7 +10003,9 @@
       ],
       "wordFamily": [
         "phobic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_phobia_w_2124.mp3",
+      "localUsAudio": "media/us_phobia_w_2124.mp3"
     },
     {
       "order": 2125,
@@ -9439,7 +10035,9 @@
       ],
       "wordFamily": [
         "placebo-like (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_placebo_w_2125.mp3",
+      "localUsAudio": "media/us_placebo_w_2125.mp3"
     },
     {
       "order": 2126,
@@ -9470,7 +10068,9 @@
       "wordFamily": [
         "procrastinate (v)",
         "procrastinator (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_procrastination_w_2126.mp3",
+      "localUsAudio": "media/us_procrastination_w_2126.mp3"
     },
     {
       "order": 2127,
@@ -9501,7 +10101,9 @@
       "wordFamily": [
         "psychic (adj)",
         "psychology (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_psyche_w_2127.mp3",
+      "localUsAudio": "media/us_psyche_w_2127.mp3"
     },
     {
       "order": 2128,
@@ -9532,7 +10134,9 @@
       "wordFamily": [
         "rationalization (n)",
         "rational (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_rationalize_w_2128.mp3",
+      "localUsAudio": "media/us_rationalize_w_2128.mp3"
     },
     {
       "order": 2129,
@@ -9563,7 +10167,9 @@
       "wordFamily": [
         "repress (v)",
         "repressed (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_repression_w_2129.mp3",
+      "localUsAudio": "media/us_repression_w_2129.mp3"
     },
     {
       "order": 2130,
@@ -9594,7 +10200,9 @@
       "wordFamily": [
         "resilient (adj)",
         "resiliently (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_resilience_w_2130.mp3",
+      "localUsAudio": "media/us_resilience_w_2130.mp3"
     },
     {
       "order": 2131,
@@ -9625,7 +10233,9 @@
       "wordFamily": [
         "efficacious (adj)",
         "efficacy (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_self_efficacy_w_2131.mp3",
+      "localUsAudio": "media/us_self_efficacy_w_2131.mp3"
     },
     {
       "order": 2132,
@@ -9655,7 +10265,9 @@
       ],
       "wordFamily": [
         "serotonergic (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_serotonin_w_2132.mp3",
+      "localUsAudio": "media/us_serotonin_w_2132.mp3"
     },
     {
       "order": 2133,
@@ -9686,7 +10298,9 @@
       "wordFamily": [
         "subconsciously (adv)",
         "subconscious (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_subconscious_w_2133.mp3",
+      "localUsAudio": "media/us_subconscious_w_2133.mp3"
     },
     {
       "order": 2134,
@@ -9716,7 +10330,9 @@
       ],
       "wordFamily": [
         "susceptibility (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_susceptible_w_2134.mp3",
+      "localUsAudio": "media/us_susceptible_w_2134.mp3"
     },
     {
       "order": 2135,
@@ -9747,7 +10363,9 @@
       "wordFamily": [
         "traumatic (adj)",
         "traumatize (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_trauma_w_2135.mp3",
+      "localUsAudio": "media/us_trauma_w_2135.mp3"
     },
     {
       "order": 2136,
@@ -9778,7 +10396,9 @@
       "wordFamily": [
         "exponential (adj)",
         "exponentially (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_exponential_growth_w_2136.mp3",
+      "localUsAudio": "media/us_exponential_growth_w_2136.mp3"
     },
     {
       "order": 2137,
@@ -9809,7 +10429,9 @@
       "wordFamily": [
         "discrepant (adj)",
         "discrepancy (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_marked_discrepancy_w_2137.mp3",
+      "localUsAudio": "media/us_marked_discrepancy_w_2137.mp3"
     },
     {
       "order": 2138,
@@ -9840,7 +10462,9 @@
       "wordFamily": [
         "marginal (adj)",
         "fluctuate (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_marginal_fluctuation_w_2138.mp3",
+      "localUsAudio": "media/us_marginal_fluctuation_w_2138.mp3"
     },
     {
       "order": 2139,
@@ -9871,7 +10495,9 @@
       "wordFamily": [
         "plateau (v)",
         "plateau (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_reach_a_plateau_w_2139.mp3",
+      "localUsAudio": "media/us_reach_a_plateau_w_2139.mp3"
     },
     {
       "order": 2140,
@@ -9901,7 +10527,9 @@
       ],
       "wordFamily": [
         "trajectory (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_upward_trajectory_w_2140.mp3",
+      "localUsAudio": "media/us_upward_trajectory_w_2140.mp3"
     },
     {
       "order": 2141,
@@ -9931,7 +10559,9 @@
       ],
       "wordFamily": [
         "decline (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_steep_decline_w_2141.mp3",
+      "localUsAudio": "media/us_steep_decline_w_2141.mp3"
     },
     {
       "order": 2142,
@@ -9961,7 +10591,9 @@
       ],
       "wordFamily": [
         "outstrip (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_outstrip_by_a_wide_margin_w_2142.mp3",
+      "localUsAudio": "media/us_outstrip_by_a_wide_margin_w_2142.mp3"
     },
     {
       "order": 2143,
@@ -9991,7 +10623,9 @@
       ],
       "wordFamily": [
         "mirror (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_mirror_a_similar_trend_w_2143.mp3",
+      "localUsAudio": "media/us_mirror_a_similar_trend_w_2143.mp3"
     },
     {
       "order": 2144,
@@ -10022,7 +10656,9 @@
       "wordFamily": [
         "static (adj)",
         "statically (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_remain_relatively_static_w_2144.mp3",
+      "localUsAudio": "media/us_remain_relatively_static_w_2144.mp3"
     },
     {
       "order": 2145,
@@ -10052,7 +10688,9 @@
       ],
       "wordFamily": [
         "narrow (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_narrow_the_gap_w_2145.mp3",
+      "localUsAudio": "media/us_narrow_the_gap_w_2145.mp3"
     },
     {
       "order": 2146,
@@ -10082,7 +10720,9 @@
       ],
       "wordFamily": [
         "accountable (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_account_for_the_lion_s_share_w_2146.mp3",
+      "localUsAudio": "media/us_account_for_the_lion_s_share_w_2146.mp3"
     },
     {
       "order": 2147,
@@ -10113,7 +10753,9 @@
       "wordFamily": [
         "negligible (adj)",
         "negligibly (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_a_negligible_proportion_w_2147.mp3",
+      "localUsAudio": "media/us_a_negligible_proportion_w_2147.mp3"
     },
     {
       "order": 2148,
@@ -10144,7 +10786,9 @@
       "wordFamily": [
         "converge (v)",
         "convergence (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_converge_at_a_similar_level_w_2148.mp3",
+      "localUsAudio": "media/us_converge_at_a_similar_level_w_2148.mp3"
     },
     {
       "order": 2149,
@@ -10175,7 +10819,9 @@
       "wordFamily": [
         "resurgent (adj)",
         "resurgence (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_experience_a_sharp_resurgence_w_2149.mp3",
+      "localUsAudio": "media/us_experience_a_sharp_resurgence_w_2149.mp3"
     },
     {
       "order": 2150,
@@ -10206,7 +10852,9 @@
       "wordFamily": [
         "exhibit (v)",
         "downward (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_exhibit_a_downward_trend_w_2150.mp3",
+      "localUsAudio": "media/us_exhibit_a_downward_trend_w_2150.mp3"
     },
     {
       "order": 2151,
@@ -10237,7 +10885,9 @@
       "wordFamily": [
         "predominant (adj)",
         "predominance (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_predominate_over_w_2151.mp3",
+      "localUsAudio": "media/us_predominate_over_w_2151.mp3"
     },
     {
       "order": 2152,
@@ -10267,7 +10917,9 @@
       ],
       "wordFamily": [
         "root cause (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_stem_from_w_2152.mp3",
+      "localUsAudio": "media/us_stem_from_w_2152.mp3"
     },
     {
       "order": 2153,
@@ -10297,7 +10949,9 @@
       ],
       "wordFamily": [
         "arise (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_give_rise_to_w_2153.mp3",
+      "localUsAudio": "media/us_give_rise_to_w_2153.mp3"
     },
     {
       "order": 2154,
@@ -10328,7 +10982,9 @@
       "wordFamily": [
         "catalyze (v)",
         "catalyst (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_act_as_a_catalyst_for_w_2154.mp3",
+      "localUsAudio": "media/us_act_as_a_catalyst_for_w_2154.mp3"
     },
     {
       "order": 2155,
@@ -10359,7 +11015,9 @@
       "wordFamily": [
         "trigger (v)",
         "reactive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_trigger_a_chain_reaction_w_2155.mp3",
+      "localUsAudio": "media/us_trigger_a_chain_reaction_w_2155.mp3"
     },
     {
       "order": 2156,
@@ -10390,7 +11048,9 @@
       "wordFamily": [
         "inextricable (adj)",
         "inextricably (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_be_inextricably_linked_to_w_2156.mp3",
+      "localUsAudio": "media/us_be_inextricably_linked_to_w_2156.mp3"
     },
     {
       "order": 2157,
@@ -10421,7 +11081,9 @@
       "wordFamily": [
         "influential (adj)",
         "influence (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_exert_a_profound_influence_on_w_2157.mp3",
+      "localUsAudio": "media/us_exert_a_profound_influence_on_w_2157.mp3"
     },
     {
       "order": 2158,
@@ -10451,7 +11113,9 @@
       ],
       "wordFamily": [
         "culmination (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_culminate_in_w_2158.mp3",
+      "localUsAudio": "media/us_culminate_in_w_2158.mp3"
     },
     {
       "order": 2159,
@@ -10481,7 +11145,9 @@
       ],
       "wordFamily": [
         "preparatory (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_pave_the_way_for_w_2159.mp3",
+      "localUsAudio": "media/us_pave_the_way_for_w_2159.mp3"
     },
     {
       "order": 2160,
@@ -10511,7 +11177,9 @@
       ],
       "wordFamily": [
         "engender (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_engender_a_sense_of_w_2160.mp3",
+      "localUsAudio": "media/us_engender_a_sense_of_w_2160.mp3"
     },
     {
       "order": 2161,
@@ -10542,7 +11210,9 @@
       "wordFamily": [
         "precipitate (v)",
         "precipitous (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_precipitate_a_crisis_w_2161.mp3",
+      "localUsAudio": "media/us_precipitate_a_crisis_w_2161.mp3"
     },
     {
       "order": 2162,
@@ -10573,7 +11243,9 @@
       "wordFamily": [
         "mitigate (v)",
         "mitigation (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_mitigate_the_adverse_effects_w_2162.mp3",
+      "localUsAudio": "media/us_mitigate_the_adverse_effects_w_2162.mp3"
     },
     {
       "order": 2163,
@@ -10604,7 +11276,9 @@
       "wordFamily": [
         "compound (v)",
         "underlying (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_compound_the_underlying_problem_w_2163.mp3",
+      "localUsAudio": "media/us_compound_the_underlying_problem_w_2163.mp3"
     },
     {
       "order": 2164,
@@ -10634,7 +11308,9 @@
       ],
       "wordFamily": [
         "ramification (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_have_far_reaching_ramifications_w_2164.mp3",
+      "localUsAudio": "media/us_have_far_reaching_ramifications_w_2164.mp3"
     },
     {
       "order": 2165,
@@ -10665,7 +11341,9 @@
       "wordFamily": [
         "attribute (v)",
         "attribution (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_be_attributable_to_w_2165.mp3",
+      "localUsAudio": "media/us_be_attributable_to_w_2165.mp3"
     },
     {
       "order": 2166,
@@ -10695,7 +11373,9 @@
       ],
       "wordFamily": [
         "aftermath (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_in_the_wake_of_w_2166.mp3",
+      "localUsAudio": "media/us_in_the_wake_of_w_2166.mp3"
     },
     {
       "order": 2167,
@@ -10726,7 +11406,9 @@
       "wordFamily": [
         "obsolete (adj)",
         "obsolescence (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_render_something_obsolete_w_2167.mp3",
+      "localUsAudio": "media/us_render_something_obsolete_w_2167.mp3"
     },
     {
       "order": 2168,
@@ -10757,7 +11439,9 @@
       "wordFamily": [
         "diminish (v)",
         "return (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_yield_diminishing_returns_w_2168.mp3",
+      "localUsAudio": "media/us_yield_diminishing_returns_w_2168.mp3"
     },
     {
       "order": 2169,
@@ -10788,7 +11472,9 @@
       "wordFamily": [
         "offset (v)",
         "drawback (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_offset_the_drawbacks_w_2169.mp3",
+      "localUsAudio": "media/us_offset_the_drawbacks_w_2169.mp3"
     },
     {
       "order": 2170,
@@ -10819,7 +11505,9 @@
       "wordFamily": [
         "plausible (adj)",
         "plausibility (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_it_is_plausible_that_w_2170.mp3",
+      "localUsAudio": "media/us_it_is_plausible_that_w_2170.mp3"
     },
     {
       "order": 2171,
@@ -10849,7 +11537,9 @@
       ],
       "wordFamily": [
         "extensive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_to_a_certain_extent_w_2171.mp3",
+      "localUsAudio": "media/us_to_a_certain_extent_w_2171.mp3"
     },
     {
       "order": 2172,
@@ -10880,7 +11570,9 @@
       "wordFamily": [
         "gravitate (v)",
         "gravitation (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_tend_to_gravitate_towards_w_2172.mp3",
+      "localUsAudio": "media/us_tend_to_gravitate_towards_w_2172.mp3"
     },
     {
       "order": 2173,
@@ -10911,7 +11603,9 @@
       "wordFamily": [
         "universal (adj)",
         "universally (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_by_no_means_universal_w_2173.mp3",
+      "localUsAudio": "media/us_by_no_means_universal_w_2173.mp3"
     },
     {
       "order": 2174,
@@ -10941,7 +11635,9 @@
       ],
       "wordFamily": [
         "predicate (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_appear_to_be_predicated_on_w_2174.mp3",
+      "localUsAudio": "media/us_appear_to_be_predicated_on_w_2174.mp3"
     },
     {
       "order": 2175,
@@ -10972,7 +11668,9 @@
       "wordFamily": [
         "overstate (v)",
         "overstatement (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_may_well_be_overstated_w_2175.mp3",
+      "localUsAudio": "media/us_may_well_be_overstated_w_2175.mp3"
     },
     {
       "order": 2176,
@@ -11003,7 +11701,9 @@
       "wordFamily": [
         "arguably (adv)",
         "drive (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_is_arguably_the_primary_driver_w_2176.mp3",
+      "localUsAudio": "media/us_is_arguably_the_primary_driver_w_2176.mp3"
     },
     {
       "order": 2177,
@@ -11034,7 +11734,9 @@
       "wordFamily": [
         "compelling (adj)",
         "evidential (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_there_is_compelling_evidence_to_sugg_w_2177.mp3",
+      "localUsAudio": "media/us_there_is_compelling_evidence_to_sugg_w_2177.mp3"
     },
     {
       "order": 2178,
@@ -11065,7 +11767,9 @@
       "wordFamily": [
         "contend (v)",
         "contentious (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_remains_a_matter_of_contention_w_2178.mp3",
+      "localUsAudio": "media/us_remains_a_matter_of_contention_w_2178.mp3"
     },
     {
       "order": 2179,
@@ -11096,7 +11800,9 @@
       "wordFamily": [
         "warrant (v)",
         "scrutinize (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_warrant_further_scrutiny_w_2179.mp3",
+      "localUsAudio": "media/us_warrant_further_scrutiny_w_2179.mp3"
     },
     {
       "order": 2180,
@@ -11127,7 +11833,9 @@
       "wordFamily": [
         "cautious (adj)",
         "caution (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_should_be_treated_with_caution_w_2180.mp3",
+      "localUsAudio": "media/us_should_be_treated_with_caution_w_2180.mp3"
     },
     {
       "order": 2181,
@@ -11158,7 +11866,9 @@
       "wordFamily": [
         "contingent (adj)",
         "contingency (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_is_contingent_upon_w_2181.mp3",
+      "localUsAudio": "media/us_is_contingent_upon_w_2181.mp3"
     },
     {
       "order": 2182,
@@ -11189,7 +11899,9 @@
       "wordFamily": [
         "likely (adj)",
         "likelihood (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_in_all_likelihood_w_2182.mp3",
+      "localUsAudio": "media/us_in_all_likelihood_w_2182.mp3"
     },
     {
       "order": 2183,
@@ -11219,7 +11931,9 @@
       ],
       "wordFamily": [
         "panacea (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_far_from_being_a_panacea_w_2183.mp3",
+      "localUsAudio": "media/us_far_from_being_a_panacea_w_2183.mp3"
     },
     {
       "order": 2184,
@@ -11249,7 +11963,9 @@
       ],
       "wordFamily": [
         "notwithstanding (prep)"
-      ]
+      ],
+      "localUkAudio": "media/uk_notwithstanding_the_benefits_w_2184.mp3",
+      "localUsAudio": "media/us_notwithstanding_the_benefits_w_2184.mp3"
     },
     {
       "order": 2185,
@@ -11280,7 +11996,9 @@
       "wordFamily": [
         "simplistic (adj)",
         "simplify (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_it_would_be_overly_simplistic_to_ass_w_2185.mp3",
+      "localUsAudio": "media/us_it_would_be_overly_simplistic_to_ass_w_2185.mp3"
     },
     {
       "order": 2186,
@@ -11310,7 +12028,9 @@
       ],
       "wordFamily": [
         "nonetheless (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_be_that_as_it_may_w_2186.mp3",
+      "localUsAudio": "media/us_be_that_as_it_may_w_2186.mp3"
     },
     {
       "order": 2187,
@@ -11340,7 +12060,9 @@
       ],
       "wordFamily": [
         "likewise (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_by_the_same_token_w_2187.mp3",
+      "localUsAudio": "media/us_by_the_same_token_w_2187.mp3"
     },
     {
       "order": 2188,
@@ -11371,7 +12093,9 @@
       "wordFamily": [
         "starkly (adv)",
         "contrast (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_in_stark_contrast_to_w_2188.mp3",
+      "localUsAudio": "media/us_in_stark_contrast_to_w_2188.mp3"
     },
     {
       "order": 2189,
@@ -11401,7 +12125,9 @@
       ],
       "wordFamily": [
         "irrespectively (adv)"
-      ]
+      ],
+      "localUkAudio": "media/uk_irrespective_of_w_2189.mp3",
+      "localUsAudio": "media/us_irrespective_of_w_2189.mp3"
     },
     {
       "order": 2190,
@@ -11431,7 +12157,9 @@
       ],
       "wordFamily": [
         "tandem (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_in_tandem_with_w_2190.mp3",
+      "localUsAudio": "media/us_in_tandem_with_w_2190.mp3"
     },
     {
       "order": 2191,
@@ -11461,7 +12189,9 @@
       ],
       "wordFamily": [
         "enlighten (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_in_light_of_w_2191.mp3",
+      "localUsAudio": "media/us_in_light_of_w_2191.mp3"
     },
     {
       "order": 2192,
@@ -11491,7 +12221,9 @@
       ],
       "wordFamily": [
         "virtuous (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_by_virtue_of_w_2192.mp3",
+      "localUsAudio": "media/us_by_virtue_of_w_2192.mp3"
     },
     {
       "order": 2193,
@@ -11522,7 +12254,9 @@
       "wordFamily": [
         "trade-off (n)",
         "inherent (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_carry_inherent_trade_offs_w_2193.mp3",
+      "localUsAudio": "media/us_carry_inherent_trade_offs_w_2193.mp3"
     },
     {
       "order": 2194,
@@ -11552,7 +12286,9 @@
       ],
       "wordFamily": [
         "balanced (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_strike_a_delicate_balance_w_2194.mp3",
+      "localUsAudio": "media/us_strike_a_delicate_balance_w_2194.mp3"
     },
     {
       "order": 2195,
@@ -11582,7 +12318,9 @@
       ],
       "wordFamily": [
         "decisive (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_tip_the_scales_in_favour_of_w_2195.mp3",
+      "localUsAudio": "media/us_tip_the_scales_in_favour_of_w_2195.mp3"
     },
     {
       "order": 2196,
@@ -11613,7 +12351,9 @@
       "wordFamily": [
         "expensive (adj)",
         "expense (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_at_the_expense_of_w_2196.mp3",
+      "localUsAudio": "media/us_at_the_expense_of_w_2196.mp3"
     },
     {
       "order": 2197,
@@ -11643,7 +12383,9 @@
       ],
       "wordFamily": [
         "enlightening (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_shed_light_on_w_2197.mp3",
+      "localUsAudio": "media/us_shed_light_on_w_2197.mp3"
     },
     {
       "order": 2198,
@@ -11673,7 +12415,9 @@
       ],
       "wordFamily": [
         "underscore (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_underscore_the_importance_of_w_2198.mp3",
+      "localUsAudio": "media/us_underscore_the_importance_of_w_2198.mp3"
     },
     {
       "order": 2199,
@@ -11704,7 +12448,9 @@
       "wordFamily": [
         "divide (n)",
         "bridging (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_bridge_the_divide_between_w_2199.mp3",
+      "localUsAudio": "media/us_bridge_the_divide_between_w_2199.mp3"
     },
     {
       "order": 2200,
@@ -11735,7 +12481,9 @@
       "wordFamily": [
         "testament (n)",
         "testify (v)"
-      ]
+      ],
+      "localUkAudio": "media/uk_serve_as_a_testament_to_w_2200.mp3",
+      "localUsAudio": "media/us_serve_as_a_testament_to_w_2200.mp3"
     },
     {
       "order": 2201,
@@ -11765,7 +12513,9 @@
       ],
       "wordFamily": [
         "truthful (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_hold_true_for_w_2201.mp3",
+      "localUsAudio": "media/us_hold_true_for_w_2201.mp3"
     },
     {
       "order": 2202,
@@ -11795,7 +12545,9 @@
       ],
       "wordFamily": [
         "perspective (n)"
-      ]
+      ],
+      "localUkAudio": "media/uk_to_put_it_in_perspective_w_2202.mp3",
+      "localUsAudio": "media/us_to_put_it_in_perspective_w_2202.mp3"
     },
     {
       "order": 2203,
@@ -11825,7 +12577,9 @@
       ],
       "wordFamily": [
         "scoped (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_beyond_the_scope_of_w_2203.mp3",
+      "localUsAudio": "media/us_beyond_the_scope_of_w_2203.mp3"
     },
     {
       "order": 2204,
@@ -11856,7 +12610,9 @@
       "wordFamily": [
         "merit (v)",
         "meritorious (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_merit_serious_consideration_w_2204.mp3",
+      "localUsAudio": "media/us_merit_serious_consideration_w_2204.mp3"
     },
     {
       "order": 2205,
@@ -11886,7 +12642,9 @@
       ],
       "wordFamily": [
         "challenging (adj)"
-      ]
+      ],
+      "localUkAudio": "media/uk_be_fraught_with_challenges_w_2205.mp3",
+      "localUsAudio": "media/us_be_fraught_with_challenges_w_2205.mp3"
     }
   ]
 };

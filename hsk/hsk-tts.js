@@ -725,12 +725,14 @@
   async function playSingleChunk(chunk, rate, token, planMeta) {
     const enc = encodeURIComponent(chunk);
     const urls = [];
-    if (navigator.onLine !== false) {
-      if (planMeta && Array.isArray(planMeta.mp3Candidates) && planMeta.mp3Candidates.length) {
-        for (let i = 0; i < planMeta.mp3Candidates.length; i++) {
-          urls.push(planMeta.mp3Candidates[i]);
-        }
+    const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+    if (planMeta && Array.isArray(planMeta.mp3Candidates) && planMeta.mp3Candidates.length) {
+      for (let i = 0; i < planMeta.mp3Candidates.length; i++) {
+        const cand = planMeta.mp3Candidates[i];
+        urls.push([cand[0], cand[1], isOffline ? 1800 : cand[2]]);
       }
+    }
+    if (!isOffline) {
       // Google Translate TTS (CORS-clean, đã loại bỏ Youdao bị chặn ORB trên Chromium)
       if (chunk) {
         urls.push(["gtts_api", `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=zh-CN&q=${enc}`, 5000]);
@@ -756,6 +758,24 @@
       lastDebug.error = `all_failed:${e && e.message ? e.message : "fail"}`;
       return false;
     }
+  }
+
+  async function playSyllableSequenceOffline(syllables, rate, token, meta) {
+    if (!Array.isArray(syllables) || syllables.length < 2 || syllables.length > 6) return false;
+    const seqRate = Math.min(1.35, (Number(rate) || 1.0) * 1.08);
+    let played = 0;
+    for (let i = 0; i < syllables.length; i++) {
+      if (token !== playToken) return false;
+      const cands = buildPinyinMp3Candidates(syllables[i]);
+      if (!cands.length) continue;
+      try {
+        await playUrlAudio(cands[0][1], seqRate, token, "pinyin_offline_seq", 1800, meta);
+        played++;
+      } catch (e) {
+        if (played === 0) return false;
+      }
+    }
+    return played > 0;
   }
 
   let lastAttempt = null;
@@ -796,14 +816,26 @@
       ].join(";");
       bar.innerHTML = [
         '<span id="lpHskAudioStatusText" style="flex:1 1 220px;line-height:1.4;"></span>',
+        '<button type="button" id="lpHskAudioOfflineBtn" style="display:none;border:none;border-radius:999px;padding:6px 12px;background:#0f766e;color:#fff;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;">Tải gói Pinyin</button>',
         '<button type="button" id="lpHskAudioRetryBtn" style="border:none;border-radius:999px;padding:6px 12px;background:#fff;color:#9a3412;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;">Thử phát lại</button>',
         '<button type="button" id="lpHskAudioCloseBtn" aria-label="Đóng thông báo âm thanh" style="border:1px solid rgba(255,255,255,0.35);border-radius:999px;width:28px;height:28px;background:transparent;color:#fff;font-weight:800;cursor:pointer;line-height:1;">×</button>'
       ].join("");
       document.body.appendChild(bar);
+      const offlineBtn = document.getElementById("lpHskAudioOfflineBtn");
       const retryBtn = document.getElementById("lpHskAudioRetryBtn");
       const closeBtn = document.getElementById("lpHskAudioCloseBtn");
+      if (offlineBtn) {
+        offlineBtn.addEventListener("click", () => {
+          hideAudioRecoveryBar();
+          if (typeof global.openOfflineAudioPanel === "function") global.openOfflineAudioPanel();
+        });
+      }
       if (retryBtn) retryBtn.addEventListener("click", () => { retryLast(); });
       if (closeBtn) closeBtn.addEventListener("click", hideAudioRecoveryBar);
+    }
+    const offlineBtn = document.getElementById("lpHskAudioOfflineBtn");
+    if (offlineBtn) {
+      offlineBtn.style.display = typeof global.openOfflineAudioPanel === "function" ? "inline-flex" : "none";
     }
     const txtEl = document.getElementById("lpHskAudioStatusText");
     if (txtEl) txtEl.textContent = reasonMsg;
@@ -813,7 +845,7 @@
   function notifyAudioFailure(text, opts) {
     const offline = typeof navigator !== "undefined" && navigator.onLine === false;
     const msg = offline
-      ? "Đang ngoại tuyến và thiết bị chưa có gói giọng zh-CN. Hãy kết nối mạng hoặc thử phát lại."
+      ? "Đang ngoại tuyến và thiết bị chưa có giọng zh-CN. Hãy tải gói Pinyin MP3 (12.4 MB) hoặc kết nối mạng."
       : "Không thể phát âm tiếng Trung (nguồn mạng tạm gián đoạn và máy thiếu giọng zh-CN).";
     showAudioRecoveryBar(msg);
     try {
@@ -853,6 +885,13 @@
       const ok = await playSingleChunk(chunk, rate, myToken, { syllable: plan.syllable, ttsText: chunk, mp3Candidates: [] });
       if (ok) okAny = true;
       else break;
+    }
+
+    if (!okAny && myToken === playToken) {
+      const seqSyls = parsePinyin(o.pinyin, o.pinyinNum);
+      if (seqSyls.length >= 2 && seqSyls.length <= 6) {
+        okAny = await playSyllableSequenceOffline(seqSyls, rate, myToken, plan);
+      }
     }
 
     if (okAny) {

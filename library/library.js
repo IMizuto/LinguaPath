@@ -19,7 +19,7 @@
   const HINT_SEEN_KEY = "lp_library_tap_hint_v1";
   const VOCAB_KEY = "lp_library_vocab_v1";
   const PWA_CACHE_PREFIX = "lp-free-";
-  const PWA_SHELL_CACHE = PWA_CACHE_PREFIX + "shell-v175";
+  const PWA_SHELL_CACHE = PWA_CACHE_PREFIX + "shell-v181";
   const PWA_OFFLINE_CACHE = PWA_CACHE_PREFIX + "offline-v1";
   const PWA_WHISPER_CACHE = PWA_CACHE_PREFIX + "whisper-v1";
   const PWA_OWNED_LEGACY_CACHES = new Set([]);
@@ -31,6 +31,7 @@
     "./assets/s4-ui.css", "./assets/s4-ui.js", "./auth.js",
     "./assets/ghibli/ghibli-theme.css", "./assets/ghibli/ghibli-theme.js",
     "./assets/s4-word-dict.js", "./assets/lp-vocab-collector.js", "./assets/s4-offline.js",
+    "./settings/index.html",
     "./library/index.html", "./library/library.css", "./library/library.js",
     "./assets/lp-library-db.js", "./assets/lp-library-parsers.js"
   ];

@@ -441,6 +441,7 @@
   <script>window.__LP_EXPANDED_GLOSS_SRC = "ielts/vocab/vocab_expanded_gloss.js?v=1";</script>
   <script src="../../assets/s4-word-dict.js?v=4"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
+  <script src="../../assets/s4-offline.js?v=2"></script>
   <script src="../../auth.js?v=42"></script>
   <script src="vocab_data.js"></script>
   <script src="vocab_expansion_v2.js?v=1"></script>
@@ -1129,7 +1130,31 @@
 
     /* ---------- Âm thanh ---------- */
     let audioPlayToken = 0;
-    function playAudio(src, word, lang) {
+    function tryPlayAudioEl(p, url, token) {
+      return new Promise((resolve) => {
+        if (!p || !url || token !== audioPlayToken) return resolve(false);
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          p.onplaying = null;
+          p.onerror = null;
+          resolve(ok);
+        };
+        p.onplaying = () => done(true);
+        p.onerror = () => done(false);
+        try {
+          p.src = url;
+          const pr = p.play();
+          if (pr && typeof pr.then === "function") {
+            pr.then(() => done(true), () => done(false));
+          }
+        } catch (e) {
+          done(false);
+        }
+      });
+    }
+    async function playAudio(src, word, lang, fallbackSrc) {
       const token = ++audioPlayToken;
       const p = $("audioPlayer");
       if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
@@ -1138,17 +1163,25 @@
         try { speechSynthesis.cancel(); } catch (e) {}
       }
       if (p) {
+        p.onplaying = null;
+        p.onerror = null;
         try { p.pause(); } catch (e) {}
       }
-      if (src && p) {
-        p.src = src;
-        p.play().catch(() => {
-          if (token !== audioPlayToken) return;
-          speak(word, lang, token);
-        });
-      } else {
-        speak(word, lang, token);
+      const candidates = [];
+      if (src) candidates.push(src);
+      if (fallbackSrc && fallbackSrc !== src) candidates.push(fallbackSrc);
+      for (let i = 0; i < candidates.length; i++) {
+        if (token !== audioPlayToken) return;
+        const ok = await tryPlayAudioEl(p, candidates[i], token);
+        if (ok) {
+          if (window.S4UI && typeof window.S4UI.hideOfflineAudioHint === "function") {
+            window.S4UI.hideOfflineAudioHint();
+          }
+          return;
+        }
       }
+      if (token !== audioPlayToken) return;
+      speak(word, lang, token);
     }
     function speak(text, lang, token = audioPlayToken) {
       if (token !== audioPlayToken || !text) return;
@@ -1166,8 +1199,8 @@
     function playVocab(id, accent) {
       const v = VOCAB_BY_ID.get(id);
       if (!v) return;
-      if (accent === "uk") playAudio(v.localUkAudio, v.word, "en-GB");
-      else playAudio(v.localUsAudio || v.localUkAudio, v.word, "en-US");
+      if (accent === "uk") playAudio(v.localUkAudio, v.word, "en-GB", v.localUsAudio);
+      else playAudio(v.localUsAudio || v.localUkAudio, v.word, "en-US", v.localUkAudio);
     }
     function autoPlayIfNeeded() {
       if (lastPlayedSerial === cardSerial || !studyQueue.length || currentMode === "list" || currentMode === "match") return;
@@ -1534,6 +1567,7 @@
           <div class="stats-btns">
             <button class="mode-btn ${panel === "stats" ? "active" : ""}" onclick="togglePanel('stats')">${vIcon("chart", 14)} <span class="v-btn-lbl">Chi tiết</span></button>
             <button class="mode-btn ${panel === "calendar" ? "active" : ""}" onclick="togglePanel('calendar')" title="Lịch sử học theo ngày">${vIcon("calendar", 14)}<span class="v-cal-lbl"> Lịch</span></button>
+            <button class="mode-btn ${panel === "offline" ? "active" : ""}" onclick="togglePanel('offline')" title="Tải âm thanh offline" aria-label="Tải âm thanh offline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span class="v-btn-lbl">Âm thanh</span></button>
             <button class="mode-btn v-set-btn ${panel === "settings" ? "active" : ""}" onclick="togglePanel('settings')" title="Cài đặt học từ" aria-label="Cài đặt học từ">${vIcon("settings", 14)}</button>
           </div>
         </div>
@@ -1546,8 +1580,45 @@
         </div>` : ""}
         ${panel === "settings" ? settingsHtml() : ""}
         ${panel === "calendar" ? `<div class="panel">${calendarHtml()}</div>` : ""}
+        ${panel === "offline" ? `<div class="panel" id="lpOfflineAudioHost" style="display:block;"></div>` : ""}
       </div>`;
+      if (panel === "offline") mountIeltsOfflineAudio();
     }
+
+    function mountIeltsOfflineAudio() {
+      const host = $("lpOfflineAudioHost");
+      if (!host || !window.LinguaPathOffline || typeof window.LinguaPathOffline.mountAudioManager !== "function") return;
+      window.LinguaPathOffline.mountAudioManager(host, {
+        course: "ielts",
+        getTopicInfo: function () {
+          if (!currentTopic || currentTopic === "ALL" || currentTopic === "ALL_DUE") return null;
+          const ukSet = new Set();
+          const usSet = new Set();
+          for (let i = 0; i < VOCAB.length; i++) {
+            const w = VOCAB[i];
+            if (!w || w.topic !== currentTopic) continue;
+            if (w.localUkAudio) {
+              try { ukSet.add(new URL(w.localUkAudio, window.location.href).href); } catch (e) {}
+            }
+            if (w.localUsAudio) {
+              try { usSet.add(new URL(w.localUsAudio, window.location.href).href); } catch (e) {}
+            }
+          }
+          if (!ukSet.size && !usSet.size) return null;
+          return {
+            key: currentTopic,
+            label: shortTopic(currentTopic),
+            ukUrls: Array.from(ukSet),
+            usUrls: Array.from(usSet)
+          };
+        }
+      });
+    }
+    window.openOfflineAudioPanel = function () {
+      panel = "offline";
+      document.body.classList.toggle("scroll-mode", currentMode === "list" || !!panel);
+      renderStats();
+    };
 
     /* ---------- Giao diện thẻ ---------- */
     function exampleHtml(list, parentWord) {

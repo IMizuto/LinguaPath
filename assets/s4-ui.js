@@ -859,6 +859,64 @@
   let enPlayToken = 0;
   let enAudioEl = null;
   let enLastDebug = { tier: "", url: "", lang: "", text: "", error: "" };
+  let enOfflineHintShown = false;
+
+  function hideEnOfflineAudioHint() {
+    if (typeof document === "undefined") return;
+    const bar = document.getElementById("lpEnOfflineAudioBar");
+    if (bar) bar.style.display = "none";
+  }
+
+  function showEnOfflineAudioHint() {
+    if (typeof document === "undefined" || !document.body) return;
+    let bar = document.getElementById("lpEnOfflineAudioBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "lpEnOfflineAudioBar";
+      bar.setAttribute("role", "status");
+      bar.style.cssText = [
+        "position:fixed",
+        "left:50%",
+        "bottom:16px",
+        "transform:translateX(-50%)",
+        "z-index:9500",
+        "max-width:min(560px,calc(100vw - 24px))",
+        "padding:10px 14px",
+        "border-radius:16px",
+        "display:flex",
+        "align-items:center",
+        "gap:10px",
+        "flex-wrap:wrap",
+        "font-family:inherit",
+        "font-size:13px",
+        "font-weight:700",
+        "color:#fff",
+        "background:rgba(15,23,42,0.94)",
+        "border:1px solid rgba(255,255,255,0.18)",
+        "box-shadow:0 12px 30px rgba(0,0,0,0.28)"
+      ].join(";");
+      bar.innerHTML = [
+        '<span style="flex:1 1 220px;line-height:1.4;">Đang ngoại tuyến và thiết bị chưa có giọng đọc tiếng Anh. Hãy tải gói âm thanh để nghe offline.</span>',
+        '<button type="button" id="lpEnOfflineOpenBtn" style="display:none;border:none;border-radius:999px;padding:6px 12px;background:#2563eb;color:#fff;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;">Tải gói âm thanh</button>',
+        '<button type="button" id="lpEnOfflineCloseBtn" aria-label="Đóng thông báo âm thanh" style="border:1px solid rgba(255,255,255,0.35);border-radius:999px;width:28px;height:28px;background:transparent;color:#fff;font-weight:800;cursor:pointer;line-height:1;">×</button>'
+      ].join("");
+      document.body.appendChild(bar);
+      const openBtn = document.getElementById("lpEnOfflineOpenBtn");
+      const closeBtn = document.getElementById("lpEnOfflineCloseBtn");
+      if (openBtn) {
+        openBtn.addEventListener("click", () => {
+          hideEnOfflineAudioHint();
+          if (typeof window.openOfflineAudioPanel === "function") window.openOfflineAudioPanel();
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener("click", hideEnOfflineAudioHint);
+    }
+    const openBtn = document.getElementById("lpEnOfflineOpenBtn");
+    if (openBtn) {
+      openBtn.style.display = typeof window.openOfflineAudioPanel === "function" ? "inline-flex" : "none";
+    }
+    bar.style.display = "flex";
+  }
 
   function cleanEnglishForSpeech(raw) {
     let s = String(raw || "")
@@ -1065,7 +1123,11 @@
     const lang = normalizeEnglishLang(o.lang || getPreferredEnglishAccent());
     const rate = Math.max(0.6, Math.min(1.5, Number(o.rate) || getPreferredSpeechRate()));
     const audioUrl = String(o.audioUrl || "").trim();
-    const isPrivateTts = audioUrl && (audioUrl.includes("/ai_services/tts") || audioUrl.includes("study4.com/login"));
+    const fallbackAudioUrl = String(o.fallbackAudioUrl || "").trim();
+    const isPrivateUrl = (u) => Boolean(u) && (u.includes("/ai_services/tts") || u.includes("study4.com/login"));
+    const isPrivateTts = isPrivateUrl(audioUrl);
+    const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+    const mediaTimeoutMs = isOffline ? 2000 : 3800;
 
     if (!clean && (!audioUrl || isPrivateTts)) return false;
 
@@ -1077,9 +1139,12 @@
 
     const candidates = [];
     if (audioUrl && !isPrivateTts) {
-      candidates.push(["direct_media", audioUrl, 3800]);
+      candidates.push(["direct_media", audioUrl, mediaTimeoutMs]);
     }
-    if (clean && navigator.onLine !== false && o.preferNeural !== false) {
+    if (fallbackAudioUrl && fallbackAudioUrl !== audioUrl && !isPrivateUrl(fallbackAudioUrl)) {
+      candidates.push(["direct_media_fallback", fallbackAudioUrl, mediaTimeoutMs]);
+    }
+    if (clean && !isOffline && o.preferNeural !== false) {
       // 1) Từ đơn tiếng Anh: dùng Oxford/Google Studio Dictionary MP3 (gstatic, CORP: cross-origin, hoạt động mọi Referer)
       if (/^[a-z]{2,28}$/i.test(clean)) {
         const wLow = clean.toLowerCase();
@@ -1108,6 +1173,7 @@
       try {
         const ok = await playEnAudioUrl(url, rate, myToken, tier, lang, clean, timeoutMs);
         if (ok) {
+          hideEnOfflineAudioHint();
           if (myToken === enPlayToken && typeof o.onEnd === "function") {
             try { o.onEnd(); } catch (e) {}
           }
@@ -1118,7 +1184,15 @@
       }
     }
 
+    const notifyOfflineFailure = () => {
+      if (myToken === enPlayToken && isOffline && o.notifyOffline !== false && !enOfflineHintShown) {
+        enOfflineHintShown = true;
+        showEnOfflineAudioHint();
+      }
+    };
+
     if (myToken !== enPlayToken || !clean || !("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") {
+      notifyOfflineFailure();
       if (myToken === enPlayToken && typeof o.onEnd === "function") {
         try { o.onEnd(); } catch (e) {}
       }
@@ -1127,6 +1201,15 @@
 
     const voice = await resolveEnglishVoiceAsync(lang, 350);
     if (myToken !== enPlayToken) return false;
+    const allVoices = typeof window.speechSynthesis.getVoices === "function" ? (window.speechSynthesis.getVoices() || []) : [];
+    if (isOffline && !voice && allVoices.length === 0) {
+      enLastDebug.error = "offline_no_en_voice";
+      notifyOfflineFailure();
+      if (typeof o.onEnd === "function") {
+        try { o.onEnd(); } catch (e) {}
+      }
+      return false;
+    }
 
     return new Promise((resolve) => {
       try {
@@ -1140,19 +1223,39 @@
         }
         u.rate = rate;
         let done = false;
+        let startTimer = null;
         function finish(ok) {
           if (done) return;
           done = true;
-          if (ok) enLastDebug = { tier: "webspeech_en", url: voice ? voice.name : lang, lang: u.lang, text: clean, error: "" };
+          if (startTimer) {
+            clearTimeout(startTimer);
+            startTimer = null;
+          }
+          if (ok) {
+            enLastDebug = { tier: "webspeech_en", url: voice ? voice.name : lang, lang: u.lang, text: clean, error: "" };
+            hideEnOfflineAudioHint();
+          } else {
+            notifyOfflineFailure();
+          }
           if (myToken === enPlayToken && typeof o.onEnd === "function") {
             try { o.onEnd(); } catch (e) {}
           }
           resolve(ok);
         }
+        startTimer = setTimeout(() => {
+          if (!done && !window.speechSynthesis.speaking) finish(false);
+        }, 1500);
+        u.onstart = () => {
+          if (startTimer) {
+            clearTimeout(startTimer);
+            startTimer = null;
+          }
+        };
         u.onend = () => finish(true);
         u.onerror = () => finish(false);
         window.speechSynthesis.speak(u);
       } catch (e) {
+        notifyOfflineFailure();
         if (typeof o.onEnd === "function") {
           try { o.onEnd(); } catch (err) {}
         }
@@ -1754,6 +1857,7 @@
     pickEnglishVoice: pickEnglishVoice,
     speakEnglish: speakEnglish,
     stopEnglish: stopEnglish,
+    hideOfflineAudioHint: hideEnOfflineAudioHint,
     getLastEnglishDebug: () => Object.assign({}, enLastDebug)
   };
   window.__lpCanHandleBack = () => window.S4UI.canHandleBack();

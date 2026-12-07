@@ -459,6 +459,7 @@
   <script src="../hsk-tts.js?v=3"></script>
   <script src="../hanzi-writer.min.js"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
+  <script src="../../assets/s4-offline.js?v=2"></script>
   <script src="./vocab_data.js?v=4"></script>
   <script src="./vocab_hsk3_modern.js?v=1"></script>
   <script src="./vocab_examples_vi.js?v=1"></script>
@@ -1359,6 +1360,7 @@
           <div class="ctrl-group">
             <button type="button" class="pill-toggle ${panel === "stats" ? "on" : ""}" onclick="togglePanel('stats')">${vIcon("chart", 12)}<span>Chi tiết</span></button>
             <button type="button" class="pill-toggle ${panel === "calendar" ? "on" : ""}" onclick="togglePanel('calendar')">${vIcon("calendar", 12)}<span>Lịch</span></button>
+            <button type="button" class="pill-toggle ${panel === "offline" ? "on" : ""}" onclick="togglePanel('offline')" title="Tải âm thanh offline" aria-label="Tải âm thanh offline"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Offline</span></button>
             <button type="button" class="pill-toggle ${panel === "settings" ? "on" : ""}" onclick="togglePanel('settings')" aria-label="Cài đặt SRS">${vIcon("sliders", 12)}</button>
           </div>
         </div>
@@ -1370,6 +1372,7 @@
           <div><div class="stat-num">${unseen}</div><div class="stat-lbl">Chưa học</div></div>
         </div>` : ""}
         ${panel === "calendar" ? `<div class="panel-box">${renderCalendarHtml()}</div>` : ""}
+        ${panel === "offline" ? `<div class="panel-box" id="lpOfflineAudioHost" style="display:block;"></div>` : ""}
         ${panel === "settings" ? `<div class="panel-box">
           <label>Từ mới/ngày <select class="limit-select" onchange="setOpt('dailyNewLimit',Number(this.value))">${limits}</select></label>
           <label>Ôn tối đa <select class="limit-select" onchange="setOpt('reviewCap',Number(this.value))">${caps}</select></label>
@@ -1379,6 +1382,12 @@
         </div>` : ""}
         ${paceCardHtml}
       `;
+      if (panel === "offline") {
+        const host = document.getElementById("lpOfflineAudioHost");
+        if (host && window.LinguaPathOffline && typeof window.LinguaPathOffline.mountAudioManager === "function") {
+          window.LinguaPathOffline.mountAudioManager(host, { course: "hsk" });
+        }
+      }
     }
 
     function renderSessionBar() {
@@ -2133,6 +2142,7 @@
     function toggleDrawer(open) { document.body.classList.toggle("drawer-open", Boolean(open) && window.innerWidth <= 1024); }
     window.addEventListener("resize", () => { if (window.innerWidth > 1024 && document.body.classList.contains("drawer-open")) toggleDrawer(false); });
     function togglePanel(p) { panel = panel === p ? "" : p; renderStatsCard(); }
+    window.openOfflineAudioPanel = function () { panel = "offline"; renderStatsCard(); };
     function togglePinyin() {
       userSettings.showPinyin = !userSettings.showPinyin;
       saveSettings();

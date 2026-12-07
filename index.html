@@ -503,6 +503,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 9px 0;
       border-top: 1px solid var(--lg-divider);
@@ -1014,7 +1015,7 @@
         <svg class="lp-offline-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
       <div class="lp-offline-body">
-        <p class="lp-offline-note">Các gói chỉ lưu học liệu chữ và bài tập cục bộ. File âm thanh ngoài (mp3/video) có thể vẫn cần kết nối mạng.</p>
+        <p class="lp-offline-note">Bạn có thể tải sẵn gói học liệu hoặc gói âm thanh từ vựng (MP3) để học và nghe phát âm khi tắt mạng. Vào Cài đặt hoặc từng trang Từ vựng để chọn tải theo chủ đề/tầng.</p>
         <div class="lp-offline-list">
           <div class="lp-offline-row" data-offline-item>
             <div class="lp-offline-meta">
@@ -1050,6 +1051,27 @@
               <span class="lp-offline-status" data-offline-status role="status">3,470 từ SRS, 56 chuyên đề ngữ pháp &amp; danh mục đề ETS</span>
             </div>
             <button type="button" class="lp-offline-btn" data-offline-compact="1" data-offline-pack="toeic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="lp-offline-row" data-offline-item>
+            <div class="lp-offline-meta">
+              <div class="lp-offline-name">IELTS Từ vựng &amp; 55 âm IPA</div>
+              <span class="lp-offline-status" data-offline-status role="status">2,206 từ SRS, mở rộng V2 &amp; 55 âm IPA chuẩn (~3 MB)</span>
+            </div>
+            <button type="button" class="lp-offline-btn" data-offline-compact="1" data-offline-skip-cached="1" data-offline-deletable="1" data-offline-pack="ielts_vocab"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="lp-offline-row" data-offline-item>
+            <div class="lp-offline-meta">
+              <div class="lp-offline-name">Âm thanh Từ vựng IELTS (Giọng US)</div>
+              <span class="lp-offline-status" data-offline-status role="status">2,084 file MP3 Mỹ (~44.1 MB) — khuyên dùng</span>
+            </div>
+            <button type="button" class="lp-offline-btn" data-offline-compact="1" data-offline-skip-cached="1" data-offline-cancellable="1" data-offline-deletable="1" data-offline-pack="ielts_audio_us"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="lp-offline-row" data-offline-item>
+            <div class="lp-offline-meta">
+              <div class="lp-offline-name">Âm thanh Pinyin HSK (Bắc Kinh)</div>
+              <span class="lp-offline-status" data-offline-status role="status">1,036 âm tiết MP3 chuẩn (~12.4 MB)</span>
+            </div>
+            <button type="button" class="lp-offline-btn" data-offline-compact="1" data-offline-skip-cached="1" data-offline-cancellable="1" data-offline-deletable="1" data-offline-pack="hsk_audio_pinyin"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-offline-label>Tải gói</span></button>
           </div>
         </div>
       </div>
