@@ -15,6 +15,10 @@
   const STORAGE_KEY_LAST = 's4_writing_last_v1';
   const STORAGE_KEY_ESSAYS = 's4_writing_essays_v1';
   const STORAGE_KEY_SUBMISSIONS = 'lp_submissions_history';
+  const STORAGE_KEY_FREE_DRAFT = 'lp_writing_free_draft_v1';
+  const FREE_CHART_DB_NAME = 'lp_writing_custom_charts_v1';
+  const FREE_CHART_STORE_NAME = 'charts';
+  const FREE_DRAFT_CHART_KEY = '__draft_chart__';
 
   // State
   let currentUnitId = 'u_3';
@@ -25,6 +29,14 @@
   let showSampleRoles = false;
   let currentWriteIndex = 0;
   let currentActiveSubId = null;
+
+  // Chấm bài tự do (Task 1 + Task 2) State
+  let freeTaskType = 'task1'; // 'task1' | 'task2'
+  let freeChartCurrentDataUrl = '';
+  let freeChartBytes = 0;
+  let freeSaveTimeout = null;
+  let isSubmittingFreeEssay = false;
+  const freeChartDataUrlMap = Object.create(null);
 
   // Practice Zone Full Exam State
   let currentPzTask = 'task1'; // 'task1' | 'task2'
@@ -168,10 +180,101 @@
       const safeSrc = escHtml(src);
       const label = list.length > 1 ? ` (Hình ${idx + 1}/${list.length})` : '';
       return `
-        <img src="${safeSrc}" alt="${escHtml(altText || 'Biểu đồ đề thi')}${label}" class="${imgClass || 'w-chart-img'}" onclick="window.openLightbox('${safeSrc}')" onerror="this.alt='Không tải được ảnh biểu đồ từ nguồn ngoài — kiểm tra kết nối mạng';this.style.minHeight='64px';">
+        <img src="${safeSrc}" alt="${escHtml(altText || 'Biểu đồ đề thi')}${label}" class="${imgClass || 'w-chart-img'}" onclick="window.openLightbox(this.getAttribute('src'))" onerror="this.alt='Không tải được ảnh biểu đồ từ nguồn ngoài — kiểm tra kết nối mạng';this.style.minHeight='64px';">
       `;
     }).join('');
   }
+
+  const FreeChartStore = (function () {
+    let dbPromise = null;
+    function openDb() {
+      if (dbPromise) return dbPromise;
+      if (typeof indexedDB === 'undefined') {
+        dbPromise = Promise.resolve(null);
+        return dbPromise;
+      }
+      dbPromise = new Promise(resolve => {
+        try {
+          const req = indexedDB.open(FREE_CHART_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(FREE_CHART_STORE_NAME)) {
+              db.createObjectStore(FREE_CHART_STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            const db = e.target.result;
+            db.onversionchange = () => { try { db.close(); } catch (_) {} dbPromise = null; };
+            resolve(db);
+          };
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+      return dbPromise;
+    }
+
+    return {
+      async put(id, dataUrl) {
+        const key = String(id || '').trim();
+        const url = String(dataUrl || '').trim();
+        if (!key || !url) return false;
+        freeChartDataUrlMap[key] = url;
+        const db = await openDb();
+        if (!db) return true;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(FREE_CHART_STORE_NAME, 'readwrite');
+            tx.objectStore(FREE_CHART_STORE_NAME).put({ id: key, dataUrl: url, updatedAt: Date.now() });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      },
+      async get(id) {
+        const key = String(id || '').trim();
+        if (!key) return '';
+        if (freeChartDataUrlMap[key]) return freeChartDataUrlMap[key];
+        const db = await openDb();
+        if (!db) return '';
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(FREE_CHART_STORE_NAME, 'readonly');
+            const req = tx.objectStore(FREE_CHART_STORE_NAME).get(key);
+            req.onsuccess = () => {
+              const rec = req.result;
+              const out = (rec && typeof rec.dataUrl === 'string') ? rec.dataUrl : '';
+              if (out) freeChartDataUrlMap[key] = out;
+              resolve(out);
+            };
+            req.onerror = () => resolve('');
+          } catch (e) {
+            resolve('');
+          }
+        });
+      },
+      async remove(id) {
+        const key = String(id || '').trim();
+        if (!key) return;
+        delete freeChartDataUrlMap[key];
+        const db = await openDb();
+        if (!db) return;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(FREE_CHART_STORE_NAME, 'readwrite');
+            tx.objectStore(FREE_CHART_STORE_NAME).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+    };
+  })();
 
   function ensureWritingPzLoaded(cb) {
     if (Array.isArray(global.__STUDY4_WRITING_PZ)) {
@@ -310,7 +413,10 @@
     updateTopProgress();
     renderSidebar();
     renderLobbyHistory();
-    if (activeLesson) {
+    const reqMode = (urlParams.get('mode') || '').trim();
+    if (reqUnit === 'free' || reqMode === 'free') {
+      global.switchWritingUnit('free');
+    } else if (activeLesson) {
       loadLessonToStudio(activeLesson);
     }
   }
@@ -383,7 +489,8 @@
       'u_4': 'topBtn_u_4',
       'u_5': 'topBtn_u_5',
       'theory': 'topBtn_theory',
-      'u_6': 'topBtn_pz'
+      'u_6': 'topBtn_pz',
+      'free': 'topBtn_free'
     };
 
     const targetBtnId = btnIdMap[currentUnitId];
@@ -396,6 +503,17 @@
   global.switchWritingUnit = function (unitId) {
     currentUnitId = unitId;
     setupTopSwitch();
+
+    if (unitId === 'free') {
+      openFreeGraderView();
+      if (window.innerWidth <= 1024) {
+        global.toggleWritingSidebar(false);
+      }
+      return;
+    }
+
+    const freeEl = document.getElementById('freeGraderContainer');
+    if (freeEl) freeEl.style.display = 'none';
 
     let targetLesson = null;
     if (unitId === 'theory') {
@@ -507,14 +625,517 @@
     const essayText = (taskObj && taskObj.userText) ? taskObj.userText : (domEssay === '(Chưa có nội dung bài viết)' ? '' : domEssay);
     const minWords = (taskObj && taskObj.minWords) ? Number(taskObj.minWords) : (taskType === 'task1' ? 150 : 250);
     const prompt = (taskObj && taskObj.prompt) ? taskObj.prompt : (document.getElementById('reviewPromptText')?.textContent || '');
-    return { sub, taskObj, taskType, minWords, essayText: String(essayText || '').trim(), prompt: String(prompt || '').trim() };
+    const images = (taskObj && Array.isArray(taskObj.images) && taskObj.images.length)
+      ? taskObj.images
+      : ((activeLesson && Array.isArray(activeLesson.images) && activeLesson.images.length) ? activeLesson.images : []);
+    let finalImages = images;
+    if ((!finalImages || !finalImages.length) && sub && sub.type === 'free_custom' && sub.freeChartId && freeChartDataUrlMap[sub.freeChartId]) {
+      finalImages = [freeChartDataUrlMap[sub.freeChartId]];
+    }
+    const chartImageUrl = finalImages[0] || '';
+    const domSample = document.getElementById('reviewSampleEssay')?.textContent || '';
+    const sampleText = (taskObj && taskObj.sampleText)
+      ? taskObj.sampleText
+      : ((activeLesson && activeLesson.sampleText) ? activeLesson.sampleText : domSample);
+    return {
+      sub,
+      taskObj,
+      taskType,
+      minWords,
+      essayText: String(essayText || '').trim(),
+      prompt: String(prompt || '').trim(),
+      images: finalImages,
+      chartImageUrl: String(chartImageUrl || '').trim(),
+      sampleText: String(sampleText || '').trim()
+    };
   }
+
+  let activeV2Report = null;
+  let activeV2EssayText = '';
+  let activeV2SampleText = '';
+  let activeV2Tab = 'tr';
+  let activeV2RightPane = 'essay';
+
+  function ensureIssueOffset(item, essayText) {
+    if (!item || typeof item !== 'object') return item;
+    if (typeof item.start === 'number' && typeof item.end === 'number' && item.start >= 0 && item.end > item.start && item.end <= essayText.length) {
+      return item;
+    }
+    const q = item.evidenceQuote || item.original || item.from || '';
+    if (!q || !window.LPAIVerifier || typeof window.LPAIVerifier.locateQuoteInSource !== 'function') return item;
+    const loc = window.LPAIVerifier.locateQuoteInSource(q, essayText);
+    return Object.assign({}, item, {
+      verified: loc.verified,
+      isAdvisory: loc.isAdvisory,
+      matchType: loc.matchType,
+      similarity: loc.similarity,
+      matchedSpan: loc.matchedSpan || item.matchedSpan || '',
+      start: loc.start,
+      end: loc.end
+    });
+  }
+
+  function normalizeReportForV2(report, essayText) {
+    if (!report || typeof report !== 'object') return report;
+    const srcText = String(essayText || '');
+    const isTask1 = report.taskType === 'task1';
+    const rawCrit = (report.criteriaIssues && typeof report.criteriaIssues === 'object') ? report.criteriaIssues : null;
+    const issues = {
+      tr: (rawCrit && Array.isArray(rawCrit.tr) ? rawCrit.tr : []).map(it => ensureIssueOffset(it, srcText)),
+      cc: (rawCrit && Array.isArray(rawCrit.cc) ? rawCrit.cc : []).map(it => ensureIssueOffset(it, srcText)),
+      lr: (rawCrit && Array.isArray(rawCrit.lr) ? rawCrit.lr : []).map(it => ensureIssueOffset(it, srcText)),
+      gra: (rawCrit && Array.isArray(rawCrit.gra) ? rawCrit.gra : []).map(it => ensureIssueOffset(it, srcText))
+    };
+
+    if (!rawCrit) {
+      issues.gra = (report.grammarFixes || []).slice(0, 5).map(g => ensureIssueOffset({
+        evidenceQuote: g.evidenceQuote || g.original || '',
+        fix: g.corrected || g.fix || '',
+        reasonVi: g.noteVi || g.reasonVi || '',
+        howToFixVi: g.howToFixVi || '',
+        severity: g.severity || 'major',
+        verified: g.verified,
+        isAdvisory: g.isAdvisory,
+        matchType: g.matchType,
+        similarity: g.similarity,
+        matchedSpan: g.matchedSpan
+      }, srcText));
+      issues.lr = (report.lexicalUpgrades || []).slice(0, 5).map(u => ensureIssueOffset({
+        evidenceQuote: u.evidenceQuote || u.from || '',
+        fix: u.upgrade || u.fix || '',
+        reasonVi: u.meaningVi || u.reasonVi || '',
+        howToFixVi: u.howToFixVi || '',
+        severity: 'minor',
+        verified: u.verified,
+        isAdvisory: u.isAdvisory,
+        matchType: u.matchType,
+        similarity: u.similarity,
+        matchedSpan: u.matchedSpan
+      }, srcText));
+    }
+
+    const sentenceUpgrades = (Array.isArray(report.sentenceUpgrades) ? report.sentenceUpgrades : []).map(su => ensureIssueOffset(su, srcText));
+    const vocabTable = Array.isArray(report.vocabTable) && report.vocabTable.length
+      ? report.vocabTable
+      : (report.lexicalUpgrades || []).slice(0, 6).map(u => ({
+          word: u.upgrade || '',
+          pos: '(phrase)',
+          band: '7.5+',
+          meaningVi: u.meaningVi || '',
+          replaceFrom: u.evidenceQuote || u.from || '',
+          exampleEn: ''
+        })).filter(v => v.word);
+
+    const nbt = report.nextBandTips || {};
+    const fallbackTips = (window.LPAIVerifier && typeof window.LPAIVerifier.buildDeterministicWritingReport === 'function')
+      ? (report.nextBandTips || {})
+      : {};
+
+    return Object.assign({}, report, {
+      schemaVersion: 2,
+      taskType: isTask1 ? 'task1' : 'task2',
+      criteriaIssues: issues,
+      sentenceUpgrades,
+      vocabTable,
+      nextBandTips: {
+        tr: nbt.tr || fallbackTips.tr || '',
+        cc: nbt.cc || fallbackTips.cc || '',
+        lr: nbt.lr || fallbackTips.lr || '',
+        gra: nbt.gra || fallbackTips.gra || ''
+      },
+      priorityAlerts: Array.isArray(report.priorityAlerts) ? report.priorityAlerts : []
+    });
+  }
+
+  function getDefaultV2Tab(report) {
+    if (!report || !report.criteriaIssues) return 'tr';
+    const order = ['tr', 'cc', 'lr', 'gra'];
+    for (let i = 0; i < order.length; i++) {
+      if ((report.criteriaIssues[order[i]] || []).length > 0) return order[i];
+    }
+    return 'tr';
+  }
+
+  function formatEssaySegmentHtml(str) {
+    return escHtml(str)
+      .replace(/\r?\n\s*\r?\n+/g, '</p><p>')
+      .replace(/\r?\n/g, '<br>');
+  }
+
+  function buildHighlightedEssayHtml(essayText, items, tone) {
+    const raw = String(essayText || '');
+    if (!raw) return '<p style="color:var(--muted);">(Chưa có nội dung bài viết)</p>';
+
+    const candidates = [];
+    (Array.isArray(items) ? items : []).forEach((item, idx) => {
+      if (!item || item.isAdvisory) return;
+      const resolved = ensureIssueOffset(item, raw);
+      if (resolved.verified && typeof resolved.start === 'number' && typeof resolved.end === 'number' && resolved.start >= 0 && resolved.end > resolved.start && resolved.end <= raw.length) {
+        candidates.push({
+          idx,
+          start: resolved.start,
+          end: resolved.end,
+          len: resolved.end - resolved.start
+        });
+      }
+    });
+
+    candidates.sort((a, b) => (a.start - b.start) || (b.len - a.len));
+
+    let cursor = 0;
+    const chunks = [];
+    candidates.forEach(m => {
+      if (m.start < cursor) return;
+      if (m.start > cursor) {
+        chunks.push(formatEssaySegmentHtml(raw.slice(cursor, m.start)));
+      }
+      const sliceText = raw.slice(m.start, m.end).replace(/\r?\n/g, ' ');
+      chunks.push(`<mark id="wV2Mark_${m.idx}" class="w-v2-mark w-v2-tone-${escHtml(tone)}" onclick="window.jumpToWritingV2Card(${m.idx})" title="Bấm để xem giải thích #${m.idx + 1}"><span class="w-v2-mark-num">${m.idx + 1}</span>${escHtml(sliceText)}</mark>`);
+      cursor = m.end;
+    });
+    if (cursor < raw.length) {
+      chunks.push(formatEssaySegmentHtml(raw.slice(cursor)));
+    }
+    const html = `<p>${chunks.join('')}</p>`.replace(/<p>\s*<\/p>/g, '');
+    return html || `<p>${formatEssaySegmentHtml(raw)}</p>`;
+  }
+
+  function renderWritingV2HeroHtml(report) {
+    const v = report.verification || {};
+    const m = report.metrics || {};
+    const bandText = report.notRated ? '--' : Number(report.overallBand || 0).toFixed(1);
+    const isOk = v.status === 'verified';
+    const pillCls = isOk ? 'lp-v-pill-ok' : (v.status === 'partial_warning' ? 'lp-v-pill-warn' : 'lp-v-pill-danger');
+    const groundText = v.totalChecked > 0
+      ? `Xác thực trích dẫn: ${v.verifiedCount}/${v.totalChecked} (${v.groundingRatePct}%)`
+      : 'Khớp nguyên văn 100%';
+
+    const fallbackHtml = report.fallbackReason
+      ? `<div class="lp-v-fallback-note">${wIcon('info', 13)}<span>${escHtml(report.fallbackReason)}</span></div>`
+      : '';
+
+    const chartHtml = report.chartReadingVi
+      ? `<details class="w-v2-chart-read">
+          <summary>Cách AI đọc biểu đồ ${report.visionUsed ? '(Vision ảnh đề thi)' : '(theo mô tả đề)'}</summary>
+          <div class="w-v2-chart-read-body">${escHtml(report.chartReadingVi)}</div>
+          <div class="w-v2-chart-read-note">Nếu phần đọc này sai so với ảnh, nhận xét về số liệu có thể sai theo.</div>
+        </details>`
+      : '';
+
+    const alertsHtml = (report.priorityAlerts && report.priorityAlerts.length)
+      ? `<div class="w-v2-alerts">${report.priorityAlerts.map(al => `
+          <div class="w-v2-alert-item sev-${escHtml(al.severity || 'major')}">
+            <span class="w-v2-alert-tag">${escHtml(al.criterion || 'NOTE')}</span>
+            <div><b>${escHtml(al.titleVi || '')}</b>${al.detailVi ? ` — ${escHtml(al.detailVi)}` : ''}</div>
+          </div>
+        `).join('')}</div>`
+      : '';
+
+    const sanityHtml = (Array.isArray(v.sanityAdjustments) && v.sanityAdjustments.length > 0)
+      ? `<div class="lp-v-sanity-box lp-v-sanity-capped">
+          <div class="lp-v-sanity-title">Band Sanity Guard đã áp dụng chuẩn IELTS:</div>
+          <ul>${v.sanityAdjustments.map(adj => `<li><b>${escHtml(adj.criterion)}:</b> ${Number(adj.original).toFixed(1)} → <b>${Number(adj.adjusted).toFixed(1)}</b> — ${escHtml(adj.reasonVi)}</li>`).join('')}</ul>
+        </div>`
+      : '';
+
+    return `
+      ${fallbackHtml}
+      <div class="w-v2-hero">
+        <div class="w-v2-hero-band">
+          <span class="w-v2-hero-kicker">BAND ƯỚC LƯỢNG</span>
+          <div class="w-v2-hero-score">${escHtml(bandText)}</div>
+          <div class="w-v2-hero-sub">${escHtml(report.tierLabel || 'Kiểm định IELTS')} · ${escHtml(report.model || '')}<br>Mỗi tiêu chí chiếm 25% điểm bài viết.</div>
+        </div>
+        <div class="w-v2-hero-meta">
+          <div class="w-v2-meta-badges">
+            <span class="lp-v-pill ${pillCls}">${escHtml(groundText)}</span>
+            ${typeof m.wordCount === 'number' ? `<span class="w-review-prompt-tag">${m.wordCount} từ · ${m.paragraphCount || 0} đoạn</span>` : ''}
+            ${typeof m.awlCount === 'number' ? `<span class="w-review-prompt-tag">AWL: ${m.awlCount} (${m.awlDensityPct || 0}%)</span>` : ''}
+            ${typeof m.complexSentenceRatioPct === 'number' ? `<span class="w-review-prompt-tag">Câu phức: ${m.complexSentenceRatioPct}%</span>` : ''}
+          </div>
+          <p class="w-v2-summary">${escHtml(report.summaryVi || '')}</p>
+          ${chartHtml}
+          ${alertsHtml}
+          ${sanityHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderWritingV2TabsHtml(report, activeTab) {
+    const isTask1 = report.taskType === 'task1';
+    const scores = report.scores || {};
+    const issues = report.criteriaIssues || {};
+    const upgradeCount = (report.sentenceUpgrades || []).length + (report.vocabTable || []).length;
+    const tabs = [
+      { key: 'tr', name: isTask1 ? 'Task Achievement' : 'Task Response', band: report.notRated ? '--' : Number(scores.tr || 0).toFixed(1), sub: `${(issues.tr || []).length} điểm cần chú ý` },
+      { key: 'cc', name: 'Coherence & Cohesion', band: report.notRated ? '--' : Number(scores.cc || 0).toFixed(1), sub: `${(issues.cc || []).length} điểm cần chú ý` },
+      { key: 'lr', name: 'Lexical Resource', band: report.notRated ? '--' : Number(scores.lr || 0).toFixed(1), sub: `${(issues.lr || []).length} điểm cần chú ý` },
+      { key: 'gra', name: 'Grammatical Range', band: report.notRated ? '--' : Number(scores.gra || 0).toFixed(1), sub: `${(issues.gra || []).length} điểm cần chú ý` },
+      { key: 'upgrade', name: 'Nâng cấp & Viết lại', band: '8.0+', sub: upgradeCount ? `${upgradeCount} gợi ý + bài mẫu` : 'Từ vựng & viết lại' }
+    ];
+    return `<div class="w-v2-tabs" role="tablist">${tabs.map(t => `
+      <button type="button" role="tab" aria-selected="${activeTab === t.key ? 'true' : 'false'}" class="w-v2-tab-btn w-v2-tone-${t.key} ${activeTab === t.key ? 'active' : ''}" onclick="window.selectWritingV2Tab('${t.key}')">
+        <span class="w-v2-tab-badge">${escHtml(t.band)}</span>
+        <span class="w-v2-tab-txt">
+          <span class="w-v2-tab-name">${escHtml(t.name)}</span>
+          <span class="w-v2-tab-count">${escHtml(t.sub)}</span>
+        </span>
+      </button>
+    `).join('')}</div>`;
+  }
+
+  function renderWritingV2LeftPanelHtml(report, activeTab) {
+    if (activeTab === 'upgrade') {
+      const sentList = Array.isArray(report.sentenceUpgrades) ? report.sentenceUpgrades : [];
+      const vocabList = Array.isArray(report.vocabTable) ? report.vocabTable : [];
+      const rewriteText = String(report.upgradedEssay || '').trim();
+
+      const sentHtml = sentList.length
+        ? `<div>
+            <h4 class="w-v2-sec-title">1. Nâng cấp câu yếu trong bài lên Band 8.0+ (${sentList.length} câu)</h4>
+            <div class="w-v2-issues-list">${sentList.map((su, idx) => `
+              <div id="wV2Card_${idx}" class="w-v2-issue-card w-v2-tone-upgrade">
+                <button type="button" class="w-v2-idx-btn" onclick="window.jumpToWritingV2Mark(${idx})" ${su.verified && su.start >= 0 ? '' : 'disabled'} title="Tìm câu này trong bài viết">${idx + 1}</button>
+                <div class="w-v2-issue-body">
+                  <div class="w-v2-quote-pill">${escHtml(su.evidenceQuote || '')}</div>
+                  <div class="w-v2-fix-line">→ ${escHtml(su.upgradedSentence || '')}</div>
+                  ${su.techniqueVi ? `<div class="w-v2-issue-reason"><b>Kỹ thuật:</b> ${escHtml(su.techniqueVi)}</div>` : ''}
+                </div>
+              </div>
+            `).join('')}</div>
+          </div>`
+        : `<div class="lp-v-summary">Bấm <b>Chấm sâu AI</b> để nhận phần nâng cấp từng câu yếu lên chuẩn Band 8.0+ sát đề bài này.</div>`;
+
+      const vocabHtml = vocabList.length
+        ? `<div>
+            <h4 class="w-v2-sec-title">2. Bảng từ vựng &amp; Collocations học thuật sát đề (${vocabList.length} mục)</h4>
+            <div class="w-v2-vocab-grid">${vocabList.map((v, idx) => `
+              <div class="w-v2-vocab-card w-v2-tone-upgrade">
+                <div class="w-v2-vocab-top">
+                  <div>
+                    <b style="font-size:13.5px;color:var(--text);">${escHtml(v.word || '')}</b>
+                    <span style="font-size:11px;color:var(--muted);"> ${escHtml(v.pos || '')} · Band ${escHtml(v.band || '8.0')}</span>
+                  </div>
+                  <button type="button" class="w-v2-srs-btn" onclick="window.saveWritingVocabToSrs(${idx}, this)">+ Lưu SRS</button>
+                </div>
+                <div style="font-size:12.5px;color:var(--text);">${escHtml(v.meaningVi || '')}</div>
+                ${v.replaceFrom ? `<div style="font-size:11.5px;color:var(--muted);">Thay cho: <i>${escHtml(v.replaceFrom)}</i></div>` : ''}
+                ${v.exampleEn ? `<div style="font-size:11.5px;color:var(--muted);font-style:italic;">“${escHtml(v.exampleEn)}”</div>` : ''}
+              </div>
+            `).join('')}</div>
+          </div>`
+        : '';
+
+      const rewriteHtml = rewriteText
+        ? `<div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <h4 class="w-v2-sec-title" style="margin:0;">3. Bài viết lại Band 8.0+ (giữ nguyên ý của bạn)</h4>
+              <button type="button" class="btn mini-btn" onclick="window.copyWritingUpgradedEssay()">Sao chép bài viết lại</button>
+            </div>
+            <div class="w-v2-rewrite-box w-v2-tone-upgrade">${escHtml(rewriteText)}</div>
+          </div>`
+        : '';
+
+      return `<div class="w-v2-crit-panel w-v2-tone-upgrade">
+        <div class="w-v2-crit-head">
+          <h3 class="w-v2-crit-title">Nâng cấp &amp; Viết lại Band 8.0+</h3>
+          <span class="w-v2-crit-band-pill">Task ${report.taskType === 'task1' ? '1' : '2'} Upgrade</span>
+        </div>
+        <div class="w-v2-upgrade-sec">${sentHtml}${vocabHtml}${rewriteHtml}</div>
+      </div>`;
+    }
+
+    const critKey = activeTab;
+    const scores = report.scores || {};
+    const critScore = Number(scores[critKey] || 0);
+    const descInfo = (window.LPAIVerifier && typeof window.LPAIVerifier.getOfficialBandDescriptor === 'function')
+      ? window.LPAIVerifier.getOfficialBandDescriptor(critKey, critScore, report.taskType)
+      : { bandInt: 6, nextBandInt: 7, labelEn: critKey.toUpperCase(), descriptorEn: '' };
+    const issues = (report.criteriaIssues && report.criteriaIssues[critKey]) ? report.criteriaIssues[critKey] : [];
+    const feedback = (report.criteriaFeedback && report.criteriaFeedback[critKey]) ? report.criteriaFeedback[critKey] : '';
+    const nextTip = (report.nextBandTips && report.nextBandTips[critKey]) ? report.nextBandTips[critKey] : '';
+
+    const issuesHtml = issues.length
+      ? `<div class="w-v2-issues-list">${issues.map((it, idx) => {
+          const canJump = it.verified && !it.isAdvisory && typeof it.start === 'number' && it.start >= 0;
+          const badgeHtml = (window.LPAIVerifier && typeof window.LPAIVerifier.renderQuoteBadgeHtml === 'function')
+            ? window.LPAIVerifier.renderQuoteBadgeHtml(it)
+            : '';
+          return `<div id="wV2Card_${idx}" class="w-v2-issue-card ${it.verified === false ? 'is-flagged' : ''}">
+            <button type="button" class="w-v2-idx-btn" onclick="window.jumpToWritingV2Mark(${idx})" ${canJump ? '' : 'disabled'} aria-label="Tìm chỗ số ${idx + 1} trong bài">${idx + 1}</button>
+            <div class="w-v2-issue-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span class="w-v2-quote-pill">${escHtml(it.evidenceQuote || '')}</span>
+                ${badgeHtml}
+              </div>
+              ${it.fix ? `<div class="w-v2-fix-line">→ ${escHtml(it.fix)}</div>` : ''}
+              ${it.reasonVi ? `<div class="w-v2-issue-reason">${escHtml(it.reasonVi)}</div>` : ''}
+              ${it.howToFixVi ? `<div class="w-v2-issue-howto"><b>Cách sửa:</b> ${escHtml(it.howToFixVi)}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('')}</div>`
+      : `<div class="lp-v-summary">Không phát hiện lỗi mất điểm nổi bật ở tiêu chí này — hãy giữ vững phong độ!</div>`;
+
+    return `<div class="w-v2-crit-panel w-v2-tone-${critKey}">
+      <div class="w-v2-crit-head">
+        <h3 class="w-v2-crit-title">${escHtml(descInfo.labelEn)}</h3>
+        <span class="w-v2-crit-band-pill">Band ${report.notRated ? '--' : critScore.toFixed(1)}</span>
+      </div>
+      <p class="w-v2-crit-feedback">${escHtml(feedback)}</p>
+      ${descInfo.descriptorEn ? `<details class="w-v2-descriptor">
+        <summary>Mô tả Band ${descInfo.bandInt} trong bảng tiêu chí IELTS (2023+)</summary>
+        <p class="w-v2-descriptor-text">${escHtml(descInfo.descriptorEn)}</p>
+      </details>` : ''}
+      <p class="w-v2-cap-note">Mỗi tiêu chí chọn lọc tối đa 5 điểm ảnh hưởng band nhiều nhất (không liệt kê dàn trải mọi lỗi nhỏ).</p>
+      ${issuesHtml}
+      ${nextTip ? `<div class="w-v2-next-band">
+        <div class="w-v2-next-band-title">Để lên Band ${descInfo.nextBandInt}</div>
+        <p>${escHtml(nextTip)}</p>
+      </div>` : ''}
+    </div>`;
+  }
+
+  function renderWritingV2RightPanelHtml(report, essayText, sampleText, activeTab, rightPane) {
+    const items = activeTab === 'upgrade'
+      ? (report.sentenceUpgrades || [])
+      : ((report.criteriaIssues && report.criteriaIssues[activeTab]) || []);
+    const bodyHtml = rightPane === 'sample'
+      ? `<p>${formatEssaySegmentHtml(sampleText || '(Chưa có bài mẫu tham khảo cho đề này — hãy xem tab Nâng cấp & Viết lại.)')}</p>`
+      : buildHighlightedEssayHtml(essayText, items, activeTab);
+    const wc = (report.metrics && report.metrics.wordCount) ? `${report.metrics.wordCount} từ` : '';
+
+    return `<div class="w-v2-essay-col w-v2-tone-${activeTab}">
+      <div class="w-v2-essay-head">
+        <div>
+          <b style="font-size:14px;color:var(--text);">${rightPane === 'sample' ? 'Bài mẫu Band 8.0+' : 'Bài của bạn'}</b>
+          ${wc && rightPane !== 'sample' ? `<span style="font-size:11.5px;color:var(--muted);margin-left:6px;">(${wc})</span>` : ''}
+        </div>
+        <div class="w-v2-pane-switch">
+          <button type="button" class="w-v2-pane-btn ${rightPane === 'essay' ? 'active' : ''}" onclick="window.toggleWritingV2RightPane('essay')">Bài của bạn</button>
+          <button type="button" class="w-v2-pane-btn ${rightPane === 'sample' ? 'active' : ''}" onclick="window.toggleWritingV2RightPane('sample')">Bài mẫu</button>
+        </div>
+      </div>
+      <div class="w-v2-essay-scroll">${bodyHtml}</div>
+    </div>`;
+  }
+
+  function renderWritingV2Workbench(report, essayText, sampleText) {
+    const reportEl = document.getElementById('writingVerifierReport');
+    if (!reportEl) return;
+    if (!report) {
+      reportEl.innerHTML = '';
+      return;
+    }
+    activeV2Report = report;
+    activeV2EssayText = String(essayText || '');
+    activeV2SampleText = String(sampleText || '');
+
+    reportEl.innerHTML = `
+      <div class="w-v2-shell">
+        ${renderWritingV2HeroHtml(report)}
+        <div id="wV2TabsHost">${renderWritingV2TabsHtml(report, activeV2Tab)}</div>
+        <div class="w-v2-split" id="wV2SplitHost">
+          ${renderWritingV2LeftPanelHtml(report, activeV2Tab)}
+          ${renderWritingV2RightPanelHtml(report, activeV2EssayText, activeV2SampleText, activeV2Tab, activeV2RightPane)}
+        </div>
+      </div>
+    `;
+  }
+
+  function refreshWritingV2Split() {
+    if (!activeV2Report) return;
+    const tabsHost = document.getElementById('wV2TabsHost');
+    const splitHost = document.getElementById('wV2SplitHost');
+    if (!tabsHost || !splitHost) {
+      renderWritingV2Workbench(activeV2Report, activeV2EssayText, activeV2SampleText);
+      return;
+    }
+    tabsHost.innerHTML = renderWritingV2TabsHtml(activeV2Report, activeV2Tab);
+    splitHost.innerHTML = renderWritingV2LeftPanelHtml(activeV2Report, activeV2Tab)
+      + renderWritingV2RightPanelHtml(activeV2Report, activeV2EssayText, activeV2SampleText, activeV2Tab, activeV2RightPane);
+  }
+
+  global.selectWritingV2Tab = function (tabKey) {
+    activeV2Tab = tabKey || 'tr';
+    refreshWritingV2Split();
+  };
+
+  global.toggleWritingV2RightPane = function (mode) {
+    activeV2RightPane = mode === 'sample' ? 'sample' : 'essay';
+    refreshWritingV2Split();
+  };
+
+  function pulseElement(el) {
+    if (!el) return;
+    el.classList.remove('is-pulse');
+    void el.offsetWidth;
+    el.classList.add('is-pulse');
+    setTimeout(() => el.classList.remove('is-pulse'), 1600);
+  }
+
+  global.jumpToWritingV2Mark = function (idx) {
+    if (activeV2RightPane !== 'essay') {
+      activeV2RightPane = 'essay';
+      refreshWritingV2Split();
+    }
+    const markEl = document.getElementById(`wV2Mark_${idx}`);
+    if (!markEl) return;
+    markEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    pulseElement(markEl);
+  };
+
+  global.jumpToWritingV2Card = function (idx) {
+    const cardEl = document.getElementById(`wV2Card_${idx}`);
+    if (!cardEl) return;
+    cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    pulseElement(cardEl);
+  };
+
+  global.saveWritingVocabToSrs = function (idx, btnEl) {
+    if (!activeV2Report || !Array.isArray(activeV2Report.vocabTable)) return;
+    const item = activeV2Report.vocabTable[idx];
+    if (!item || !item.word) return;
+    if (window.LPVocabCollector && typeof window.LPVocabCollector.saveWord === 'function') {
+      window.LPVocabCollector.saveWord({
+        term: item.word,
+        pos: item.pos || '',
+        meaningVi: item.meaningVi || '',
+        contextSentence: item.exampleEn || '',
+        targetCourse: 'ielts',
+        bookTitle: 'IELTS Writing Upgrade'
+      });
+      if (btnEl) {
+        btnEl.classList.add('is-saved');
+        btnEl.textContent = 'Đã lưu SRS ✓';
+      }
+      if (window.S4UI) window.S4UI.toast('success', `Đã lưu “${item.word}” vào kho ôn SRS IELTS.`);
+    } else if (window.S4UI) {
+      window.S4UI.toast('warn', 'Bộ sưu tập từ vựng SRS chưa sẵn sàng trên trang này.');
+    }
+  };
+
+  global.copyWritingUpgradedEssay = function () {
+    const text = activeV2Report && activeV2Report.upgradedEssay ? String(activeV2Report.upgradedEssay).trim() : '';
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      if (window.S4UI) window.S4UI.toast('success', 'Đã sao chép bài viết lại Band 8.0+ vào bộ nhớ tạm.');
+    }).catch(() => {
+      if (window.S4UI) window.S4UI.prompt('Sao chép bài viết lại bên dưới:', text, { title: 'Bài viết lại Band 8.0+', multiline: true, readOnly: true, confirmText: 'Đóng' });
+    });
+  };
 
   function applyWritingVerifierReportToForm(report, opts) {
     const o = opts || {};
+    const ctx = getActiveReviewEssayContext();
     const reportEl = document.getElementById('writingVerifierReport');
-    if (reportEl && window.LPAIVerifier) {
-      reportEl.innerHTML = window.LPAIVerifier.renderWritingReportHtml(report);
+    if (reportEl && report) {
+      const normalized = normalizeReportForV2(report, ctx.essayText);
+      activeV2Tab = getDefaultV2Tab(normalized);
+      activeV2RightPane = 'essay';
+      renderWritingV2Workbench(normalized, ctx.essayText, ctx.sampleText);
+    } else if (reportEl) {
+      reportEl.innerHTML = '';
     }
     if (!report || report.notRated || o.renderOnly) return;
 
@@ -579,6 +1200,351 @@
     if (nextOpen) hydrateWritingAiConfigInputs();
   };
 
+  function getActiveEvalTaskKey(sub) {
+    if (sub && sub.type === 'practice_full' && currentReviewPzTask === 'task2') return 'task2';
+    return 'task1';
+  }
+
+  function getSubTaskEvaluation(sub, taskKey) {
+    if (!sub || typeof sub !== 'object') return {};
+    const key = taskKey || getActiveEvalTaskKey(sub);
+    if (sub.aiEvaluationByTask && sub.aiEvaluationByTask[key] && typeof sub.aiEvaluationByTask[key] === 'object') {
+      return sub.aiEvaluationByTask[key];
+    }
+    if (key === 'task1' || sub.type !== 'practice_full') {
+      return (sub.aiEvaluation && typeof sub.aiEvaluation === 'object') ? sub.aiEvaluation : {};
+    }
+    return {};
+  }
+
+  function setSubTaskEvaluation(sub, taskKey, evalObj) {
+    if (!sub || typeof sub !== 'object') return;
+    const key = taskKey || getActiveEvalTaskKey(sub);
+    sub.aiEvaluationByTask = Object.assign({}, sub.aiEvaluationByTask || {}, { [key]: evalObj });
+    if (sub.type === 'practice_full') {
+      const e1 = sub.aiEvaluationByTask.task1 || {};
+      const e2 = sub.aiEvaluationByTask.task2 || {};
+      const b1 = parseFloat(e1.bandOverall);
+      const b2 = parseFloat(e2.bandOverall);
+      let combinedBand = evalObj.bandOverall || '';
+      if (isFinite(b1) && b1 > 0 && isFinite(b2) && b2 > 0) {
+        const roundFn = (window.LPAIVerifier && window.LPAIVerifier.roundIeltsBand)
+          ? window.LPAIVerifier.roundIeltsBand
+          : (n => Math.round(n * 2) / 2);
+        combinedBand = roundFn((b1 + 2 * b2) / 3).toFixed(1);
+      } else if (isFinite(b2) && b2 > 0) {
+        combinedBand = b2.toFixed(1);
+      } else if (isFinite(b1) && b1 > 0) {
+        combinedBand = b1.toFixed(1);
+      }
+      sub.aiEvaluation = Object.assign({}, evalObj, { bandOverall: combinedBand });
+    } else {
+      sub.aiEvaluation = Object.assign({}, evalObj);
+    }
+  }
+
+  function renderWritingQuotaPill(writingQuota, cfgOverride) {
+    const pill = document.getElementById('writingQuotaPill');
+    if (!pill) return;
+    const cfg = cfgOverride || (window.LPAIVerifier && typeof window.LPAIVerifier.getConfig === 'function' ? window.LPAIVerifier.getConfig() : {});
+    pill.classList.remove('is-ok', 'is-low', 'is-empty', 'is-byok');
+
+    if (cfg && cfg.apiKey) {
+      pill.classList.add('is-byok');
+      pill.textContent = 'BYOK · Không giới hạn';
+      pill.title = 'Đang dùng API Key cá nhân lưu trên trình duyệt — không bị giới hạn lượt miễn phí của máy chủ.';
+      return;
+    }
+
+    let q = writingQuota;
+    if (!q && window.LPAIVerifier && typeof window.LPAIVerifier.getCachedQuotaStatus === 'function') {
+      const cached = window.LPAIVerifier.getCachedQuotaStatus();
+      if (cached && cached.quotas && cached.quotas.writing) q = cached.quotas.writing;
+    }
+
+    if (q && typeof q.limit === 'number' && typeof q.remaining === 'number') {
+      const limit = q.limit;
+      const rem = Math.max(0, q.remaining);
+      const waitMin = q.retryAfterSec ? Math.max(1, Math.ceil(q.retryAfterSec / 60)) : 0;
+      if (rem === 0) {
+        pill.classList.add('is-empty');
+        pill.textContent = `Hết 0/${limit} lượt hôm nay`;
+        pill.title = `Đã hết ${limit} lượt Chấm sâu AI miễn phí hôm nay${waitMin ? ` (có lượt mới sau ~${waitMin} phút)` : ''}. Vẫn dùng được Chấm nhanh 0ms, API Key cá nhân hoặc Copy Prompt.`;
+      } else if (typeof q.burstRemaining === 'number' && q.burstRemaining === 0) {
+        pill.classList.add('is-low');
+        pill.textContent = `Tạm nghỉ nhịp (${rem}/${limit} hôm nay)`;
+        pill.title = `Đạt giới hạn nhịp ${q.burstLimit || 3} lượt/giờ${waitMin ? ` (thử lại sau ~${waitMin} phút)` : ''}. Còn ${rem}/${limit} lượt trong ngày.`;
+      } else if (rem <= 1) {
+        pill.classList.add('is-low');
+        pill.textContent = `Còn ${rem}/${limit} lượt AI hôm nay`;
+        pill.title = `Còn ${rem}/${limit} lượt Chấm sâu AI Writing miễn phí trong 24h (chỉ trừ khi chấm thành công).`;
+      } else {
+        pill.classList.add('is-ok');
+        pill.textContent = `Còn ${rem}/${limit} lượt AI hôm nay`;
+        pill.title = `Còn ${rem}/${limit} lượt Chấm sâu AI Writing miễn phí trong 24h (chỉ trừ khi chấm thành công, xem lại Lịch sử không tốn lượt).`;
+      }
+      return;
+    }
+
+    pill.classList.add('is-ok');
+    pill.textContent = 'Miễn phí 5 lượt/ngày';
+    pill.title = 'Mỗi ngày có 5 lượt Chấm sâu AI Writing miễn phí (chỉ trừ khi chấm thành công, xem lại Lịch sử không tốn lượt).';
+  }
+
+  let quotaFetchInFlight = false;
+  async function refreshWritingQuotaPill(forceRemote) {
+    renderWritingQuotaPill(null);
+    if (!window.LPAIVerifier || typeof window.LPAIVerifier.fetchProxyQuotaStatus !== 'function') return;
+    const cfg = window.LPAIVerifier.getConfig ? window.LPAIVerifier.getConfig() : {};
+    if (cfg.apiKey || !cfg.proxyUrl || quotaFetchInFlight) return;
+    const isLocalOrigin = typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '');
+    const isRemoteProdWorker = /linguapath-ai-proxy\.[^/]+\.workers\.dev/i.test(cfg.proxyUrl);
+    if (!forceRemote && isLocalOrigin && isRemoteProdWorker) return;
+    const cached = window.LPAIVerifier.getCachedQuotaStatus ? window.LPAIVerifier.getCachedQuotaStatus() : null;
+    if (!forceRemote && cached && cached.fetchedAt && (Date.now() - cached.fetchedAt) < 45000) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    quotaFetchInFlight = true;
+    try {
+      const status = await window.LPAIVerifier.fetchProxyQuotaStatus();
+      if (status && status.quotas && status.quotas.writing) {
+        renderWritingQuotaPill(status.quotas.writing);
+      }
+    } finally {
+      quotaFetchInFlight = false;
+    }
+  }
+
+  global.handleWritingQuotaPillClick = function () {
+    const box = document.getElementById('writingAiConfigBox');
+    if (box && (box.style.display === 'none' || !box.style.display)) {
+      box.style.display = 'block';
+      hydrateWritingAiConfigInputs();
+    }
+    if (window.S4UI) {
+      window.S4UI.toast('info', 'Mỗi ngày có 5 lượt Chấm sâu AI miễn phí (chỉ trừ khi chấm thành công, xem lại Lịch sử không tốn lượt). Nhập API Key cá nhân bên dưới để dùng không giới hạn.', { duration: 4800 });
+    }
+  };
+
+  function buildWritingPrintDocumentHtml(ctx, report) {
+    const rep = normalizeReportForV2(report || activeV2Report, ctx.essayText);
+    const isTask1 = (rep && rep.taskType === 'task1') || ctx.taskType === 'task1';
+    const scores = (rep && rep.scores) || {};
+    const overall = rep && !rep.notRated ? Number(rep.overallBand || 0).toFixed(1) : '--';
+    const now = new Date();
+    const dateLabel = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const critKeys = ['tr', 'cc', 'lr', 'gra'];
+
+    const critBlocks = critKeys.map(ck => {
+      const scoreVal = rep && !rep.notRated ? Number(scores[ck] || 0).toFixed(1) : '--';
+      const descInfo = (window.LPAIVerifier && typeof window.LPAIVerifier.getOfficialBandDescriptor === 'function')
+        ? window.LPAIVerifier.getOfficialBandDescriptor(ck, Number(scores[ck] || 0), isTask1 ? 'task1' : 'task2')
+        : { labelEn: ck.toUpperCase(), bandInt: 6, nextBandInt: 7, descriptorEn: '' };
+      const fb = (rep && rep.criteriaFeedback && rep.criteriaFeedback[ck]) || '';
+      const issues = (rep && rep.criteriaIssues && rep.criteriaIssues[ck]) || [];
+      const tip = (rep && rep.nextBandTips && rep.nextBandTips[ck]) || '';
+
+      const issueRows = issues.map((it, i) => `
+        <div class="p-issue">
+          <div><b>${i + 1}.</b> <span class="p-quote">${escHtml(it.evidenceQuote || '')}</span> → <span class="p-fix">${escHtml(it.fix || '')}</span></div>
+          ${it.reasonVi ? `<div class="p-note">${escHtml(it.reasonVi)}</div>` : ''}
+          ${it.howToFixVi ? `<div class="p-note"><b>Cách sửa:</b> ${escHtml(it.howToFixVi)}</div>` : ''}
+        </div>
+      `).join('');
+
+      return `
+        <section class="p-sec">
+          <h3>${escHtml(descInfo.labelEn)} — Band ${escHtml(scoreVal)}</h3>
+          ${fb ? `<p>${escHtml(fb)}</p>` : ''}
+          ${descInfo.descriptorEn ? `<blockquote class="p-desc"><b>Mô tả Band ${descInfo.bandInt} (IELTS 2023+):</b> ${escHtml(descInfo.descriptorEn)}</blockquote>` : ''}
+          ${issueRows || '<p class="p-muted">Không có lỗi đáng chú ý ở tiêu chí này.</p>'}
+          ${tip ? `<div class="p-next"><b>Để lên Band ${descInfo.nextBandInt}:</b> ${escHtml(tip)}</div>` : ''}
+        </section>
+      `;
+    }).join('');
+
+    const sentUpgrades = (rep && Array.isArray(rep.sentenceUpgrades)) ? rep.sentenceUpgrades : [];
+    const vocabList = (rep && Array.isArray(rep.vocabTable)) ? rep.vocabTable : [];
+    const rewriteText = (rep && rep.upgradedEssay) ? String(rep.upgradedEssay).trim() : '';
+
+    const upgradeHtml = (sentUpgrades.length || vocabList.length || rewriteText) ? `
+      <section class="p-sec">
+        <h3>Nâng cấp &amp; Viết lại Band 8.0+</h3>
+        ${sentUpgrades.map((s, i) => `
+          <div class="p-issue">
+            <div><b>Câu ${i + 1}:</b> <span class="p-quote">${escHtml(s.evidenceQuote || '')}</span> → <span class="p-fix">${escHtml(s.upgradedSentence || '')}</span></div>
+            ${s.techniqueVi ? `<div class="p-note">${escHtml(s.techniqueVi)}</div>` : ''}
+          </div>
+        `).join('')}
+        ${vocabList.length ? `
+          <table class="p-table">
+            <thead><tr><th>Từ / Cụm học thuật</th><th>Nghĩa tiếng Việt</th><th>Thay cho</th><th>Ví dụ</th></tr></thead>
+            <tbody>${vocabList.map(v => `<tr><td><b>${escHtml(v.word || '')}</b> ${escHtml(v.pos || '')}</td><td>${escHtml(v.meaningVi || '')}</td><td>${escHtml(v.replaceFrom || '')}</td><td>${escHtml(v.exampleEn || '')}</td></tr>`).join('')}</tbody>
+          </table>
+        ` : ''}
+        ${rewriteText ? `<div class="p-box"><b>Bài viết lại Band 8.0+ (giữ nguyên ý của bạn):</b><div class="p-essay">${escHtml(rewriteText)}</div></div>` : ''}
+      </section>
+    ` : '';
+
+    const imgHtml = (ctx.images && ctx.images.length)
+      ? `<div class="p-imgs">${ctx.images.map(src => `<img src="${escHtml(src)}" alt="Biểu đồ đề thi">`).join('')}</div>`
+      : '';
+
+    return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>LinguaPath IELTS Writing Report</title>
+      <style>
+        body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:24px;line-height:1.55;font-size:13px;}
+        .p-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0d9488;padding-bottom:10px;margin-bottom:16px;}
+        .p-brand{font-size:18px;font-weight:900;color:#0d9488;}
+        .p-meta{font-size:11.5px;color:#475569;text-align:right;}
+        .p-scores{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0;}
+        .p-sc{border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;}
+        .p-sc.main{border-color:#0d9488;background:#f0fdfa;}
+        .p-sc b{display:block;font-size:18px;color:#0f172a;}
+        .p-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:10px 0;background:#f8fafc;}
+        .p-essay{white-space:pre-line;margin-top:6px;font-size:13px;line-height:1.65;}
+        .p-sec{margin-top:14px;padding-top:10px;border-top:1px solid #e2e8f0;page-break-inside:avoid;}
+        .p-sec h3{margin:0 0 6px;font-size:15px;color:#0f172a;}
+        .p-desc{margin:6px 0;padding:6px 10px;border-left:3px solid #0d9488;background:#f8fafc;font-size:12px;}
+        .p-issue{border:1px solid #e2e8f0;border-radius:6px;padding:7px 9px;margin:6px 0;}
+        .p-quote{background:#fef3c7;padding:1px 4px;border-radius:4px;}
+        .p-fix{color:#047857;font-weight:700;}
+        .p-note{font-size:12px;color:#334155;margin-top:3px;}
+        .p-next{margin-top:6px;padding:6px 9px;border-radius:6px;background:#f0fdfa;border:1px solid #99f6e4;font-size:12.5px;}
+        .p-muted{color:#64748b;font-size:12px;}
+        .p-imgs img{max-width:420px;max-height:240px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;margin-top:8px;}
+        .p-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px;}
+        .p-table th,.p-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top;}
+        .p-table th{background:#f1f5f9;}
+        @media print{body{margin:12mm;}}
+      </style></head><body>
+      <div class="p-head">
+        <div><div class="p-brand">LinguaPath · Báo cáo Chấm IELTS Writing</div><div><b>${escHtml((ctx.sub && ctx.sub.testTitle) || (activeLesson && activeLesson.title) || (isTask1 ? 'IELTS Writing Task 1' : 'IELTS Writing Task 2'))}</b></div></div>
+        <div class="p-meta">${isTask1 ? 'Task 1 Academic' : 'Task 2 Essay'}<br>Xuất lúc ${escHtml(dateLabel)}</div>
+      </div>
+      <div class="p-box"><b>Đề bài:</b><div>${escHtml(ctx.prompt || '')}</div>${imgHtml}</div>
+      <div class="p-scores">
+        <div class="p-sc main"><span>Overall</span><b>${escHtml(overall)}</b></div>
+        <div class="p-sc"><span>${isTask1 ? 'TA' : 'TR'} (25%)</span><b>${rep && !rep.notRated ? Number(scores.tr || 0).toFixed(1) : '--'}</b></div>
+        <div class="p-sc"><span>CC (25%)</span><b>${rep && !rep.notRated ? Number(scores.cc || 0).toFixed(1) : '--'}</b></div>
+        <div class="p-sc"><span>LR (25%)</span><b>${rep && !rep.notRated ? Number(scores.lr || 0).toFixed(1) : '--'}</b></div>
+        <div class="p-sc"><span>GRA (25%)</span><b>${rep && !rep.notRated ? Number(scores.gra || 0).toFixed(1) : '--'}</b></div>
+      </div>
+      ${rep && rep.summaryVi ? `<div class="p-box"><b>Tổng quan:</b> ${escHtml(rep.summaryVi)}${rep.chartReadingVi ? `<div style="margin-top:6px;"><b>Cách AI đọc biểu đồ:</b> ${escHtml(rep.chartReadingVi)}</div>` : ''}</div>` : ''}
+      ${(rep && rep.priorityAlerts && rep.priorityAlerts.length) ? `<div class="p-box"><b>Điểm chú ý ưu tiên:</b><ul>${rep.priorityAlerts.map(a => `<li><b>[${escHtml(a.criterion || '')}] ${escHtml(a.titleVi || '')}:</b> ${escHtml(a.detailVi || '')}</li>`).join('')}</ul></div>` : ''}
+      <div class="p-box"><b>Bài viết của bạn (${(rep && rep.metrics && rep.metrics.wordCount) || countWords(ctx.essayText)} từ):</b><div class="p-essay">${escHtml(ctx.essayText || '')}</div></div>
+      ${critBlocks}
+      ${upgradeHtml}
+    </body></html>`;
+  }
+
+  global.exportWritingReportPdf = async function () {
+    const ctx = getActiveReviewEssayContext();
+    if (!ctx.essayText && !activeV2Report) {
+      if (window.S4UI) window.S4UI.toast('warn', 'Chưa có bài viết hoặc báo cáo để xuất PDF.');
+      return;
+    }
+    if ((!ctx.images || !ctx.images.length) && ctx.sub && ctx.sub.type === 'free_custom' && ctx.sub.freeChartId) {
+      const storedUrl = await FreeChartStore.get(ctx.sub.freeChartId);
+      if (storedUrl) {
+        ctx.images = [storedUrl];
+        ctx.chartImageUrl = storedUrl;
+      }
+    }
+    const html = buildWritingPrintDocumentHtml(ctx, activeV2Report);
+    let frame = document.getElementById('lpWritingPrintFrame');
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.id = 'lpWritingPrintFrame';
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none;';
+      document.body.appendChild(frame);
+    }
+    const triggerPrint = () => {
+      try {
+        if (frame.contentWindow) {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+          return;
+        }
+      } catch (e) {}
+      window.print();
+    };
+    frame.onload = () => {
+      setTimeout(triggerPrint, 120);
+    };
+    frame.srcdoc = html;
+  };
+
+  function reopenCurrentEssayForEdit() {
+    const ctx = getActiveReviewEssayContext();
+    const revEl = document.getElementById('reviewContainer');
+    if (revEl) revEl.style.display = 'none';
+
+    if ((activeLesson && activeLesson.type === 'free_custom') || (ctx.sub && ctx.sub.type === 'free_custom')) {
+      const subObj = ctx.sub || null;
+      const targetTaskType = (subObj && subObj.freeTaskType) ? subObj.freeTaskType : (ctx.taskType === 'task1' ? 'task1' : 'task2');
+      const titleStr = (subObj && subObj.testTitle) || (activeLesson && activeLesson.title) || '';
+      const chartId = (subObj && subObj.freeChartId) || (activeLesson && activeLesson.freeChartId) || '';
+      const existingUrl = (ctx.chartImageUrl || (chartId && freeChartDataUrlMap[chartId]) || '');
+      openFreeGraderView({
+        taskType: targetTaskType,
+        title: titleStr,
+        prompt: ctx.prompt || '',
+        essayText: ctx.essayText || '',
+        chartDataUrl: existingUrl,
+        chartIdToLoad: (!existingUrl && chartId) ? chartId : ''
+      });
+      if (window.S4UI) {
+        window.S4UI.toast('info', 'Đã mở lại bài tự do — chỉnh sửa xong bấm Nộp & Chấm lại.');
+      }
+      return;
+    }
+
+    if (activeLesson && activeLesson.type === 'practice_full') {
+      const targetTask = currentReviewPzTask === 'task2' ? 'task2' : 'task1';
+      if (ctx.sub && ctx.sub.task1 && ctx.sub.task1.userText && !readPzDraft(activeLesson.id, 'task1')) {
+        const k1 = getPzDraftKey(activeLesson.id, 'task1');
+        memoryPzDrafts[k1] = ctx.sub.task1.userText;
+        try { localStorage.setItem(k1, ctx.sub.task1.userText); } catch (e) {}
+      }
+      if (ctx.sub && ctx.sub.task2 && ctx.sub.task2.userText && !readPzDraft(activeLesson.id, 'task2')) {
+        const k2 = getPzDraftKey(activeLesson.id, 'task2');
+        memoryPzDrafts[k2] = ctx.sub.task2.userText;
+        try { localStorage.setItem(k2, ctx.sub.task2.userText); } catch (e) {}
+      }
+      document.body.classList.add('s4-cbt-mode', 'in-cbt-mode', 'sidebar-collapsed');
+      const pzEl = document.getElementById('practiceZoneContainer');
+      if (pzEl) pzEl.style.display = 'flex';
+      currentPzTask = targetTask;
+      document.getElementById('pzTabBtn_task1')?.classList.toggle('active', targetTask === 'task1');
+      document.getElementById('pzTabBtn_task2')?.classList.toggle('active', targetTask === 'task2');
+      renderPzTask(activeLesson, targetTask);
+      updatePzSubWordCounts(activeLesson);
+      const pzEd = document.getElementById('pzEssayEditor');
+      if (pzEd) pzEd.focus();
+    } else {
+      document.body.classList.remove('s4-cbt-mode', 'in-cbt-mode');
+      const studioEl = document.getElementById('studioContainer');
+      if (studioEl) studioEl.style.display = 'flex';
+      if (activeLesson && !activeLesson.unitName) activeLesson.unitName = 'Luyện tập';
+      if (activeLesson && !activeLesson.category) activeLesson.category = ctx.taskType === 'task1' ? 'Task 1' : 'Task 2';
+      const leftPane = document.getElementById('studioLeftPane');
+      if (activeLesson && (!leftPane || !leftPane.innerHTML.trim())) {
+        loadLessonToStudio(activeLesson);
+      }
+      const ed = document.getElementById('essayEditor');
+      if (ed && ctx.essayText) {
+        ed.value = ctx.essayText;
+      }
+      global.switchLessonMode('essay');
+      handleEditorInput();
+      if (ed) ed.focus();
+    }
+
+    if (window.S4UI) {
+      window.S4UI.toast('info', 'Đã mở lại bài viết — chỉnh sửa xong bấm Nộp bài để chấm lại.');
+    }
+  }
+
   global.saveWritingAiConfig = function () {
     if (!window.LPAIVerifier) return;
     window.LPAIVerifier.saveConfig({
@@ -588,6 +1554,7 @@
     });
     const box = document.getElementById('writingAiConfigBox');
     if (box) box.style.display = 'none';
+    refreshWritingQuotaPill(true);
     if (window.S4UI) window.S4UI.toast('success', 'Đã lưu cấu hình Proxy / API Key cục bộ trên trình duyệt.');
   };
 
@@ -607,17 +1574,22 @@
     if (btnLocal) btnLocal.disabled = true;
 
     try {
+      if (ctx.taskType === 'task1' && !ctx.chartImageUrl && ctx.sub && ctx.sub.type === 'free_custom' && ctx.sub.freeChartId) {
+        ctx.chartImageUrl = await FreeChartStore.get(ctx.sub.freeChartId);
+      }
       const report = await window.LPAIVerifier.evaluateWritingHybrid({
         essayText: ctx.essayText,
         prompt: ctx.prompt,
         taskType: ctx.taskType,
-        minWords: ctx.minWords
+        minWords: ctx.minWords,
+        chartImageUrl: ctx.taskType === 'task1' ? ctx.chartImageUrl : ''
       }, { mode: mode === 'local' ? 'local' : 'hybrid' });
 
       applyWritingVerifierReportToForm(report, { renderOnly: false });
 
       if (ctx.sub) {
-        ctx.sub.aiEvaluation = {
+        const evalTaskKey = getActiveEvalTaskKey(ctx.sub);
+        setSubTaskEvaluation(ctx.sub, evalTaskKey, {
           bandOverall: report.notRated ? '' : Number(report.overallBand || 0).toFixed(1),
           bandTR: report.notRated ? '' : Number(report.scores.tr || 0).toFixed(1),
           bandCC: report.notRated ? '' : Number(report.scores.cc || 0).toFixed(1),
@@ -628,8 +1600,14 @@
           verification: report.verification || null,
           verifierReport: report,
           updatedAt: new Date().toISOString()
-        };
+        });
         saveWritingSubmissionRecord(ctx.sub);
+      }
+
+      if (report.quota) {
+        renderWritingQuotaPill(report.quota);
+      } else if (mode !== 'local') {
+        refreshWritingQuotaPill(false);
       }
 
       const statusEl = document.getElementById('aiSaveStatus');
@@ -689,8 +1667,9 @@
       reportEl.innerHTML = `<div class="lp-v-report">${window.LPAIVerifier.renderVerificationStripHtml(audit.verification, audit.metrics, { skill: 'writing' })}${itemsHtml}</div>`;
     }
     if (ctx.sub) {
-      const prevEval = (ctx.sub.aiEvaluation && typeof ctx.sub.aiEvaluation === 'object') ? ctx.sub.aiEvaluation : {};
-      ctx.sub.aiEvaluation = Object.assign({}, prevEval, {
+      const evalTaskKey = getActiveEvalTaskKey(ctx.sub);
+      const prevEval = getSubTaskEvaluation(ctx.sub, evalTaskKey);
+      setSubTaskEvaluation(ctx.sub, evalTaskKey, Object.assign({}, prevEval, {
         bandOverall: prevEval.bandOverall || (document.getElementById('aiScoreOverall')?.value || ''),
         bandTR: prevEval.bandTR || (document.getElementById('aiScoreTR')?.value || ''),
         bandCC: prevEval.bandCC || (document.getElementById('aiScoreCC')?.value || ''),
@@ -700,7 +1679,7 @@
         corrections: document.getElementById('aiCorrectionsText')?.value.trim() || prevEval.corrections || '',
         verification: audit.verification,
         updatedAt: new Date().toISOString()
-      });
+      }));
       saveWritingSubmissionRecord(ctx.sub);
     }
     if (window.S4UI) {
@@ -719,7 +1698,8 @@
     const corText = document.getElementById('aiCorrectionsText');
     const statusEl = document.getElementById('aiSaveStatus');
 
-    const evalData = (subRecord && subRecord.aiEvaluation) ? subRecord.aiEvaluation : {};
+    const evalTaskKey = getActiveEvalTaskKey(subRecord);
+    const evalData = getSubTaskEvaluation(subRecord, evalTaskKey);
 
     if (overallInput) overallInput.value = evalData.bandOverall || '';
     if (trInput) trInput.value = evalData.bandTR || '';
@@ -731,6 +1711,7 @@
 
     global.updateAiScoreBadge();
     hydrateWritingAiConfigInputs();
+    refreshWritingQuotaPill(false);
 
     // Tự động hiển thị báo cáo kiểm định 0ms ngay khi mở màn hình Đối chiếu
     const reportEl = document.getElementById('writingVerifierReport');
@@ -779,7 +1760,9 @@
     const feedback = document.getElementById('aiFeedbackText')?.value.trim() || '';
     const corrections = document.getElementById('aiCorrectionsText')?.value.trim() || '';
 
-    sub.aiEvaluation = {
+    const evalTaskKey = getActiveEvalTaskKey(sub);
+    const prevEval = getSubTaskEvaluation(sub, evalTaskKey);
+    const updatedEval = Object.assign({}, prevEval, {
       bandOverall: overall,
       bandTR: tr,
       bandCC: cc,
@@ -788,7 +1771,8 @@
       feedback: feedback,
       corrections: corrections,
       updatedAt: new Date().toISOString()
-    };
+    });
+    setSubTaskEvaluation(sub, evalTaskKey, updatedEval);
 
     saveWritingSubmissionRecord(sub);
     global.updateAiScoreBadge();
@@ -1244,7 +2228,24 @@
   };
 
   function loadLessonToStudio(lesson) {
+    const pzContainer = document.getElementById('practiceZoneContainer');
+    const lobbyContainer = document.getElementById('practiceZoneLobby');
+    const studioContainer = document.getElementById('studioContainer');
+    const reviewContainer = document.getElementById('reviewContainer');
+    const freeContainer = document.getElementById('freeGraderContainer');
+    if (freeContainer) freeContainer.style.display = 'none';
+
+    if (lesson && currentUnitId === 'free') {
+      currentUnitId = (lesson.type === 'theory') ? 'theory' : (lesson.unitId || 'u_3');
+      setupTopSwitch();
+    }
+
     if (lesson && lesson._stub && lesson.unitId && lesson.unitId !== 'u_6') {
+      if (lobbyContainer) lobbyContainer.style.display = 'none';
+      if (pzContainer) pzContainer.style.display = 'none';
+      if (reviewContainer) reviewContainer.style.display = 'none';
+      document.body.classList.remove('s4-cbt-mode', 'in-cbt-mode');
+      if (studioContainer) studioContainer.style.display = 'flex';
       const targetId = lesson.id;
       const uId = lesson.unitId;
       const leftPane = document.getElementById('studioLeftPane');
@@ -1269,11 +2270,6 @@
       });
       return;
     }
-
-    const pzContainer = document.getElementById('practiceZoneContainer');
-    const lobbyContainer = document.getElementById('practiceZoneLobby');
-    const studioContainer = document.getElementById('studioContainer');
-    const reviewContainer = document.getElementById('reviewContainer');
 
     // 0. Nếu là bài thi thử Practice Zone (Full Exam 60 phút hoặc Luyện từng Task 20p/40p)
     if (lesson.type === 'practice_full') {
@@ -2061,6 +3057,8 @@
       markLessonCompleted(activeLesson.id);
 
       document.getElementById('studioContainer').style.display = 'none';
+      const freeContainer = document.getElementById('freeGraderContainer');
+      if (freeContainer) freeContainer.style.display = 'none';
       document.getElementById('reviewContainer').style.display = 'block';
 
       const pzTabs = document.getElementById('reviewPzTabs');
@@ -2363,9 +3361,16 @@
     const t1Words = sub.task1 ? `${escHtml(sub.task1.wordCount)} từ` : null;
     const t2Words = sub.task2 ? `${escHtml(sub.task2.wordCount)} từ` : null;
     let wordDetails = '';
-    if (t1Words && t2Words) wordDetails = `<span style="display:inline-flex;align-items:center;gap:4px;">${wIcon('chart', 12)} Task 1: <strong>${t1Words}</strong></span> • <span style="display:inline-flex;align-items:center;gap:4px;">${wIcon('lightbulb', 12)} Task 2: <strong>${t2Words}</strong></span>`;
-    else if (t1Words) wordDetails = `<span style="display:inline-flex;align-items:center;gap:4px;">${wIcon('chart', 12)} Task 1: <strong>${t1Words}</strong></span>`;
-    else if (t2Words) wordDetails = `<span style="display:inline-flex;align-items:center;gap:4px;">${wIcon('lightbulb', 12)} Task 2: <strong>${t2Words}</strong></span>`;
+    if (t1Words && t2Words) {
+      wordDetails = `<span style="display:inline-flex;align-items:center;gap:4px;">${wIcon('chart', 12)} Task 1: <strong>${t1Words}</strong></span> • <span style="display:inline-flex;align-items:center;gap:4px;">${wIcon('lightbulb', 12)} Task 2: <strong>${t2Words}</strong></span>`;
+    } else if (t1Words) {
+      const isSingleT2 = (sub.task1.minWords >= 250) || /task\s*2/i.test(String(sub.testCode || sub.freeTaskType || ''));
+      const iconName = isSingleT2 ? 'lightbulb' : 'chart';
+      const taskLbl = isSingleT2 ? 'Task 2' : 'Task 1';
+      wordDetails = `<span style="display:inline-flex;align-items:center;gap:4px;">${wIcon(iconName, 12)} ${taskLbl}: <strong>${t1Words}</strong></span>`;
+    } else if (t2Words) {
+      wordDetails = `<span style="display:inline-flex;align-items:center;gap:4px;">${wIcon('lightbulb', 12)} Task 2: <strong>${t2Words}</strong></span>`;
+    }
 
     const safeCode = escHtml(sub.testCode || 'Đề thi');
     const safeTitle = escHtml(sub.testTitle || '');
@@ -2409,7 +3414,7 @@
 
   // Tự động khôi phục dữ liệu prompt/images nếu bản ghi cũ bị thiếu (Self-healing mechanism)
   function healSubmissionMissingData(sub) {
-    if (!sub) return;
+    if (!sub || sub.type === 'free_custom') return;
     const lessons = (typeof WritingParser !== 'undefined' && WritingParser.cache) ? WritingParser.getAllLessons() : allLessons;
     let modified = false;
 
@@ -2517,10 +3522,12 @@
     document.getElementById('practiceZoneLobby').style.display = 'none';
     document.getElementById('practiceZoneContainer').style.display = 'none';
     document.getElementById('studioContainer').style.display = 'none';
+    const freeEl = document.getElementById('freeGraderContainer');
+    if (freeEl) freeEl.style.display = 'none';
     document.getElementById('reviewContainer').style.display = 'block';
 
     const exitToLobbyBtn = document.getElementById('btnExitReviewToLobby');
-    if (exitToLobbyBtn) exitToLobbyBtn.style.display = 'inline-block';
+    if (exitToLobbyBtn) exitToLobbyBtn.style.display = (sub.type === 'practice_full') ? 'inline-block' : 'none';
 
     if (sub.type === 'practice_full' && sub.task1 && sub.task2) {
       lobbySelectedMode = 'both';
@@ -2545,21 +3552,46 @@
       global.switchReviewPzTask('task1');
     } else {
       const singleTask = (sub.task2 && !sub.task1) ? sub.task2 : sub.task1;
-      const singleKey = (sub.task2 && !sub.task1) ? 'task2' : ((sub.testCode && /task\s*2/i.test(sub.testCode)) ? 'task2' : 'task1');
+      const singleKey = (sub.type === 'free_custom' && sub.freeTaskType)
+        ? sub.freeTaskType
+        : ((sub.task2 && !sub.task1) ? 'task2' : ((sub.testCode && /task\s*2/i.test(sub.testCode)) ? 'task2' : 'task1'));
+      const cachedFreeChart = (sub.type === 'free_custom' && sub.freeChartId && freeChartDataUrlMap[sub.freeChartId])
+        ? [freeChartDataUrlMap[sub.freeChartId]]
+        : null;
       document.getElementById('reviewPzTabs').style.display = 'none';
       activeLesson = {
         id: sub.testId,
         title: sub.testTitle,
-        type: 'practice_single',
+        type: sub.type === 'free_custom' ? 'free_custom' : 'practice_single',
+        freeTaskType: sub.freeTaskType || singleKey,
+        freeChartId: sub.freeChartId || '',
         category: (singleKey === 'task2') ? 'Task 2' : (sub.testCode || 'Task 1'),
         prompt: (singleTask && singleTask.prompt) ? singleTask.prompt : '',
         promptHtml: (singleTask && singleTask.promptHtml) ? singleTask.promptHtml : '',
-        images: (singleTask && singleTask.images) ? singleTask.images : [],
+        images: cachedFreeChart || ((singleTask && singleTask.images) ? singleTask.images : []),
         userText: (singleTask && singleTask.userText) ? singleTask.userText : '',
         sampleText: (singleTask && singleTask.sampleText) ? singleTask.sampleText : '',
         sampleWordCount: (singleTask && singleTask.wordCount) ? singleTask.wordCount : 0
       };
       global.switchReviewPzTask(singleKey);
+
+      if (sub.type === 'free_custom' && sub.freeChartId && !cachedFreeChart) {
+        const expectedSubId = sub.id;
+        FreeChartStore.get(sub.freeChartId).then(chartUrl => {
+          if (!chartUrl || currentActiveSubId !== expectedSubId || !activeLesson || activeLesson.id !== sub.testId) return;
+          activeLesson.images = [chartUrl];
+          if (currentReviewPzTask === singleKey) {
+            renderReviewPromptCard(singleKey, {
+              title: activeLesson.title,
+              chartType: singleTask && singleTask.chartType ? singleTask.chartType : 'Biểu đồ tự do',
+              questionType: singleTask && singleTask.questionType ? singleTask.questionType : 'Đề tự do',
+              prompt: activeLesson.prompt,
+              promptHtml: activeLesson.promptHtml,
+              images: [chartUrl]
+            });
+          }
+        });
+      }
     }
 
     // Điền dữ liệu AI Evaluation
@@ -2585,6 +3617,20 @@
     if (!sub) return;
 
     global.closeWritingHistoryModal();
+    if (sub.type === 'free_custom') {
+      const chartId = sub.freeChartId || '';
+      const existingUrl = (chartId && freeChartDataUrlMap[chartId]) || '';
+      openFreeGraderView({
+        taskType: sub.freeTaskType || 'task1',
+        title: sub.testTitle || '',
+        prompt: (sub.task1 && sub.task1.prompt) || '',
+        essayText: '',
+        chartDataUrl: existingUrl,
+        chartIdToLoad: (!existingUrl && chartId) ? chartId : ''
+      });
+      if (window.S4UI) window.S4UI.toast('info', 'Đã nạp lại đề tự do để bạn viết bài mới.');
+      return;
+    }
     healSubmissionMissingData(sub);
 
     const target = WritingParser.getLessonById(sub.testId) || allLessons.find(l => l.id === sub.testId);
@@ -2673,6 +3719,10 @@
       : confirm('Bạn có chắc chắn muốn xóa bài thi này khỏi lịch sử lưu trữ?');
     if (!ok) return;
     let list = getWritingSubmissions();
+    const victim = list.find(r => r.id === subId);
+    if (victim && victim.freeChartId) {
+      FreeChartStore.remove(victim.freeChartId);
+    }
     list = list.filter(r => r.id !== subId);
     localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(list));
     renderLobbyHistory();
@@ -3751,6 +4801,11 @@
       }
     }
     if (sampleBadge) sampleBadge.textContent = `${sampleWords} từ (Band 8.0+)`;
+
+    if (currentActiveSubId) {
+      const activeSub = getWritingSubmissions().find(r => r.id === currentActiveSubId);
+      if (activeSub) renderAiEvaluationForm(activeSub);
+    }
   };
 
   global.toggleReviewPromptCollapse = function () {
@@ -3770,6 +4825,7 @@
 
   function copyPromptForAI() {
     if (!activeLesson) return;
+    const hasV2Builder = Boolean(window.LPAIVerifier && typeof window.LPAIVerifier.buildWritingCopyPrompt === 'function');
 
     if (activeLesson.type === 'practice_full' && activeLesson.fullTestSpec) {
       const spec = activeLesson.fullTestSpec;
@@ -3778,69 +4834,61 @@
       const t1User = (spec.task1 && spec.task1.userText) ? spec.task1.userText : readPzDraft(activeLesson.id, 'task1');
       const t2User = (spec.task2 && spec.task2.userText) ? spec.task2.userText : readPzDraft(activeLesson.id, 'task2');
 
-      const sections = [];
-      if (includeT1 && spec.task1) {
-        sections.push(`==================================================
-PHẦN 1: IELTS WRITING TASK 1 (20 PHÚT)
-==================================================
-ĐỀ BÀI TASK 1:
-${spec.task1.prompt || spec.task1.title}
-
-BÀI LÀM TASK 1 CỦA THÍ SINH:
-${t1User || '(Chưa nhập bài làm)'}${spec.task1.sampleText ? `\n\nBÀI MẪU BAND 8.0+ THAM KHẢO TASK 1:\n${spec.task1.sampleText}` : ''}`);
+      let aiPrompt = '';
+      if (hasV2Builder && includeT1 && !includeT2 && spec.task1) {
+        aiPrompt = window.LPAIVerifier.buildWritingCopyPrompt({
+          taskType: 'task1',
+          prompt: spec.task1.prompt || spec.task1.title,
+          essayText: t1User,
+          sampleText: spec.task1.sampleText || ''
+        });
+      } else if (hasV2Builder && includeT2 && !includeT1 && spec.task2) {
+        aiPrompt = window.LPAIVerifier.buildWritingCopyPrompt({
+          taskType: 'task2',
+          prompt: spec.task2.prompt || spec.task2.title,
+          essayText: t2User,
+          sampleText: spec.task2.sampleText || ''
+        });
+      } else {
+        const parts = [];
+        if (includeT1 && spec.task1) {
+          parts.push(`=== PHẦN 1: TASK 1 ===\n${hasV2Builder
+            ? window.LPAIVerifier.buildWritingCopyPrompt({ taskType: 'task1', prompt: spec.task1.prompt || spec.task1.title, essayText: t1User, sampleText: spec.task1.sampleText || '' })
+            : `${spec.task1.prompt || spec.task1.title}\n\n${t1User || '(Chưa nhập bài làm)'}`}`);
+        }
+        if (includeT2 && spec.task2) {
+          parts.push(`=== PHẦN 2: TASK 2 ===\n${hasV2Builder
+            ? window.LPAIVerifier.buildWritingCopyPrompt({ taskType: 'task2', prompt: spec.task2.prompt || spec.task2.title, essayText: t2User, sampleText: spec.task2.sampleText || '' })
+            : `${spec.task2.prompt || spec.task2.title}\n\n${t2User || '(Chưa nhập bài làm)'}`}`);
+        }
+        aiPrompt = parts.join('\n\n==================================================\n\n');
       }
-      if (includeT2 && spec.task2) {
-        sections.push(`==================================================
-PHẦN ${includeT1 ? '2' : '1'}: IELTS WRITING TASK 2 (40 PHÚT)
-==================================================
-ĐỀ BÀI TASK 2:
-${spec.task2.prompt || spec.task2.title}
-
-BÀI LÀM TASK 2 CỦA THÍ SINH:
-${t2User || '(Chưa nhập bài làm)'}${spec.task2.sampleText ? `\n\nBÀI MẪU BAND 8.0+ THAM KHẢO TASK 2:\n${spec.task2.sampleText}` : ''}`);
-      }
-
-      const aiPrompt = `Xin hãy đóng vai Giám khảo IELTS giàu kinh nghiệm (IELTS Senior Examiner). Hãy chấm điểm chi tiết bài IELTS Writing sau đây của tôi theo 4 tiêu chí chính thức (Task Achievement/Response, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy).
-
-${sections.join('\n\n')}
-
-==================================================
-YÊU CẦU NHẬN XÉT & CHẤM ĐIỂM:
-1. Cho Band điểm ước lượng từng tiêu chí (TR/TA, CC, LR, GRA) và Overall Band Writing.
-2. Nhận xét chi tiết ưu điểm và lỗi sai ngữ pháp/từ vựng cần khắc phục.
-3. Gợi ý các câu nâng cấp Band 8.0+ hoặc viết một bài mẫu Band 8.0+ tham khảo.`;
 
       navigator.clipboard.writeText(aiPrompt).then(() => {
-        if (window.S4UI) window.S4UI.toast('success', 'Đã sao chép trọn vẹn Prompt chấm AI vào bộ nhớ tạm!', { duration: 3200 });
-        else alert('Đã sao chép trọn vẹn Prompt chấm AI vào bộ nhớ tạm! Bạn có thể dán (Ctrl + V) sang ChatGPT hoặc Claude để nhận nhận xét ngay!');
+        if (window.S4UI) window.S4UI.toast('success', 'Đã sao chép trọn vẹn Prompt chấm AI chuẩn 2023+ vào bộ nhớ tạm!', { duration: 3200 });
+        else alert('Đã sao chép trọn vẹn Prompt chấm AI vào bộ nhớ tạm!');
       }).catch(() => {
         if (window.S4UI) window.S4UI.prompt('Không thể sao chép tự động, hãy chọn và chép Prompt bên dưới:', aiPrompt, { title: 'Sao chép Prompt AI', multiline: true, readOnly: true, confirmText: 'Đóng' });
       });
       return;
     }
 
+    const ctx = getActiveReviewEssayContext();
     const editor = document.getElementById('essayEditor');
-    const userText = (activeLesson.type === 'practice_single' && activeLesson.userText)
-      ? activeLesson.userText.trim()
-      : (editor ? editor.value.trim() : '');
-    const sampleBlock = activeLesson.sampleText ? `\n\nBÀI MẪU BAND 8.0+ THAM KHẢO:\n${activeLesson.sampleText}` : '';
-
-    const aiPrompt = `Xin hãy đóng vai Giám khảo IELTS giàu kinh nghiệm (IELTS Senior Examiner). Hãy chấm điểm chi tiết bài viết IELTS Writing sau đây của tôi theo 4 tiêu chí chính thức (Task Achievement/Response, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy).
-
-ĐỀ BÀI (EXAM PROMPT):
-${activeLesson.prompt || activeLesson.title}
-
-BÀI LÀM CỦA THÍ SINH:
-${userText || '(Chưa nhập bài làm)'}${sampleBlock}
-
-Hãy chỉ rõ:
-1. Band điểm ước lượng cho từng tiêu chí và Band điểm Overall.
-2. Các lỗi ngữ pháp, dùng từ cần sửa.
-3. Các gợi ý nâng cấp câu văn lên chuẩn Band 8.0+.`;
+    const userText = ctx.essayText || (editor ? editor.value.trim() : '');
+    const isTask1 = ctx.taskType === 'task1' || (/task\s*1/i.test(activeLesson.category || '') || activeLesson.unitId === 'u_3');
+    const aiPrompt = hasV2Builder
+      ? window.LPAIVerifier.buildWritingCopyPrompt({
+          taskType: isTask1 ? 'task1' : 'task2',
+          prompt: activeLesson.prompt || activeLesson.title,
+          essayText: userText,
+          sampleText: activeLesson.sampleText || ''
+        })
+      : `${activeLesson.prompt || activeLesson.title}\n\n${userText || '(Chưa nhập bài làm)'}`;
 
     navigator.clipboard.writeText(aiPrompt).then(() => {
-      if (window.S4UI) window.S4UI.toast('success', 'Đã sao chép prompt chấm AI hoàn chỉnh vào bộ nhớ tạm!', { duration: 3200 });
-      else alert('Đã sao chép prompt chấm AI hoàn chỉnh vào bộ nhớ tạm! Bạn có thể dán (Ctrl + V) sang ChatGPT hoặc Claude để nhận nhận xét ngay!');
+      if (window.S4UI) window.S4UI.toast('success', 'Đã sao chép prompt chấm AI chuẩn 2023+ vào bộ nhớ tạm!', { duration: 3200 });
+      else alert('Đã sao chép prompt chấm AI hoàn chỉnh vào bộ nhớ tạm!');
     }).catch(() => {
       if (window.S4UI) window.S4UI.prompt('Không thể sao chép tự động, hãy chọn và chép Prompt bên dưới:', aiPrompt, { title: 'Sao chép Prompt AI', multiline: true, readOnly: true, confirmText: 'Đóng' });
     });
@@ -3927,6 +4975,437 @@ Hãy chỉ rõ:
     if (box) box.classList.remove('active');
   };
 
+  // =========================================================================
+  // 9B. CHẾ ĐỘ CHẤM BÀI TỰ DO (FREE-FORM GRADER: TASK 1 + TASK 2)
+  // =========================================================================
+  function readFreeCustomDraft() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_FREE_DRAFT);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveFreeCustomDraft() {
+    const payload = {
+      taskType: freeTaskType === 'task2' ? 'task2' : 'task1',
+      title: document.getElementById('freeCustomTitle')?.value || '',
+      prompt: document.getElementById('freeCustomPrompt')?.value || '',
+      essayText: document.getElementById('freeEssayEditor')?.value || '',
+      updatedAt: Date.now()
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY_FREE_DRAFT, JSON.stringify(payload));
+      const st = document.getElementById('freeAutosaveStatus');
+      if (st) {
+        const now = new Date();
+        st.innerHTML = `${wIcon('check', 13)}<span>Đã tự động lưu nháp lúc ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}</span>`;
+      }
+    } catch (e) {
+      warnQuotaOnce();
+    }
+  }
+
+  function scheduleSaveFreeDraft() {
+    if (freeSaveTimeout) clearTimeout(freeSaveTimeout);
+    freeSaveTimeout = setTimeout(saveFreeCustomDraft, 320);
+  }
+
+  function updateFreeWordBadge() {
+    const ed = document.getElementById('freeEssayEditor');
+    const badge = document.getElementById('freeWordCountBadge');
+    if (!ed || !badge) return;
+    const words = countWords(ed.value);
+    const minW = freeTaskType === 'task1' ? 150 : 250;
+    badge.textContent = `${words} / ${minW} từ`;
+    badge.classList.toggle('ready', words >= minW);
+  }
+
+  function renderFreeChartPreview(dataUrl, approxBytes) {
+    const emptyEl = document.getElementById('freeChartDropEmpty');
+    const prevWrap = document.getElementById('freeChartPreviewWrap');
+    const prevImg = document.getElementById('freeChartPreviewImg');
+    const sizeTag = document.getElementById('freeChartSizeTag');
+    const cleanUrl = String(dataUrl || '').trim();
+    freeChartCurrentDataUrl = cleanUrl;
+    freeChartBytes = Number(approxBytes) || (cleanUrl ? Math.round((cleanUrl.length * 3) / 4) : 0);
+
+    if (cleanUrl) {
+      if (emptyEl) emptyEl.style.display = 'none';
+      if (prevWrap) prevWrap.style.display = 'flex';
+      if (prevImg) prevImg.src = cleanUrl;
+      if (sizeTag) {
+        const kb = Math.max(1, Math.round(freeChartBytes / 1024));
+        sizeTag.textContent = `Ảnh biểu đồ sẵn sàng · ~${kb} KB (lưu cục bộ)`;
+      }
+    } else {
+      if (emptyEl) emptyEl.style.display = 'flex';
+      if (prevWrap) prevWrap.style.display = 'none';
+      if (prevImg) prevImg.removeAttribute('src');
+      if (sizeTag) sizeTag.textContent = 'Đã tối ưu ảnh';
+    }
+  }
+
+  global.setFreeGraderTaskType = function (taskType) {
+    freeTaskType = (taskType === 'task2') ? 'task2' : 'task1';
+    const b1 = document.getElementById('freeTaskBtn_task1');
+    const b2 = document.getElementById('freeTaskBtn_task2');
+    if (b1) {
+      b1.classList.toggle('active', freeTaskType === 'task1');
+      b1.setAttribute('aria-selected', freeTaskType === 'task1' ? 'true' : 'false');
+    }
+    if (b2) {
+      b2.classList.toggle('active', freeTaskType === 'task2');
+      b2.setAttribute('aria-selected', freeTaskType === 'task2' ? 'true' : 'false');
+    }
+    const chartSec = document.getElementById('freeChartSection');
+    if (chartSec) chartSec.style.display = (freeTaskType === 'task1') ? 'flex' : 'none';
+    const promptInp = document.getElementById('freeCustomPrompt');
+    if (promptInp) {
+      promptInp.placeholder = freeTaskType === 'task1'
+        ? 'Dán đề bài IELTS Writing Task 1 tại đây (ví dụ: The chart below shows...)...'
+        : 'Dán đề bài IELTS Writing Task 2 tại đây (ví dụ: Some people believe that...)...';
+    }
+    updateFreeWordBadge();
+    scheduleSaveFreeDraft();
+  };
+
+  async function handleFreeChartFile(file) {
+    if (!file || typeof file.size !== 'number' || file.size <= 0) {
+      if (window.S4UI) window.S4UI.toast('warn', 'Tệp ảnh trống hoặc không hợp lệ.');
+      return;
+    }
+    const typeOk = /^image\/(png|jpeg|jpg|webp)$/i.test(file.type || '')
+      || /\.(png|jpe?g|webp)$/i.test(file.name || '');
+    if (!typeOk) {
+      if (window.S4UI) window.S4UI.toast('warn', 'Chỉ hỗ trợ ảnh định dạng PNG, JPG hoặc WEBP.');
+      return;
+    }
+    try {
+      const rawUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('FileReader error'));
+        reader.readAsDataURL(file);
+      });
+      if (!rawUrl) return;
+      let finalUrl = rawUrl;
+      let finalBytes = file.size;
+      if (window.LPAIVerifier && typeof window.LPAIVerifier.compressChartImageToBase64 === 'function') {
+        const compressed = await window.LPAIVerifier.compressChartImageToBase64(rawUrl, {
+          maxBytes: 350 * 1024,
+          maxDim: 1024
+        });
+        if (compressed && compressed.base64 && compressed.mimeType) {
+          finalUrl = `data:${compressed.mimeType};base64,${compressed.base64}`;
+          finalBytes = Math.floor((compressed.base64.length * 3) / 4);
+        }
+      }
+      renderFreeChartPreview(finalUrl, finalBytes);
+      await FreeChartStore.put(FREE_DRAFT_CHART_KEY, finalUrl);
+      if (window.S4UI) {
+        window.S4UI.toast('success', `Đã gắn ảnh biểu đồ (~${Math.max(1, Math.round(finalBytes / 1024))} KB).`);
+      }
+    } catch (err) {
+      console.error('[WritingFree] Lỗi nạp ảnh biểu đồ:', err);
+      if (window.S4UI) window.S4UI.toast('error', 'Không thể đọc hoặc nén ảnh vừa chọn.');
+    }
+  }
+
+  function openFreeGraderView(prefill) {
+    document.body.classList.remove('s4-cbt-mode', 'in-cbt-mode');
+    const st = document.getElementById('studioContainer');
+    const lobby = document.getElementById('practiceZoneLobby');
+    const pz = document.getElementById('practiceZoneContainer');
+    const rev = document.getElementById('reviewContainer');
+    const freeEl = document.getElementById('freeGraderContainer');
+    if (st) st.style.display = 'none';
+    if (lobby) lobby.style.display = 'none';
+    if (pz) pz.style.display = 'none';
+    if (rev) rev.style.display = 'none';
+    if (freeEl) freeEl.style.display = 'flex';
+
+    currentUnitId = 'free';
+    setupTopSwitch();
+
+    const titleEl = document.getElementById('freeCustomTitle');
+    const promptEl = document.getElementById('freeCustomPrompt');
+    const essayEl = document.getElementById('freeEssayEditor');
+    const draft = prefill || readFreeCustomDraft();
+
+    if (draft) {
+      if (titleEl) titleEl.value = draft.title || '';
+      if (promptEl) promptEl.value = draft.prompt || '';
+      if (essayEl) essayEl.value = draft.essayText || '';
+      global.setFreeGraderTaskType(draft.taskType === 'task2' ? 'task2' : 'task1');
+    } else {
+      global.setFreeGraderTaskType('task1');
+    }
+
+    if (prefill && typeof prefill.chartDataUrl === 'string' && prefill.chartDataUrl) {
+      renderFreeChartPreview(prefill.chartDataUrl);
+      FreeChartStore.put(FREE_DRAFT_CHART_KEY, prefill.chartDataUrl);
+    } else if (prefill && prefill.chartIdToLoad) {
+      renderFreeChartPreview('');
+      FreeChartStore.get(prefill.chartIdToLoad).then(url => {
+        if (url && currentUnitId === 'free') {
+          renderFreeChartPreview(url);
+          FreeChartStore.put(FREE_DRAFT_CHART_KEY, url);
+        }
+      });
+    } else if (!prefill) {
+      if (freeChartCurrentDataUrl) {
+        renderFreeChartPreview(freeChartCurrentDataUrl, freeChartBytes);
+      } else {
+        FreeChartStore.get(FREE_DRAFT_CHART_KEY).then(url => {
+          if (url && !freeChartCurrentDataUrl && currentUnitId === 'free') {
+            renderFreeChartPreview(url);
+          }
+        });
+      }
+    } else {
+      renderFreeChartPreview('');
+      FreeChartStore.remove(FREE_DRAFT_CHART_KEY);
+    }
+    updateFreeWordBadge();
+  }
+
+  async function submitFreeCustomEssay(gradeMode) {
+    if (isSubmittingFreeEssay) return;
+    isSubmittingFreeEssay = true;
+    try {
+      const titleRaw = (document.getElementById('freeCustomTitle')?.value || '').trim();
+      const promptRaw = (document.getElementById('freeCustomPrompt')?.value || '').trim();
+      const essayRaw = (document.getElementById('freeEssayEditor')?.value || '').trim();
+      const userWords = countWords(essayRaw);
+      const isTask1 = freeTaskType !== 'task2';
+      const minWords = isTask1 ? 150 : 250;
+
+      if (!essayRaw) {
+        if (window.S4UI) window.S4UI.toast('warn', 'Vui lòng nhập hoặc dán bài viết của bạn trước khi nộp.');
+        document.getElementById('freeEssayEditor')?.focus();
+        return;
+      }
+
+      if (userWords < minWords) {
+        const okShort = (window.S4UI && typeof window.S4UI.confirm === 'function')
+          ? await window.S4UI.confirm(`Bài viết hiện có ${userWords} từ (khuyến nghị tối thiểu ${minWords} từ cho ${isTask1 ? 'Task 1' : 'Task 2'}). Bạn vẫn muốn nộp chấm ngay chứ?`, {
+              title: 'Bài viết chưa đủ số từ chuẩn',
+              tone: 'warn',
+              confirmText: 'Vẫn nộp & Chấm',
+              cancelText: 'Viết tiếp'
+            })
+          : confirm(`Bài viết hiện có ${userWords} từ (khuyến nghị ${minWords} từ). Bạn vẫn muốn nộp chấm ngay chứ?`);
+        if (!okShort) return;
+      }
+
+      saveFreeCustomDraft();
+
+      let chartId = '';
+      let chartUrl = '';
+      if (isTask1 && freeChartCurrentDataUrl) {
+        chartId = `freechart_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        chartUrl = freeChartCurrentDataUrl;
+        await FreeChartStore.put(chartId, chartUrl);
+      }
+
+      const defaultPrompt = isTask1
+        ? 'Summarise the information in the chart by selecting and reporting the main features, and make comparisons where relevant.'
+        : 'Write a clear academic essay responding fully to the task prompt with relevant examples.';
+      const finalPrompt = promptRaw || defaultPrompt;
+      const autoTitle = titleRaw
+        || (promptRaw ? promptRaw.split(/\n+/)[0].slice(0, 72) : `Bài viết tự do ${isTask1 ? 'Task 1' : 'Task 2'}`);
+
+      const now = new Date();
+      const dateStr = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} • ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const subRecord = {
+        id: `sub_${Date.now()}`,
+        skill: 'writing',
+        type: 'free_custom',
+        freeTaskType: isTask1 ? 'task1' : 'task2',
+        freeChartId: chartId,
+        testId: `free_${Date.now()}`,
+        testCode: isTask1 ? 'Tự do · Task 1' : 'Tự do · Task 2',
+        testTitle: autoTitle,
+        date: dateStr,
+        timestamp: Date.now(),
+        duration: 'Chấm bài tự do',
+        task1: {
+          taskId: isTask1 ? 'task1' : 'task2',
+          title: autoTitle,
+          chartType: isTask1 ? 'Biểu đồ tự do' : 'Đề tự do',
+          questionType: isTask1 ? 'Task 1 Tự do' : 'Task 2 Tự do',
+          prompt: finalPrompt,
+          images: [],
+          userText: essayRaw,
+          wordCount: userWords,
+          minWords: minWords,
+          sampleText: ''
+        },
+        task2: null,
+        aiEvaluation: {
+          bandOverall: '',
+          bandTR: '',
+          bandCC: '',
+          bandLR: '',
+          bandGRA: '',
+          feedback: '',
+          corrections: '',
+          updatedAt: null
+        }
+      };
+
+      saveWritingSubmissionRecord(subRecord);
+      currentActiveSubId = subRecord.id;
+      currentReviewPzTask = isTask1 ? 'task1' : 'task2';
+
+      activeLesson = {
+        id: subRecord.testId,
+        title: autoTitle,
+        type: 'free_custom',
+        freeTaskType: isTask1 ? 'task1' : 'task2',
+        freeChartId: chartId,
+        category: isTask1 ? 'Task 1' : 'Task 2',
+        prompt: finalPrompt,
+        images: chartUrl ? [chartUrl] : [],
+        userText: essayRaw,
+        sampleText: '',
+        sampleWordCount: 0
+      };
+
+      const freeEl = document.getElementById('freeGraderContainer');
+      if (freeEl) freeEl.style.display = 'none';
+      const revEl = document.getElementById('reviewContainer');
+      if (revEl) revEl.style.display = 'block';
+      const pzTabs = document.getElementById('reviewPzTabs');
+      if (pzTabs) pzTabs.style.display = 'none';
+      const exitLobbyBtn = document.getElementById('btnExitReviewToLobby');
+      if (exitLobbyBtn) exitLobbyBtn.style.display = 'none';
+
+      renderReviewPromptCard(isTask1 ? 'task1' : 'task2', {
+        title: autoTitle,
+        chartType: 'Biểu đồ tự do Task 1',
+        questionType: 'Đề tự do Task 2',
+        prompt: finalPrompt,
+        images: chartUrl ? [chartUrl] : []
+      });
+
+      const reviewUser = document.getElementById('reviewUserEssay');
+      const reviewSample = document.getElementById('reviewSampleEssay');
+      const userBadge = document.getElementById('reviewUserWordCount');
+      const sampleBadge = document.getElementById('reviewSampleWordCount');
+      if (reviewUser) reviewUser.textContent = essayRaw;
+      if (reviewSample) reviewSample.textContent = '(Bài tự do — sau khi bấm Chấm sâu AI 2 cột, bạn xem toàn bộ Bài viết lại Band 8.0+ ở tab Nâng cấp & Từ vựng hoặc chuyển góc phải sang "Bài mẫu".)';
+      if (userBadge) userBadge.textContent = `${userWords} từ`;
+      if (sampleBadge) sampleBadge.textContent = 'Tự do';
+
+      renderAiEvaluationForm(subRecord);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (typeof global.runVerifiedWritingGrade === 'function') {
+        await global.runVerifiedWritingGrade(gradeMode === 'local' ? 'local' : 'hybrid');
+      }
+    } finally {
+      isSubmittingFreeEssay = false;
+    }
+  }
+
+  function initFreeGraderControls() {
+    const titleInp = document.getElementById('freeCustomTitle');
+    const promptInp = document.getElementById('freeCustomPrompt');
+    const essayInp = document.getElementById('freeEssayEditor');
+    const fileInp = document.getElementById('freeChartFileInput');
+    const dropzone = document.getElementById('freeChartDropzone');
+
+    if (titleInp) titleInp.addEventListener('input', scheduleSaveFreeDraft);
+    if (promptInp) promptInp.addEventListener('input', scheduleSaveFreeDraft);
+    if (essayInp) {
+      essayInp.addEventListener('input', () => {
+        updateFreeWordBadge();
+        scheduleSaveFreeDraft();
+      });
+    }
+
+    if (dropzone && fileInp) {
+      dropzone.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('button')) return;
+        fileInp.click();
+      });
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInp.click();
+        }
+      });
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('is-dragover');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFreeChartFile(f);
+      });
+      fileInp.addEventListener('change', () => {
+        const f = fileInp.files && fileInp.files[0];
+        if (f) handleFreeChartFile(f);
+        fileInp.value = '';
+      });
+    }
+
+    document.getElementById('btnFreeChangeChart')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInp?.click();
+    });
+
+    document.getElementById('btnFreeRemoveChart')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderFreeChartPreview('');
+      FreeChartStore.remove(FREE_DRAFT_CHART_KEY);
+      if (window.S4UI) window.S4UI.toast('info', 'Đã gỡ ảnh biểu đồ.');
+    });
+
+    document.getElementById('btnFreeClearDraft')?.addEventListener('click', async () => {
+      const ok = (window.S4UI && typeof window.S4UI.confirm === 'function')
+        ? await window.S4UI.confirm('Xóa sạch đề bài, ảnh biểu đồ và bài viết nháp trong khung Chấm tự do?', {
+            title: 'Xóa nháp bài tự do',
+            tone: 'danger',
+            confirmText: 'Xóa nháp'
+          })
+        : confirm('Xóa sạch nháp bài tự do hiện tại?');
+      if (!ok) return;
+      if (titleInp) titleInp.value = '';
+      if (promptInp) promptInp.value = '';
+      if (essayInp) essayInp.value = '';
+      renderFreeChartPreview('');
+      FreeChartStore.remove(FREE_DRAFT_CHART_KEY);
+      try { localStorage.removeItem(STORAGE_KEY_FREE_DRAFT); } catch (e) {}
+      updateFreeWordBadge();
+      if (window.S4UI) window.S4UI.toast('info', 'Đã xóa nháp bài tự do.');
+    });
+
+    document.getElementById('btnFreeSubmitAi')?.addEventListener('click', () => submitFreeCustomEssay('hybrid'));
+    document.getElementById('btnFreeSubmitOffline')?.addEventListener('click', () => submitFreeCustomEssay('local'));
+
+    document.addEventListener('paste', (e) => {
+      const freeEl = document.getElementById('freeGraderContainer');
+      if (!freeEl || freeEl.style.display === 'none' || freeTaskType !== 'task1') return;
+      const items = (e.clipboardData && e.clipboardData.items) ? Array.from(e.clipboardData.items) : [];
+      const imgItem = items.find(it => it && typeof it.type === 'string' && it.type.startsWith('image/'));
+      if (!imgItem) return;
+      const blob = imgItem.getAsFile();
+      if (blob) {
+        e.preventDefault();
+        handleFreeChartFile(blob);
+      }
+    });
+  }
+
   function escapeRegExp(str) {
     return str.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
   }
@@ -3961,27 +5440,22 @@ Hãy chỉ rõ:
 
     const btnBack = document.getElementById('btnBackToStudio');
     if (btnBack) {
-      btnBack.addEventListener('click', () => {
-        document.getElementById('reviewContainer').style.display = 'none';
-        if (activeLesson && activeLesson.type === 'practice_full') {
-          document.body.classList.add('s4-cbt-mode', 'in-cbt-mode', 'sidebar-collapsed');
-          document.getElementById('practiceZoneContainer').style.display = 'flex';
-        } else {
-          document.body.classList.remove('s4-cbt-mode', 'in-cbt-mode');
-          document.getElementById('studioContainer').style.display = 'flex';
-        }
-      });
+      btnBack.addEventListener('click', reopenCurrentEssayForEdit);
     }
 
     const btnFinish = document.getElementById('btnFinishAndNext');
     if (btnFinish) {
       btnFinish.addEventListener('click', () => {
-        markLessonCompleted(activeLesson.id);
-        updateWritingLessonNav(activeLesson);
+        if (activeLesson && activeLesson.type !== 'free_custom') {
+          markLessonCompleted(activeLesson.id);
+          updateWritingLessonNav(activeLesson);
+        }
         if (window.S4UI) window.S4UI.toast('success', 'Đã ghi nhận hoàn thành bài viết này vào tiến độ học tập!');
         else alert('Đã ghi nhận hoàn thành bài viết này vào tiến độ học tập!');
       });
     }
+
+    initFreeGraderControls();
 
     const btnFooterMarkDone = document.getElementById('btnFooterMarkDone');
     if (btnFooterMarkDone) {

@@ -29,15 +29,19 @@
     hskEnFirst: "lp_dict_hsk_en_first_v1",  // default true on HSK pages
     exTap: "lp_dict_example_tap_v1",        // default true (tap words in examples)
     cache: "lp_word_dict_cache_v1",         // LRU cache (max 200 entries)
+    recent: "lp_dict_recent_v1",            // Lightweight recent lookup index (max 100)
     geminiKey: "lp_speaking_gemini_key_v1"
   };
 
   const CACHE_MAX = 200;
+  const RECENT_MAX = 100;
   const loadedScripts = Object.create(null);
   const loadedEnChunks = Object.create(null);
 
   // State
   let isOpen = false;
+  let recentViewOpen = false;
+  let recentFilterText = "";
   let currentEntry = null; // { term, opts }
   let lastResolvedPayload = null;
   let onDeepLookup = null;
@@ -83,6 +87,59 @@
       }
       localStorage.setItem(KEYS.cache, JSON.stringify(map));
     } catch (e) {}
+  }
+
+  function loadRecentTerms() {
+    try {
+      const raw = localStorage.getItem(KEYS.recent);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter(x => x && x.term) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function updateRecentButtonUi() {
+    const btn = document.getElementById("lpDictRecentBtn");
+    const cnt = document.getElementById("lpDictRecentCount");
+    const list = loadRecentTerms();
+    if (cnt) cnt.textContent = String(list.length);
+    if (btn) {
+      btn.classList.toggle("is-active", recentViewOpen);
+      btn.setAttribute("aria-expanded", recentViewOpen ? "true" : "false");
+    }
+  }
+
+  function recordRecentTerm(item) {
+    if (!item || !item.term) return;
+    const term = stripPosTag(String(item.term || "")).trim() || String(item.term || "").trim();
+    if (!term || term.length > 80) return;
+    const lang = item.lang === "zh" ? "zh" : "en";
+    const id = lang + ":" + term.toLowerCase();
+    try {
+      let list = loadRecentTerms().filter(x => x && x.id !== id);
+      list.unshift({
+        id: id,
+        term: term,
+        lang: lang,
+        pos: String(item.pos || "").trim().slice(0, 24),
+        vi: String(item.vi || "").trim().slice(0, 96),
+        ts: Date.now()
+      });
+      if (list.length > RECENT_MAX) list = list.slice(0, RECENT_MAX);
+      localStorage.setItem(KEYS.recent, JSON.stringify(list));
+      updateRecentButtonUi();
+    } catch (e) {
+      try {
+        const trimmed = loadRecentTerms().slice(0, 40);
+        localStorage.setItem(KEYS.recent, JSON.stringify(trimmed));
+      } catch (e2) {}
+    }
+  }
+
+  function clearRecentTerms() {
+    try { localStorage.removeItem(KEYS.recent); } catch (e) {}
+    updateRecentButtonUi();
   }
   let cacheDb;
   function openCacheDb() {
@@ -354,7 +411,10 @@
     quote: '<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>',
     extLink: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
     chevronDown: '<path d="m6 9 6 6 6-6"/>',
-    switchLang: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>'
+    switchLang: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>'
   };
 
   function dIcon(name, size) {
@@ -982,10 +1042,10 @@
     if (!key) return null;
     const schema = payload.mode === "context"
       ? '{ "directVi":"","contextVi":"","highlightVi":"","nuanceVi":"","keyTerms":[{"term":"","pos":"","vi":""}] }'
-      : '{ "pos":"","ipa":"","vi":"","defEn":"","ctx":"","contextTranslation":"","nuanceVi":"","etymologyStory":"","senses":[{"pos":"","defEn":"","example":""}],"cognates":[{"word":"","vi":"","note":""}],"collocations":[""],"examples":[{"en":"","vi":""}] }';
+      : '{ "pos":"","ipa":"","vi":"","defEn":"","ctx":"","contextTranslation":"","nuanceVi":"","etymologyStory":"","senses":[{"pos":"","defEn":"","example":""}],"cognates":[{"word":"","vi":"","note":""}],"collocations":[""],"examples":[{"en":"","vi":""}],"ieltsUsage":{"writingTask1":"","writingTask2":"","speaking":""},"commonMistakes":[""] }';
     try {
       const prompt = "Tra từ điển Anh/Trung cho người Việt theo mode và đúng nghĩa trong câu. " +
-        "Với deep, phân tích kỹ sắc thái, gốc từ và ví dụ. Với context, dịch selection và cả câu, " +
+        "Với deep, phân tích kỹ sắc thái, gốc từ, ieltsUsage (writingTask1, writingTask2, speaking) và 1-2 commonMistakes. Với context, dịch selection và cả câu, " +
         "highlightVi là cụm tương ứng trong contextVi. Chỉ trả JSON theo mẫu " + schema +
         "\nDữ liệu tra cứu: " + JSON.stringify(payload);
       const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key);
@@ -993,7 +1053,7 @@
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: payload.mode === "deep" ? 1600 : 900, responseMimeType: "application/json" }
+          generationConfig: { temperature: 0.2, maxOutputTokens: payload.mode === "deep" ? 1600 : 1000, responseMimeType: "application/json" }
         })
       }, 12000);
       const content = response.candidates[0].content.parts.map(part => part.text || "").join("");
@@ -1021,6 +1081,19 @@
     if (Array.isArray(raw.collocations)) {
       const phrases = raw.collocations.filter(item => typeof item === "string" && item.trim());
       if (phrases.length) out.collocations = phrases;
+    }
+    if (raw.ieltsUsage && typeof raw.ieltsUsage === "object") {
+      const t1 = typeof raw.ieltsUsage.writingTask1 === "string" ? raw.ieltsUsage.writingTask1.trim().slice(0, 260) : "";
+      const t2 = typeof raw.ieltsUsage.writingTask2 === "string" ? raw.ieltsUsage.writingTask2.trim().slice(0, 260) : "";
+      const sp = typeof raw.ieltsUsage.speaking === "string" ? raw.ieltsUsage.speaking.trim().slice(0, 260) : "";
+      if (t1 || t2 || sp) out.ieltsUsage = { writingTask1: t1, writingTask2: t2, speaking: sp };
+    }
+    if (Array.isArray(raw.commonMistakes)) {
+      const mistakes = raw.commonMistakes
+        .filter(item => typeof item === "string" && item.trim())
+        .map(item => item.trim().slice(0, 240))
+        .slice(0, 3);
+      if (mistakes.length) out.commonMistakes = mistakes;
     }
     if (!out.exEn && out.aiExamples) {
       out.exEn = out.aiExamples[0].en;
@@ -1104,6 +1177,9 @@
             <input type="text" id="lpDictSearchInput" class="lp-dict-search-input" placeholder="Tra nhanh Anh / Hán tự / Pinyin..." aria-label="Tra nhanh từ điển Anh hoặc HSK">
             <button type="submit" class="lp-dict-search-go">Tra</button>
           </form>
+          <button type="button" class="lp-dict-recent-btn" id="lpDictRecentBtn" title="Mở danh sách từ đã tra để xem lại (0 lượt AI)" aria-expanded="false">
+            ${dIcon("history", 13)}<span>Đã tra (<span id="lpDictRecentCount">0</span>)</span>
+          </button>
           <button type="button" class="lp-dict-close-btn" id="lpDictCloseBtn" aria-label="Đóng từ điển">${dIcon("close", 16)}</button>
         </div>
         <div class="lp-dict-body modal-scroll" id="lpDictBody"></div>
@@ -1114,9 +1190,29 @@
       if (e.target === bd) close();
     });
     bd.querySelector("#lpDictCloseBtn").addEventListener("click", close);
-    bd.querySelector("#lpDictBackBtn").addEventListener("click", goBack);
+    bd.querySelector("#lpDictBackBtn").addEventListener("click", () => {
+      if (recentViewOpen) {
+        recentViewOpen = false;
+        updateRecentButtonUi();
+        renderCurrent(false);
+        return;
+      }
+      goBack();
+    });
+    bd.querySelector("#lpDictRecentBtn").addEventListener("click", () => {
+      recentViewOpen = !recentViewOpen;
+      recentFilterText = "";
+      updateRecentButtonUi();
+      if (recentViewOpen) {
+        paintRecentPanel();
+      } else if (currentEntry) {
+        renderCurrent(false);
+      }
+    });
     bd.querySelector("#lpDictSearchForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      recentViewOpen = false;
+      updateRecentButtonUi();
       const inp = bd.querySelector("#lpDictSearchInput");
       const q = inp ? inp.value.trim() : "";
       if (!q) return;
@@ -1126,7 +1222,35 @@
 
     // Event delegation inside body
     const bodyEl = bd.querySelector("#lpDictBody");
+    bodyEl.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "lpDictRecentFilter") {
+        recentFilterText = e.target.value || "";
+        const listEl = bodyEl.querySelector("#lpDictRecentListWrap");
+        if (listEl) listEl.innerHTML = buildRecentRowsHtml(recentFilterText);
+      }
+    });
     bodyEl.addEventListener("click", (e) => {
+      const recBtn = e.target.closest("[data-dict-recent-term]");
+      if (recBtn) {
+        const t = recBtn.getAttribute("data-dict-recent-term") || "";
+        const l = recBtn.getAttribute("data-dict-recent-lang") || "en";
+        if (t) {
+          recentViewOpen = false;
+          updateRecentButtonUi();
+          if (currentEntry && currentEntry.term !== t) {
+            historyStack.push(currentEntry);
+            if (historyStack.length > 20) historyStack.shift();
+          }
+          currentEntry = { term: t, opts: { lang: l, course: l === "zh" ? "hsk" : "ielts", fromRecent: true } };
+          renderCurrent(false);
+        }
+        return;
+      }
+      if (e.target.closest("#lpDictClearRecentBtn")) {
+        clearRecentTerms();
+        paintRecentPanel();
+        return;
+      }
       if (e.target.closest("#lpDictDeepBtn")) {
         if (onDeepLookup) onDeepLookup();
         return;
@@ -1308,12 +1432,24 @@
       <span>${esc(c.vi)}</span>${c.note ? `<small class="lp-dict-cog-note">${esc(c.note)}</small>` : ""}</div>`).join("");
     const senseRows = (data.senses || []).map(s => `<li class="lp-dict-sense-item"><b>${esc(s.pos)}</b> ${esc(s.defEn)}
       ${s.example ? `<div class="lp-dict-ex-en">${linkifyEnglishSentence(s.example, data.term)}</div>` : ""}</li>`).join("");
-    const phrases = data.collocations || data.relatedCols;
+    const phrases = data.collocations || data.relatedCols || [];
     const examples = (data.aiExamples || []).filter(ex => ex.en !== data.exEn).map(ex =>
       `<div class="lp-dict-ex-card"><div class="lp-dict-ex-en">${linkifyEnglishSentence(ex.en, data.term)}</div>
         <div class="lp-dict-ex-vi">${esc(ex.vi)}</div></div>`).join("");
+    const iu = (data.ieltsUsage && typeof data.ieltsUsage === "object") ? data.ieltsUsage : null;
+    const ieltsRows = iu ? [
+      iu.writingTask1 ? `<div class="lp-dict-ielts-row"><span class="lp-dict-ielts-pill is-t1">Writing T1</span><span>${esc(iu.writingTask1)}</span></div>` : "",
+      iu.writingTask2 ? `<div class="lp-dict-ielts-row"><span class="lp-dict-ielts-pill is-t2">Writing T2</span><span>${esc(iu.writingTask2)}</span></div>` : "",
+      iu.speaking ? `<div class="lp-dict-ielts-row"><span class="lp-dict-ielts-pill is-sp">Speaking</span><span>${esc(iu.speaking)}</span></div>` : ""
+    ].filter(Boolean).join("") : "";
+    const mistakes = Array.isArray(data.commonMistakes) ? data.commonMistakes : [];
+    const mistakesHtml = mistakes.length
+      ? `<ul class="lp-dict-mistake-list">${mistakes.map(m => `<li>${esc(m)}</li>`).join("")}</ul>`
+      : "";
     return [
       dictSection("Sắc thái & Phân biệt", data.nuanceVi && `<div class="lp-dict-nuance-box">${esc(data.nuanceVi)}</div>`, "compass"),
+      dictSection("Ứng dụng IELTS (T1 / T2 / Speaking)", ieltsRows && `<div class="lp-dict-ielts-box">${ieltsRows}</div>`, "target"),
+      dictSection("Lỗi người học hay gặp", mistakesHtml, "alert"),
       dictSection("Dịch câu ngữ cảnh đang học", opts.contextSentence && data.contextTranslation && `<div class="lp-dict-ctx-trans">${esc(data.contextTranslation)}</div>`),
       dictSection("Đa nghĩa / Từ loại khác", senseRows && `<ul class="lp-dict-sense-list">${senseRows}</ul>`),
       dictSection("Câu chuyện Gốc từ", data.etymologyStory && `<blockquote class="lp-dict-story-quote">${esc(data.etymologyStory)}</blockquote>`, "quote"),
@@ -1321,6 +1457,50 @@
       dictSection("Collocations thực chiến", phrases.length && `<div class="lp-dict-colloc-row">${phrases.map(p => jumpChip(p, "en")).join("")}</div>`),
       dictSection("Ví dụ song ngữ", examples, "quote")
     ].join("");
+  }
+
+  function buildRecentRowsHtml(filterText) {
+    const q = String(filterText || "").trim().toLowerCase();
+    const all = loadRecentTerms();
+    const list = q
+      ? all.filter(it => (it.term && it.term.toLowerCase().includes(q)) || (it.vi && it.vi.toLowerCase().includes(q)))
+      : all;
+    if (!all.length) {
+      return '<div class="lp-dict-empty-note" style="padding:18px 8px;text-align:center;">Chưa có từ nào trong lịch sử tra cứu cục bộ. Hãy chạm vào bất kỳ từ nào để lưu và mở lại với <b>0 lượt AI</b>.</div>';
+    }
+    if (!list.length) {
+      return '<div class="lp-dict-empty-note" style="padding:14px 8px;text-align:center;">Không tìm thấy từ khớp với bộ lọc.</div>';
+    }
+    return list.map(it => {
+      const langTag = it.lang === "zh" ? "HSK" : "EN";
+      return `<button type="button" class="lp-dict-recent-row" data-dict-recent-term="${esc(it.term)}" data-dict-recent-lang="${esc(it.lang || "en")}">
+        <span class="lp-dict-badge ${it.lang === "zh" ? "is-hsk" : "is-dom"}">${langTag}</span>
+        <span class="lp-dict-recent-main">
+          <b>${esc(it.term)}</b>${it.pos ? ` <small>${esc(it.pos)}</small>` : ""}
+          ${it.vi ? `<span class="lp-dict-recent-vi">${esc(it.vi)}</span>` : ""}
+        </span>
+        <span class="lp-dict-recent-zero">0 lượt AI</span>
+      </button>`;
+    }).join("");
+  }
+
+  function paintRecentPanel() {
+    const bodyEl = document.getElementById("lpDictBody");
+    if (!bodyEl) return;
+    const allCount = loadRecentTerms().length;
+    bodyEl.scrollTop = 0;
+    bodyEl.innerHTML = `
+      <div class="lp-dict-recent-view">
+        <div class="lp-dict-recent-head">
+          <div>
+            <strong style="font-size:14.5px;">Từ đã tra gần đây (${allCount})</strong>
+            <div class="lp-dict-empty-note" style="font-size:12px;">Bấm vào từ để mở lại hoàn toàn từ bộ nhớ cục bộ (<b>0 lượt mạng / 0 lượt AI</b>).</div>
+          </div>
+          ${allCount ? '<button type="button" class="lp-dict-recent-clear" id="lpDictClearRecentBtn">Xóa lịch sử</button>' : ""}
+        </div>
+        <input type="text" id="lpDictRecentFilter" class="lp-dict-recent-filter" value="${esc(recentFilterText)}" placeholder="Lọc nhanh từ đã tra...">
+        <div id="lpDictRecentListWrap" class="lp-dict-recent-list">${buildRecentRowsHtml(recentFilterText)}</div>
+      </div>`;
   }
 
   function renderAiTechBlockHtml(aiTerm, activeTerm, isPrimary) {
@@ -1471,6 +1651,7 @@
           <h3 class="lp-dict-word">${safeTerm}</h3>
           ${data.pos ? `<span class="lp-dict-pos">${esc(data.pos)}</span>` : ""}
           ${domBadge}
+          ${opts && opts.fromRecent ? '<span class="lp-dict-badge is-cached">Đã lưu cục bộ · 0 lượt AI</span>' : ""}
         </div>
         <div class="lp-dict-pron-row">
           ${data.ipa ? `<span class="lp-dict-ipa">${esc(data.ipa)}</span>` : ""}
@@ -1799,6 +1980,9 @@
         if (hsk) {
           entry.homophones = opts.homophones || hsk.homophones;
           hsk.homophones = entry.homophones;
+          if (!opts.fromRecent) {
+            recordRecentTerm({ term: hsk.word || cleanInput, lang: "zh", vi: hsk.defVi || hsk.defEn || "", pos: hsk.pos || "" });
+          }
         }
         bodyEl.innerHTML = srsSlot(buildResolvedPayload("zh", hsk, cleanInput, opts), opts) +
           renderHskHtml(hsk, enFirst, global.LP_DICT_HSK_BRIDGE);
@@ -1826,6 +2010,7 @@
     let baseDeep = null;
     let hskMatches = crossHskOn ? null : [];
     let loading = "local";
+    let recordedRecent = false;
     function mergedWord() {
       const merged = Object.assign({}, data, baseWord, baseDeep, word, deep);
       if (suffix) merged.contextTranslation = deep?.contextTranslation || word?.contextTranslation || "";
@@ -1834,6 +2019,15 @@
     function paint() {
       if (myToken !== renderToken) return;
       const merged = mergedWord();
+      if (!recordedRecent && !opts.fromRecent && (merged.vi || merged.defEn || (merged.aiTerm && merged.aiTerm.viSummary))) {
+        recordedRecent = true;
+        recordRecentTerm({
+          term: merged.term || stripPosTag(cleanInput),
+          lang: "en",
+          vi: merged.vi || (merged.aiTerm && merged.aiTerm.viSummary) || merged.defEn || "",
+          pos: merged.pos || ""
+        });
+      }
       bodyEl.innerHTML = srsSlot(buildResolvedPayload("en", merged, cleanInput, opts), opts) +
         renderEnglishHtml(merged, hskMatches, crossHskOn, loading, opts, deepState);
     }
@@ -1911,6 +2105,8 @@
     const clean = String(term || "").trim();
     if (!clean) return;
     const bd = ensureModalDom();
+    recentViewOpen = false;
+    updateRecentButtonUi();
     historyStack = [];
     currentEntry = { term: clean, opts: Object.assign({}, opts) };
     isOpen = true;
@@ -1924,7 +2120,7 @@
       releaseFocus = global.S4UI.keepDialogFocus(sheet, closeBtn);
     }
     ensureCollectorLoaded();
-    renderCurrent(true);
+    renderCurrent(opts && opts.allowOnline === false ? false : true);
   }
 
   window.S4UI?.registerBackHandler?.("lp-word-dict", {

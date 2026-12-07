@@ -1,0 +1,316 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { afterEach, mock, test } from 'node:test';
+
+const require = createRequire(import.meta.url);
+const LPAIVerifier = require('./lp-ai-verifier.js');
+
+afterEach(() => {
+  mock.restoreAll();
+});
+
+test('getOfficialBandDescriptor returns IELTS 2023+ descriptors for TA/TR, CC, LR, GRA across Bands 4-9', () => {
+  for (const band of [4, 5, 6, 7, 8, 9]) {
+    const ta = LPAIVerifier.getOfficialBandDescriptor('tr', band, 'task1');
+    assert.equal(ta.key, 'ta');
+    assert.equal(ta.bandInt, band);
+    assert.equal(ta.labelEn, 'Task Achievement');
+    assert.ok(ta.descriptorEn.length > 40);
+
+    const tr = LPAIVerifier.getOfficialBandDescriptor('tr', band, 'task2');
+    assert.equal(tr.key, 'tr');
+    assert.equal(tr.labelEn, 'Task Response');
+    assert.ok(tr.descriptorEn.length > 40);
+
+    for (const crit of ['cc', 'lr', 'gra']) {
+      const desc = LPAIVerifier.getOfficialBandDescriptor(crit, band, 'task2');
+      assert.equal(desc.key, crit);
+      assert.equal(desc.bandInt, band);
+      assert.ok(desc.descriptorEn.length > 40);
+    }
+  }
+  const half = LPAIVerifier.getOfficialBandDescriptor('lr', 7.5, 'task1');
+  assert.equal(half.bandInt, 7);
+  assert.equal(half.nextBandInt, 8);
+  assert.equal(half.isHalfBand, true);
+});
+
+test('locateQuoteInSource returns accurate start/end offsets for exact, smart-quote, and fuzzy matches while rejecting hallucinations', () => {
+  const essay = 'Overall, this cyclical process comprises eight distinct stages. In addition, the salmon’s journey—across estuaries—remains vital.';
+
+  const exact = LPAIVerifier.locateQuoteInSource('eight distinct stages', essay);
+  assert.equal(exact.verified, true);
+  assert.equal(exact.matchType, 'exact');
+  assert.equal(essay.slice(exact.start, exact.end), 'eight distinct stages');
+
+  const smartQuote = LPAIVerifier.locateQuoteInSource("the salmon's journey", essay);
+  assert.equal(smartQuote.verified, true);
+  assert.equal(essay.slice(smartQuote.start, smartQuote.end), 'the salmon’s journey');
+
+  const fuzzy = LPAIVerifier.locateQuoteInSource('cyclical proceses comprises', essay);
+  assert.equal(fuzzy.verified, true);
+  assert.equal(fuzzy.matchType, 'fuzzy');
+  assert.ok(fuzzy.start >= 0 && fuzzy.end > fuzzy.start);
+  assert.equal(essay.slice(fuzzy.start, fuzzy.end), 'cyclical process comprises');
+
+  const hallucinated = LPAIVerifier.locateQuoteInSource('massive industrial factories polluted rivers', essay);
+  assert.equal(hallucinated.verified, false);
+  assert.equal(hallucinated.matchType, 'unverified_hallucination');
+  assert.equal(hallucinated.start, -1);
+  assert.equal(hallucinated.end, -1);
+
+  const advisory = LPAIVerifier.verifyQuoteInSource('(Tổng thể bài viết)', essay);
+  assert.equal(advisory.verified, true);
+  assert.equal(advisory.isAdvisory, true);
+  assert.equal(advisory.start, -1);
+});
+
+test('Band Sanity Guard calibrates weak, short/no-overview, Band 7.5-8.0 minor-tip, and Band 8.0+ essays accurately', () => {
+  // 1. Weak Band 3.5-4.5 essay with heavy basic grammar errors
+  const weakEssay = [
+    'Nowadays peoples has big problem in city because government need many money to build good road.',
+    'When city is dirty, it have many problem and people is not happy.',
+    'Although weather is bad, but children goes to school every day and society need to help.',
+    'In addition, technology come fast and student lack of skill for better future.'
+  ].join(' ');
+  const weakReport = LPAIVerifier.buildDeterministicWritingReport(weakEssay, { taskType: 'task2', minWords: 250 });
+  assert.equal(weakReport.schemaVersion, 2);
+  assert.ok(weakReport.overallBand <= 5.0, `Expected weak essay <= 5.0, got ${weakReport.overallBand}`);
+  assert.ok(weakReport.priorityAlerts.length > 0);
+
+  // 2. Short Task 1 without Overview and single paragraph
+  const shortTask1 = 'The chart shows the percentage of households using renewable energy between 2010 and 2020. In 2010, solar power stood at 12% and wind energy accounted for 18%. By 2015, solar rose to 25% while wind reached 30%. In 2020, solar climbed further to 42% and wind increased to 48%, whereas coal dropped to 10%.';
+  const shortT1Report = LPAIVerifier.buildDeterministicWritingReport(shortTask1, { taskType: 'task1', minWords: 150 });
+  assert.ok(shortT1Report.scores.tr <= 6.0, `Expected missing-overview short Task 1 TA <= 6.0, got ${shortT1Report.scores.tr}`);
+  assert.ok(shortT1Report.scores.cc <= 6.0, `Expected 1-paragraph Task 1 CC <= 6.0, got ${shortT1Report.scores.cc}`);
+
+  // 3. Clean Band 7.5-8.0 essay (>= 150 words) with 2 minor style tips must NOT be capped at 6.5
+  const strongEssay = [
+    'The diagram illustrates the natural life cycle of a salmon, tracing its biological development from a fertilised egg to a mature adult fish across three aquatic habitats.',
+    '',
+    'Overall, this cyclical process comprises seven distinct stages occurring sequentially in the upper river, the estuary, and the open ocean, before adult salmon return to freshwater to spawn.',
+    '',
+    'Initially, adult salmon lay eggs among small stones and reeds in the upper river, where incubation takes place over several months prior to emergence. Once hatched, the young fry remain in freshwater for rearing, gradually feeding and developing the strength required to migrate downstream toward coastal waters.',
+    '',
+    'Subsequently, the juvenile fish enter the estuary for gradual physiological adaptation before heading out to the open ocean. In marine waters, they spend an extended period undergoing substantial growth and maturation. Eventually, fully grown salmon swim back through the estuary and return to their original river spawning grounds, thereby completing the biological cycle.'
+  ].join('\n');
+
+  const verifiedBand8 = LPAIVerifier.verifyLlmRubricResponse({
+    scores: { tr: 7.5, cc: 8.0, lr: 7.5, gra: 8.0 },
+    summaryVi: 'Bài viết trình bày mạch lạc và kiểm soát tốt câu phức.',
+    criteriaIssues: {
+      tr: [],
+      cc: [],
+      lr: [{ evidenceQuote: 'mature adult fish', fix: 'adult fish', reasonVi: 'Hơi dư từ.', howToFixVi: 'Rút gọn cụm từ.', severity: 'minor' }],
+      gra: [
+        { evidenceQuote: 'where incubation takes place over several months prior to emergence', fix: 'where they incubate for several months prior to emergence', reasonVi: 'Có thể diễn đạt tự nhiên hơn.', howToFixVi: 'Thử mệnh đề chủ động.', severity: 'minor' },
+        { evidenceQuote: 'thereby completing the biological cycle', fix: 'completing the biological cycle', reasonVi: 'Cụm phân từ gọn hơn.', howToFixVi: 'Bỏ thereby nếu muốn ngắn gọn.', severity: 'minor' }
+      ]
+    }
+  }, strongEssay, { taskType: 'task1', minWords: 150 });
+
+  assert.equal(verifiedBand8.scores.gra, 8.0);
+  assert.equal(verifiedBand8.overallBand, 8.0);
+  assert.equal(verifiedBand8.verification.sanityPassed, true);
+
+  // 4. Clean Band 8.0+ Task 2 (>= 250 words) offline evaluation >= 6.5 without unfair caps
+  const cleanTask2 = [
+    'In contemporary society, governments face an ongoing dilemma regarding whether public expenditure should prioritize urban infrastructure or environmental conservation. While both sectors are essential for sustainable national development, I believe that a balanced investment strategy is indispensable so that economic expansion does not come at the expense of ecological stability.',
+    '',
+    'On the one hand, reliable transportation networks and resilient drainage systems are fundamental for economic productivity and public convenience. When metropolitan areas allocate funding to modern rail corridors, arterial highways, and flood-resistant roads, businesses can distribute goods more efficiently and commuters experience significantly fewer daily disruptions. Moreover, well-maintained public infrastructure attracts foreign investment, generates employment opportunities, and improves access to healthcare facilities and educational institutions across rapidly expanding urban districts.',
+    '',
+    'On the other hand, neglecting ecological preservation generates severe long-term consequences that ultimately undermine urban prosperity. Rising global temperatures, degraded air quality, and extreme weather events disproportionately burden municipal healthcare budgets and deteriorate overall living standards for vulnerable communities. Furthermore, once natural ecosystems, urban green spaces, or watershed forests are destroyed, restoring their biodiversity and carbon-absorption capacity becomes extraordinarily costly and sometimes impossible within a single generation.',
+    '',
+    'In conclusion, although infrastructure development remains vital for immediate economic competitiveness, sustainable urban planning must integrate environmental protection alongside physical construction. By enforcing green building regulations and investing in clean public transit, policymakers can ensure that modern cities remain both prosperous and genuinely livable for future generations.'
+  ].join('\n');
+  const t2Det = LPAIVerifier.buildDeterministicWritingReport(cleanTask2, { taskType: 'task2', minWords: 250 });
+  assert.ok(t2Det.overallBand >= 6.5, `Expected clean Band 8 Task 2 offline score >= 6.5, got ${t2Det.overallBand}`);
+  assert.equal(t2Det.verification.sanityPassed, true);
+});
+
+test('verifyLlmRubricResponse validates Schema v2 fields, synthesizes v1 compatibility, and preserves Speaking branch', () => {
+  const essay = [
+    'The chart compares renewable energy production across three countries between 2010 and 2020.',
+    '',
+    'Overall, solar power experienced the steepest rise over the decade, whereas hydro output remained relatively stable.',
+    '',
+    'In 2010, solar generation stood at 10 percent and rose steadily to 45 percent by 2020. By contrast, wind energy increased moderately from 15 percent to 28 percent.',
+    '',
+    'Meanwhile, hydroelectric output fluctuated slightly around 30 percent throughout the period.'
+  ].join('\n');
+
+  const report = LPAIVerifier.verifyLlmRubricResponse({
+    scores: { tr: 7.0, cc: 7.5, lr: 7.0, gra: 7.5 },
+    chartReadingVi: 'Biểu đồ cột so sánh sản lượng điện tái tạo tại ba quốc gia giai đoạn 2010–2020 theo đơn vị phần trăm.',
+    summaryVi: 'Bài viết có Overview rõ và nhóm số liệu hợp lý. Cần đa dạng hơn động từ mô tả tăng trưởng.',
+    priorityAlerts: [{ severity: 'major', criterion: 'LR', titleVi: 'Lặp động từ tăng trưởng', detailVi: 'Cần thay đổi cấu trúc diễn đạt xu hướng tăng.' }],
+    criteriaFeedback: {
+      tr: 'Đáp ứng tốt yêu cầu đề bài và có Overview rõ ràng.',
+      cc: 'Chia 4 đoạn hợp lý, chuyển ý mượt mà.',
+      lr: 'Từ vựng mô tả số liệu khá chính xác nhưng còn lặp nhẹ.',
+      gra: 'Câu phức kiểm soát tốt, ít lỗi.'
+    },
+    nextBandTips: {
+      tr: 'Bổ sung so sánh chênh lệch tuyệt đối giữa các quốc gia.',
+      cc: 'Dùng thêm phép quy chiếu danh từ thay vì lặp từ nối đầu đoạn.',
+      lr: 'Đa dạng hóa cụm danh từ hóa xu hướng tăng.',
+      gra: 'Kết hợp thêm câu bị động và mệnh đề quan hệ không xác định.'
+    },
+    criteriaIssues: {
+      tr: [],
+      cc: [{ evidenceQuote: 'By contrast,', fix: 'Similarly,', reasonVi: 'Hai số liệu đều tăng nên không đối lập.', howToFixVi: 'Đổi từ nối sang hướng tương đồng.', severity: 'major' }],
+      lr: [{ evidenceQuote: 'rose steadily', fix: 'witnessed a pronounced surge', reasonVi: 'Cách dùng động từ còn đơn giản.', howToFixVi: 'Dùng cấu trúc danh từ hóa.', severity: 'minor' }],
+      gra: [{ evidenceQuote: 'solar generation stood at 10 percent', fix: 'solar generation accounted for 10%', reasonVi: 'Có thể nén cụm đơn vị gọn hơn.', howToFixVi: 'Dùng ký hiệu % thống nhất.', severity: 'minor' }]
+    },
+    sentenceUpgrades: [{
+      evidenceQuote: 'solar power experienced the steepest rise over the decade',
+      upgradedSentence: 'solar power recorded the most pronounced expansion over the ten-year period',
+      targetBand: 8.0,
+      techniqueVi: 'Nâng cấp collocation học thuật.'
+    }],
+    vocabTable: [{ word: 'pronounced expansion', pos: '(n.phr)', band: '8.0', meaningVi: 'sự mở rộng rõ rệt', replaceFrom: 'steepest rise', exampleEn: 'Solar recorded a pronounced expansion.' }],
+    upgradedEssay: 'The chart compares renewable energy output.\n\nOverall, solar surged.'
+  }, essay, { taskType: 'task1', minWords: 150, visionUsed: true, quota: { limit: 5, remaining: 4 } });
+
+  assert.equal(report.schemaVersion, 2);
+  assert.equal(report.visionUsed, true);
+  assert.equal(report.quota.remaining, 4);
+  assert.match(report.chartReadingVi, /Biểu đồ cột/);
+  assert.equal(report.criteriaIssues.cc[0].verified, true);
+  assert.equal(report.criteriaIssues.lr[0].verified, true);
+  assert.equal(report.sentenceUpgrades[0].verified, true);
+  assert.equal(report.vocabTable[0].word, 'pronounced expansion');
+  assert.ok(report.grammarFixes.length >= 1);
+  assert.ok(report.lexicalUpgrades.length >= 1);
+  assert.equal(report.verification.groundingRatePct, 100);
+
+  // Speaking compatibility check
+  const spVerify = LPAIVerifier.verifyLlmRubricResponse({
+    scores: { fc: 7.0, lr: 7.0, gra: 7.0, pr: 6.5 },
+    grammarFixes: [{ evidenceQuote: 'solar generation stood at 10 percent', corrected: 'solar generation accounted for 10%', noteVi: 'ok' }],
+    vocabUpgrades: [{ evidenceQuote: 'rose steadily', upgrade: 'surged steadily', meaningVi: 'tăng' }]
+  }, essay, { skill: 'speaking', evidence: { caps: { fc: 8, lr: 8, gra: 8, pr: 8 } } });
+  assert.equal(spVerify.grammarFixes[0].verified, true);
+  assert.equal(spVerify.vocabUpgrades[0].verified, true);
+});
+
+test('evaluateWritingHybrid routes full essays via writing_grade, micro-drills via llm, handles 429, and fetches quota_status', async () => {
+  const calls = [];
+  mock.method(globalThis, 'fetch', async (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push({ url, headers: init.headers, body });
+    if (body.action === 'quota_status') {
+      return Response.json({
+        ok: true,
+        judgeMode: false,
+        quotas: { writing: { used: 1, limit: 5, remaining: 4, period: '24h' } }
+      });
+    }
+    if (body.action === 'writing_grade' && body.userPrompt.includes('TRIGGER_429')) {
+      return Response.json(
+        { error: 'Rate limit exceeded', code: 'RATE_LIMITED', quota: { used: 5, limit: 5, remaining: 0, retryAfterSec: 3600 } },
+        { status: 429, headers: { 'Retry-After': '3600' } }
+      );
+    }
+    return Response.json({
+      text: JSON.stringify({
+        scores: { tr: 7.0, cc: 7.0, lr: 7.0, gra: 7.0 },
+        chartReadingVi: 'Đọc biểu đồ thành công.',
+        summaryVi: 'Tốt.',
+        criteriaFeedback: { tr: 'Tốt', cc: 'Tốt', lr: 'Tốt', gra: 'Tốt' },
+        criteriaIssues: { tr: [], cc: [], lr: [], gra: [] },
+        sentenceUpgrades: [],
+        vocabTable: [],
+        upgradedEssay: 'Upgraded.'
+      }),
+      model: 'gemini-3.5-flash-lite',
+      visionUsed: Boolean(body.chartImage),
+      quota: { used: 1, limit: 5, remaining: 4, period: '24h' }
+    });
+  });
+
+  const fullEssay = new Array(160).fill('word').join(' ') + '. Overall, growth increased steadily by 20%.';
+  const t1Res = await LPAIVerifier.evaluateWritingHybrid({
+    essayText: fullEssay,
+    prompt: 'Describe chart',
+    taskType: 'task1',
+    minWords: 150,
+    chartImage: { mimeType: 'image/webp', base64: 'QUJDRA==' }
+  }, { proxyUrl: 'https://proxy.test/', apiKey: '' });
+
+  assert.equal(calls[0].headers['X-LP-Action'], 'writing_grade');
+  assert.equal(calls[0].body.action, 'writing_grade');
+  assert.equal(calls[0].body.chartImage.mimeType, 'image/webp');
+  assert.equal(t1Res.visionUsed, true);
+  assert.equal(t1Res.quota.remaining, 4);
+
+  const drillText = new Array(65).fill('word').join(' ') + '.';
+  await LPAIVerifier.evaluateWritingHybrid({
+    essayText: drillText,
+    prompt: 'Micro drill',
+    taskType: 'task2',
+    minWords: 60
+  }, { proxyUrl: 'https://proxy.test/', apiKey: '' });
+  assert.equal(calls[1].body.action, undefined);
+  assert.equal(calls[1].headers['X-LP-Action'], undefined);
+
+  const limitedRes = await LPAIVerifier.evaluateWritingHybrid({
+    essayText: fullEssay,
+    prompt: 'TRIGGER_429',
+    taskType: 'task1',
+    minWords: 150
+  }, { proxyUrl: 'https://proxy.test/', apiKey: '' });
+  assert.equal(limitedRes.rateLimited, true);
+  assert.equal(limitedRes.quota.remaining, 0);
+  assert.match(limitedRes.fallbackReason, /5 lượt/);
+
+  const qStatus = await LPAIVerifier.fetchProxyQuotaStatus({ proxyUrl: 'https://proxy.test/' });
+  assert.equal(qStatus.quotas.writing.remaining, 4);
+
+  const copyPrompt = LPAIVerifier.buildWritingCopyPrompt({
+    taskType: 'task1',
+    prompt: 'Chart prompt',
+    essayText: 'Sample user text'
+  });
+  assert.match(copyPrompt, /Task Achievement/);
+  assert.match(copyPrompt, /Cách bạn đọc biểu đồ/);
+});
+
+test('getOfficialSpeakingBandDescriptor & Speaking v2 criteriaIssues verification preserve v1 compatibility', () => {
+  for (const band of [4, 5, 6, 7, 8, 9]) {
+    for (const crit of ['fc', 'lr', 'gra', 'pr']) {
+      const d = LPAIVerifier.getOfficialSpeakingBandDescriptor(crit, band);
+      assert.equal(d.key, crit);
+      assert.equal(d.bandInt, band);
+      assert.ok(d.descriptorEn.length > 25);
+    }
+  }
+
+  const transcript = 'Well, to be honest, I really enjoy living in Hanoi because people is friendly and the food is very good. Whenever I have free time, I go for a walk.';
+  const spV2 = LPAIVerifier.verifyLlmRubricResponse({
+    scores: { fc: 6.5, lr: 6.5, gra: 6.0, pr: 6.5 },
+    criteriaIssues: {
+      fc: [{ evidenceQuote: 'Well, to be honest,', fix: 'Keep natural pacing', reasonVi: 'Khởi đầu tự nhiên nhưng nên mở rộng lý do sâu hơn.', howToFixVi: 'Thêm 1 ví dụ cụ thể.', severity: 'minor' }],
+      lr: [{ evidenceQuote: 'food is very good', fix: 'cuisine is remarkably diverse', reasonVi: 'Tính từ còn đơn giản.', howToFixVi: 'Dùng cụm tính từ C1.', severity: 'minor' }],
+      gra: [{ evidenceQuote: 'people is friendly', fix: 'people are hospitable', reasonVi: 'Sai chia động từ số nhiều với people.', howToFixVi: 'Đổi is thành are.', severity: 'major' }],
+      pr: []
+    },
+    sentenceUpgrades: [{
+      evidenceQuote: 'the food is very good',
+      upgradedSentence: 'the street food scene is remarkably vibrant and affordable',
+      targetBand: 8.0,
+      techniqueVi: 'Dùng collocation tự nhiên cho Speaking.'
+    }],
+    vocabTable: [{ word: 'hospitable', pos: '(adj)', band: '7.5', meaningVi: 'hiếu khách', replaceFrom: 'friendly', exampleEn: 'Local residents are genuinely hospitable.' }],
+    improvedSample: 'To be honest, what draws me to Hanoi most is how genuinely hospitable the locals are and how vibrant the street food culture feels.'
+  }, transcript, { skill: 'speaking', evidence: { caps: { fc: 8, lr: 8, gra: 8, pr: 8 } } });
+
+  assert.equal(spV2.schemaVersion, 2);
+  assert.equal(spV2.criteriaIssues.gra[0].verified, true);
+  assert.equal(transcript.slice(spV2.criteriaIssues.gra[0].start, spV2.criteriaIssues.gra[0].end), 'people is friendly');
+  assert.equal(spV2.criteriaIssues.lr[0].verified, true);
+  assert.equal(spV2.sentenceUpgrades[0].verified, true);
+  assert.equal(spV2.vocabTable[0].word, 'hospitable');
+  assert.ok(spV2.improvedSample.includes('hospitable'));
+  assert.equal(spV2.verification.groundingRatePct, 100);
+});

@@ -21,13 +21,143 @@
     apiKey: 'lp_speaking_gemini_key_v1',
     proxyUrl: 'lp_ai_proxy_url_v1',
     judgePasskey: 'lp_ai_judge_passkey_v1',
-    model: 'lp_ai_verifier_model_v1'
+    model: 'lp_ai_verifier_model_v1',
+    quotaCache: 'lp_ai_quota_cache_v1'
   };
 
   var DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
   var DEFAULT_OPENAI_MODEL = 'gpt-6-luna';
   var GEMINI_FALLBACK_CHAIN = ['gemini-3.5-flash-lite'];
   var DEFAULT_PROXY_URL = 'https://linguapath-ai-proxy.hoangtheanh398.workers.dev';
+
+  // IELTS Writing Public Band Descriptors (2023+ revised) — Band 4 to 9
+  var OFFICIAL_WRITING_DESCRIPTORS = {
+    ta: {
+      4: 'Attempts to address the task, but does not cover all key features/bullet points. The format may be inappropriate. Fails to clearly identify key trends or presents inaccurate/irrelevant details.',
+      5: 'Generally addresses the task; the format may be inappropriate in places. Recounts detail mechanically with no clear overview, or presents data inadequately without clear comparison.',
+      6: 'Addresses the requirements of the task. Presents an overview with information appropriately selected, though some key details may be missing, over-generalised, or slightly inaccurate.',
+      7: 'Covers the requirements of the task. Presents a clear overview of main trends, differences or stages, and clearly highlights key features, though details could be more fully extended.',
+      8: 'Covers all requirements of the task sufficiently. Presents, highlights and illustrates key features/bullet points clearly and appropriately, with no irrelevant speculation.',
+      9: 'All the requirements of the task are fully and appropriately satisfied. Presents a fully developed response with clear overview and precise selection of key features.'
+    },
+    tr: {
+      4: 'Responds to the task only in a minimal way or the answer is tangential. The position is unclear and main ideas are difficult to identify or largely unsupported.',
+      5: 'Expresses a position, but development is not always clear and there may be no conclusions drawn. Addresses the task only partially; main ideas are limited and insufficiently developed.',
+      6: 'Addresses all parts of the prompt, although some parts may be more fully covered than others. Presents a relevant position, though conclusions may become unclear or repetitive and ideas inadequately developed.',
+      7: 'Addresses all parts of the prompt and presents a clear position throughout. Main ideas are extended and supported, though there may be a tendency to over-generalise or lack full focus.',
+      8: 'Sufficiently addresses all parts of the prompt. Presents a well-developed response to the question with relevant, extended and well-supported ideas.',
+      9: 'The prompt is appropriately and sufficiently explored in depth. Presents a clear, fully developed position with relevant, fully extended and well-supported ideas.'
+    },
+    cc: {
+      4: 'Information and ideas are not arranged coherently and there is no clear progression. Uses some basic cohesive devices, but these may be inaccurate or repetitive; paragraphing may be absent.',
+      5: 'Organisation is evident, though not wholly logical and lacks overall progression. Makes inadequate, inaccurate or over-use of cohesive devices; paragraphing may be inadequate or missing.',
+      6: 'Arranges information and ideas coherently and there is a clear overall progression. Uses cohesive devices effectively, but cohesion within and/or between sentences may be faulty or mechanical.',
+      7: 'Logically organises information and ideas with clear progression throughout. Uses a range of cohesive devices appropriately although there may be some under-/over-use, and each paragraph has a clear central topic.',
+      8: 'Sequences information and ideas logically and manages all aspects of cohesion well. Uses paragraphing sufficiently and appropriately.',
+      9: 'Message can be followed effortlessly. Cohesion is used in such a way that it very rarely attracts attention, and any lapses in coherence or cohesion are minimal.'
+    },
+    lr: {
+      4: 'Uses only basic vocabulary which may be used repetitively or inappropriately for the task. Has limited control of word formation and/or spelling, causing noticeable strain for the reader.',
+      5: 'Uses a limited range of vocabulary, minimally adequate for the task. Makes noticeable errors in spelling and/or word formation that may cause some difficulty for the reader.',
+      6: 'Uses an adequate range of vocabulary for the task. Attempts to use less common vocabulary but with some inaccuracy; makes some errors in spelling and/or word formation without impeding communication.',
+      7: 'Uses a sufficient range of vocabulary to allow some flexibility and precision. Uses less common lexical items with some awareness of style and collocation, though occasional errors in word choice or spelling occur.',
+      8: 'Uses a wide range of vocabulary fluently and flexibly to convey precise meanings. Skilfully uses uncommon lexical items with only occasional inaccuracies in word choice and collocation; errors in spelling are rare.',
+      9: 'Full flexibility and precise use are widely evident. Uses a wide range of vocabulary with very natural and sophisticated control of lexical features; rare minor errors occur only as slips.'
+    },
+    gra: {
+      4: 'Uses only a very limited range of structures with only rare use of subordinate clauses. Some structures are accurate, but errors predominate and punctuation is often faulty.',
+      5: 'Uses only a limited range of structures. Attempts complex sentences, but these tend to be less accurate than simple sentences; frequent grammatical errors and faulty punctuation cause difficulty.',
+      6: 'Uses a mix of simple and complex sentence forms. Makes some errors in grammar and punctuation, but these rarely reduce communication.',
+      7: 'Uses a variety of complex structures. Produces frequent error-free sentences and has good control of grammar and punctuation, though a few errors may persist.',
+      8: 'Uses a wide range of structures flexibly. The majority of sentences are error-free, with only very occasional unsystematic errors or minor inappropriacies.',
+      9: 'Uses a wide range of structures with full flexibility and accuracy; rare minor errors occur only as slips.'
+    }
+  };
+
+  function getOfficialBandDescriptor(criterionKey, bandScore, taskType) {
+    var k = String(criterionKey || '').toLowerCase();
+    var lookupKey = (k === 'ta' || (k === 'tr' && taskType === 'task1')) ? 'ta' : (OFFICIAL_WRITING_DESCRIPTORS[k] ? k : 'tr');
+    var num = Number(bandScore);
+    var bandInt = isFinite(num) && num > 0 ? Math.max(4, Math.min(9, Math.floor(num))) : 5;
+    var nextBandInt = Math.min(9, bandInt + 1);
+    var isHalfBand = isFinite(num) && (num % 1) >= 0.25;
+    var labels = {
+      ta: { en: 'Task Achievement', vi: 'Đáp ứng yêu cầu đề (Task 1)' },
+      tr: { en: 'Task Response', vi: 'Đáp ứng yêu cầu đề (Task 2)' },
+      cc: { en: 'Coherence & Cohesion', vi: 'Mạch lạc & Liên kết' },
+      lr: { en: 'Lexical Resource', vi: 'Vốn từ vựng' },
+      gra: { en: 'Grammatical Range & Accuracy', vi: 'Ngữ pháp & Độ chính xác' }
+    };
+    return {
+      key: lookupKey,
+      bandInt: bandInt,
+      nextBandInt: nextBandInt,
+      isHalfBand: isHalfBand,
+      labelEn: labels[lookupKey].en,
+      labelVi: labels[lookupKey].vi,
+      descriptorEn: OFFICIAL_WRITING_DESCRIPTORS[lookupKey][bandInt] || ''
+    };
+  }
+
+  // IELTS Speaking Public Band Descriptors — Band 4 to 9
+  var OFFICIAL_SPEAKING_DESCRIPTORS = {
+    fc: {
+      4: 'Cannot respond without noticeable pauses and may speak slowly, with frequent repetition and self-correction. Links basic sentences using repetitive simple connectives.',
+      5: 'Usually maintains flow of speech, but uses repetition, self-correction and/or slow speech to keep going. May over-use certain connectives and discourse markers.',
+      6: 'Is willing to speak at length, though may lose coherence at times due to occasional repetition, self-correction or hesitation. Uses a range of connectives and discourse markers but not always appropriately.',
+      7: 'Speaks at length without noticeable effort or loss of coherence. May demonstrate language-related hesitation at times, or some repetition and/or self-correction. Uses a range of connectives and discourse markers with some flexibility.',
+      8: 'Speaks fluently with only occasional repetition or self-correction; hesitation is usually content-related and only rarely to search for language. Develops topics coherently and appropriately.',
+      9: 'Speaks fluently with only rare repetition or self-correction; any hesitation is content-related rather than to find words or grammar. Speaks coherently with fully appropriate cohesive features and develops topics fully.'
+    },
+    lr: {
+      4: 'Is able to talk about familiar topics but can only convey basic meaning on unfamiliar topics and makes frequent errors in word choice. Rarely attempts paraphrase.',
+      5: 'Manages to talk about familiar and unfamiliar topics but uses vocabulary with limited flexibility. Attempts to use paraphrase but with mixed success.',
+      6: 'Has a wide enough vocabulary to discuss topics at length and make meaning clear in spite of inappropriacies. Generally paraphrases successfully.',
+      7: 'Uses vocabulary resource flexibly to discuss a variety of topics. Uses some less common and idiomatic vocabulary and shows some awareness of style and collocation, with some inappropriate choices. Uses paraphrase effectively.',
+      8: 'Uses a wide vocabulary resource readily and flexibly to convey precise meaning. Uses less common and idiomatic vocabulary skilfully, with occasional inaccuracies. Uses paraphrase effectively as required.',
+      9: 'Uses vocabulary with full flexibility and precision in all topics. Uses idiomatic language naturally and accurately.'
+    },
+    gra: {
+      4: 'Produces basic sentence forms and some correct simple sentences, but subordinate structures are rare. Errors are frequent and may lead to misunderstanding.',
+      5: 'Produces basic sentence forms with reasonable accuracy. Uses a limited range of more complex structures, but these usually contain errors and may cause some comprehension problems.',
+      6: 'Uses a mix of simple and complex structures, but with limited flexibility. May make frequent mistakes with complex structures, though these rarely cause comprehension problems.',
+      7: 'Uses a range of complex structures with some flexibility. Frequently produces error-free sentences, though some grammatical mistakes persist.',
+      8: 'Uses a wide range of structures flexibly. Produces a majority of error-free sentences with only very occasional inappropriacies or basic/non-systematic errors.',
+      9: 'Uses a full range of structures naturally and appropriately. Produces consistently accurate structures apart from slips characteristic of native speaker speech.'
+    },
+    pr: {
+      4: 'Uses a limited range of pronunciation features. Attempts to control features but lapses are frequent. Mispronunciations are frequent and cause some difficulty for the listener.',
+      5: 'Shows all the positive features of Band 4 and some, but not all, of the positive features of Band 6.',
+      6: 'Uses a range of pronunciation features with mixed control. Shows some effective use of features but this is not sustained. Can generally be understood throughout, though mispronunciation of individual words or sounds reduces clarity at times.',
+      7: 'Shows all the positive features of Band 6 and some, but not all, of the positive features of Band 8.',
+      8: 'Uses a wide range of pronunciation features. Sustains flexible use of features, with only occasional lapses. Is easy to understand throughout; L1 accent has minimal effect on intelligibility.',
+      9: 'Uses a full range of pronunciation features with precision and subtlety. Sustains flexible use of features throughout and is effortless to understand.'
+    }
+  };
+
+  function getOfficialSpeakingBandDescriptor(criterionKey, bandScore) {
+    var k = String(criterionKey || '').toLowerCase();
+    var lookupKey = OFFICIAL_SPEAKING_DESCRIPTORS[k] ? k : 'fc';
+    var num = Number(bandScore);
+    var bandInt = isFinite(num) && num > 0 ? Math.max(4, Math.min(9, Math.floor(num))) : 5;
+    var nextBandInt = Math.min(9, bandInt + 1);
+    var isHalfBand = isFinite(num) && (num % 1) >= 0.25;
+    var labels = {
+      fc: { en: 'Fluency & Coherence', vi: 'Độ trôi chảy & Mạch lạc' },
+      lr: { en: 'Lexical Resource', vi: 'Vốn từ vựng' },
+      gra: { en: 'Grammatical Range & Accuracy', vi: 'Ngữ pháp & Độ chính xác' },
+      pr: { en: 'Pronunciation', vi: 'Phát âm' }
+    };
+    return {
+      key: lookupKey,
+      bandInt: bandInt,
+      nextBandInt: nextBandInt,
+      isHalfBand: isHalfBand,
+      labelEn: labels[lookupKey].en,
+      labelVi: labels[lookupKey].vi,
+      descriptorEn: OFFICIAL_SPEAKING_DESCRIPTORS[lookupKey][bandInt] || ''
+    };
+  }
 
   // Curated Academic Word List (AWL) & Band 7.0-9.0 IELTS academic stems (open linguistic inventory)
   var AWL_WORDS = new Set([
@@ -411,11 +541,26 @@
   }
 
   /**
-   * Anti-Hallucination Quote Grounding Check.
-   * Verifies whether a quoted phrase actually exists in the learner's original essay/transcript.
-   * Threshold: exact normalized substring OR >= 0.88 sliding-window token similarity (or char similarity for 1-word quote).
+   * Anti-Hallucination Quote Grounding & Exact Offset Locator.
+   * Verifies whether a quoted phrase exists in the learner's essay/transcript and returns { start, end }.
    */
-  function verifyQuoteInSource(quote, sourceText) {
+  function extractTokensWithOffsets(sourceText) {
+    var src = String(sourceText || '');
+    var rx = /[A-Za-z0-9]+(?:['\u2018\u2019\u2032`-][A-Za-z0-9]+)*/g;
+    var tokens = [];
+    var m;
+    while ((m = rx.exec(src)) !== null) {
+      tokens.push({
+        raw: m[0],
+        norm: m[0].toLowerCase().replace(/[\u2018\u2019\u2032`]/g, "'").replace(/[\u2013\u2014]/g, '-'),
+        start: m.index,
+        end: m.index + m[0].length
+      });
+    }
+    return tokens;
+  }
+
+  function locateQuoteInSource(quote, sourceText) {
     var rawQuote = String(quote || '').trim().replace(/^["'\u201C\u2018]+|["'\u201D\u2019]+$/g, '').trim();
     if (isAdvisoryLabel(rawQuote)) {
       return {
@@ -424,11 +569,14 @@
         isAdvisory: true,
         matchType: 'advisory',
         similarity: 1.0,
-        matchedSpan: ''
+        matchedSpan: '',
+        start: -1,
+        end: -1
       };
     }
 
-    var normSrc = normalizeForMatch(sourceText);
+    var srcStr = String(sourceText || '');
+    var normSrc = normalizeForMatch(srcStr);
     var normQ = normalizeForMatch(rawQuote);
     if (!normSrc || !normQ) {
       return {
@@ -437,25 +585,38 @@
         isAdvisory: false,
         matchType: 'unverified_hallucination',
         similarity: 0,
-        matchedSpan: ''
+        matchedSpan: '',
+        start: -1,
+        end: -1
       };
     }
 
-    // 1. Exact normalized substring check
-    var exactIdx = normSrc.indexOf(normQ);
-    if (exactIdx !== -1) {
-      return {
-        quote: rawQuote,
-        verified: true,
-        isAdvisory: false,
-        matchType: 'exact',
-        similarity: 1.0,
-        matchedSpan: rawQuote
-      };
+    // 1. Direct case-insensitive substring match with exact offsets
+    var lowerSrc = srcStr.toLowerCase();
+    var lowerQ = rawQuote.toLowerCase();
+    var directIdx = lowerQ.length >= 2 ? lowerSrc.indexOf(lowerQ) : -1;
+    if (directIdx !== -1) {
+      var prevCh = directIdx > 0 ? lowerSrc.charAt(directIdx - 1) : '';
+      var nextCh = directIdx + rawQuote.length < lowerSrc.length ? lowerSrc.charAt(directIdx + rawQuote.length) : '';
+      var qStartsWord = /[a-z0-9]/.test(lowerQ.charAt(0));
+      var qEndsWord = /[a-z0-9]/.test(lowerQ.charAt(lowerQ.length - 1));
+      var boundaryOk = (!qStartsWord || !/[a-z0-9]/.test(prevCh)) && (!qEndsWord || !/[a-z0-9]/.test(nextCh));
+      if (boundaryOk) {
+        return {
+          quote: rawQuote,
+          verified: true,
+          isAdvisory: false,
+          matchType: 'exact',
+          similarity: 1.0,
+          matchedSpan: srcStr.slice(directIdx, directIdx + rawQuote.length),
+          start: directIdx,
+          end: directIdx + rawQuote.length
+        };
+      }
     }
 
     var qTokens = tokenizeNorm(rawQuote);
-    var srcTokens = tokenizeNorm(sourceText);
+    var srcTokens = extractTokensWithOffsets(srcStr);
     if (!qTokens.length || !srcTokens.length) {
       return {
         quote: rawQuote,
@@ -463,39 +624,71 @@
         isAdvisory: false,
         matchType: 'unverified_hallucination',
         similarity: 0,
-        matchedSpan: ''
+        matchedSpan: '',
+        start: -1,
+        end: -1
       };
     }
 
-    // 2. Single-token near-exact match (for minor typo/stem normalization, >= 0.88 similarity)
+    // 2. Token-offset normalized exact sequence match
+    if (srcTokens.length >= qTokens.length) {
+      for (var ti = 0; ti <= srcTokens.length - qTokens.length; ti++) {
+        var seqOk = true;
+        for (var tj = 0; tj < qTokens.length; tj++) {
+          if (srcTokens[ti + tj].norm !== qTokens[tj]) {
+            seqOk = false;
+            break;
+          }
+        }
+        if (seqOk) {
+          var sOff = srcTokens[ti].start;
+          var eOff = srcTokens[ti + qTokens.length - 1].end;
+          return {
+            quote: rawQuote,
+            verified: true,
+            isAdvisory: false,
+            matchType: 'exact',
+            similarity: 1.0,
+            matchedSpan: srcStr.slice(sOff, eOff),
+            start: sOff,
+            end: eOff
+          };
+        }
+      }
+    }
+
+    // 3. Single-token near-exact match (for minor typo/stem normalization, >= 0.88 similarity)
     if (qTokens.length === 1) {
       var bestSingle = 0;
-      var bestWord = '';
+      var bestTok = null;
       var qt = qTokens[0];
       for (var s = 0; s < srcTokens.length; s++) {
-        var st = srcTokens[s];
+        var st = srcTokens[s].norm;
         var maxLen = Math.max(qt.length, st.length);
         if (!maxLen) continue;
         var sim = 1 - (levenshtein(qt, st) / maxLen);
         if (sim > bestSingle) {
           bestSingle = sim;
-          bestWord = st;
+          bestTok = srcTokens[s];
         }
       }
-      var okSingle = bestSingle >= 0.88;
+      var okSingle = bestSingle >= 0.88 && bestTok;
       return {
         quote: rawQuote,
-        verified: okSingle,
+        verified: Boolean(okSingle),
         isAdvisory: false,
         matchType: okSingle ? 'fuzzy' : 'unverified_hallucination',
         similarity: Math.round(bestSingle * 100) / 100,
-        matchedSpan: okSingle ? bestWord : ''
+        matchedSpan: okSingle ? srcStr.slice(bestTok.start, bestTok.end) : '',
+        start: okSingle ? bestTok.start : -1,
+        end: okSingle ? bestTok.end : -1
       };
     }
 
-    // 3. Multi-token sliding window similarity (>= 0.88 threshold)
+    // 4. Multi-token sliding window similarity (>= 0.88 threshold)
     var bestSim = 0;
-    var bestSpan = '';
+    var bestStart = -1;
+    var bestEnd = -1;
     var winSizes = [qTokens.length];
     if (qTokens.length > 2) winSizes.push(qTokens.length - 1);
     if (qTokens.length + 1 <= srcTokens.length) winSizes.push(qTokens.length + 1);
@@ -505,9 +698,8 @@
       if (wSize <= 0 || wSize > srcTokens.length) continue;
       for (var start = 0; start <= srcTokens.length - wSize; start++) {
         var slice = srcTokens.slice(start, start + wSize);
-        // Count ordered + multiset token matches
         var freq = {};
-        for (var a = 0; a < slice.length; a++) freq[slice[a]] = (freq[slice[a]] || 0) + 1;
+        for (var a = 0; a < slice.length; a++) freq[slice[a].norm] = (freq[slice[a].norm] || 0) + 1;
         var hits = 0;
         for (var b = 0; b < qTokens.length; b++) {
           var tok = qTokens[b];
@@ -517,30 +709,36 @@
           }
         }
         var dice = (2 * hits) / (qTokens.length + slice.length);
-        // Also check char-level similarity on candidate window when token overlap is promising
         var simScore = dice;
-        if (dice >= 0.72) {
-          var candStr = slice.join(' ');
+        if (dice >= 0.5) {
+          var candStr = slice.map(function (item) { return item.norm; }).join(' ');
           var maxC = Math.max(normQ.length, candStr.length);
           var charSim = maxC ? (1 - levenshtein(normQ, candStr) / maxC) : 0;
           simScore = Math.max(dice, charSim);
         }
         if (simScore > bestSim) {
           bestSim = simScore;
-          bestSpan = slice.join(' ');
+          bestStart = slice[0].start;
+          bestEnd = slice[slice.length - 1].end;
         }
       }
     }
 
-    var verified = bestSim >= 0.88;
+    var verified = bestSim >= 0.88 && bestStart !== -1;
     return {
       quote: rawQuote,
       verified: verified,
       isAdvisory: false,
       matchType: verified ? 'fuzzy' : 'unverified_hallucination',
       similarity: Math.round(bestSim * 100) / 100,
-      matchedSpan: verified ? bestSpan : ''
+      matchedSpan: verified ? srcStr.slice(bestStart, bestEnd) : '',
+      start: verified ? bestStart : -1,
+      end: verified ? bestEnd : -1
     };
+  }
+
+  function verifyQuoteInSource(quote, sourceText) {
+    return locateQuoteInSource(quote, sourceText);
   }
 
   /**
@@ -785,30 +983,29 @@
       capCriterion('cc', 6.0, 'Toàn bộ bài viết gộp thành 1 đoạn duy nhất (chưa chia đoạn logic) → theo IELTS Rubric, CC không vượt quá 6.0.');
     }
 
-    // Grammar error density sanity check (combines deterministic findings + verified LLM error quotes)
-    var detErrCount = Array.isArray(metrics.grammarFindings) ? metrics.grammarFindings.length : 0;
-    var verifiedLlmErrCount = Number(o.verifiedGrammarCount) || 0;
-    var effectiveErrCount = Math.max(detErrCount, verifiedLlmErrCount);
-    var errorsPer100 = wc > 0 ? Math.round((effectiveErrCount / Math.max(25, wc)) * 1000) / 10 : 0;
+    // Grammar error density sanity check (major errors only; never penalize minor style tips on strong essays)
+    var detMajorErrCount = Array.isArray(metrics.grammarFindings)
+      ? metrics.grammarFindings.filter(function (g) { return g && g.id !== 'academic_contraction'; }).length
+      : 0;
+    var llmMajorErrCount = o.majorGrammarCount != null
+      ? Number(o.majorGrammarCount)
+      : (o.verifiedGrammarCount != null ? Number(o.verifiedGrammarCount) : 0);
+    var majorErrCount = Math.max(detMajorErrCount, llmMajorErrCount);
+    var majorPer100 = wc > 0 ? Math.round((majorErrCount / Math.max(40, wc)) * 1000) / 10 : 0;
 
-    if (errorsPer100 >= 9.0 || (wc < 90 && effectiveErrCount >= 6)) {
-      capCriterion('gra', 3.5, 'Mật độ lỗi ngữ pháp cơ bản rất cao (' + effectiveErrCount + ' lỗi / ' + wc + ' từ ≈ ' + errorsPer100 + ' lỗi/100 từ) → theo IELTS Rubric, GRA tối đa 3.5.');
-      capCriterion('lr', 4.5, 'Lỗi diễn đạt & chọn từ cơ bản xuất hiện dày đặc (' + effectiveErrCount + ' lỗi) → giới hạn LR tối đa 4.5.');
-      capCriterion('cc', 4.5, 'Lỗi cấu trúc liên tiếp làm gián đoạn độ mạch lạc câu → giới hạn CC tối đa 4.5.');
-      capCriterion('tr', 4.5, 'Lỗi ngôn ngữ dày đặc cản trở việc truyền đạt ý học thuật rõ ràng → giới hạn TR tối đa 4.5.');
-    } else if (errorsPer100 >= 6.0 || (wc < 100 && effectiveErrCount >= 4)) {
-      capCriterion('gra', 4.0, 'Phát hiện ' + effectiveErrCount + ' lỗi ngữ pháp nền tảng trong ' + wc + ' từ (' + errorsPer100 + ' lỗi/100 từ) → theo IELTS Rubric, GRA tối đa 4.0.');
-      capCriterion('lr', 5.0, 'Mật độ lỗi dùng từ & ngữ pháp cao (' + errorsPer100 + ' lỗi/100 từ) → giới hạn LR tối đa 5.0.');
-      capCriterion('cc', 5.0, 'Nhiều lỗi cơ bản làm giảm độ mượt liên kết → giới hạn CC tối đa 5.0.');
-    } else if (errorsPer100 >= 3.5 || effectiveErrCount >= 4) {
-      capCriterion('gra', 5.0, 'Bộ kiểm định phát hiện ' + effectiveErrCount + ' lỗi ngữ pháp có trích dẫn nguyên văn (' + errorsPer100 + ' lỗi/100 từ) → giới hạn GRA tối đa 5.0.');
-    } else if (effectiveErrCount >= 2) {
-      capCriterion('gra', 6.5, 'Phát hiện ' + effectiveErrCount + ' lỗi ngữ pháp cơ bản có trích dẫn → giới hạn GRA tối đa 6.5.');
+    if (majorPer100 >= 7.0 || majorErrCount >= 8) {
+      capCriterion('gra', 4.5, 'Mật độ lỗi ngữ pháp nền tảng cao (' + majorErrCount + ' lỗi / ' + wc + ' từ ≈ ' + majorPer100 + ' lỗi/100 từ) → theo IELTS Rubric, GRA tối đa 4.5.');
+      capCriterion('lr', 5.0, 'Lỗi dùng từ & cấu trúc xuất hiện dày đặc (' + majorErrCount + ' lỗi) → giới hạn LR tối đa 5.0.');
+      capCriterion('cc', 5.0, 'Nhiều lỗi cấu trúc làm gián đoạn độ mượt liên kết → giới hạn CC tối đa 5.0.');
+    } else if (majorPer100 >= 4.0 || majorErrCount >= 5) {
+      capCriterion('gra', 5.5, 'Phát hiện ' + majorErrCount + ' lỗi ngữ pháp đáng kể có trích dẫn (' + majorPer100 + ' lỗi/100 từ) → giới hạn GRA tối đa 5.5.');
+    } else if (majorPer100 >= 2.2 || majorErrCount >= 3) {
+      capCriterion('gra', 6.5, 'Phát hiện ' + majorErrCount + ' lỗi ngữ pháp có trích dẫn (' + majorPer100 + ' lỗi/100 từ) → giới hạn GRA tối đa 6.5.');
     }
 
     // Task 1 missing overview check
     if (isTask1 && wc >= 100 && !metrics.hasOverviewSignal && metrics.paragraphCount < 3) {
-      capCriterion('tr', 6.5, 'Task 1 chưa thấy dấu hiệu đoạn Overview rõ ràng (vd: "Overall, ...") → giới hạn TA tối đa 6.5.');
+      capCriterion('tr', 6.0, 'Task 1 chưa thấy đoạn Overview rõ ràng (vd: "Overall, ...") → theo chuẩn IELTS 2023+, TA tối đa 6.0.');
     }
 
     var overall = roundIeltsBand((scores.tr + scores.cc + scores.lr + scores.gra) / 4);
@@ -830,31 +1027,91 @@
     };
   }
 
+  function buildDeterministicNextBandTips(scores, m, isTask1, minWords) {
+    var trTarget = Math.min(9, Math.floor(Number(scores.tr) || 5) + 1);
+    var ccTarget = Math.min(9, Math.floor(Number(scores.cc) || 5) + 1);
+    var lrTarget = Math.min(9, Math.floor(Number(scores.lr) || 5) + 1);
+    var graTarget = Math.min(9, Math.floor(Number(scores.gra) || 5) + 1);
+
+    var trTip = isTask1
+      ? (!m.hasOverviewSignal
+        ? 'Thêm đoạn Overview bắt đầu bằng "Overall, ..." tóm tắt 2 xu hướng/khác biệt lớn nhất không kèm số liệu chi tiết để đạt chuẩn Band ' + trTarget + '.'
+        : (!m.hasTask1Numbers
+          ? 'Bổ sung số liệu minh họa trực tiếp từ biểu đồ cho từng nhóm so sánh và tránh suy diễn nguyên nhân ngoài hình để lên Band ' + trTarget + '.'
+          : 'Chọn lọc nhóm số liệu đối chiếu nổi bật (cao nhất, thấp nhất, điểm giao cắt) thay vì liệt kê tuần tự để hướng tới Band ' + trTarget + '.'))
+      : (m.wordCount < minWords
+        ? 'Mở rộng hai đoạn thân bài đủ ' + minWords + '+ từ với lập luận nguyên nhân – hệ quả – ví dụ cụ thể để đạt Band ' + trTarget + '.'
+        : (!m.hasConclusionSignal
+          ? 'Giữ lập trường nhất quán từ Mở bài đến Kết bài và đào sâu ví dụ chứng minh cho từng luận điểm chính để lên Band ' + trTarget + '.'
+          : 'Đào sâu phân tích phản biện (counter-argument/nuance) và trả lời trọn vẹn mọi vế đề để vươn tới Band ' + trTarget + '.'));
+
+    var ccTip = m.paragraphCount < 3
+      ? 'Chia rõ 4 đoạn logic (Mở bài – ' + (isTask1 ? 'Overview – Body 1 – Body 2' : 'Body 1 – Body 2 – Kết bài') + ') với một câu chủ đề rõ ràng mỗi đoạn để đạt Band ' + ccTarget + '.'
+      : (m.cohesionCount < 3
+        ? 'Bổ sung phương tiện liên kết đa dạng (however, whereas, consequently, this trend...) và phép thay thế (this, such measures) để lên Band ' + ccTarget + '.'
+        : 'Giảm từ nối máy móc đầu câu (Firstly/Finally), thay bằng quy chiếu danh từ và mạch chuyển ý tự nhiên để tiến tới Band ' + ccTarget + '.');
+
+    var lrTip = m.repeatedWords.length > 0
+      ? 'Paraphrase các từ bị lặp nhiều (' + m.repeatedWords.slice(0, 3).join(', ') + ') bằng từ đồng nghĩa và collocation học thuật sát ngữ cảnh để đạt Band ' + lrTarget + '.'
+      : (m.awlCount < 6
+        ? 'Tăng mật độ từ vựng học thuật chính xác theo chủ đề và dùng collocation tự nhiên thay cho cụm thông tục để lên Band ' + lrTarget + '.'
+        : 'Tinh chỉnh sắc thái chọn từ và độ chính xác collocation, tránh lặp nguyên văn từ khóa đề bài để hướng tới Band ' + lrTarget + '.');
+
+    var graTip = m.grammarFindings.length > 0
+      ? 'Xử lý triệt để các lỗi ngữ pháp nền tảng (chia động từ, mạo từ, lượng từ) để nâng tỷ lệ câu hoàn toàn sạch lỗi lên mức Band ' + graTarget + '.'
+      : (m.complexSentenceRatioPct < 40
+        ? 'Kết hợp đa dạng mệnh đề quan hệ (which/whereby), trạng ngữ nhượng bộ (although/while) và cụm phân từ để tăng dải cấu trúc lên Band ' + graTarget + '.'
+        : 'Duy trì độ chính xác ở các câu phức đa tầng và kiểm soát dấu câu (phẩy, chấm phẩy) gọn gàng để chạm ngưỡng Band ' + graTarget + '.');
+
+    return { tr: trTip, cc: ccTip, lr: lrTip, gra: graTip };
+  }
+
   /**
-   * Tier 1: Full Offline / Zero-Key IELTS Writing Rubric Report (0ms)
+   * Tier 1: Full Offline / Zero-Key IELTS Writing Rubric Report (0ms, Schema v2)
    */
   function buildDeterministicWritingReport(text, opts) {
     var o = opts || {};
     var isTask1 = o.taskType === 'task1' || Number(o.minWords) === 150;
+    var taskType = isTask1 ? 'task1' : 'task2';
     var minWords = Number(o.minWords) || (isTask1 ? 150 : 250);
     var m = analyzeDeterministicMetrics(text, { skill: 'writing' });
 
     if (m.wordCount < 5) {
       return {
+        schemaVersion: 2,
+        taskType: taskType,
         source: 'deterministic',
         tierLabel: 'Kiểm định định lượng cục bộ',
-        model: 'lp-deterministic-rubric-v1',
+        model: 'lp-deterministic-rubric-v2',
+        visionUsed: false,
+        chartReadingVi: '',
         notRated: true,
         metrics: m,
         scores: { tr: 0, cc: 0, lr: 0, gra: 0 },
         overallBand: 0,
         summaryVi: 'Bài viết mới có ' + m.wordCount + ' từ — chưa đủ dữ liệu tối thiểu để chấm điểm IELTS Writing.',
+        priorityAlerts: [{
+          severity: 'critical',
+          criterion: isTask1 ? 'TA' : 'TR',
+          titleVi: 'Chưa đủ dữ liệu để chấm điểm',
+          detailVi: 'Bài viết cần tối thiểu ' + minWords + ' từ theo bố cục chuẩn IELTS ' + (isTask1 ? 'Task 1' : 'Task 2') + '.'
+        }],
         criteriaFeedback: {
           tr: 'Chưa đủ nội dung để đánh giá Task ' + (isTask1 ? 'Achievement' : 'Response') + '.',
           cc: 'Chưa có cấu trúc đoạn văn để phân tích mạch liên kết.',
           lr: 'Chưa đủ từ vựng để đo độ đa dạng học thuật.',
           gra: 'Chưa có câu hoàn chỉnh để kiểm tra ngữ pháp.'
         },
+        nextBandTips: {
+          tr: 'Viết đủ ' + minWords + '+ từ trả lời đúng trọng tâm đề bài.',
+          cc: 'Chia rõ 4 đoạn văn mạch lạc.',
+          lr: 'Sử dụng từ vựng học thuật đúng ngữ cảnh.',
+          gra: 'Kết hợp câu đơn và câu phức sạch lỗi cơ bản.'
+        },
+        criteriaIssues: { tr: [], cc: [], lr: [], gra: [] },
+        sentenceUpgrades: [],
+        vocabTable: [],
+        upgradedEssay: '',
         strengths: [],
         improvements: ['Viết ít nhất ' + minWords + ' từ theo bố cục 4 đoạn chuẩn IELTS ' + (isTask1 ? 'Task 1 (Intro – Overview – Body 1 – Body 2)' : 'Task 2 (Intro – Body 1 – Body 2 – Conclusion)') + '.'],
         grammarFixes: [],
@@ -924,10 +1181,200 @@
     if (m.wordCount >= 40 && m.sentenceCount >= 3) graRaw = Math.max(3.0, graRaw);
     if (m.grammarFindings.length === 0 && m.complexSentenceRatioPct >= 50 && m.avgSentenceLength >= 15) graRaw += 0.7;
 
+    var majorGrammarDetCount = m.grammarFindings.filter(function (g) { return g && g.id !== 'academic_contraction'; }).length;
     var guarded = applyWritingBandSanityGuard({ tr: trRaw, cc: ccRaw, lr: lrRaw, gra: graRaw }, m, {
-      taskType: isTask1 ? 'task1' : 'task2',
+      taskType: taskType,
       minWords: minWords,
-      verifiedGrammarCount: m.grammarFindings.length
+      majorGrammarCount: majorGrammarDetCount
+    });
+
+    // Enrich deterministic findings with exact character offsets
+    var enrichedGrammar = m.grammarFindings.map(function (g) {
+      var loc = locateQuoteInSource(g.evidenceQuote || g.original, text);
+      return Object.assign({}, g, { start: loc.start, end: loc.end, matchedSpan: loc.matchedSpan || g.evidenceQuote });
+    });
+    var enrichedLex = m.lexicalUpgrades.map(function (u) {
+      var loc = locateQuoteInSource(u.evidenceQuote || u.from, text);
+      return Object.assign({}, u, { start: loc.start, end: loc.end, matchedSpan: loc.matchedSpan || u.evidenceQuote });
+    });
+
+    var criteriaIssues = { tr: [], cc: [], lr: [], gra: [] };
+    enrichedGrammar.forEach(function (g) {
+      if (g.id === 'academic_contraction') {
+        if (criteriaIssues.lr.length < 5) {
+          criteriaIssues.lr.push({
+            evidenceQuote: g.evidenceQuote,
+            fix: g.corrected,
+            reasonVi: g.noteVi,
+            howToFixVi: 'Viết đầy đủ dạng không rút gọn để giữ văn phong học thuật IELTS.',
+            severity: 'minor',
+            verified: g.verified,
+            isAdvisory: false,
+            matchType: g.matchType,
+            similarity: g.similarity,
+            matchedSpan: g.matchedSpan,
+            start: g.start,
+            end: g.end
+          });
+        }
+      } else if (criteriaIssues.gra.length < 5) {
+        criteriaIssues.gra.push({
+          evidenceQuote: g.evidenceQuote,
+          fix: g.corrected,
+          reasonVi: g.noteVi,
+          howToFixVi: 'Chỉnh sửa lại cụm theo đúng quy tắc ngữ pháp ("' + g.corrected + '").',
+          severity: 'major',
+          verified: g.verified,
+          isAdvisory: false,
+          matchType: g.matchType,
+          similarity: g.similarity,
+          matchedSpan: g.matchedSpan,
+          start: g.start,
+          end: g.end
+        });
+      }
+    });
+
+    enrichedLex.forEach(function (u) {
+      if (criteriaIssues.lr.length < 5) {
+        criteriaIssues.lr.push({
+          evidenceQuote: u.evidenceQuote,
+          fix: u.upgrade,
+          reasonVi: 'Cụm từ còn mang sắc thái thông dụng/chưa học thuật (' + (u.meaningVi || 'nên nâng cấp') + ').',
+          howToFixVi: 'Thay bằng cách diễn đạt chính xác hơn: "' + u.upgrade + '".',
+          severity: 'minor',
+          verified: u.verified,
+          isAdvisory: false,
+          matchType: u.matchType,
+          similarity: u.similarity,
+          matchedSpan: u.matchedSpan,
+          start: u.start,
+          end: u.end
+        });
+      }
+    });
+
+    m.repeatedWords.slice(0, 2).forEach(function (rw) {
+      if (criteriaIssues.lr.length >= 5) return;
+      var loc = locateQuoteInSource(rw, text);
+      if (loc.verified && loc.start !== -1) {
+        criteriaIssues.lr.push({
+          evidenceQuote: loc.matchedSpan || rw,
+          fix: '(paraphrase đa dạng)',
+          reasonVi: 'Từ "' + rw + '" xuất hiện lặp lại nhiều lần trong bài làm giảm độ đa dạng từ vựng.',
+          howToFixVi: 'Dùng từ đồng nghĩa hoặc đại từ quy chiếu thay cho "' + rw + '" ở các lần xuất hiện sau.',
+          severity: 'minor',
+          verified: true,
+          isAdvisory: false,
+          matchType: loc.matchType,
+          similarity: loc.similarity,
+          matchedSpan: loc.matchedSpan,
+          start: loc.start,
+          end: loc.end
+        });
+      }
+    });
+
+    if (m.wordCount < minWords) {
+      criteriaIssues.tr.push({
+        evidenceQuote: '(Tổng thể bài viết)',
+        fix: 'Đạt tối thiểu ' + minWords + ' từ',
+        reasonVi: 'Bài viết mới có ' + m.wordCount + '/' + minWords + ' từ, chưa đủ dung lượng tối thiểu để khai triển đầy đủ ý.',
+        howToFixVi: 'Bổ sung thêm ' + (minWords - m.wordCount) + ' từ bằng dẫn chứng số liệu hoặc ví dụ phân tích sâu.',
+        severity: 'critical',
+        verified: true,
+        isAdvisory: true,
+        matchType: 'advisory',
+        similarity: 1.0,
+        matchedSpan: '',
+        start: -1,
+        end: -1
+      });
+    } else if (isTask1 && !m.hasOverviewSignal) {
+      criteriaIssues.tr.push({
+        evidenceQuote: '(Tổng thể bài viết)',
+        fix: 'Bổ sung đoạn Overview (Overall, ...)',
+        reasonVi: 'Chưa phát hiện tín hiệu đoạn Overview khái quát xu hướng chính — yếu tố bắt buộc để vượt Band 6.0 Task 1.',
+        howToFixVi: 'Viết 2 câu mở đầu bằng "Overall, ..." nêu xu hướng nổi bật nhất mà không đưa số liệu chi tiết.',
+        severity: 'critical',
+        verified: true,
+        isAdvisory: true,
+        matchType: 'advisory',
+        similarity: 1.0,
+        matchedSpan: '',
+        start: -1,
+        end: -1
+      });
+    }
+
+    if (!isMicroDrill && m.paragraphCount < 3) {
+      criteriaIssues.cc.push({
+        evidenceQuote: '(Bố cục đoạn văn)',
+        fix: 'Tách thành 4 đoạn chuẩn IELTS',
+        reasonVi: 'Bài mới chia ' + m.paragraphCount + ' đoạn nên mạch phân nhóm thông tin chưa rõ ràng.',
+        howToFixVi: 'Tách rõ Mở bài – ' + (isTask1 ? 'Overview – Body 1 – Body 2' : 'Body 1 – Body 2 – Kết bài') + '.',
+        severity: 'major',
+        verified: true,
+        isAdvisory: true,
+        matchType: 'advisory',
+        similarity: 1.0,
+        matchedSpan: '',
+        start: -1,
+        end: -1
+      });
+    }
+
+    var priorityAlerts = [];
+    if (m.wordCount < minWords) {
+      priorityAlerts.push({
+        severity: 'critical',
+        criterion: isTask1 ? 'TA' : 'TR',
+        titleVi: 'Thiếu độ dài tối thiểu (' + m.wordCount + '/' + minWords + ' từ)',
+        detailVi: 'Thiếu số từ sẽ kéo trần điểm ' + (isTask1 ? 'Task Achievement' : 'Task Response') + ' xuống theo thang IELTS.'
+      });
+    }
+    if (isTask1 && !m.hasOverviewSignal && m.wordCount >= 80) {
+      priorityAlerts.push({
+        severity: 'critical',
+        criterion: 'TA',
+        titleVi: 'Chưa thấy tín hiệu Overview rõ ràng',
+        detailVi: 'Task 1 bắt buộc có đoạn tổng quan xu hướng/đặc điểm chính (vd: "Overall, ...") để đạt từ Band 6.5+.'
+      });
+    }
+    if (!isMicroDrill && m.paragraphCount <= 1 && m.wordCount >= 110) {
+      priorityAlerts.push({
+        severity: 'major',
+        criterion: 'CC',
+        titleVi: 'Bài viết gộp thành 1 đoạn duy nhất',
+        detailVi: 'Không chia đoạn hợp lý khiến Coherence & Cohesion bị giới hạn tối đa ở Band 6.0.'
+      });
+    }
+    if (majorGrammarDetCount > 0) {
+      priorityAlerts.push({
+        severity: majorGrammarDetCount >= 4 ? 'critical' : 'major',
+        criterion: 'GRA',
+        titleVi: 'Phát hiện ' + majorGrammarDetCount + ' lỗi ngữ pháp nền tảng',
+        detailVi: 'Cần sửa trước các lỗi chia động từ, mạo từ hoặc lượng từ đã trích dẫn nguyên văn.'
+      });
+    }
+    if (!priorityAlerts.length && m.repeatedWords.length > 0) {
+      priorityAlerts.push({
+        severity: 'tip',
+        criterion: 'LR',
+        titleVi: 'Lặp từ vựng: ' + m.repeatedWords.slice(0, 3).join(', '),
+        detailVi: 'Paraphrase các từ lặp nhiều giúp nâng điểm Lexical Resource lên mức Band 7.5+.'
+      });
+    }
+
+    var vocabTable = enrichedLex.map(function (u) {
+      return {
+        word: u.upgrade,
+        pos: '(phrase)',
+        band: '7.5+',
+        meaningVi: u.meaningVi || '',
+        replaceFrom: u.evidenceQuote || u.from || '',
+        exampleEn: ''
+      };
     });
 
     var strengths = [];
@@ -947,12 +1394,16 @@
     if (m.repeatedWords.length > 0) improvements.push('Paraphrase các từ bị lặp nhiều: ' + m.repeatedWords.map(function (w) { return '"' + w + '"'; }).join(', ') + '.');
     if (m.complexSentenceRatioPct < 35) improvements.push('Kết hợp thêm mệnh đề quan hệ (which/whereby), nhượng bộ (although/whereas) hoặc câu điều kiện để nâng GRA.');
 
-    var totalGrounded = m.grammarFindings.length + m.lexicalUpgrades.length;
+    var totalGrounded = enrichedGrammar.length + enrichedLex.length;
 
     return {
+      schemaVersion: 2,
+      taskType: taskType,
       source: 'deterministic',
       tierLabel: 'Kiểm định định lượng cục bộ',
-      model: 'lp-deterministic-rubric-v1',
+      model: 'lp-deterministic-rubric-v2',
+      visionUsed: false,
+      chartReadingVi: '',
       notRated: false,
       metrics: m,
       scores: guarded.scores,
@@ -960,21 +1411,27 @@
       summaryVi: 'Band ước lượng kiểm định cục bộ: ' + guarded.overall.toFixed(1)
         + ' (' + m.wordCount + ' từ • ' + m.paragraphCount + ' đoạn • ' + m.awlCount + ' từ học thuật AWL • ' + m.complexSentenceRatioPct + '% câu phức).'
         + (guarded.capped ? ' Đã áp dụng giới hạn Band theo ngưỡng định lượng IELTS.' : ' Các chỉ số độ dài và cấu trúc hợp lệ với khung điểm.'),
+      priorityAlerts: priorityAlerts.slice(0, 4),
       criteriaFeedback: {
         tr: (isTask1 ? 'Task Achievement: ' : 'Task Response: ') + m.wordCount + '/' + minWords + ' từ' + (isTask1 ? (m.hasOverviewSignal ? ', có tín hiệu Overview' : ', thiếu tín hiệu Overview') + (m.hasTask1Numbers ? ', có dẫn chứng số liệu.' : ', cần thêm số liệu cụ thể.') : (m.hasConclusionSignal ? ', có đoạn kết luận rõ ràng.' : ', nên bổ sung câu kết luận khẳng định lại quan điểm.')),
         cc: 'Bố cục ' + m.paragraphCount + ' đoạn văn, ' + m.sentenceCount + ' câu (TB ' + m.avgSentenceLength + ' từ/câu), sử dụng ' + m.cohesionCount + ' từ nối học thuật.',
         lr: 'Chỉ số đa dạng Guiraud ' + m.guiraudIndex + ' (' + m.uniqueWords + ' từ khác nhau), ' + m.awlCount + ' từ học thuật AWL (' + m.awlDensityPct + '%)' + (m.lexicalUpgrades.length ? ', có ' + m.lexicalUpgrades.length + ' cụm nên nâng cấp.' : '.'),
         gra: 'Tỷ lệ câu phức ' + m.complexSentenceRatioPct + '% (' + m.subordinateCount + ' phụ thuộc, ' + m.relativeCount + ' quan hệ, ' + m.passiveCount + ' bị động).' + (m.grammarFindings.length ? ' Phát hiện ' + m.grammarFindings.length + ' lỗi cần sửa.' : ' Không phát hiện lỗi ngữ pháp nền tảng trong bộ kiểm tra.')
       },
+      nextBandTips: buildDeterministicNextBandTips(guarded.scores, m, isTask1, minWords),
+      criteriaIssues: criteriaIssues,
+      sentenceUpgrades: [],
+      vocabTable: vocabTable,
+      upgradedEssay: '',
       strengths: strengths.slice(0, 4),
       improvements: improvements.slice(0, 4),
-      grammarFixes: m.grammarFindings,
-      lexicalUpgrades: m.lexicalUpgrades,
+      grammarFixes: enrichedGrammar,
+      lexicalUpgrades: enrichedLex,
       verification: {
         totalChecked: totalGrounded,
         verifiedCount: totalGrounded,
         unverifiedCount: 0,
-        advisoryCount: 0,
+        advisoryCount: criteriaIssues.tr.length + criteriaIssues.cc.length,
         groundingRatePct: 100,
         status: 'verified',
         sanityAdjustments: guarded.adjustments,
@@ -982,6 +1439,97 @@
       },
       gradedAt: Date.now()
     };
+  }
+
+  /**
+   * Build calibrated IELTS 2023+ Public Band Descriptors System Prompt (Task 1 & Task 2)
+   */
+  function buildWritingGraderSystemPrompt(taskType, opts) {
+    var o = opts || {};
+    var isTask1 = taskType === 'task1';
+    var isMicroDrill = Boolean(o.isMicroDrill);
+
+    if (isMicroDrill) {
+      return [
+        'You are a Senior Certified IELTS Writing Examiner evaluating a short 60-90 word Active Production micro-drill on the official 1.0-9.0 scale (0.5 increments).',
+        'APPLY 2023+ FIT-EVERY-FEATURE RULE: Never inflate weak writing. Band 4.0 = frequent A1/A2 errors; Band 5.0 = noticeable errors in complex clauses; Band 6.0 = mix of simple & complex with some errors; Band 7.0+ = frequent error-free complex sentences & accurate collocations.',
+        'ANTI-HALLUCINATION RULE: Every evidenceQuote MUST be copied VERBATIM from studentEssay.',
+        'Respond ONLY with valid JSON:',
+        '{"scores":{"tr":6.0,"cc":6.0,"lr":6.0,"gra":6.0},"summaryVi":"2 concise Vietnamese sentences","priorityAlerts":[{"severity":"major","criterion":"GRA","titleVi":"...","detailVi":"..."}],"criteriaFeedback":{"tr":"Vietnamese","cc":"Vietnamese","lr":"Vietnamese","gra":"Vietnamese"},"nextBandTips":{"tr":"Vietnamese","cc":"Vietnamese","lr":"Vietnamese","gra":"Vietnamese"},"criteriaIssues":{"tr":[],"cc":[],"lr":[{"evidenceQuote":"exact phrase","fix":"better phrase","reasonVi":"Vietnamese","howToFixVi":"Vietnamese","severity":"minor"}],"gra":[{"evidenceQuote":"exact phrase","fix":"fixed phrase","reasonVi":"Vietnamese","howToFixVi":"Vietnamese","severity":"major"}]},"sentenceUpgrades":[{"evidenceQuote":"exact sentence","upgradedSentence":"Band 8.0 version","targetBand":8.0,"techniqueVi":"Vietnamese"}],"vocabTable":[],"upgradedEssay":"","strengths":["Vietnamese"],"improvements":["Vietnamese"]}'
+      ].join(' ');
+    }
+
+    var rubricAnchors = isTask1
+      ? [
+          'TASK 1 ACADEMIC CALIBRATION (2023+ Public Band Descriptors):',
+          '- TA (scores.tr, 25%): Band 5 = mechanical detail recount, no clear overview or inaccurate data; Band 6 = overview attempted & appropriate selection, minor gaps/inaccuracies; Band 7 = clear overview of main trends/stages + key features highlighted without irrelevant speculation; Band 8 = all requirements covered sufficiently, accurate data grouping and zero outside speculation.',
+          '- VISION 2-PHASE RULE: If a chart/diagram image is attached, FIRST write chartReadingVi (2-4 factual Vietnamese sentences listing chart type, axes/units, categories/stages, and overall trends seen on the image), THEN audit every number/stage in studentEssay against that image.'
+        ].join(' ')
+      : [
+          'TASK 2 CALIBRATION (2023+ Public Band Descriptors):',
+          '- TR (scores.tr, 25%): Band 5 = partial answer, unclear position or underdeveloped main ideas; Band 6 = all parts addressed unevenly, relevant position but thin/repetitive development; Band 7 = all parts clearly addressed, clear position throughout, main ideas extended & supported; Band 8 = thorough, well-developed, tightly reasoned arguments with well-extended support.',
+          '- PENALISE memorised/formulaic template chunks and irrelevant padding.'
+        ].join(' ');
+
+    var sharedRubric = [
+      'SHARED CALIBRATION (25% each, Fit-Every-Feature rule — all core features of Band N must hold to award Band N):',
+      '- CC: Band 5 = choppy/repetitive linkers; Band 6 = clear overall progression but mechanical/faulty cohesion; Band 7 = logical progression, flexible cohesive devices & clear central paragraph topic; Band 8 = seamless sequencing and unobtrusive referencing.',
+      '- LR: Band 5 = limited/repetitive lexis; Band 6 = adequate range, some collocation/word-choice errors; Band 7 = flexible & precise lexis with style/collocation awareness; Band 8 = wide, fluent, natural vocabulary with rare slips.',
+      '- GRA: Band 5 = basic structures, frequent errors causing strain; Band 6 = mix of simple/complex with recurring errors; Band 7 = variety of complex structures, frequent error-free sentences; Band 8 = wide range used flexibly, majority of sentences error-free.'
+    ].join(' ');
+
+    var rulesAndSchema = [
+      'STRICT FEEDBACK RULES:',
+      '1. STRICT CRITERION ISOLATION: Place each flaw in ONLY its primary criterion under criteriaIssues.{tr,cc,lr,gra} (max 5 highest-impact issues per criterion). Do not repeat the exact same point across criteria.',
+      '2. SURGICAL EVIDENCE: Every evidenceQuote in criteriaIssues and sentenceUpgrades MUST be copied VERBATIM (exact substring) from studentEssay.',
+      '3. MINIMAL-DIFF FIXES: fix replaces ONLY evidenceQuote while keeping the learner voice. reasonVi = 2 sharp Vietnamese sentences (what went wrong + band impact). howToFixVi = 1 imperative Vietnamese fix step. severity = "critical" | "major" | "minor".',
+      '4. UPGRADES REQUIRED FOR BOTH TASK 1 & TASK 2: Provide 3-5 sentenceUpgrades (weakest sentences -> Band 8.0+), 5-8 topic-relevant vocabTable items, and upgradedEssay (a Band 8.0+ rewrite preserving the student core ideas/facts, paragraphs separated by "\\n\\n").',
+      '5. Respond ONLY in valid JSON with exact keys:',
+      '{"scores":{"tr":6.5,"cc":7.0,"lr":6.5,"gra":7.0},"chartReadingVi":"' + (isTask1 ? '2-4 Vietnamese sentences reading the chart/prompt objectively' : '') + '","summaryVi":"Sentence 1: main strength. Sentence 2: #1 priority fix.","priorityAlerts":[{"severity":"critical|major|tip","criterion":"' + (isTask1 ? 'TA' : 'TR') + '|CC|LR|GRA","titleVi":"short title","detailVi":"1-2 Vietnamese sentences"}],"criteriaFeedback":{"tr":"2 Vietnamese sentences","cc":"2 Vietnamese sentences","lr":"2 Vietnamese sentences","gra":"2 Vietnamese sentences"},"nextBandTips":{"tr":"1-2 Vietnamese sentences to reach Band N+1","cc":"...","lr":"...","gra":"..."},"criteriaIssues":{"tr":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"2 Vietnamese sentences","howToFixVi":"1 Vietnamese sentence","severity":"major"}],"cc":[],"lr":[],"gra":[]},"sentenceUpgrades":[{"evidenceQuote":"exact sentence","upgradedSentence":"Band 8.0+ sentence","targetBand":8.0,"techniqueVi":"Vietnamese explanation of upgrade technique"}],"vocabTable":[{"word":"academic phrase","pos":"(n/v/adj/phrase)","band":"8.0","meaningVi":"Vietnamese meaning","replaceFrom":"simpler word from essay or empty","exampleEn":"concise academic sentence"}],"upgradedEssay":"Full Band 8.0+ rewrite preserving student ideas with \\n\\n between paragraphs","strengths":["Vietnamese"],"improvements":["Vietnamese"]}'
+    ].join(' ');
+
+    return [
+      'You are a Senior Certified IELTS Writing Examiner grading strictly on the 1.0-9.0 scale (0.5 increments). NEVER over-score weak writing.',
+      rubricAnchors,
+      sharedRubric,
+      rulesAndSchema
+    ].join(' ');
+  }
+
+  function buildWritingCopyPrompt(payload) {
+    var p = payload || {};
+    var isTask1 = p.taskType === 'task1' || Number(p.minWords) === 150;
+    var promptText = String(p.prompt || '').trim();
+    var essayText = String(p.essayText || '').trim();
+    var sampleText = String(p.sampleText || '').trim();
+    var taskLabel = isTask1 ? 'IELTS Academic Writing Task 1' : 'IELTS Writing Task 2';
+    var crit1Label = isTask1 ? 'Task Achievement (TA)' : 'Task Response (TR)';
+
+    var lines = [
+      'Hãy đóng vai Giám khảo IELTS chính thức (Senior Certified IELTS Examiner), chấm thật chặt theo chuẩn IELTS Public Band Descriptors (2023+ Fit-Every-Feature, thang 1.0–9.0 bước 0.5) cho bài ' + taskLabel + ' dưới đây.',
+      '',
+      '=== ĐỀ BÀI ===',
+      promptText || '(Xem đề bài đính kèm)',
+      '',
+      '=== BÀI VIẾT CỦA TÔI ===',
+      essayText || '(Chưa nhập bài làm)'
+    ];
+    if (sampleText) {
+      lines.push('', '=== BÀI MẪU THAM KHẢO BAND 8.0+ ===', sampleText);
+    }
+    lines.push(
+      '',
+      '=== YÊU CẦU CHẤM ĐIỂM & NÂNG CẤP CHI TIẾT ===',
+      isTask1 ? '0. Nếu có hình biểu đồ đính kèm, hãy tóm tắt trước "Cách bạn đọc biểu đồ" (các trục, đơn vị, giai đoạn, xu hướng chính) rồi mới đối chiếu số liệu trong bài.' : '',
+      '1. Bảng điểm 4 tiêu chí (mỗi tiêu chí 25%): ' + crit1Label + ', Coherence & Cohesion (CC), Lexical Resource (LR), Grammatical Range & Accuracy (GRA) và Overall Band.',
+      '2. Điểm chú ý ưu tiên (1–3 lỗi kéo tụt điểm nặng nhất cần sửa trước).',
+      '3. Phân tích từng tiêu chí (mỗi tiêu chí tối đa 5 chỗ mất điểm nhiều nhất, cô lập đúng tiêu chí) theo đúng cấu trúc:',
+      "   'trích dẫn nguyên văn từ bài' → 'bản sửa tối thiểu'",
+      '   • Lý do mất điểm (2 câu) + Cách sửa (1 câu) + Gợi ý "Để lên Band N+1".',
+      '4. Bảng từ vựng/collocations học thuật gợi ý sát chủ đề + nâng cấp 3–5 câu yếu nhất lên Band 8.0+.',
+      '5. Một bài viết lại hoàn chỉnh ở mức Band 8.0+ giữ nguyên ý chính trong bài của tôi.'
+    );
+    return lines.filter(function (x) { return x !== null; }).join('\n').replace(/\n{3,}/g, '\n\n');
   }
 
   /**
@@ -1008,9 +1556,10 @@
     var unverifiedCount = 0;
     var advisoryCount = 0;
 
-    function verifyItemList(list, quoteKeys) {
+    function verifyItemList(list, quoteKeys, maxCount) {
       if (!Array.isArray(list)) return [];
-      return list.map(function (item) {
+      var sliced = typeof maxCount === 'number' ? list.slice(0, maxCount) : list;
+      return sliced.map(function (item) {
         if (!item || typeof item !== 'object') return null;
         var quote = '';
         for (var i = 0; i < quoteKeys.length; i++) {
@@ -1019,7 +1568,7 @@
             break;
           }
         }
-        var chk = verifyQuoteInSource(quote, sourceText);
+        var chk = locateQuoteInSource(quote, sourceText);
         if (chk.isAdvisory) {
           advisoryCount++;
         } else if (chk.verified) {
@@ -1033,17 +1582,12 @@
           isAdvisory: chk.isAdvisory,
           matchType: chk.matchType,
           similarity: chk.similarity,
-          matchedSpan: chk.matchedSpan
+          matchedSpan: chk.matchedSpan,
+          start: chk.start,
+          end: chk.end
         });
       }).filter(Boolean);
     }
-
-    var grammarFixes = verifyItemList(parsed.grammarFixes || parsed.corrections || [], ['evidenceQuote', 'original', 'quote', 'from']);
-    var lexicalUpgrades = verifyItemList(parsed.lexicalUpgrades || parsed.vocabUpgrades || [], ['evidenceQuote', 'from', 'original', 'quote']);
-
-    var totalChecked = verifiedCount + unverifiedCount;
-    var groundingRatePct = totalChecked > 0 ? Math.round((verifiedCount / totalChecked) * 100) : 100;
-    var status = unverifiedCount === 0 ? 'verified' : (groundingRatePct >= 60 ? 'partial_warning' : 'flagged');
 
     var rawScores = parsed.scores || {};
     var sanityAdjustments = [];
@@ -1051,37 +1595,190 @@
     var overallBand = 0;
 
     if (skill === 'writing') {
+      var isTask1 = o.taskType === 'task1' || Number(o.minWords) === 150;
+      var taskType = isTask1 ? 'task1' : 'task2';
       var fallback = buildDeterministicWritingReport(sourceText, o);
+
+      var rawIssues = (parsed.criteriaIssues && typeof parsed.criteriaIssues === 'object') ? parsed.criteriaIssues : {};
+      var v2Issues = {
+        tr: verifyItemList(rawIssues.tr || rawIssues.ta || [], ['evidenceQuote', 'original', 'quote', 'from'], 5).map(function (it) {
+          return Object.assign({}, it, {
+            fix: String(it.fix || it.corrected || it.upgrade || '').trim(),
+            reasonVi: String(it.reasonVi || it.noteVi || '').trim(),
+            howToFixVi: String(it.howToFixVi || '').trim(),
+            severity: /^(critical|major|minor)$/i.test(String(it.severity || '')) ? String(it.severity).toLowerCase() : 'major'
+          });
+        }),
+        cc: verifyItemList(rawIssues.cc || [], ['evidenceQuote', 'original', 'quote', 'from'], 5).map(function (it) {
+          return Object.assign({}, it, {
+            fix: String(it.fix || it.corrected || it.upgrade || '').trim(),
+            reasonVi: String(it.reasonVi || it.noteVi || '').trim(),
+            howToFixVi: String(it.howToFixVi || '').trim(),
+            severity: /^(critical|major|minor)$/i.test(String(it.severity || '')) ? String(it.severity).toLowerCase() : 'major'
+          });
+        }),
+        lr: verifyItemList(rawIssues.lr || [], ['evidenceQuote', 'original', 'quote', 'from'], 5).map(function (it) {
+          return Object.assign({}, it, {
+            fix: String(it.fix || it.corrected || it.upgrade || '').trim(),
+            reasonVi: String(it.reasonVi || it.noteVi || '').trim(),
+            howToFixVi: String(it.howToFixVi || '').trim(),
+            severity: /^(critical|major|minor)$/i.test(String(it.severity || '')) ? String(it.severity).toLowerCase() : 'minor'
+          });
+        }),
+        gra: verifyItemList(rawIssues.gra || [], ['evidenceQuote', 'original', 'quote', 'from'], 5).map(function (it) {
+          return Object.assign({}, it, {
+            fix: String(it.fix || it.corrected || it.upgrade || '').trim(),
+            reasonVi: String(it.reasonVi || it.noteVi || '').trim(),
+            howToFixVi: String(it.howToFixVi || '').trim(),
+            severity: /^(critical|major|minor)$/i.test(String(it.severity || '')) ? String(it.severity).toLowerCase() : 'major'
+          });
+        })
+      };
+
+      var hasV2Issues = Boolean(v2Issues.tr.length || v2Issues.cc.length || v2Issues.lr.length || v2Issues.gra.length);
+      var rawGrammarFixes = verifyItemList(parsed.grammarFixes || parsed.corrections || [], ['evidenceQuote', 'original', 'quote', 'from'], 10);
+      var rawLexicalUpgrades = verifyItemList(parsed.lexicalUpgrades || parsed.vocabUpgrades || [], ['evidenceQuote', 'from', 'original', 'quote'], 10);
+      var sentenceUpgrades = verifyItemList(parsed.sentenceUpgrades || [], ['evidenceQuote', 'original', 'from'], 5).map(function (su) {
+        return {
+          evidenceQuote: su.evidenceQuote,
+          upgradedSentence: String(su.upgradedSentence || su.upgraded || su.fix || '').trim(),
+          targetBand: roundIeltsBand(su.targetBand || 8.0),
+          techniqueVi: String(su.techniqueVi || su.noteVi || '').trim(),
+          verified: su.verified,
+          isAdvisory: su.isAdvisory,
+          matchType: su.matchType,
+          similarity: su.similarity,
+          matchedSpan: su.matchedSpan,
+          start: su.start,
+          end: su.end
+        };
+      });
+
+      // Bidirectional compatibility between v1 flat lists and v2 per-criterion lists (without double-counting verification stats)
+      if (!hasV2Issues) {
+        v2Issues.gra = rawGrammarFixes.slice(0, 5).map(function (g) {
+          return Object.assign({}, g, {
+            fix: String(g.corrected || g.fix || '').trim(),
+            reasonVi: String(g.noteVi || g.reasonVi || '').trim(),
+            howToFixVi: String(g.howToFixVi || '').trim(),
+            severity: /^(critical|major|minor)$/i.test(String(g.severity || '')) ? String(g.severity).toLowerCase() : 'major'
+          });
+        });
+        v2Issues.lr = rawLexicalUpgrades.slice(0, 5).map(function (u) {
+          return Object.assign({}, u, {
+            fix: String(u.upgrade || u.fix || '').trim(),
+            reasonVi: String(u.meaningVi || u.reasonVi || '').trim(),
+            howToFixVi: String(u.howToFixVi || '').trim(),
+            severity: 'minor'
+          });
+        });
+      }
+
+      var grammarFixes = rawGrammarFixes.length
+        ? rawGrammarFixes
+        : v2Issues.gra.concat(v2Issues.cc).slice(0, 8).map(function (it) {
+          return Object.assign({}, it, {
+            original: it.evidenceQuote,
+            corrected: it.fix,
+            noteVi: [it.reasonVi, it.howToFixVi].filter(Boolean).join(' ')
+          });
+        });
+
+      var vocabTable = Array.isArray(parsed.vocabTable)
+        ? parsed.vocabTable.slice(0, 10).map(function (v) {
+          if (!v || typeof v !== 'object') return null;
+          var word = String(v.word || v.term || '').trim();
+          if (!word) return null;
+          return {
+            word: word,
+            pos: String(v.pos || '(phrase)').trim(),
+            band: String(v.band || '8.0').trim(),
+            meaningVi: String(v.meaningVi || v.meaning || '').trim(),
+            replaceFrom: String(v.replaceFrom || v.from || '').trim(),
+            exampleEn: String(v.exampleEn || v.example || '').trim()
+          };
+        }).filter(Boolean)
+        : fallback.vocabTable;
+
+      var lexicalUpgrades = rawLexicalUpgrades.length
+        ? rawLexicalUpgrades
+        : v2Issues.lr.slice(0, 8).map(function (it) {
+          return Object.assign({}, it, {
+            from: it.evidenceQuote,
+            upgrade: it.fix,
+            meaningVi: [it.reasonVi, it.howToFixVi].filter(Boolean).join(' ')
+          });
+        });
+
+      var totalChecked = verifiedCount + unverifiedCount;
+      var groundingRatePct = totalChecked > 0 ? Math.round((verifiedCount / totalChecked) * 100) : 100;
+      var status = unverifiedCount === 0 ? 'verified' : (groundingRatePct >= 60 ? 'partial_warning' : 'flagged');
+
       var inputScores = {
         tr: rawScores.tr != null ? rawScores.tr : (rawScores.ta != null ? rawScores.ta : fallback.scores.tr),
         cc: rawScores.cc != null ? rawScores.cc : fallback.scores.cc,
         lr: rawScores.lr != null ? rawScores.lr : fallback.scores.lr,
         gra: rawScores.gra != null ? rawScores.gra : fallback.scores.gra
       };
-      var verifiedLlmGrammarCount = grammarFixes.filter(function (g) { return g && g.verified && !g.isAdvisory; }).length;
+
+      var majorGrammarCount = (hasV2Issues ? v2Issues.gra : rawGrammarFixes).filter(function (g) {
+        return g && g.verified && !g.isAdvisory && String(g.severity || 'major').toLowerCase() !== 'minor';
+      }).length;
+
       var guarded = applyWritingBandSanityGuard(inputScores, metrics, Object.assign({}, o, {
-        verifiedGrammarCount: verifiedLlmGrammarCount
+        majorGrammarCount: majorGrammarCount
       }));
       finalScores = guarded.scores;
       overallBand = guarded.overall;
       sanityAdjustments = guarded.adjustments;
 
       var cf = parsed.criteriaFeedback || {};
+      var nbt = parsed.nextBandTips || {};
+      var fallbackTips = buildDeterministicNextBandTips(finalScores, metrics, isTask1, Number(o.minWords) || (isTask1 ? 150 : 250));
+
+      var priorityAlerts = Array.isArray(parsed.priorityAlerts) && parsed.priorityAlerts.length
+        ? parsed.priorityAlerts.slice(0, 4).map(function (al) {
+          if (!al || typeof al !== 'object') return null;
+          return {
+            severity: /^(critical|major|tip)$/i.test(String(al.severity || '')) ? String(al.severity).toLowerCase() : 'major',
+            criterion: String(al.criterion || (isTask1 ? 'TA' : 'TR')).toUpperCase().slice(0, 4),
+            titleVi: String(al.titleVi || al.title || '').trim(),
+            detailVi: String(al.detailVi || al.detail || '').trim()
+          };
+        }).filter(function (x) { return x && (x.titleVi || x.detailVi); })
+        : fallback.priorityAlerts;
+
       return {
+        schemaVersion: 2,
+        taskType: taskType,
         source: o.source || 'llm_verified',
         tierLabel: o.tierLabel || 'Tầng 3 · AI Examiner + Lớp Kiểm Chứng Trích Dẫn',
         model: o.model || parsed.model || DEFAULT_GEMINI_MODEL,
+        visionUsed: Boolean(o.visionUsed),
+        quota: o.quota || null,
+        chartReadingVi: String(parsed.chartReadingVi || '').trim(),
         notRated: false,
         metrics: metrics,
         scores: finalScores,
         overallBand: overallBand,
         summaryVi: String(parsed.summaryVi || fallback.summaryVi).trim(),
+        priorityAlerts: priorityAlerts,
         criteriaFeedback: {
           tr: String(cf.tr || cf.ta || fallback.criteriaFeedback.tr).trim(),
           cc: String(cf.cc || fallback.criteriaFeedback.cc).trim(),
           lr: String(cf.lr || fallback.criteriaFeedback.lr).trim(),
           gra: String(cf.gra || fallback.criteriaFeedback.gra).trim()
         },
+        nextBandTips: {
+          tr: String(nbt.tr || nbt.ta || fallbackTips.tr).trim(),
+          cc: String(nbt.cc || fallbackTips.cc).trim(),
+          lr: String(nbt.lr || fallbackTips.lr).trim(),
+          gra: String(nbt.gra || fallbackTips.gra).trim()
+        },
+        criteriaIssues: v2Issues,
+        sentenceUpgrades: sentenceUpgrades,
+        vocabTable: vocabTable,
+        upgradedEssay: String(parsed.upgradedEssay || '').trim(),
         strengths: Array.isArray(parsed.strengths) && parsed.strengths.length ? parsed.strengths.slice(0, 4) : fallback.strengths,
         improvements: Array.isArray(parsed.improvements) && parsed.improvements.length ? parsed.improvements.slice(0, 4) : fallback.improvements,
         grammarFixes: grammarFixes.length ? grammarFixes : fallback.grammarFixes,
@@ -1099,6 +1796,100 @@
         gradedAt: Date.now()
       };
     }
+
+    var rawSpIssues = (parsed.criteriaIssues && typeof parsed.criteriaIssues === 'object') ? parsed.criteriaIssues : {};
+    var spIssues = {
+      fc: verifyItemList(rawSpIssues.fc || [], ['evidenceQuote', 'original', 'quote', 'from'], 5).map(function (it) {
+        return Object.assign({}, it, {
+          fix: String(it.fix || it.corrected || it.upgrade || '').trim(),
+          reasonVi: String(it.reasonVi || it.noteVi || '').trim(),
+          howToFixVi: String(it.howToFixVi || '').trim(),
+          severity: /^(critical|major|minor)$/i.test(String(it.severity || '')) ? String(it.severity).toLowerCase() : 'major'
+        });
+      }),
+      lr: verifyItemList(rawSpIssues.lr || [], ['evidenceQuote', 'original', 'quote', 'from'], 5).map(function (it) {
+        return Object.assign({}, it, {
+          fix: String(it.fix || it.corrected || it.upgrade || '').trim(),
+          reasonVi: String(it.reasonVi || it.noteVi || '').trim(),
+          howToFixVi: String(it.howToFixVi || '').trim(),
+          severity: /^(critical|major|minor)$/i.test(String(it.severity || '')) ? String(it.severity).toLowerCase() : 'minor'
+        });
+      }),
+      gra: verifyItemList(rawSpIssues.gra || [], ['evidenceQuote', 'original', 'quote', 'from'], 5).map(function (it) {
+        return Object.assign({}, it, {
+          fix: String(it.fix || it.corrected || it.upgrade || '').trim(),
+          reasonVi: String(it.reasonVi || it.noteVi || '').trim(),
+          howToFixVi: String(it.howToFixVi || '').trim(),
+          severity: /^(critical|major|minor)$/i.test(String(it.severity || '')) ? String(it.severity).toLowerCase() : 'major'
+        });
+      }),
+      pr: verifyItemList(rawSpIssues.pr || [], ['evidenceQuote', 'original', 'quote', 'from'], 5).map(function (it) {
+        return Object.assign({}, it, {
+          fix: String(it.fix || it.corrected || it.upgrade || '').trim(),
+          reasonVi: String(it.reasonVi || it.noteVi || '').trim(),
+          howToFixVi: String(it.howToFixVi || '').trim(),
+          severity: /^(critical|major|minor)$/i.test(String(it.severity || '')) ? String(it.severity).toLowerCase() : 'minor'
+        });
+      })
+    };
+
+    var hasSpV2Issues = Boolean(spIssues.fc.length || spIssues.lr.length || spIssues.gra.length || spIssues.pr.length);
+    var grammarFixes = verifyItemList(parsed.grammarFixes || parsed.corrections || [], ['evidenceQuote', 'original', 'quote', 'from'], 8);
+    var lexicalUpgrades = verifyItemList(parsed.lexicalUpgrades || parsed.vocabUpgrades || [], ['evidenceQuote', 'from', 'original', 'quote'], 8);
+    var spSentenceUpgrades = verifyItemList(parsed.sentenceUpgrades || [], ['evidenceQuote', 'original', 'from'], 5).map(function (su) {
+      return {
+        evidenceQuote: su.evidenceQuote,
+        upgradedSentence: String(su.upgradedSentence || su.upgraded || su.fix || '').trim(),
+        targetBand: roundIeltsBand(su.targetBand || 8.0),
+        techniqueVi: String(su.techniqueVi || su.noteVi || '').trim(),
+        verified: su.verified,
+        isAdvisory: su.isAdvisory,
+        matchType: su.matchType,
+        similarity: su.similarity,
+        matchedSpan: su.matchedSpan,
+        start: su.start,
+        end: su.end
+      };
+    });
+
+    if (!hasSpV2Issues) {
+      spIssues.gra = grammarFixes.slice(0, 5).map(function (g) {
+        return Object.assign({}, g, {
+          fix: String(g.corrected || g.fix || '').trim(),
+          reasonVi: String(g.noteVi || g.reasonVi || '').trim(),
+          howToFixVi: String(g.howToFixVi || '').trim(),
+          severity: 'major'
+        });
+      });
+      spIssues.lr = lexicalUpgrades.slice(0, 5).map(function (u) {
+        return Object.assign({}, u, {
+          fix: String(u.upgrade || u.fix || '').trim(),
+          reasonVi: String(u.meaningVi || u.reasonVi || '').trim(),
+          howToFixVi: String(u.howToFixVi || '').trim(),
+          severity: 'minor'
+        });
+      });
+    }
+
+    var spVocabTable = Array.isArray(parsed.vocabTable)
+      ? parsed.vocabTable.slice(0, 10).map(function (v) {
+        if (!v || typeof v !== 'object') return null;
+        var word = String(v.word || v.term || '').trim();
+        if (!word) return null;
+        return {
+          word: word,
+          pos: String(v.pos || '(phrase)').trim(),
+          band: String(v.band || '8.0').trim(),
+          meaningVi: String(v.meaningVi || v.meaning || '').trim(),
+          replaceFrom: String(v.replaceFrom || v.from || '').trim(),
+          exampleEn: String(v.exampleEn || v.example || '').trim()
+        };
+      }).filter(Boolean)
+      : [];
+
+    var totalChecked = verifiedCount + unverifiedCount;
+    var groundingRatePct = totalChecked > 0 ? Math.round((verifiedCount / totalChecked) * 100) : 100;
+    var status = unverifiedCount === 0 ? 'verified' : (groundingRatePct >= 60 ? 'partial_warning' : 'flagged');
 
     // Speaking verification pass
     var spCaps = (o.evidence && o.evidence.caps) || { fc: 9, lr: 9, gra: 9, pr: 9 };
@@ -1121,8 +1912,14 @@
     });
 
     return {
+      schemaVersion: 2,
       grammarFixes: grammarFixes,
       vocabUpgrades: lexicalUpgrades,
+      criteriaIssues: spIssues,
+      sentenceUpgrades: spSentenceUpgrades,
+      vocabTable: spVocabTable,
+      nextBandTips: (parsed.nextBandTips && typeof parsed.nextBandTips === 'object') ? parsed.nextBandTips : {},
+      improvedSample: String(parsed.improvedSample || parsed.upgradedEssay || '').trim(),
       metrics: metrics,
       verification: {
         totalChecked: totalChecked,
@@ -1262,6 +2059,163 @@
     } catch (e) {}
   }
 
+  function getCachedQuotaStatus() {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      var raw = localStorage.getItem(STORAGE_KEYS.quotaCache);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveCachedQuotaStatus(data) {
+    try {
+      if (typeof localStorage === 'undefined' || !data || typeof data !== 'object') return;
+      localStorage.setItem(STORAGE_KEYS.quotaCache, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function mergeCachedWritingQuota(writingQuota) {
+    if (!writingQuota || typeof writingQuota !== 'object') return;
+    var prev = getCachedQuotaStatus() || { ok: true, judgeMode: false, quotas: {} };
+    var nextQuotas = Object.assign({}, prev.quotas || {}, { writing: writingQuota });
+    saveCachedQuotaStatus({
+      ok: true,
+      judgeMode: Boolean(prev.judgeMode),
+      quotas: nextQuotas,
+      fetchedAt: Date.now()
+    });
+  }
+
+  async function fetchProxyQuotaStatus(opts) {
+    var o = opts || {};
+    var cfg = getConfig();
+    var proxyUrl = String(o.proxyUrl !== undefined ? o.proxyUrl : (cfg.proxyUrl || '')).trim();
+    var judgePasskey = String(o.judgePasskey !== undefined ? o.judgePasskey : (cfg.judgePasskey || '')).trim();
+    if (!proxyUrl || typeof fetch !== 'function') {
+      return getCachedQuotaStatus();
+    }
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, Number(o.timeoutMs) || 6000) : null;
+    try {
+      var headers = { 'Content-Type': 'application/json', 'X-LP-Action': 'quota_status' };
+      if (judgePasskey) headers['X-LP-Judge-Passkey'] = judgePasskey;
+      var res = await fetch(proxyUrl, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({ action: 'quota_status' }),
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) return getCachedQuotaStatus();
+      var data = await res.json().catch(function () { return null; });
+      if (!data || !data.quotas) return getCachedQuotaStatus();
+      var record = {
+        ok: true,
+        judgeMode: Boolean(data.judgeMode),
+        quotas: data.quotas,
+        fetchedAt: Date.now()
+      };
+      saveCachedQuotaStatus(record);
+      return record;
+    } catch (e) {
+      return getCachedQuotaStatus();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function compressChartImageToBase64(imageSrc, opts) {
+    var o = opts || {};
+    var src = String(imageSrc || '').trim();
+    var maxBytes = Number(o.maxBytes) || (380 * 1024);
+    if (!src) return null;
+
+    var dataMatch = src.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
+    if (dataMatch) {
+      var cleanExisting = dataMatch[2].replace(/\s+/g, '');
+      var estBytes = Math.floor((cleanExisting.length * 3) / 4);
+      if (estBytes > 0 && estBytes <= maxBytes) {
+        return { mimeType: dataMatch[1].toLowerCase(), base64: cleanExisting };
+      }
+    }
+
+    if (typeof document === 'undefined' || typeof Image === 'undefined') return null;
+
+    var objectUrl = '';
+    try {
+      var loadSrc = src;
+      if (typeof fetch === 'function' && !/^data:/i.test(src) && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        try {
+          var imgRes = await fetch(src, { mode: 'cors' });
+          if (imgRes.ok) {
+            var blob = await imgRes.blob();
+            objectUrl = URL.createObjectURL(blob);
+            loadSrc = objectUrl;
+          }
+        } catch (fetchErr) {
+          // Fallback to Image element directly below
+        }
+      }
+
+      var img = await new Promise(function (resolve, reject) {
+        var el = new Image();
+        if (!/^data:|^blob:/i.test(loadSrc)) el.crossOrigin = 'anonymous';
+        el.onload = function () { resolve(el); };
+        el.onerror = function () { reject(new Error('Image load failed')); };
+        el.src = loadSrc;
+      });
+
+      var w0 = img.naturalWidth || img.width || 0;
+      var h0 = img.naturalHeight || img.height || 0;
+      if (!w0 || !h0) return null;
+
+      var attempts = [
+        { maxDim: Number(o.maxDim) || 1024, quality: 0.82 },
+        { maxDim: 768, quality: 0.65 },
+        { maxDim: 640, quality: 0.55 }
+      ];
+      for (var ai = 0; ai < attempts.length; ai++) {
+        var maxDim = attempts[ai].maxDim;
+        var quality = attempts[ai].quality;
+        var scale = Math.min(1, maxDim / Math.max(w0, h0));
+        var w = Math.max(1, Math.round(w0 * scale));
+        var h = Math.max(1, Math.round(h0 * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        var outUrl = '';
+        try { outUrl = canvas.toDataURL('image/webp', quality); } catch (e) {}
+        if (!/^data:image\/webp/i.test(outUrl)) {
+          try { outUrl = canvas.toDataURL('image/jpeg', quality); } catch (e2) { outUrl = ''; }
+        }
+        var outMatch = outUrl.match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/i);
+        if (outMatch) {
+          var b64 = outMatch[2].replace(/\s+/g, '');
+          var approx = Math.floor((b64.length * 3) / 4);
+          if (approx <= maxBytes || ai === attempts.length - 1) {
+            return approx <= maxBytes ? { mimeType: outMatch[1].toLowerCase(), base64: b64 } : null;
+          }
+        }
+      }
+      return null;
+    } catch (err) {
+      return null;
+    } finally {
+      if (objectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+      }
+    }
+  }
+
   /**
    * Tier 2/3 Network Caller:
    *   - If BYOK apiKey is set: try BYOK (with Gemini model fallback chain), and if BYOK fails/429/404 ->
@@ -1275,7 +2229,11 @@
     var judgePasskey = String(p.judgePasskey || cfg.judgePasskey || '').trim();
     var apiKey = String(p.apiKey !== undefined ? p.apiKey : (cfg.apiKey || '')).trim();
     var model = normalizeGeminiModel(p.model || cfg.model || DEFAULT_GEMINI_MODEL);
-    var timeoutMs = Number(p.timeoutMs) || 28000;
+    var defaultTimeout = p.action === 'writing_grade' ? 48000 : 28000;
+    var timeoutMs = Number(p.timeoutMs) || defaultTimeout;
+    var validChartImage = (p.chartImage && p.chartImage.base64 && p.chartImage.mimeType)
+      ? { mimeType: String(p.chartImage.mimeType), base64: String(p.chartImage.base64) }
+      : null;
 
     if (typeof fetch !== 'function') {
       throw new Error('Môi trường không hỗ trợ fetch.');
@@ -1285,14 +2243,18 @@
       if (!proxyUrl) throw new Error('NO_PROXY_CONFIGURED');
       var headers = { 'Content-Type': 'application/json' };
       if (judgePasskey) headers['X-LP-Judge-Passkey'] = judgePasskey;
-      var reqBody = JSON.stringify({
+      if (p.action) headers['X-LP-Action'] = String(p.action);
+      var payloadObj = {
         model: model,
         liveTurn: Boolean(p.liveTurn),
         systemPrompt: p.systemPrompt || '',
         userPrompt: p.userPrompt || '',
         temperature: p.temperature != null ? p.temperature : 0.25,
         maxOutputTokens: p.maxOutputTokens || 2048
-      });
+      };
+      if (p.action) payloadObj.action = String(p.action);
+      if (validChartImage) payloadObj.chartImage = validChartImage;
+      var reqBody = JSON.stringify(payloadObj);
       var pRes = null;
       var lastNetErr = null;
       for (var attempt = 0; attempt < 2; attempt++) {
@@ -1314,7 +2276,19 @@
       if (lastNetErr) throw lastNetErr;
       var pData = await pRes.json().catch(function () { return {}; });
       if (!pRes.ok) {
-        throw new Error(pData.error || ('Proxy HTTP ' + pRes.status));
+        var proxyErr = new Error(pData.error || ('Proxy HTTP ' + pRes.status));
+        proxyErr.status = pRes.status;
+        proxyErr.code = pData.code || '';
+        proxyErr.quota = pData.quota || null;
+        var retryHdr = pRes.headers && typeof pRes.headers.get === 'function' ? pRes.headers.get('Retry-After') : '';
+        proxyErr.retryAfterSec = Number(retryHdr) || (pData.quota && Number(pData.quota.retryAfterSec)) || 0;
+        if (p.action === 'writing_grade' && pData.quota) {
+          mergeCachedWritingQuota(pData.quota);
+        }
+        throw proxyErr;
+      }
+      if (p.action === 'writing_grade' && pData.quota) {
+        mergeCachedWritingQuota(pData.quota);
       }
       return {
         rawText: String(pData.text || pData.content || ''),
@@ -1322,7 +2296,11 @@
         tierLabel: failoverNote
           ? 'Tầng 2 · Judge Proxy AI (Tự động chuyển dự phòng từ BYOK)'
           : 'Tầng 2 · Judge Proxy AI + Lớp Kiểm Chứng',
-        model: pData.model || model
+        model: pData.model || model,
+        provider: pData.provider || 'proxy',
+        visionUsed: Boolean(pData.visionUsed),
+        quota: pData.quota || null,
+        remainingQuota: pData.remainingQuota
       };
     }
 
@@ -1340,6 +2318,13 @@
 
       // Tier 3 BYOK (with automatic failover to Tier 2 Cloudflare Proxy on any error!)
       try {
+        var multiModalUserContent = validChartImage
+          ? [
+              { type: 'text', text: p.userPrompt || '' },
+              { type: 'image_url', image_url: { url: 'data:' + validChartImage.mimeType + ';base64,' + validChartImage.base64 } }
+            ]
+          : (p.userPrompt || '');
+
         // Tier 3A: OpenRouter BYOK
         if (/^sk-or-/i.test(apiKey)) {
           var orModel = /gpt-/i.test(model) ? ('openai/' + model.replace(/^openai\//i, '')) : ('google/' + DEFAULT_GEMINI_MODEL);
@@ -1358,7 +2343,7 @@
               response_format: { type: 'json_object' },
               messages: [
                 { role: 'system', content: p.systemPrompt || '' },
-                { role: 'user', content: p.userPrompt || '' }
+                { role: 'user', content: multiModalUserContent }
               ]
             }),
             signal: controller ? controller.signal : undefined
@@ -1372,7 +2357,9 @@
             rawText: String(orText || ''),
             tier: 'byok_openrouter',
             tierLabel: 'AI Examiner (OpenRouter) + Kiểm chứng trích dẫn',
-            model: orModel
+            model: orModel,
+            visionUsed: Boolean(validChartImage),
+            quota: null
           };
         }
 
@@ -1392,7 +2379,7 @@
               response_format: { type: 'json_object' },
               messages: [
                 { role: 'system', content: p.systemPrompt || '' },
-                { role: 'user', content: p.userPrompt || '' }
+                { role: 'user', content: multiModalUserContent }
               ]
             }),
             signal: controller ? controller.signal : undefined
@@ -1406,7 +2393,9 @@
             rawText: String(oaText || ''),
             tier: 'byok_openai',
             tierLabel: 'AI Examiner (OpenAI) + Kiểm chứng trích dẫn',
-            model: oaModel
+            model: oaModel,
+            visionUsed: Boolean(validChartImage),
+            quota: null
           };
         }
 
@@ -1414,6 +2403,10 @@
         var candidates = [/gemini-/i.test(model) ? model : DEFAULT_GEMINI_MODEL];
         for (var ci = 0; ci < GEMINI_FALLBACK_CHAIN.length; ci++) {
           if (candidates.indexOf(GEMINI_FALLBACK_CHAIN[ci]) === -1) candidates.push(GEMINI_FALLBACK_CHAIN[ci]);
+        }
+        var gemParts = [{ text: p.userPrompt || '' }];
+        if (validChartImage) {
+          gemParts.push({ inlineData: { mimeType: validChartImage.mimeType, data: validChartImage.base64 } });
         }
         var lastGeminiErr = null;
         for (var gi = 0; gi < candidates.length; gi++) {
@@ -1427,7 +2420,7 @@
             },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: p.systemPrompt || '' }] },
-              contents: [{ role: 'user', parts: [{ text: p.userPrompt || '' }] }],
+              contents: [{ role: 'user', parts: gemParts }],
               generationConfig: {
                 temperature: p.temperature != null ? p.temperature : 0.25,
                 maxOutputTokens: p.maxOutputTokens || 2048,
@@ -1447,7 +2440,9 @@
                 rawText: String(gText),
                 tier: 'byok_gemini',
                 tierLabel: 'Tầng 3 · BYOK Gemini + Lớp Kiểm Chứng',
-                model: gModel
+                model: gModel,
+                visionUsed: Boolean(validChartImage),
+                quota: null
               };
             }
           }
@@ -1476,8 +2471,10 @@
     var o = opts || {};
     var essayText = String(p.essayText || '').trim();
     var isTask1 = p.taskType === 'task1' || Number(p.minWords) === 150;
+    var taskType = isTask1 ? 'task1' : 'task2';
     var minWords = Number(p.minWords) || (isTask1 ? 150 : 250);
-    var localReport = buildDeterministicWritingReport(essayText, { taskType: isTask1 ? 'task1' : 'task2', minWords: minWords });
+    var isMicroDrill = minWords <= 100;
+    var localReport = buildDeterministicWritingReport(essayText, { taskType: taskType, minWords: minWords });
 
     if (o.mode === 'local' || localReport.notRated) {
       return localReport;
@@ -1491,18 +2488,25 @@
       });
     }
 
-    var systemPrompt = [
-      'You are a Senior Certified IELTS Writing Examiner grading strictly on the official 1.0–9.0 scale (0.5 increments). NEVER be overly generous or inflate weak writing.',
-      'STRICT CALIBRATION ANCHORS: Band 3.5–4.0 = frequent basic A1/A2 errors (subject-verb agreement like "government need / it have / rain come", wrong quantifiers like "many money / many tree", missing articles, basic repetitive words like "good / bad / big") causing noticeable strain; Band 5.0 = noticeable errors but mostly accurate simple sentences and clearer control; Band 6.0 = mix of simple and complex sentences with occasional errors; Band 7.0+ = frequent error-free complex sentences, precise academic lexis, clear academic register.',
-      'CRITICAL ANTI-HALLUCINATION RULE: Every item in grammarFixes[].evidenceQuote and lexicalUpgrades[].evidenceQuote MUST be copied VERBATIM (exact substring) from the student essay. Never invent or paraphrase quotes.',
-      'Respond ONLY in valid JSON with exact keys:',
-      '{"scores":{"tr":5.0,"cc":5.0,"lr":5.0,"gra":4.5},"summaryVi":"2-3 concise Vietnamese sentences","criteriaFeedback":{"tr":"Vietnamese","cc":"Vietnamese","lr":"Vietnamese","gra":"Vietnamese"},"strengths":["Vietnamese"],"improvements":["Vietnamese"],"grammarFixes":[{"evidenceQuote":"exact phrase from essay","corrected":"fixed phrase","noteVi":"Vietnamese explanation"}],"lexicalUpgrades":[{"evidenceQuote":"exact weak phrase from essay","upgrade":"Band 7.5+ academic alternative","meaningVi":"Vietnamese meaning"}]}'
-    ].join(' ');
+    var chartImage = null;
+    if (!isMicroDrill && isTask1) {
+      if (p.chartImage && p.chartImage.base64 && p.chartImage.mimeType) {
+        chartImage = { mimeType: p.chartImage.mimeType, base64: p.chartImage.base64 };
+      } else if (p.chartImageUrl) {
+        chartImage = await compressChartImageToBase64(p.chartImageUrl);
+      }
+    }
+
+    var systemPrompt = buildWritingGraderSystemPrompt(taskType, {
+      isMicroDrill: isMicroDrill,
+      hasChartImage: Boolean(chartImage)
+    });
 
     var userPrompt = JSON.stringify({
       taskType: isTask1 ? 'IELTS Academic Writing Task 1' : 'IELTS Writing Task 2',
       minWords: minWords,
-      prompt: String(p.prompt || '').slice(0, 900),
+      hasChartImageAttached: Boolean(chartImage),
+      prompt: String(p.prompt || '').slice(0, 1400),
       deterministicMetrics: {
         wordCount: localReport.metrics.wordCount,
         paragraphCount: localReport.metrics.paragraphCount,
@@ -1510,11 +2514,13 @@
         awlAcademicWordCount: localReport.metrics.awlCount,
         complexSentenceRatioPct: localReport.metrics.complexSentenceRatioPct
       },
-      studentEssay: essayText.slice(0, 6000)
+      studentEssay: essayText.slice(0, 8000)
     });
 
     try {
       var net = await callLlmJson({
+        action: isMicroDrill ? undefined : 'writing_grade',
+        chartImage: chartImage,
         apiKey: o.apiKey || cfg.apiKey,
         proxyUrl: o.proxyUrl || cfg.proxyUrl,
         judgePasskey: o.judgePasskey || cfg.judgePasskey,
@@ -1522,22 +2528,37 @@
         systemPrompt: systemPrompt,
         userPrompt: userPrompt,
         temperature: 0.25,
-        maxOutputTokens: 2400
+        maxOutputTokens: isMicroDrill ? 1600 : 4000,
+        timeoutMs: isMicroDrill ? 28000 : 48000
       });
       return verifyLlmRubricResponse(net.rawText, essayText, {
         skill: 'writing',
-        taskType: isTask1 ? 'task1' : 'task2',
+        taskType: taskType,
         minWords: minWords,
         metrics: localReport.metrics,
         source: net.tier,
         tierLabel: net.tierLabel,
-        model: net.model
+        model: net.model,
+        visionUsed: Boolean(net.visionUsed),
+        quota: net.quota || null
       });
     } catch (err) {
+      var is429 = Boolean(err && err.status === 429);
+      var msg = (err && err.message) ? err.message : 'Lỗi kết nối AI';
+      if (is429) {
+        var q = err.quota || {};
+        var waitMin = err.retryAfterSec ? Math.max(1, Math.ceil(err.retryAfterSec / 60)) : 0;
+        msg = (q.remaining === 0)
+          ? 'Bạn đã dùng hết 5 lượt Chấm sâu AI Writing miễn phí trong 24h' + (waitMin ? ' (còn khoảng ' + waitMin + ' phút nữa có lượt mới)' : '') + '. Vẫn có thể dùng Chấm nhanh 0ms, nhập API Key cá nhân (BYOK) hoặc Copy Prompt gửi ChatGPT/Gemini.'
+          : 'Tạm chạm ngưỡng nhịp chấm nhanh (tối đa 3 lượt/giờ' + (waitMin ? ', thử lại sau ~' + waitMin + ' phút' : '') + '). Đang dùng kết quả Kiểm định Định lượng 0ms.';
+      }
       return Object.assign({}, localReport, {
         source: 'deterministic_fallback',
         tierLabel: 'Tầng 1 · Dự phòng Định lượng (0ms)',
-        fallbackReason: (err && err.message) ? err.message : 'Lỗi kết nối AI'
+        rateLimited: is429,
+        quota: (err && err.quota) || null,
+        retryAfterSec: (err && err.retryAfterSec) || 0,
+        fallbackReason: msg
       });
     }
   }
@@ -1650,6 +2671,18 @@
         }).join('') + '</div></div>'
       : '';
 
+    var chartBoxHtml = report.chartReadingVi
+      ? '<div class="lp-v-summary" style="border-left:3px solid #10b981;"><b>Cách AI đọc biểu đồ:</b> ' + escHtml(report.chartReadingVi) + '</div>'
+      : '';
+
+    var alertsHtml = Array.isArray(report.priorityAlerts) && report.priorityAlerts.length
+      ? '<div class="lp-v-list-card"><h5>Điểm chú ý ưu tiên</h5><div class="lp-v-items">' + report.priorityAlerts.map(function (al) {
+        var flagCls = al.severity === 'critical' ? 'is-flagged' : '';
+        return '<div class="lp-v-item ' + flagCls + '"><div class="lp-v-item-top"><b>[' + escHtml(al.criterion || '') + '] ' + escHtml(al.titleVi || '') + '</b></div>'
+          + (al.detailVi ? '<div class="lp-v-note">' + escHtml(al.detailVi) + '</div>' : '') + '</div>';
+      }).join('') + '</div></div>'
+      : '';
+
     return '<div class="lp-v-report">'
       + '  <div class="lp-v-tier-bar">'
       + '    <span class="lp-v-tier-tag">' + svgIcon('shield-check', 13) + '<span>' + escHtml(report.tierLabel || 'Kiểm định 3 tầng') + '</span></span>'
@@ -1658,6 +2691,8 @@
       + fallbackBanner
       + renderVerificationStripHtml(v, m, { skill: 'writing' })
       + '  <div class="lp-v-summary">' + escHtml(report.summaryVi || '') + '</div>'
+      + chartBoxHtml
+      + alertsHtml
       + '  <div class="lp-v-crit-grid">'
       + '    <div class="lp-v-crit-box"><b>TR/TA (' + (report.notRated ? '--' : Number(report.scores.tr || 0).toFixed(1)) + ')</b><p>' + escHtml(cf.tr || '') + '</p></div>'
       + '    <div class="lp-v-crit-box"><b>CC (' + (report.notRated ? '--' : Number(report.scores.cc || 0).toFixed(1)) + ')</b><p>' + escHtml(cf.cc || '') + '</p></div>'
@@ -1739,18 +2774,28 @@
   }
 
   return {
-    version: '1.0.0',
+    version: '2.1.0',
     STORAGE_KEYS: STORAGE_KEYS,
+    OFFICIAL_WRITING_DESCRIPTORS: OFFICIAL_WRITING_DESCRIPTORS,
+    OFFICIAL_SPEAKING_DESCRIPTORS: OFFICIAL_SPEAKING_DESCRIPTORS,
+    getOfficialBandDescriptor: getOfficialBandDescriptor,
+    getOfficialSpeakingBandDescriptor: getOfficialSpeakingBandDescriptor,
     roundIeltsBand: roundIeltsBand,
     normalizeForMatch: normalizeForMatch,
+    locateQuoteInSource: locateQuoteInSource,
     verifyQuoteInSource: verifyQuoteInSource,
     analyzeDeterministicMetrics: analyzeDeterministicMetrics,
     applyWritingBandSanityGuard: applyWritingBandSanityGuard,
     buildDeterministicWritingReport: buildDeterministicWritingReport,
+    buildWritingGraderSystemPrompt: buildWritingGraderSystemPrompt,
+    buildWritingCopyPrompt: buildWritingCopyPrompt,
     verifyLlmRubricResponse: verifyLlmRubricResponse,
     verifyPastedFeedbackText: verifyPastedFeedbackText,
     evaluateWritingHybrid: evaluateWritingHybrid,
     callLlmJson: callLlmJson,
+    compressChartImageToBase64: compressChartImageToBase64,
+    fetchProxyQuotaStatus: fetchProxyQuotaStatus,
+    getCachedQuotaStatus: getCachedQuotaStatus,
     getConfig: getConfig,
     saveConfig: saveConfig,
     renderQuoteBadgeHtml: renderQuoteBadgeHtml,

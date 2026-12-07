@@ -4235,10 +4235,377 @@
     return '<span class="sp-tag-pill">' + spIcon('zap', 12) + ' Tự chấm Offline tức thì (0ms)</span>';
   }
 
+  const SP_V2_UI_STATE = Object.create(null);
+  const SP_V2_PANELS = Object.create(null);
+  let spQuotaData = null;
+
+  function ensureSpeakingV2IssueOffset(item, text) {
+    if (!item || typeof item !== 'object') return item;
+    if (typeof item.start === 'number' && typeof item.end === 'number' && item.start >= 0 && item.end > item.start && item.end <= text.length) {
+      return item;
+    }
+    var quote = String(item.evidenceQuote || item.original || item.from || '').trim();
+    if (quote && text && global.LPAIVerifier && typeof global.LPAIVerifier.locateQuoteInSource === 'function') {
+      var loc = global.LPAIVerifier.locateQuoteInSource(quote, text);
+      return Object.assign({}, item, {
+        evidenceQuote: quote,
+        verified: loc.verified,
+        isAdvisory: loc.isAdvisory,
+        matchType: loc.matchType,
+        similarity: loc.similarity,
+        matchedSpan: loc.matchedSpan,
+        start: loc.start,
+        end: loc.end
+      });
+    }
+    return item;
+  }
+
+  function normalizeSpeakingV2Report(grade, rawTranscript) {
+    if (!grade || typeof grade !== 'object') return null;
+    var text = String(rawTranscript || grade.sourceTranscript || '').trim();
+    var scores = grade.scores || {};
+    var v2 = grade.criteriaIssues && typeof grade.criteriaIssues === 'object' ? grade.criteriaIssues : null;
+    var outIssues = { fc: [], lr: [], gra: [], pr: [] };
+    if (v2) {
+      ['fc', 'lr', 'gra', 'pr'].forEach(function (ck) {
+        var list = Array.isArray(v2[ck]) ? v2[ck] : [];
+        outIssues[ck] = list.slice(0, 5).map(function (it) {
+          return ensureSpeakingV2IssueOffset(Object.assign({}, it, {
+            evidenceQuote: it.evidenceQuote || it.original || it.from || '',
+            fix: it.fix || it.corrected || it.upgrade || '',
+            reasonVi: it.reasonVi || it.noteVi || it.meaningVi || '',
+            howToFixVi: it.howToFixVi || ''
+          }), text);
+        });
+      });
+    } else {
+      outIssues.gra = (grade.grammarFixes || []).slice(0, 5).map(function (g) {
+        return ensureSpeakingV2IssueOffset({
+          evidenceQuote: g.evidenceQuote || g.original || '',
+          fix: g.corrected || g.fix || '',
+          reasonVi: g.noteVi || g.reasonVi || '',
+          howToFixVi: g.howToFixVi || '',
+          severity: 'major',
+          verified: g.verified,
+          isAdvisory: g.isAdvisory
+        }, text);
+      });
+      outIssues.lr = (grade.vocabUpgrades || []).slice(0, 5).map(function (u) {
+        return ensureSpeakingV2IssueOffset({
+          evidenceQuote: u.evidenceQuote || u.from || '',
+          fix: u.upgrade || u.fix || '',
+          reasonVi: u.meaningVi || u.reasonVi || '',
+          howToFixVi: u.howToFixVi || '',
+          severity: 'minor',
+          verified: u.verified,
+          isAdvisory: u.isAdvisory
+        }, text);
+      });
+    }
+
+    var vocabTable = Array.isArray(grade.vocabTable) && grade.vocabTable.length
+      ? grade.vocabTable
+      : (grade.vocabUpgrades || []).slice(0, 8).map(function (u) {
+        return {
+          word: u.upgrade || '',
+          pos: '(phrase)',
+          band: '8.0',
+          meaningVi: u.meaningVi || '',
+          replaceFrom: u.from || '',
+          exampleEn: ''
+        };
+      }).filter(function (v) { return Boolean(v.word); });
+
+    return {
+      transcript: text,
+      scores: scores,
+      criteriaIssues: outIssues,
+      sentenceUpgrades: Array.isArray(grade.sentenceUpgrades) ? grade.sentenceUpgrades : [],
+      vocabTable: vocabTable,
+      nextBandTips: (grade.nextBandTips && typeof grade.nextBandTips === 'object') ? grade.nextBandTips : {},
+      improvedSample: String(grade.improvedSample || '').trim()
+    };
+  }
+
+  function buildSpeakingHighlightedTranscriptHtml(text, issues) {
+    var src = String(text || '');
+    if (!src) return '<p style="color:var(--lg-ink-muted);font-style:italic;">(Chưa có transcript cho bài nói này.)</p>';
+    var intervals = [];
+    (issues || []).forEach(function (it, idx) {
+      if (it && typeof it.start === 'number' && typeof it.end === 'number' && it.start >= 0 && it.end > it.start && it.end <= src.length) {
+        intervals.push({ start: it.start, end: it.end, idx: idx });
+      }
+    });
+    intervals.sort(function (a, b) { return a.start - b.start || (b.end - a.end); });
+    var accepted = [];
+    var cursorEnd = -1;
+    intervals.forEach(function (iv) {
+      if (iv.start >= cursorEnd) {
+        accepted.push(iv);
+        cursorEnd = iv.end;
+      }
+    });
+
+    function fmtSeg(seg) {
+      return escHtml(seg).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
+    }
+    var out = '<p>';
+    var pos = 0;
+    accepted.forEach(function (iv) {
+      if (iv.start > pos) out += fmtSeg(src.slice(pos, iv.start));
+      var spanTxt = src.slice(iv.start, iv.end);
+      out += '<mark class="sp-v2-mark" data-sp-mark="' + iv.idx + '" tabindex="0" onclick="window._spV2JumpToIssue && window._spV2JumpToIssue(this)">'
+        + '<span class="sp-v2-mark-num">' + (iv.idx + 1) + '</span>' + escHtml(spanTxt) + '</mark>';
+      pos = iv.end;
+    });
+    if (pos < src.length) out += fmtSeg(src.slice(pos));
+    out += '</p>';
+    return out;
+  }
+
+  function getSpeakingQuotaPillData() {
+    var hasKey = Boolean(getStoredGeminiKey());
+    if (hasKey) {
+      return { cls: 'is-byok', label: 'API Key cá nhân (Không giới hạn)' };
+    }
+    var qData = spQuotaData || (global.LPAIVerifier && typeof global.LPAIVerifier.getCachedQuotaStatus === 'function' ? global.LPAIVerifier.getCachedQuotaStatus() : null);
+    var llmQ = qData && ((qData.quotas && qData.quotas.llm) || (typeof qData.remaining === 'number' ? qData : null));
+    if (llmQ) {
+      var hRem = Math.max(0, Number(llmQ.remaining != null ? llmQ.remaining : 15));
+      var hLim = Number(llmQ.limit || 15);
+      var dRem = llmQ.dayRemaining != null ? llmQ.dayRemaining : null;
+      var cls = hRem <= 0 || dRem === 0 ? 'is-empty' : (hRem <= 3 ? 'is-low' : '');
+      return {
+        cls: cls,
+        label: 'AI miễn phí: ' + hRem + '/' + hLim + ' lượt/giờ' + (dRem !== null ? ' (' + dRem + '/40 ngày)' : '')
+      };
+    }
+    return { cls: '', label: 'AI miễn phí: 15 lượt/giờ' };
+  }
+
+  function refreshSpeakingQuotaPill(forceRemote) {
+    var hasKey = Boolean(getStoredGeminiKey());
+    var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
+    var pUrl = String((proxyCfg && proxyCfg.proxyUrl) || '').trim();
+    if (!forceRemote && !hasKey && typeof window !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '') && /\.workers\.dev\b/i.test(pUrl)) {
+      return;
+    }
+    if (hasKey || !pUrl || !global.LPAIVerifier || typeof global.LPAIVerifier.fetchProxyQuotaStatus !== 'function') return;
+    global.LPAIVerifier.fetchProxyQuotaStatus({ proxyUrl: pUrl, judgePasskey: proxyCfg.judgePasskey }).then(function (data) {
+      if (!data) return;
+      spQuotaData = data;
+      var info = getSpeakingQuotaPillData();
+      document.querySelectorAll('.sp-quota-pill').forEach(function (el) {
+        el.className = 'sp-quota-pill' + (info.cls ? ' ' + info.cls : '');
+        var txt = el.querySelector('span');
+        if (txt) txt.textContent = info.label;
+      });
+    }).catch(function () {});
+  }
+
+  function pulseSpElement(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('is-pulse');
+    void el.offsetWidth;
+    el.classList.add('is-pulse');
+    setTimeout(function () { el.classList.remove('is-pulse'); }, 1550);
+  }
+
+  function renderSpeakingV2SplitInner(panelId) {
+    var ctx = SP_V2_PANELS[panelId];
+    if (!ctx) return '';
+    var v2 = ctx.v2;
+    var grade = ctx.grade;
+    var ui = SP_V2_UI_STATE[panelId] || { tab: 'fc', rightPane: 'transcript' };
+    var tab = ui.tab || 'fc';
+    var rightPane = ui.rightPane || 'transcript';
+
+    var defs = [
+      { key: 'fc', short: 'FC', title: 'Fluency & Coherence', score: (v2.scores && v2.scores.fc) },
+      { key: 'lr', short: 'LR', title: 'Lexical Resource', score: (v2.scores && v2.scores.lr) },
+      { key: 'gra', short: 'GRA', title: 'Grammatical Range', score: (v2.scores && v2.scores.gra) },
+      { key: 'pr', short: 'PR', title: 'Pronunciation', score: (v2.scores && v2.scores.pr) },
+      { key: 'upgrade', short: 'Nâng cấp', title: 'Câu & Từ vựng Band 8+', score: 'SRS' }
+    ];
+
+    var tabsHtml = '<div class="sp-v2-tabs" role="tablist">'
+      + defs.map(function (d) {
+        var cnt = d.key === 'upgrade' ? ((v2.vocabTable.length || v2.sentenceUpgrades.length) || '★') : (v2.criteriaIssues[d.key] || []).length;
+        var scoreTxt = d.key === 'upgrade' ? String(cnt) : formatBandValue(d.score);
+        return '<button type="button" class="sp-v2-tab-btn' + (tab === d.key ? ' active' : '') + '" data-crit="' + d.key + '" role="tab" aria-selected="' + (tab === d.key ? 'true' : 'false') + '" onclick="window._spV2SwitchTab(\'' + escJsAttr(panelId) + '\',\'' + d.key + '\')">'
+          + '<span>' + escHtml(d.short) + (d.key !== 'upgrade' && cnt > 0 ? ' (' + cnt + ')' : '') + '</span>'
+          + '<span class="sp-v2-tab-score">' + escHtml(scoreTxt) + '</span>'
+          + '</button>';
+      }).join('')
+      + '</div>';
+
+    var leftHtml = '';
+    if (tab === 'upgrade') {
+      var sentHtml = (v2.sentenceUpgrades || []).length
+        ? '<div><strong style="font-size:12.5px;">Nâng cấp câu nói (Band 8.0+)</strong><div class="sp-v2-issues-list" style="margin-top:6px;">'
+          + v2.sentenceUpgrades.map(function (su, idx) {
+            var hasLoc = typeof su.start === 'number' && su.start >= 0 && su.end > su.start;
+            return '<div class="sp-v2-issue-card" data-sp-issue="' + idx + '"' + (hasLoc ? ' onclick="window._spV2JumpToMark && window._spV2JumpToMark(\'' + escJsAttr(panelId) + '\',' + idx + ')"' : '') + '>'
+              + '<div><span class="sp-v2-issue-num">' + (idx + 1) + '</span> <span class="sp-v2-quote-orig">“' + escHtml(su.evidenceQuote || '') + '”</span> → <span class="sp-v2-quote-fix">“' + escHtml(su.upgradedSentence || '') + '”</span></div>'
+              + (su.techniqueVi ? '<div class="sp-v2-issue-note">' + escHtml(su.techniqueVi) + '</div>' : '')
+              + '</div>';
+          }).join('') + '</div></div>'
+        : '';
+
+      var vocabHtml = (v2.vocabTable || []).length
+        ? '<div><strong style="font-size:12.5px;">Từ vựng &amp; Collocations gợi ý (Lưu SRS)</strong><div class="sp-v2-vocab-grid" style="margin-top:6px;">'
+          + v2.vocabTable.map(function (v, idx) {
+            return '<div class="sp-v2-vocab-card">'
+              + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">'
+              + '  <div><b>' + escHtml(v.word) + '</b> <span style="color:var(--lg-ink-muted);">' + escHtml(v.pos || '') + '</span></div>'
+              + '  <button type="button" class="sp-v2-srs-btn" onclick="window._spV2SaveVocab(\'' + escJsAttr(panelId) + '\',' + idx + ',this)">+ Lưu SRS</button>'
+              + '</div>'
+              + (v.meaningVi ? '<div style="color:var(--lg-ink-sub);">' + escHtml(v.meaningVi) + '</div>' : '')
+              + (v.replaceFrom ? '<div style="font-size:11px;color:var(--lg-ink-muted);">Thay cho: “' + escHtml(v.replaceFrom) + '”</div>' : '')
+              + (v.exampleEn ? '<div style="font-size:11.5px;font-style:italic;color:var(--lg-ink);">' + escHtml(v.exampleEn) + '</div>' : '')
+              + '</div>';
+          }).join('') + '</div></div>'
+        : '';
+
+      var sampleBoxHtml = v2.improvedSample
+        ? '<div><strong style="font-size:12.5px;">Câu trả lời mẫu gợi ý (Band 8.0+ giữ nguyên ý)</strong><div class="sp-v2-crit-fb" style="margin-top:6px;white-space:pre-line;">' + escHtml(v2.improvedSample) + '</div></div>'
+        : '';
+
+      leftHtml = (sentHtml || vocabHtml || sampleBoxHtml)
+        ? (sentHtml + vocabHtml + sampleBoxHtml)
+        : '<div class="sp-v2-issue-note">Chấm sâu với AI để nhận phân tích nâng cấp câu nói, bảng từ vựng Band 8.0+ và bài mẫu cá nhân hóa.</div>';
+    } else {
+      var descInfo = (global.LPAIVerifier && typeof global.LPAIVerifier.getOfficialSpeakingBandDescriptor === 'function')
+        ? global.LPAIVerifier.getOfficialSpeakingBandDescriptor(tab, Number((v2.scores && v2.scores[tab]) || 0))
+        : null;
+      var descHtml = (descInfo && descInfo.descriptorEn)
+        ? '<details class="sp-v2-descriptor"><summary>Mô tả chuẩn IELTS Speaking · ' + escHtml(descInfo.labelEn) + ' (Band ' + descInfo.bandInt + ')</summary><p>' + escHtml(descInfo.descriptorEn) + '</p></details>'
+        : '';
+      var critFb = (grade.criteriaFeedback && grade.criteriaFeedback[tab]) || '';
+      var fbHtml = critFb ? '<div class="sp-v2-crit-fb">' + escHtml(critFb) + '</div>' : '';
+      var issues = v2.criteriaIssues[tab] || [];
+      var issuesHtml = issues.length
+        ? '<div class="sp-v2-issues-list">' + issues.map(function (it, idx) {
+          var badge = (global.LPAIVerifier && typeof it.verified === 'boolean') ? global.LPAIVerifier.renderQuoteBadgeHtml(it) : '';
+          var hasLoc = typeof it.start === 'number' && it.start >= 0 && it.end > it.start;
+          return '<div class="sp-v2-issue-card" data-sp-issue="' + idx + '" onclick="window._spV2JumpToMark && window._spV2JumpToMark(\'' + escJsAttr(panelId) + '\',' + idx + ')">'
+            + '<div class="sp-v2-issue-head">'
+            + '  <div style="display:flex;align-items:flex-start;gap:7px;flex:1;min-width:0;">'
+            + '    <span class="sp-v2-issue-num">' + (idx + 1) + '</span>'
+            + '    <div style="font-size:12.5px;"><span class="sp-v2-quote-orig">“' + escHtml(it.evidenceQuote || '') + '”</span>' + (it.fix ? ' → <span class="sp-v2-quote-fix">“' + escHtml(it.fix) + '”</span>' : '') + '</div>'
+            + '  </div>'
+            + '  ' + badge
+            + '</div>'
+            + (it.reasonVi ? '<div class="sp-v2-issue-note">' + escHtml(it.reasonVi) + '</div>' : '')
+            + (it.howToFixVi ? '<div class="sp-v2-issue-note"><b>Cách sửa:</b> ' + escHtml(it.howToFixVi) + '</div>' : '')
+            + (hasLoc ? '<div style="margin-top:4px;font-size:11px;font-weight:700;color:var(--crit-color);">Nhấn để nhảy tới vị trí trên Transcript →</div>' : '')
+            + '</div>';
+        }).join('') + '</div>'
+        : '<div class="sp-v2-issue-note" style="padding:8px 0;">Chưa phát hiện lỗi nổi bật ở tiêu chí này.</div>';
+
+      var nextTip = v2.nextBandTips && v2.nextBandTips[tab] ? String(v2.nextBandTips[tab]).trim() : '';
+      var tipHtml = nextTip ? '<div class="sp-v2-next-tip"><b>Để lên Band ' + (descInfo ? descInfo.nextBandInt : 7) + ':</b> ' + escHtml(nextTip) + '</div>' : '';
+      leftHtml = descHtml + fbHtml + issuesHtml + tipHtml;
+    }
+
+    var activeIssues = tab === 'upgrade' ? (v2.sentenceUpgrades || []) : (v2.criteriaIssues[tab] || []);
+    var rightBody = rightPane === 'sample' && v2.improvedSample
+      ? '<div class="sp-v2-transcript-scroll"><p style="white-space:pre-line;">' + escHtml(v2.improvedSample) + '</p></div>'
+      : '<div class="sp-v2-transcript-scroll">' + buildSpeakingHighlightedTranscriptHtml(v2.transcript, activeIssues) + '</div>';
+
+    var rightHtml = ''
+      + '<div class="sp-v2-right-col">'
+      + '  <div class="sp-v2-right-head">'
+      + '    <strong style="font-size:12.5px;">Transcript bài nói' + (activeIssues.length ? ' (Highlight: ' + activeIssues.filter(function (x) { return typeof x.start === 'number' && x.start >= 0; }).length + ')' : '') + '</strong>'
+      + (v2.improvedSample
+        ? '<div class="sp-v2-pane-switch"><button type="button" class="sp-v2-pane-btn' + (rightPane === 'transcript' ? ' active' : '') + '" onclick="window._spV2SwitchRight(\'' + escJsAttr(panelId) + '\',\'transcript\')">Bài nói của bạn</button><button type="button" class="sp-v2-pane-btn' + (rightPane === 'sample' ? ' active' : '') + '" onclick="window._spV2SwitchRight(\'' + escJsAttr(panelId) + '\',\'sample\')">Mẫu Band 8+</button></div>'
+        : '')
+      + '  </div>'
+      + rightBody
+      + '</div>';
+
+    return tabsHtml + '<div class="sp-v2-split"><div class="sp-v2-left-panel">' + leftHtml + '</div>' + rightHtml + '</div>';
+  }
+
+  global._spV2SwitchTab = function (panelId, tab) {
+    if (!SP_V2_UI_STATE[panelId]) SP_V2_UI_STATE[panelId] = { tab: 'fc', rightPane: 'transcript' };
+    SP_V2_UI_STATE[panelId].tab = tab || 'fc';
+    var shell = document.getElementById('spV2Shell_' + panelId);
+    if (shell) {
+      shell.setAttribute('data-active-crit', SP_V2_UI_STATE[panelId].tab);
+      shell.innerHTML = renderSpeakingV2SplitInner(panelId);
+    }
+  };
+
+  global._spV2SwitchRight = function (panelId, rightPane) {
+    if (!SP_V2_UI_STATE[panelId]) SP_V2_UI_STATE[panelId] = { tab: 'fc', rightPane: 'transcript' };
+    SP_V2_UI_STATE[panelId].rightPane = rightPane === 'sample' ? 'sample' : 'transcript';
+    var shell = document.getElementById('spV2Shell_' + panelId);
+    if (shell) shell.innerHTML = renderSpeakingV2SplitInner(panelId);
+  };
+
+  global._spV2JumpToMark = function (panelId, idx) {
+    var shell = document.getElementById('spV2Shell_' + panelId);
+    if (!shell) return;
+    if (SP_V2_UI_STATE[panelId] && SP_V2_UI_STATE[panelId].rightPane !== 'transcript') {
+      global._spV2SwitchRight(panelId, 'transcript');
+    }
+    var mark = shell.querySelector('.sp-v2-mark[data-sp-mark="' + idx + '"]');
+    var card = shell.querySelector('.sp-v2-issue-card[data-sp-issue="' + idx + '"]');
+    if (mark) pulseSpElement(mark);
+    if (card) {
+      card.classList.remove('is-pulse');
+      void card.offsetWidth;
+      card.classList.add('is-pulse');
+      setTimeout(function () { card.classList.remove('is-pulse'); }, 1550);
+    }
+  };
+
+  global._spV2JumpToIssue = function (markEl) {
+    if (!markEl) return;
+    var shell = markEl.closest('.sp-v2-shell');
+    if (!shell) return;
+    var idx = markEl.getAttribute('data-sp-mark');
+    var card = shell.querySelector('.sp-v2-issue-card[data-sp-issue="' + idx + '"]');
+    pulseSpElement(markEl);
+    if (card) pulseSpElement(card);
+  };
+
+  global._spV2SaveVocab = function (panelId, idx, btnEl) {
+    var ctx = SP_V2_PANELS[panelId];
+    var item = ctx && ctx.v2 && ctx.v2.vocabTable ? ctx.v2.vocabTable[idx] : null;
+    if (!item || !item.word) return;
+    if (global.LPVocabCollector && typeof global.LPVocabCollector.saveWord === 'function') {
+      var saved = global.LPVocabCollector.saveWord({
+        term: item.word,
+        lang: 'en',
+        targetCourse: 'ielts',
+        pos: item.pos || '',
+        meaningVi: item.meaningVi || '',
+        contextSentence: item.exampleEn || '',
+        source: 'IELTS Speaking AI'
+      });
+      if (saved) {
+        if (btnEl) {
+          btnEl.classList.add('is-saved');
+          btnEl.textContent = '✓ Đã lưu';
+        }
+        showToast('Đã lưu "' + item.word + '" vào Kho Từ vựng SRS.', 'success', 2400);
+      } else {
+        showToast('Không thể lưu "' + item.word + '" (từ không hợp lệ).', 'warn');
+      }
+    } else {
+      showToast('Chưa nạp bộ lưu từ vựng SRS.', 'warn');
+    }
+  };
+
   function renderAutoGradePanelHtml(opts) {
     var o = opts || {};
     var grade = o.grade;
     if (!grade) return '';
+    var panelId = String(o.panelId || 'spAutoGradePanel');
     var hasKey = Boolean(getStoredGeminiKey());
     var isNotRated = Boolean(grade.notRated) && o.scoreSource !== 'manual';
     var cf = grade.criteriaFeedback || {};
@@ -4260,32 +4627,10 @@
       ? global.LPAIVerifier.renderVerificationStripHtml(grade.verification, grade.verifierMetrics || grade.metrics, { skill: 'speaking' })
       : '';
 
-    var upgradesHtml = (grade.vocabUpgrades || []).length
-      ? '<div class="sp-autograde-box"><strong>Nâng cấp Từ vựng (Band 7.0–8.5)</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">'
-        + grade.vocabUpgrades.map(function (v) {
-          var badgeHtml = (global.LPAIVerifier && typeof v.verified === 'boolean') ? global.LPAIVerifier.renderQuoteBadgeHtml(v) : '';
-          return '<div class="sp-upgrade-row' + (v.verified === false ? ' lp-v-item is-flagged' : '') + '"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;"><div><span style="color:var(--lg-ink-muted);">' + escHtml(v.from || 'Gợi ý') + '</span> → <b style="color:var(--lg-green);">' + escHtml(v.upgrade) + '</b></div>' + badgeHtml + '</div>'
-            + (v.meaningVi ? '<div style="font-size:11.5px;color:var(--lg-ink-muted);">' + escHtml(v.meaningVi) + '</div>' : '')
-            + '</div>';
-        }).join('')
-        + '</div></div>'
-      : '';
-
-    var grammarHtml = (grade.grammarFixes || []).length
-      ? '<div class="sp-autograde-box"><strong>Sửa &amp; Nâng cấp Ngữ pháp</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">'
-        + grade.grammarFixes.map(function (g) {
-          var badgeHtml = (global.LPAIVerifier && typeof g.verified === 'boolean') ? global.LPAIVerifier.renderQuoteBadgeHtml(g) : '';
-          return '<div class="sp-upgrade-row' + (g.verified === false ? ' lp-v-item is-flagged' : '') + '"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;"><div><span style="color:var(--lg-rose);">' + escHtml(g.original) + '</span> → <b style="color:var(--lg-green);">' + escHtml(g.corrected) + '</b></div>' + badgeHtml + '</div>'
-            + (g.noteVi ? '<div style="font-size:11.5px;color:var(--lg-ink-muted);">' + escHtml(g.noteVi) + '</div>' : '')
-            + '</div>';
-        }).join('')
-        + '</div></div>'
-      : '';
-
     var activeModel = getActiveAiModelLabel((grade && grade.model) || (prefs && prefs.pzGeminiModel));
     var quickKeyRow = !hasKey
       ? '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:9px;background:var(--lg-wash);border:1px dashed var(--lg-hairline);">'
-        + '  <span style="font-size:12px;color:var(--lg-ink-muted);flex:1;min-width:180px;">Chưa có Gemini Key — dán API Key cá nhân nếu muốn chấm sâu bằng <b>' + escHtml(activeModel) + '</b>:</span>'
+        + '  <span style="font-size:12px;color:var(--lg-ink-muted);flex:1;min-width:180px;">Chưa có Gemini Key — có thể dùng 15 lượt miễn phí/giờ hoặc dán Key cá nhân để chấm không giới hạn với <b>' + escHtml(activeModel) + '</b>:</span>'
         + '  <input type="password" class="sp-select" style="max-width:210px;font-size:12px;" placeholder="Dán Gemini API Key..." oninput="window._spSaveQuickGeminiKey && window._spSaveQuickGeminiKey(this.value)">'
         + '</div>'
       : '';
@@ -4294,19 +4639,45 @@
       ? (spIcon('refresh', 13) + '<span>Đang chấm sâu với ' + escHtml(activeModel) + '...</span>')
       : (spIcon('sparkle', 13) + '<span>Chấm sâu với AI (' + escHtml(activeModel) + ')</span>');
 
-    var fmtCrit = function (k) {
-      return formatBandValue(grade.scores[k]);
-    };
+    var qInfo = getSpeakingQuotaPillData();
+    var quotaPillHtml = '<button type="button" class="sp-quota-pill' + (qInfo.cls ? ' ' + qInfo.cls : '') + '" title="Hạn mức AI Speaking/Coach miễn phí (15 lượt/giờ, 40 lượt/ngày)">'
+      + spIcon('zap', 12) + '<span>' + escHtml(qInfo.label) + '</span></button>';
 
-    var strengthBoxHtml = grade.notRated
-      ? '<div class="sp-autograde-box"><strong>Cách lấy điểm chính xác</strong><ul class="sp-autograde-list"><li>Bật Micro trên Chrome/Edge hoặc gõ/dán nội dung câu trả lời vào ô transcript bên dưới.</li><li>Cần ít nhất 3 từ tiếng Anh hợp lệ ở phần trả lời (không tính Warm-up ID Check) để hệ thống chấm Band 1.0–9.0.</li></ul></div>'
-      : '<div class="sp-autograde-box"><strong>Điểm mạnh</strong><ul class="sp-autograde-list">' + (strengthsHtml || '<li>Đã ghi nhận câu trả lời hợp lệ.</li>') + '</ul></div>';
+    var v2BodyHtml = '';
+    if (grade.notRated) {
+      v2BodyHtml = ''
+        + '<div class="sp-autograde-cols">'
+        + '  <div class="sp-autograde-box"><strong>Cách lấy điểm chính xác</strong><ul class="sp-autograde-list"><li>Bật Micro trên Chrome/Edge hoặc gõ/dán nội dung câu trả lời vào ô transcript bên dưới.</li><li>Cần ít nhất 3 từ tiếng Anh hợp lệ ở phần trả lời (không tính Warm-up ID Check) để hệ thống chấm Band 1.0–9.0.</li></ul></div>'
+        + '  <div class="sp-autograde-box"><strong>Cần cải thiện</strong><ul class="sp-autograde-list">' + imprHtml + '</ul></div>'
+        + '</div>';
+    } else {
+      var v2 = normalizeSpeakingV2Report(grade, o.transcript || grade.sourceTranscript || '');
+      if (!SP_V2_UI_STATE[panelId]) {
+        var defTab = (v2.criteriaIssues.gra && v2.criteriaIssues.gra.length) ? 'gra'
+          : ((v2.criteriaIssues.lr && v2.criteriaIssues.lr.length) ? 'lr' : 'fc');
+        SP_V2_UI_STATE[panelId] = { tab: defTab, rightPane: 'transcript' };
+      }
+      SP_V2_PANELS[panelId] = { grade: grade, v2: v2 };
+      var activeTab = SP_V2_UI_STATE[panelId].tab || 'fc';
 
-    return '<div class="sp-autograde-panel" id="' + escHtml(o.panelId || 'spAutoGradePanel') + '">'
+      v2BodyHtml = ''
+        + '<div class="sp-v2-shell" id="spV2Shell_' + escHtml(panelId) + '" data-active-crit="' + escHtml(activeTab) + '">'
+        + renderSpeakingV2SplitInner(panelId)
+        + '</div>'
+        + '<div class="sp-autograde-cols">'
+        + '  <div class="sp-autograde-box"><strong>Điểm mạnh</strong><ul class="sp-autograde-list">' + (strengthsHtml || '<li>Đã ghi nhận câu trả lời hợp lệ.</li>') + '</ul></div>'
+        + '  <div class="sp-autograde-box"><strong>Ưu tiên cải thiện</strong><ul class="sp-autograde-list">' + imprHtml + '</ul></div>'
+        + '</div>';
+    }
+
+    setTimeout(function () { refreshSpeakingQuotaPill(false); }, 30);
+
+    return '<div class="sp-autograde-panel" id="' + escHtml(panelId) + '">'
       + '  <div class="sp-autograde-head">'
       + '    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">'
-      + '      <strong style="display:inline-flex;align-items:center;gap:5px;">' + spIcon('target', 14) + '<span>Đánh giá Tự động (4 Tiêu chí IELTS)</span></strong>'
+      + '      <strong style="display:inline-flex;align-items:center;gap:5px;">' + spIcon('target', 14) + '<span>Đánh giá 4 Tiêu chí IELTS Speaking</span></strong>'
       + getScoreSourceLabelHtml(o.scoreSource, grade.source, isNotRated, grade.model)
+      + quotaPillHtml
       + '    </div>'
       + '    <div style="display:flex;gap:6px;flex-wrap:wrap;">'
       + '      <button type="button" class="btn mini-btn" onclick="window.' + o.onRegradeOfflineFn + '()"' + (o.busy ? ' disabled' : '') + '>' + spIcon('zap', 13) + '<span>Chấm lại Offline</span></button>'
@@ -4317,17 +4688,7 @@
       + '  <div class="sp-tip-callout" style="margin:0;"><b>Nhận xét tổng quan:</b> ' + escHtml(grade.summaryVi || '') + '</div>'
       + verifierStripHtml
       + evidenceBarHtml
-      + '  <div class="sp-autograde-criteria">'
-      + '    <div class="sp-autograde-crit-item"><b>FC (' + fmtCrit('fc') + '):</b> ' + escHtml(cf.fc || '') + '</div>'
-      + '    <div class="sp-autograde-crit-item"><b>LR (' + fmtCrit('lr') + '):</b> ' + escHtml(cf.lr || '') + '</div>'
-      + '    <div class="sp-autograde-crit-item"><b>GRA (' + fmtCrit('gra') + '):</b> ' + escHtml(cf.gra || '') + '</div>'
-      + '    <div class="sp-autograde-crit-item"><b>PR (' + fmtCrit('pr') + '):</b> ' + escHtml(cf.pr || '') + '</div>'
-      + '  </div>'
-      + '  <div class="sp-autograde-cols">'
-      + strengthBoxHtml
-      + '    <div class="sp-autograde-box"><strong>Cần cải thiện</strong><ul class="sp-autograde-list">' + imprHtml + '</ul></div>'
-      + '  </div>'
-      + ((upgradesHtml || grammarHtml) ? '<div class="sp-autograde-cols">' + upgradesHtml + grammarHtml + '</div>' : '')
+      + v2BodyHtml
       + (grade.prEstimatedNote
         ? '<div style="font-size:11.5px;color:' + (grade.hasRealAudio ? 'var(--lg-green);font-weight:700' : 'var(--lg-ink-muted)') + ';">' + escHtml(grade.prEstimatedNote) + '</div>'
         : '')
@@ -4561,6 +4922,7 @@
       + renderAutoGradePanelHtml({
         panelId: 'studioAutoGradePanel',
         grade: studioState.autoGrade,
+        transcript: studioState.recTranscript || '',
         busy: studioState.gradingBusy,
         hasAudio: Boolean(studioState.recAudioId),
         scoreSource: studioState.scoreSource,
@@ -6731,10 +7093,10 @@
         return turns
           .filter(function (t) { return t && !isWarmupTurn(t); })
           .map(function (t) {
-            return [t && t.transcript, t && t.followUpTranscript].filter(Boolean).join(' ').trim();
+            return [t && t.transcript, t && t.followUpTranscript].filter(Boolean).join('\n').trim();
           })
           .filter(Boolean)
-          .join(' ')
+          .join('\n\n')
           .trim();
       }
       if (p.transcript && String(p.transcript).trim()) return String(p.transcript).trim();
@@ -6944,11 +7306,57 @@
         ? ('Đã phân tích trực tiếp sóng âm qua Wasm DSP: Cao độ TB ~' + (ac.pitchMeanHz || 0) + ' Hz (±' + (ac.pitchStdSemitones || 0) + ' ST), độ liền mạch ' + Math.round((ac.articulationRatio || 0) * 100) + '%, ' + (ac.pauseCount || 0) + ' nhịp nghỉ, SNR ' + (ac.snrDb || 0) + ' dB.')
         : '';
 
+      var spCriteriaIssues = { fc: [], lr: [], gra: [], pr: [] };
+      if (fillerRatio > 0.025) {
+        var fillerMatch = transcript.match(/\b(um+|uh+|er+|you know|sort of|kind of|like)\b/i);
+        if (fillerMatch && fillerMatch[0]) {
+          spCriteriaIssues.fc.push({
+            evidenceQuote: fillerMatch[0],
+            fix: 'Well / To be honest / Honestly speaking',
+            reasonVi: 'Dùng từ đệm ngập ngừng ("' + fillerMatch[0] + '") khiến mạch nói bị ngắt quãng.',
+            howToFixVi: 'Thay bằng discourse marker tự nhiên để giữ nhịp trôi chảy.',
+            severity: 'minor'
+          });
+        }
+      }
+      vocabUpgrades.forEach(function (vu) {
+        if (vu && vu.from && !/^\(/.test(vu.from) && spCriteriaIssues.lr.length < 4) {
+          spCriteriaIssues.lr.push({
+            evidenceQuote: vu.from,
+            fix: vu.upgrade,
+            reasonVi: 'Từ vựng còn ở mức phổ thông (' + (vu.meaningVi || 'nên nâng cấp') + ').',
+            howToFixVi: 'Dùng cụm từ tự nhiên hơn: "' + vu.upgrade + '".',
+            severity: 'minor'
+          });
+        }
+      });
+      grammarFixes.forEach(function (gf) {
+        if (gf && gf.original && spCriteriaIssues.gra.length < 4) {
+          spCriteriaIssues.gra.push({
+            evidenceQuote: gf.original,
+            fix: gf.corrected,
+            reasonVi: gf.noteVi || 'Lỗi diễn đạt ngữ pháp trong khi nói.',
+            howToFixVi: 'Sửa lại thành: "' + gf.corrected + '".',
+            severity: /^\(/.test(gf.original) ? 'minor' : 'major'
+          });
+        }
+      });
+      if (ac && ac.pitchStdSemitones > 0 && ac.pitchStdSemitones < 1.3) {
+        spCriteriaIssues.pr.push({
+          evidenceQuote: '(Tổng thể ngữ điệu sóng âm)',
+          fix: 'Nhấn trọng âm từ khóa & lên xuống giọng',
+          reasonVi: 'Độ biến thiên cao độ giọng (±' + ac.pitchStdSemitones + ' bán cung) hơi phẳng.',
+          howToFixVi: 'Nhấn rõ vào tính từ/động từ chính và ngắt nhịp theo cụm nghĩa.',
+          severity: 'minor'
+        });
+      }
+
       var offlineVerify = (global.LPAIVerifier && typeof global.LPAIVerifier.verifyLlmRubricResponse === 'function')
         ? global.LPAIVerifier.verifyLlmRubricResponse({
           scores: { fc: fcScore, lr: lrScore, gra: graScore, pr: prScore },
           vocabUpgrades: vocabUpgrades,
-          grammarFixes: grammarFixes
+          grammarFixes: grammarFixes,
+          criteriaIssues: spCriteriaIssues
         }, transcript, {
           skill: 'speaking',
           evidence: evidence,
@@ -6959,6 +7367,7 @@
       return {
         source: 'offline',
         model: 'offline-rubric-v2',
+        sourceTranscript: transcript,
         hasTranscript: true,
         hasRealAudio: Boolean(ac),
         acoustic: ac,
@@ -6980,6 +7389,13 @@
         improvements: improvements.slice(0, 4),
         vocabUpgrades: offlineVerify ? offlineVerify.vocabUpgrades : vocabUpgrades,
         grammarFixes: offlineVerify ? offlineVerify.grammarFixes : grammarFixes,
+        criteriaIssues: offlineVerify && offlineVerify.criteriaIssues ? offlineVerify.criteriaIssues : spCriteriaIssues,
+        vocabTable: vocabUpgrades.filter(function (v) { return v && v.upgrade; }).map(function (v) {
+          return { word: v.upgrade, pos: '(phrase)', band: '7.5+', meaningVi: v.meaningVi || '', replaceFrom: v.from || '', exampleEn: '' };
+        }),
+        nextBandTips: {},
+        sentenceUpgrades: [],
+        improvedSample: '',
         prEstimatedNote: prNote,
         gradedAt: Date.now()
       };
@@ -7041,7 +7457,12 @@
         ? global.LPAIVerifier.verifyLlmRubricResponse({
           scores: { fc: fc, lr: lr, gra: gra, pr: pr },
           vocabUpgrades: vocabUpgrades,
-          grammarFixes: grammarFixes
+          grammarFixes: grammarFixes,
+          criteriaIssues: parsed.criteriaIssues || null,
+          sentenceUpgrades: parsed.sentenceUpgrades || [],
+          vocabTable: parsed.vocabTable || [],
+          nextBandTips: parsed.nextBandTips || {},
+          improvedSample: parsed.improvedSample || ''
         }, o.sourceTranscript, {
           skill: 'speaking',
           evidence: offlineResult.evidence,
@@ -7053,6 +7474,7 @@
       return {
         source: 'gemini',
         model: usedModel,
+        sourceTranscript: o.sourceTranscript || offlineResult.sourceTranscript || '',
         hasTranscript: offlineResult.hasTranscript,
         hasRealAudio: hasAudio,
         notRated: false,
@@ -7073,6 +7495,12 @@
         improvements: sanitizeStringArray(parsed.improvements, 4, offlineResult.improvements),
         vocabUpgrades: aiVerify ? aiVerify.vocabUpgrades : vocabUpgrades,
         grammarFixes: aiVerify ? aiVerify.grammarFixes : grammarFixes,
+        criteriaIssues: aiVerify && aiVerify.criteriaIssues ? aiVerify.criteriaIssues : (parsed.criteriaIssues || offlineResult.criteriaIssues),
+        sentenceUpgrades: aiVerify && aiVerify.sentenceUpgrades ? aiVerify.sentenceUpgrades : [],
+        vocabTable: (aiVerify && aiVerify.vocabTable && aiVerify.vocabTable.length) ? aiVerify.vocabTable : offlineResult.vocabTable,
+        nextBandTips: (aiVerify && aiVerify.nextBandTips) ? aiVerify.nextBandTips : (parsed.nextBandTips || {}),
+        improvedSample: (aiVerify && aiVerify.improvedSample) ? aiVerify.improvedSample : String(parsed.improvedSample || '').trim(),
+        quota: o.quota || null,
         prEstimatedNote: hasAudio
           ? ('AI đánh giá Phát âm từ một mẫu thu: ' + (o.audioSampleLabel || 'bài nói này') + '.')
           : offlineResult.prEstimatedNote,
@@ -7131,10 +7559,10 @@
           'You are a Senior Certified IELTS Speaking Examiner grading a candidate fairly and strictly against the official IELTS public band descriptors (FC, LR, GRA, PR) on the full 1.0–9.0 scale in 0.5 steps.',
           'Calibration: Band 9 = fully fluent, precise, natural; Band 7 = speaks at length without noticeable effort, flexible vocabulary, frequent error-free complex sentences; Band 5 = keeps going but with repetition/self-correction, limited vocabulary, basic sentence forms; Band 4 = cannot respond without noticeable pauses, simple sentences, frequent errors; Band 3 = long pauses, very limited language, little communication; Band 2 = only isolated words; Band 1 = no rateable language.',
           'Evidence rules: grade ONLY what was actually spoken. Questions marked [NO ANSWER] count as unanswered and must lower FC (and overall). Very short or undeveloped answers cannot earn more than the evidenceCap provided. Never exceed evidenceCap. Do NOT penalize missing capitalization/punctuation artifacts from speech-to-text.',
-          'CRITICAL ANTI-HALLUCINATION RULE: Every grammarFixes[].original and vocabUpgrades[].from MUST be copied VERBATIM from the candidate answers above (unless clearly prefixed with "(Chưa dùng trong bài)"). Never fabricate quotes.',
+          'CRITICAL ANTI-HALLUCINATION RULE: Every evidenceQuote in criteriaIssues/sentenceUpgrades and grammarFixes[].original / vocabUpgrades[].from MUST be copied VERBATIM from the candidate answers above (unless prefixed with "(Chưa dùng trong bài)"). Include max 4 highest-impact items per criterion in criteriaIssues.',
           prInstruction,
           'Respond in strict JSON with exact keys:',
-          '{"scores":{"fc":6.5,"lr":6.5,"gra":6.5,"pr":6.5},"summaryVi":"2-3 concise Vietnamese sentences","criteriaFeedback":{"fc":"Vietnamese feedback","lr":"Vietnamese feedback","gra":"Vietnamese feedback","pr":"Vietnamese feedback"},"strengths":["..."],"improvements":["..."],"vocabUpgrades":[{"from":"...","upgrade":"...","meaningVi":"..."}],"grammarFixes":[{"original":"...","corrected":"...","noteVi":"..."}],"prEstimatedNote":"..."}'
+          '{"scores":{"fc":6.5,"lr":6.5,"gra":6.5,"pr":6.5},"summaryVi":"2-3 concise Vietnamese sentences","criteriaFeedback":{"fc":"Vietnamese feedback","lr":"Vietnamese feedback","gra":"Vietnamese feedback","pr":"Vietnamese feedback"},"nextBandTips":{"fc":"1 Vietnamese tip to reach N+1","lr":"...","gra":"...","pr":"..."},"criteriaIssues":{"fc":[{"evidenceQuote":"exact spoken phrase","fix":"better natural wording","reasonVi":"Vietnamese diagnosis","howToFixVi":"1 actionable fix step","severity":"major"}],"lr":[],"gra":[],"pr":[]},"sentenceUpgrades":[{"evidenceQuote":"exact sentence","upgradedSentence":"Band 8.0+ spoken version","targetBand":8.0,"techniqueVi":"Vietnamese explanation"}],"vocabTable":[{"word":"idiom/collocation","pos":"(phrase)","band":"8.0","meaningVi":"Vietnamese meaning","replaceFrom":"simpler spoken phrase","exampleEn":"natural spoken example"}],"improvedSample":"concise Band 8.0+ model rewrite keeping candidate core ideas","strengths":["..."],"improvements":["..."],"vocabUpgrades":[{"from":"...","upgrade":"...","meaningVi":"..."}],"grammarFixes":[{"original":"...","corrected":"...","noteVi":"..."}],"prEstimatedNote":"..."}'
         ].join(' ');
 
         var userPrompt = JSON.stringify({
@@ -7165,10 +7593,10 @@
             model: model,
             systemPrompt: systemPrompt,
             userPrompt: userPrompt,
-            maxOutputTokens: 3072,
+            maxOutputTokens: 3400,
             temperature: 0.3,
-            timeoutMs: o.timeoutMs || 30000
-          }).then(function (r) { return r.rawText; })
+            timeoutMs: o.timeoutMs || 38000
+          })
           : PzAiExaminer.callGeminiJson({
             apiKey: apiKey,
             model: model,
@@ -7178,15 +7606,20 @@
             thinkingLevel: 'medium',
             maxOutputTokens: 4096,
             temperature: 0.35,
-            timeoutMs: o.timeoutMs || 30000
-          });
+            timeoutMs: o.timeoutMs || 35000
+          }).then(function (rawTxt) { return { rawText: rawTxt, quota: null }; });
 
-        return callPromise.then(function (rawText) {
+        return callPromise.then(function (resObj) {
+          var rawText = (resObj && typeof resObj === 'object' && 'rawText' in resObj) ? resObj.rawText : resObj;
+          if (resObj && resObj.quota) {
+            spQuotaData = resObj.quota.quotas ? resObj.quota : { quotas: { llm: resObj.quota } };
+          }
           return parseGeminiGrade(rawText, offlineResult, {
             hasRealAudio: hasRealAudio,
             model: model,
             audioSampleLabel: p.audioSampleLabel,
-            sourceTranscript: combinedTranscript
+            sourceTranscript: combinedTranscript,
+            quota: resObj && resObj.quota ? resObj.quota : null
           });
         });
       }).catch(function (err) {
@@ -9246,6 +9679,7 @@
       + renderAutoGradePanelHtml({
         panelId: 'pzAutoGradePanel',
         grade: pzExam.autoGrade,
+        transcript: (pzExam.autoGrade && pzExam.autoGrade.sourceTranscript) || '',
         busy: pzExam.gradingBusy,
         hasAudio: pzExam.responses.some(function (r) { return Boolean(r && (r.audioId || r.followUpAudioId) && !/^warmup/i.test(String(r.key || ''))); }),
         scoreSource: pzExam.scoreSource,
@@ -9304,9 +9738,11 @@
   global._spRunPzAiGrade = function (isBackgroundAuto) {
     if (!pzExam.lesson || pzExam.gradingBusy) return;
     var apiKey = getStoredGeminiKey();
-    if (!apiKey) {
+    var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
+    var hasProxy = Boolean(proxyCfg && proxyCfg.proxyUrl);
+    if (!apiKey && (!hasProxy || isBackgroundAuto)) {
       if (!isBackgroundAuto) {
-        showToast('Hãy dán Gemini API Key cá nhân (Free Tier) vào ô trên để chấm bằng ' + getActiveAiModelLabel() + '.', 'warn', 4200);
+        showToast('Hãy dán Gemini API Key cá nhân (Free Tier) hoặc bật Proxy miễn phí để chấm bằng ' + getActiveAiModelLabel() + '.', 'warn', 4200);
       }
       return;
     }
@@ -9324,7 +9760,7 @@
         preTranscribeJobs.push({ slot: r, audioId: r.followUpAudioId, question: r.followUpQ || r.question || '', isFollowUp: true });
       }
     });
-    var preTranscribeAll = canSendSpeakingAudio() && preTranscribeJobs.length
+    var preTranscribeAll = (apiKey && canSendSpeakingAudio() && preTranscribeJobs.length)
       ? Promise.all(preTranscribeJobs.map(function (job) {
         return AudioVault.getBlob(job.audioId).then(function (blob) {
           if (!blob) return '';

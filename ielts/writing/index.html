@@ -45,11 +45,11 @@
   </script>
 
   <!-- Liquid Glass & Ghibli Theme chuẩn LinguaPath -->
-  <link rel="stylesheet" href="../../assets/s4-ui.css?v=73">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=75">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
-  <link rel="stylesheet" href="writing.css?v=11">
+  <link rel="stylesheet" href="writing.css?v=13">
 </head>
 <body>
   <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
@@ -97,6 +97,10 @@
       <button type="button" class="top-switch-btn" id="topBtn_pz" onclick="window.switchWritingUnit('u_6')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
         <span>Practice Zone<span class="w-pill-sub"> (1,183)</span></span>
+      </button>
+      <button type="button" class="top-switch-btn w-top-free-btn" id="topBtn_free" onclick="window.switchWritingUnit('free')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Chấm tự do<span class="w-pill-sub"> (T1/T2)</span></span>
       </button>
     </div>
 
@@ -333,6 +337,103 @@
           </button>
         </div>
       </div>
+
+      <!-- 1B. MÀN HÌNH CHẤM BÀI TỰ DO (TASK 1 CÓ ẢNH BIỂU ĐỒ + TASK 2 ESSAY) -->
+      <section class="w-free-container" id="freeGraderContainer" style="display:none;" aria-label="Chấm IELTS Writing tự do Task 1 và Task 2">
+        <div class="w-free-header">
+          <div class="w-free-header-left">
+            <div class="w-lesson-unit-tag">CHẤM BÀI TỰ DO • CHUẨN IELTS 2023+</div>
+            <h1 class="w-lesson-title">Dán đề bất kỳ &amp; chấm bài viết của bạn (Task 1 / Task 2)</h1>
+            <p class="w-free-sub">Hỗ trợ tải ảnh hoặc dán trực tiếp ảnh biểu đồ bằng <code>Ctrl+V</code> cho Task 1. Dùng chung 5 lượt AI miễn phí/ngày, BYOK không giới hạn hoặc chấm Offline 0ms tức thì.</p>
+          </div>
+          <div class="w-free-task-toggle" role="tablist" aria-label="Chọn loại bài IELTS Writing">
+            <button type="button" class="w-free-task-btn active" id="freeTaskBtn_task1" role="tab" aria-selected="true" onclick="window.setFreeGraderTaskType && window.setFreeGraderTaskType('task1')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              <span>Task 1 (≥ 150 từ)</span>
+            </button>
+            <button type="button" class="w-free-task-btn" id="freeTaskBtn_task2" role="tab" aria-selected="false" onclick="window.setFreeGraderTaskType && window.setFreeGraderTaskType('task2')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+              <span>Task 2 (≥ 250 từ)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="w-free-grid">
+          <!-- Cột trái: Đề bài & Ảnh biểu đồ (Task 1) -->
+          <div class="w-free-card w-free-prompt-col">
+            <div class="w-free-field">
+              <label class="w-free-label" for="freeCustomTitle">Tiêu đề bài làm (tùy chọn)</label>
+              <input type="text" id="freeCustomTitle" class="w-free-input" maxlength="160" placeholder="Ví dụ: Cambridge 19 Test 2 - Bar Chart / Environment Essay...">
+            </div>
+
+            <div class="w-free-field">
+              <label class="w-free-label" for="freeCustomPrompt">
+                <span>Đề bài (Question Prompt)</span>
+                <span class="w-free-hint-inline" id="freePromptHint">Nên dán đủ đề để AI chấm đúng Task Achievement / Task Response</span>
+              </label>
+              <textarea id="freeCustomPrompt" class="w-free-textarea w-free-prompt-input" rows="6" placeholder="Dán đề bài IELTS Writing tại đây..."></textarea>
+            </div>
+
+            <div class="w-free-field" id="freeChartSection">
+              <div class="w-free-label">
+                <span>Ảnh biểu đồ / Bản đồ / Quy trình (Task 1)</span>
+                <span class="w-free-hint-inline">Tự nén ≤ 350 KB, lưu cục bộ trên máy</span>
+              </div>
+              <div class="w-free-dropzone" id="freeChartDropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả ảnh biểu đồ Task 1, hoặc bấm Ctrl+V để dán">
+                <input type="file" id="freeChartFileInput" accept="image/png,image/jpeg,image/webp" hidden>
+                <div class="w-free-drop-empty" id="freeChartDropEmpty">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  <div class="w-free-drop-title">Bấm để chọn ảnh, kéo-thả hoặc nhấn <code>Ctrl+V</code> để dán ảnh</div>
+                  <div class="w-free-drop-sub">Hỗ trợ PNG, JPG, WEBP. Nếu không gắn ảnh, AI vẫn chấm ngữ pháp/từ vựng/mạch lạc nhưng giới hạn nhận xét số liệu.</div>
+                </div>
+                <div class="w-free-preview-wrap" id="freeChartPreviewWrap" style="display:none;">
+                  <img id="freeChartPreviewImg" alt="Ảnh biểu đồ Task 1 xem trước">
+                  <div class="w-free-preview-bar">
+                    <span id="freeChartSizeTag">Đã tối ưu ảnh</span>
+                    <div class="w-free-preview-btns">
+                      <button type="button" class="btn mini-btn" id="btnFreeChangeChart">Đổi ảnh</button>
+                      <button type="button" class="btn mini-btn w-free-btn-danger" id="btnFreeRemoveChart">Xóa ảnh</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải: Soạn thảo bài viết -->
+          <div class="w-free-card w-free-editor-col">
+            <div class="w-free-editor-head">
+              <label class="w-free-label" for="freeEssayEditor" style="margin:0;">Bài viết của bạn</label>
+              <div class="w-free-editor-tools">
+                <span class="word-badge" id="freeWordCountBadge">0 / 150 từ</span>
+                <button type="button" class="btn mini-btn" id="btnFreeClearDraft" title="Xóa nháp đề, ảnh và bài viết hiện tại">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  <span>Xóa nháp</span>
+                </button>
+              </div>
+            </div>
+
+            <textarea id="freeEssayEditor" class="essay-editor w-free-essay-input" placeholder="Dán hoặc nhập bài viết tiếng Anh của bạn tại đây..." spellcheck="false"></textarea>
+
+            <div class="w-free-editor-foot">
+              <div class="w-autosave-tag" id="freeAutosaveStatus">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>Nháp tự do lưu tự động trên máy bạn</span>
+              </div>
+              <div class="w-free-submit-group">
+                <button type="button" class="btn mini-btn" id="btnFreeSubmitOffline">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span>Lưu &amp; Chấm Offline 0ms</span>
+                </button>
+                <button type="button" class="btn btn-primary" id="btnFreeSubmitAi">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  <span>Nộp &amp; Chấm AI 2 cột</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- 2A. MÀN HÌNH SẢNH PHÒNG THI PRACTICE ZONE (EXAM CANDIDATE LOBBY) -->
       <div class="w-cbt-lobby" id="practiceZoneLobby" style="display:none;">
@@ -704,9 +805,9 @@
       <div class="w-review-container" id="reviewContainer" style="display:none;">
         <div class="w-review-top">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <button type="button" class="btn mini-btn" id="btnBackToStudio">
+            <button type="button" class="btn mini-btn" id="btnBackToStudio" title="Mở lại bài viết hiện tại trong trình soạn thảo để chỉnh sửa và chấm lại">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Quay lại chỉnh sửa bài</span>
+              <span>Sửa rồi chấm lại</span>
             </button>
             <button type="button" class="btn mini-btn" id="btnExitReviewToLobby" onclick="window.exitReviewToLobby()" style="display:none;">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -721,10 +822,16 @@
               <span>Hoàn thành bài này</span>
             </button>
           </div>
-          <button type="button" class="btn mini-btn" id="btnCopyPromptAI" title="Tạo sẵn Prompt chuẩn giám khảo IELTS kèm đề bài & bài viết của bạn để dán sang ChatGPT / Gemini / Claude chấm điểm">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-            <span>Copy Prompt gửi ChatGPT / Gemini chấm</span>
-          </button>
+          <div class="w-review-top-right">
+            <button type="button" class="btn mini-btn" id="btnExportWritingPdf" onclick="window.exportWritingReportPdf && window.exportWritingReportPdf()" title="Xuất báo cáo chấm điểm IELTS Writing ra PDF hoặc bản in sạch">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+              <span>Xuất PDF / In</span>
+            </button>
+            <button type="button" class="btn mini-btn" id="btnCopyPromptAI" title="Tạo sẵn Prompt chuẩn giám khảo IELTS 2023+ kèm đề bài & bài viết của bạn để dán sang ChatGPT / Gemini / Claude chấm điểm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span>Copy Prompt gửi ChatGPT / Gemini chấm</span>
+            </button>
+          </div>
         </div>
 
         <!-- Thanh chuyển Task khi xem kết quả Practice Zone -->
@@ -763,30 +870,6 @@
           </div>
         </div>
 
-        <!-- So sánh song song -->
-        <div class="w-compare-grid">
-          <div class="w-compare-card">
-            <h3>
-              <span style="display:inline-flex;align-items:center;gap:6px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                <span>Bài viết của bạn</span>
-              </span>
-              <span class="prog-pill" id="reviewUserWordCount">0 từ</span>
-            </h3>
-            <div class="w-essay-body" id="reviewUserEssay"></div>
-          </div>
-          <div class="w-compare-card" style="border-color:var(--primary);">
-            <h3>
-              <span style="color:var(--primary);display:inline-flex;align-items:center;gap:6px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-                <span>Bài mẫu Band 8.0+ (Simon IELTS)</span>
-              </span>
-              <span class="prog-pill" id="reviewSampleWordCount" style="background:var(--primary);color:#fff;">0 từ</span>
-            </h3>
-            <div class="w-essay-body" id="reviewSampleEssay"></div>
-          </div>
-        </div>
-
         <!-- CARD ĐÁNH GIÁ & CHẤM ĐIỂM AI 3 TẦNG CÓ KIỂM CHỨNG (AI OUTPUT VERIFIER) -->
         <div class="w-ai-eval-card" id="aiEvaluationCard">
           <div class="w-ai-eval-head">
@@ -815,6 +898,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
               <span>Chấm sâu AI</span>
             </button>
+            <button type="button" class="w-quota-pill is-ok" id="writingQuotaPill" onclick="window.handleWritingQuotaPillClick && window.handleWritingQuotaPillClick()" title="Mỗi ngày có 5 lượt Chấm sâu AI Writing miễn phí (chỉ trừ khi chấm thành công, xem lại Lịch sử không tốn lượt).">Miễn phí 5 lượt/ngày</button>
             <button type="button" class="btn mini-btn" onclick="window.verifyPastedWritingFeedback && window.verifyPastedWritingFeedback()" style="padding:8px 12px;font-size:12.5px;" title="Kiểm tra các trích dẫn trong nhận xét AI bạn vừa dán từ ChatGPT/Claude xem có khớp nguyên văn bài viết hay không">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <span>Kiểm tra trích dẫn</span>
@@ -846,68 +930,97 @@
             </div>
           </div>
 
-          <!-- Báo cáo Kiểm Chứng Đầu Ra AI (Render động bởi LPAIVerifier) -->
+          <!-- Báo cáo Kiểm Chứng Đầu Ra AI 2 Cột (Render động bởi writing.js + LPAIVerifier) -->
           <div id="writingVerifierReport" style="margin-bottom:14px;"></div>
 
-          <!-- Bảng điểm 5 ô: Overall + 4 tiêu chí -->
-          <div class="w-ai-scores-grid">
-            <div class="w-ai-score-box main">
-              <label for="aiScoreOverall">Band Overall</label>
-              <input type="number" id="aiScoreOverall" min="0" max="9" step="0.5" placeholder="7.0" oninput="window.updateAiScoreBadge()">
-            </div>
-            <div class="w-ai-score-box">
-              <label for="aiScoreTR">1. Task Response (TR)</label>
-              <input type="number" id="aiScoreTR" min="0" max="9" step="0.5" placeholder="7.0">
-            </div>
-            <div class="w-ai-score-box">
-              <label for="aiScoreCC">2. Coherence (CC)</label>
-              <input type="number" id="aiScoreCC" min="0" max="9" step="0.5" placeholder="6.5">
-            </div>
-            <div class="w-ai-score-box">
-              <label for="aiScoreLR">3. Lexical (LR)</label>
-              <input type="number" id="aiScoreLR" min="0" max="9" step="0.5" placeholder="7.5">
-            </div>
-            <div class="w-ai-score-box">
-              <label for="aiScoreGRA">4. Grammar (GRA)</label>
-              <input type="number" id="aiScoreGRA" min="0" max="9" step="0.5" placeholder="7.0">
-            </div>
-          </div>
+          <details class="w-ai-manual-details" id="writingManualEvalDetails">
+            <summary>Chỉnh sửa điểm tay / Dán nhận xét từ ChatGPT &amp; Lưu ghi chú</summary>
+            <div class="w-ai-manual-body">
+              <!-- Bảng điểm 5 ô: Overall + 4 tiêu chí -->
+              <div class="w-ai-scores-grid">
+                <div class="w-ai-score-box main">
+                  <label for="aiScoreOverall">Band Overall</label>
+                  <input type="number" id="aiScoreOverall" min="0" max="9" step="0.5" placeholder="7.0" oninput="window.updateAiScoreBadge()">
+                </div>
+                <div class="w-ai-score-box">
+                  <label for="aiScoreTR">1. Task Response (TR)</label>
+                  <input type="number" id="aiScoreTR" min="0" max="9" step="0.5" placeholder="7.0">
+                </div>
+                <div class="w-ai-score-box">
+                  <label for="aiScoreCC">2. Coherence (CC)</label>
+                  <input type="number" id="aiScoreCC" min="0" max="9" step="0.5" placeholder="6.5">
+                </div>
+                <div class="w-ai-score-box">
+                  <label for="aiScoreLR">3. Lexical (LR)</label>
+                  <input type="number" id="aiScoreLR" min="0" max="9" step="0.5" placeholder="7.5">
+                </div>
+                <div class="w-ai-score-box">
+                  <label for="aiScoreGRA">4. Grammar (GRA)</label>
+                  <input type="number" id="aiScoreGRA" min="0" max="9" step="0.5" placeholder="7.0">
+                </div>
+              </div>
 
-          <!-- 2 Textarea: Lời nhận xét & Chỉnh sửa chi tiết -->
-          <div class="w-ai-feedback-grid">
-            <div class="w-ai-feedback-col">
-              <div class="w-ai-field-label">
-                <span>Lời nhận xét của AI (Strengths & Weaknesses):</span>
-                <small style="color:var(--muted);">Ưu điểm, lỗi logic, lập luận</small>
-              </div>
-              <textarea id="aiFeedbackText" class="w-ai-textarea" rows="4" placeholder="Ví dụ: Task 1 phân tích xu hướng tốt, có Overview rõ ràng. Task 2 lập luận đoạn Body 2 còn sơ sài, cần thêm ví dụ minh họa..."></textarea>
-            </div>
-            <div class="w-ai-feedback-col">
-              <div class="w-ai-field-label">
-                <span>Chỉnh sửa & Nâng cấp câu văn (AI Corrections & Upgrades):</span>
-                <small style="color:var(--muted);">Câu văn sửa lỗi ngữ pháp, từ vựng Band 8.0+</small>
-              </div>
-              <textarea id="aiCorrectionsText" class="w-ai-textarea" rows="4" placeholder="Ví dụ: 
+              <!-- 2 Textarea: Lời nhận xét & Chỉnh sửa chi tiết -->
+              <div class="w-ai-feedback-grid">
+                <div class="w-ai-feedback-col">
+                  <div class="w-ai-field-label">
+                    <span>Lời nhận xét của AI (Strengths &amp; Weaknesses):</span>
+                    <small style="color:var(--muted);">Ưu điểm, lỗi logic, lập luận</small>
+                  </div>
+                  <textarea id="aiFeedbackText" class="w-ai-textarea" rows="4" placeholder="Ví dụ: Task 1 phân tích xu hướng tốt, có Overview rõ ràng. Task 2 lập luận đoạn Body 2 còn sơ sài, cần thêm ví dụ minh họa..."></textarea>
+                </div>
+                <div class="w-ai-feedback-col">
+                  <div class="w-ai-field-label">
+                    <span>Chỉnh sửa &amp; Nâng cấp câu văn (AI Corrections &amp; Upgrades):</span>
+                    <small style="color:var(--muted);">Câu văn sửa lỗi ngữ pháp, từ vựng Band 8.0+</small>
+                  </div>
+                  <textarea id="aiCorrectionsText" class="w-ai-textarea" rows="4" placeholder="Ví dụ: 
 • 'people has different opinions' → 'opinions are divided on whether...'
 • Nâng cấp từ nối: 'On the other hand' → 'Conversely, it is often argued that...'"></textarea>
-            </div>
-          </div>
+                </div>
+              </div>
 
-          <!-- Nút hành động lưu -->
-          <div class="w-ai-actions-bar">
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" onclick="window.saveCurrentAiEvaluation()" style="padding:9px 18px;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;color:#fff !important;box-shadow:0 3px 10px rgba(37,99,235,0.3);">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                <span>Lưu Đánh Giá Của AI Vào Lịch Sử</span>
-              </button>
-              <button type="button" class="btn mini-btn" onclick="window.pasteAiFeedbackFromClipboard()" title="Dán nhanh nội dung vừa copy từ ChatGPT/Claude">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                <span>Dán từ Clipboard</span>
-              </button>
+              <!-- Nút hành động lưu -->
+              <div class="w-ai-actions-bar">
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" onclick="window.saveCurrentAiEvaluation()" style="padding:9px 18px;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;color:#fff !important;box-shadow:0 3px 10px rgba(37,99,235,0.3);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    <span>Lưu Đánh Giá Của AI Vào Lịch Sử</span>
+                  </button>
+                  <button type="button" class="btn mini-btn" onclick="window.pasteAiFeedbackFromClipboard()" title="Dán nhanh nội dung vừa copy từ ChatGPT/Claude">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <span>Dán từ Clipboard</span>
+                  </button>
+                </div>
+                <div class="w-ai-save-status" id="aiSaveStatus" style="font-size:12.5px;color:var(--muted);">
+                  <span>Đánh giá của AI được lưu kèm bài làm trong Lịch sử.</span>
+                </div>
+              </div>
             </div>
-            <div class="w-ai-save-status" id="aiSaveStatus" style="font-size:12.5px;color:var(--muted);">
-              <span>Đánh giá của AI được lưu kèm bài làm trong Lịch sử.</span>
-            </div>
+          </details>
+        </div>
+
+        <!-- So sánh song song (Bài gốc & Bài mẫu Band 8.0+) -->
+        <div class="w-compare-grid">
+          <div class="w-compare-card">
+            <h3>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>Bài viết của bạn</span>
+              </span>
+              <span class="prog-pill" id="reviewUserWordCount">0 từ</span>
+            </h3>
+            <div class="w-essay-body" id="reviewUserEssay"></div>
+          </div>
+          <div class="w-compare-card" style="border-color:var(--primary);">
+            <h3>
+              <span style="color:var(--primary);display:inline-flex;align-items:center;gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                <span>Bài mẫu Band 8.0+ (Simon IELTS)</span>
+              </span>
+              <span class="prog-pill" id="reviewSampleWordCount" style="background:var(--primary);color:#fff;">0 từ</span>
+            </h3>
+            <div class="w-essay-body" id="reviewSampleEssay"></div>
           </div>
         </div>
 
@@ -994,7 +1107,8 @@
   <script src="../../assets/s4-ui.js?v=70"></script>
   <script src="../../auth.js?v=42"></script>
   <script src="../../assets/ghibli/ghibli-theme.js?v=29"></script>
-  <script src="../../assets/lp-ai-verifier.js?v=4"></script>
-  <script src="writing.js?v=19"></script>
+  <script src="../../assets/lp-ai-verifier.js?v=6"></script>
+  <script src="../../assets/lp-vocab-collector.js?v=1"></script>
+  <script src="writing.js?v=22"></script>
 </body>
 </html>

@@ -346,7 +346,7 @@ test('local and binding pre-body limits short-circuit a waiting stream', async (
 });
 
 test('hinted STT checks auth and exhausted quota without pulling audio', async () => {
-  for (let n = 0; n < 360; n++) __internals.checkRateLimit('stt:pub:' + ip, 360);
+  for (let n = 0; n < 180; n++) __internals.checkRateLimit('stt:pub:' + ip, 180);
   const body = idleStream();
   expectRateLimit(await post(null, { headers: sttHeaders, stream: body.stream }));
   assert.equal(body.pulls(), 0);
@@ -474,17 +474,26 @@ test('the dict cache skips long terms, control characters, and context', async (
 test('the dictionary uses a hashed shared key, waitUntil, and a separate cache-hit limit', async () => {
   const cache = mockCache();
   try {
-    const run = mock.fn(async () => ({ response: '{"vi":"ví dụ"}' }));
+    const run = mock.fn(async () => ({
+      response: JSON.stringify({
+        vi: 'ví dụ',
+        ieltsUsage: { writingTask1: 'illustrate a prime example', writingTask2: 'serve as a compelling example', speaking: 'for example' },
+        commonMistakes: ['Tránh viết "for examples" (không thêm s).']
+      })
+    }));
     const env = { AI: { run } };
     const ctx = { waitUntil: mock.fn() };
     const fresh = await post(dictPayload, { env, ctx });
     assert.equal(fresh.status, 200);
-    assert.equal((await fresh.json()).remainingQuota, 119);
+    const freshJson = await fresh.json();
+    assert.equal(freshJson.remainingQuota, 29);
+    assert.equal(freshJson.data.ieltsUsage.writingTask2, 'serve as a compelling example');
+    assert.equal(freshJson.data.commonMistakes.length, 1);
     assert.equal(ctx.waitUntil.mock.callCount(), 1);
     await ctx.waitUntil.mock.calls[0].arguments[0];
     const hash = createHash('sha256').update('word:en:example').digest('hex');
     const [request, stored] = cache.put.mock.calls[0].arguments;
-    assert.equal(request.url, 'https://lp-dict-cache.internal/v2/' + hash);
+    assert.equal(request.url, 'https://lp-dict-cache.internal/v3/' + hash);
     assert.equal(request.method, 'GET');
     assert.match(stored.headers.get('Cache-Control'), /max-age=2592000/);
     assert.equal(Object.hasOwn(await stored.json(), 'remainingQuota'), false);
@@ -492,6 +501,7 @@ test('the dictionary uses a hashed shared key, waitUntil, and a separate cache-h
     const cached = await post(dictPayload, { env, clientIp: '203.0.113.9' });
     const data = await cached.json();
     assert.equal(data.cached, true);
+    assert.equal(data.data.ieltsUsage.speaking, 'for example');
     assert.equal(Object.hasOwn(data, 'remainingQuota'), false);
     assert.equal(run.mock.callCount(), 1);
     for (let n = 1; n < 600; n++) __internals.checkRateLimit('dict_hit:203.0.113.9', 600);
@@ -591,4 +601,181 @@ test('empty judge passkey header is rejected on POST and STT base64 trims whites
   );
   assert.equal(padded.status, 200);
   assert.equal((await padded.json()).text, 'hello');
+});
+
+test('writing_grade returns quota metadata and isolates its bucket from llm and dict', async () => {
+  const env = { AI: { run: async () => ({ response: '{"scores":{"tr":7}}' }) } };
+  const res = await post({ action: 'writing_grade', userPrompt: 'Grade essay' }, { env });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.remainingQuota, 4);
+  assert.equal(data.quota.limit, 5);
+  assert.equal(data.quota.remaining, 4);
+  assert.equal(data.quota.burstLimit, 3);
+  assert.equal(data.quota.burstRemaining, 2);
+  assert.equal(data.quota.period, '24h');
+  assert.ok(Date.parse(data.quota.resetAt) > Date.now());
+
+  const statusRes = await post({ action: 'quota_status' }, { env });
+  assert.equal(statusRes.status, 200);
+  const statusData = await statusRes.json();
+  assert.equal(statusData.quotas.writing.used, 1);
+  assert.equal(statusData.quotas.writing.remaining, 4);
+  assert.equal(statusData.quotas.llm.used, 0);
+  assert.equal(statusData.quotas.llm.remaining, 15);
+  assert.equal(statusData.quotas.dict.used, 0);
+  assert.equal(statusData.quotas.dict.remaining, 30);
+});
+
+test('writing_grade and llm do not consume quota on upstream 502 or invalid JSON', async () => {
+  const key = 'AIzaFakeSecretKeyForUnitTest123456';
+  const envFail = { GEMINI_API_KEY: key };
+  const stub = mock.method(globalThis, 'fetch', async () => Response.json({ error: { message: 'upstream down' } }, { status: 502 }));
+  const failWriting = await post({ action: 'writing_grade', userPrompt: 'Grade' }, { env: envFail });
+  assert.equal(failWriting.status, 502);
+  const failLlm = await post({ userPrompt: 'Speak' }, { env: envFail });
+  assert.equal(failLlm.status, 502);
+  assert.equal(stub.mock.callCount(), 2);
+
+  const envBadJson = { AI: { run: async () => ({ response: 'not valid json' }) } };
+  const badJsonRes = await post({ action: 'writing_grade', userPrompt: 'Grade' }, { env: envBadJson });
+  assert.equal(badJsonRes.status, 502);
+
+  const statusRes = await post({ action: 'quota_status' }, { env: envBadJson });
+  const statusData = await statusRes.json();
+  assert.equal(statusData.quotas.writing.used, 0);
+  assert.equal(statusData.quotas.writing.remaining, 5);
+  assert.equal(statusData.quotas.llm.used, 0);
+  assert.equal(statusData.quotas.llm.remaining, 15);
+});
+
+test('writing_grade enforces hourly burst (3/h) and daily (5/24h) limits with 429 and quota', async () => {
+  let now = Date.now();
+  mock.method(Date, 'now', () => now);
+  const env = { AI: { run: async () => ({ response: '{"ok":true}' }) } };
+
+  for (let i = 0; i < 3; i++) {
+    const okRes = await post({ action: 'writing_grade', userPrompt: 'Grade ' + i }, { env });
+    assert.equal(okRes.status, 200);
+  }
+  const burstBlocked = await post({ action: 'writing_grade', userPrompt: 'Burst 4' }, { env });
+  expectRateLimit(burstBlocked);
+  const burstBody = await burstBlocked.json();
+  assert.equal(burstBody.quota.burstRemaining, 0);
+  assert.equal(burstBody.quota.remaining, 2);
+
+  now += 61 * 60 * 1000;
+  for (let i = 3; i < 5; i++) {
+    const okRes = await post({ action: 'writing_grade', userPrompt: 'Grade ' + i }, { env });
+    assert.equal(okRes.status, 200);
+  }
+  const dayBlocked = await post({ action: 'writing_grade', userPrompt: 'Day 6' }, { env });
+  expectRateLimit(dayBlocked);
+  const dayBody = await dayBlocked.json();
+  assert.equal(dayBody.quota.remaining, 0);
+  assert.equal(dayBody.quota.used, 5);
+});
+
+test('writing_grade persists daily quota in LP_QUOTA KV and falls back cleanly on KV errors', async () => {
+  const store = new Map();
+  const kvEnv = {
+    AI: { run: async () => ({ response: '{"scores":{"tr":7}}' }) },
+    LP_QUOTA: {
+      get: mock.fn(async k => store.get(k) ?? null),
+      put: mock.fn(async (k, v) => { store.set(k, v); })
+    }
+  };
+  const first = await post({ action: 'writing_grade', userPrompt: 'Essay 1' }, { env: kvEnv });
+  assert.equal(first.status, 200);
+  assert.equal(kvEnv.LP_QUOTA.put.mock.callCount(), 1);
+  assert.equal((await first.json()).quota.remaining, 4);
+
+  __internals.resetState();
+  const statusAfterReset = await post({ action: 'quota_status' }, { env: kvEnv });
+  assert.equal((await statusAfterReset.json()).quotas.writing.remaining, 4);
+
+  const brokenKvEnv = {
+    AI: { run: async () => ({ response: '{"scores":{"tr":7}}' }) },
+    LP_QUOTA: {
+      get: mock.fn(async () => { throw new Error('KV read error'); }),
+      put: mock.fn(async () => { throw new Error('KV write error'); })
+    }
+  };
+  const second = await post({ action: 'writing_grade', userPrompt: 'Essay 2' }, { env: brokenKvEnv });
+  assert.equal(second.status, 200);
+  assert.equal((await second.json()).quota.remaining, 4);
+});
+
+test('writing_grade handles Task 1 chartImage vision (Gemini + Workers AI fallback) and validates limits', async () => {
+  const pngB64 = Buffer.from('fake-png-bytes').toString('base64');
+  const geminiStub = mock.method(globalThis, 'fetch', async (_url, opts) => {
+    const body = JSON.parse(opts.body);
+    const parts = body.contents[0].parts;
+    assert.equal(parts.length, 2);
+    assert.equal(parts[1].inlineData.mimeType, 'image/webp');
+    assert.equal(parts[1].inlineData.data, pngB64);
+    return Response.json({
+      candidates: [{ content: { parts: [{ text: '{"chartReadingVi":"ok"}' }] } }]
+    });
+  });
+  const gemRes = await post({
+    action: 'writing_grade',
+    userPrompt: 'Task 1',
+    chartImage: { mimeType: 'image/webp', base64: `data:image/webp;base64,${pngB64}` }
+  }, {
+    headers: { 'X-LP-Action': 'writing_grade' },
+    env: { GEMINI_API_KEY: 'AIzaFakeSecretKeyForUnitTest123456' }
+  });
+  assert.equal(gemRes.status, 200);
+  assert.equal((await gemRes.json()).visionUsed, true);
+  assert.equal(geminiStub.mock.callCount(), 1);
+
+  const workersCalls = [];
+  const workersEnv = {
+    AI: {
+      run: async (model, input) => {
+        workersCalls.push({ model, input });
+        if (model.includes('llama-4-scout')) throw new Error('vision unavailable');
+        return { response: '{"scores":{"tr":6.5}}' };
+      }
+    }
+  };
+  const fallbackRes = await post({
+    action: 'writing_grade',
+    userPrompt: 'Task 1',
+    chartImage: { mimeType: 'image/png', base64: pngB64 }
+  }, { env: workersEnv, clientIp: '203.0.113.21' });
+  assert.equal(fallbackRes.status, 200);
+  const fallbackData = await fallbackRes.json();
+  assert.equal(fallbackData.visionUsed, false);
+  assert.equal(workersCalls[0].model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+  assert.equal(workersCalls[1].model, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+
+  assert.equal((await post({
+    action: 'writing_grade',
+    userPrompt: 'Task 1',
+    chartImage: { mimeType: 'image/gif', base64: pngB64 }
+  }, { env: workersEnv, clientIp: '203.0.113.22' })).status, 400);
+
+  assert.equal((await post({
+    action: 'writing_grade',
+    userPrompt: 'Task 1',
+    chartImage: { mimeType: 'image/png', base64: 'bad!base64' }
+  }, { env: workersEnv, clientIp: '203.0.113.22' })).status, 400);
+
+  const oversizedImg = Buffer.alloc(450 * 1024 + 1).toString('base64');
+  assert.equal((await post({
+    action: 'writing_grade',
+    userPrompt: 'Task 1',
+    chartImage: { mimeType: 'image/png', base64: oversizedImg }
+  }, { env: workersEnv, clientIp: '203.0.113.22' })).status, 413);
+
+  const oversizedLlm = 'a'.repeat(24 * 1024);
+  const bypassHeaders = { 'X-LP-Action': 'writing_grade' };
+  assert.equal((await post({ userPrompt: oversizedLlm }, { headers: bypassHeaders, env: workersEnv })).status, 413);
+  assert.equal((await post({ ...dictPayload, term: oversizedLlm }, { headers: bypassHeaders, env: workersEnv })).status, 413);
+  assert.equal((await post({ action: 'ws_ticket', note: oversizedLlm }, {
+    headers: { ...bypassHeaders, ...judgeHeaders },
+    env: { JUDGE_PASSKEY: judge }
+  })).status, 413);
 });

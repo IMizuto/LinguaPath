@@ -1310,7 +1310,7 @@
     if (!dictLoadPromise) {
       dictLoadPromise = new Promise(resolve => {
         const script = document.createElement('script');
-        script.src = getUiSiteRoot() + 'assets/s4-word-dict.js?v=4';
+        script.src = getUiSiteRoot() + 'assets/s4-word-dict.js?v=5';
         script.onload = script.onerror = () => resolve(window.S4Dict || null);
         document.head.appendChild(script);
       });

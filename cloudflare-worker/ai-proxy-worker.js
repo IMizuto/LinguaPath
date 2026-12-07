@@ -22,6 +22,9 @@ const WORKERS_AI_MODELS_GRADE = [
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   '@cf/meta/llama-4-scout-17b-16e-instruct'
 ];
+const WORKERS_AI_MODELS_VISION = [
+  '@cf/meta/llama-4-scout-17b-16e-instruct'
+];
 const WORKERS_AI_MODELS_LIVE = [
   '@cf/meta/llama-4-scout-17b-16e-instruct',
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
@@ -30,15 +33,27 @@ const WORKERS_AI_STT_NOVA = '@cf/deepgram/nova-3';
 const WORKERS_AI_STT_WHISPER_TURBO = '@cf/openai/whisper-large-v3-turbo';
 const WORKERS_AI_STT_WHISPER_BASE = '@cf/openai/whisper';
 const MAX_BODY_BYTES = 24 * 1024;
+const MAX_WRITING_BODY_BYTES = 600 * 1024;
 const MAX_STT_BODY_BYTES = 4 * 1024 * 1024;
+const MAX_CHART_IMAGE_BYTES = 450 * 1024;
 const WINDOW_MS = 60 * 60 * 1000;
+const DAY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const WS_TICKET_TTL_MS = 60 * 1000;
-const PUBLIC_LIMIT_PER_HOUR = 25;
+const WRITING_PUBLIC_LIMIT_PER_DAY = 5;
+const WRITING_PUBLIC_BURST_PER_HOUR = 3;
+const WRITING_JUDGE_LIMIT_PER_DAY = 40;
+const WRITING_JUDGE_BURST_PER_HOUR = 20;
+const PUBLIC_LIMIT_PER_HOUR = 15;
+const PUBLIC_LIMIT_PER_DAY = 40;
 const JUDGE_LIMIT_PER_HOUR = 80;
-const STT_PUBLIC_LIMIT_PER_HOUR = 360;
+const JUDGE_LIMIT_PER_DAY = 300;
+const STT_PUBLIC_LIMIT_PER_HOUR = 180;
 const STT_JUDGE_LIMIT_PER_HOUR = 800;
-const DICT_PUBLIC_LIMIT_PER_HOUR = 120;
+const DICT_PUBLIC_LIMIT_PER_DAY = 60;
+const DICT_PUBLIC_LIMIT_PER_HOUR = 30;
 const DICT_JUDGE_LIMIT_PER_HOUR = 300;
+const QUOTA_STATUS_PUBLIC_LIMIT_PER_HOUR = 120;
+const QUOTA_STATUS_JUDGE_LIMIT_PER_HOUR = 300;
 const AUTH_FAIL_LIMIT_PER_HOUR = 10;
 const WS_TICKET_LIMIT_PER_HOUR = 30;
 const DICT_CACHE_HIT_LIMIT_PER_HOUR = 600;
@@ -47,6 +62,7 @@ const MAX_MAP_ENTRIES = 2000;
 const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
 const MAX_WHISPER_BASE_BYTES = 1.5 * 1024 * 1024;
 const DICT_EDGE_CACHE_TTL_SEC = 30 * 24 * 60 * 60;
+const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 const ipHits = new Map();
 const usedWsTickets = new Map();
@@ -103,10 +119,17 @@ function errorResponse(error, code, status, headers, requestId) {
   return jsonResp({ error, code, requestId }, status, headers);
 }
 
-function rateResponse(rate, headers, requestId) {
-  return errorResponse('Rate limit exceeded. Please retry later.', 'RATE_LIMITED', 429, {
-    ...headers, 'Retry-After': String(rate.retryAfterSec)
-  }, requestId);
+function rateResponse(rate, headers, requestId, quotaInfo = null) {
+  const payload = {
+    error: 'Rate limit exceeded. Please retry later.',
+    code: 'RATE_LIMITED',
+    requestId
+  };
+  if (quotaInfo) payload.quota = quotaInfo;
+  return jsonResp(payload, 429, {
+    ...headers,
+    'Retry-After': String(rate.retryAfterSec)
+  });
 }
 
 function redactSecrets(text, env) {
@@ -242,7 +265,7 @@ async function consumeWsTicket(env, ticket, rawIp, requestId = '') {
   return true;
 }
 
-async function readLimitedBody(request, llmMaxBytes, sttMaxBytes) {
+async function readLimitedBody(request, llmMaxBytes, writingMaxBytes, sttMaxBytes) {
   if (!request.body) return { ok: true, text: '', byteLength: 0 };
 
   const actionHint = request.headers.get('X-LP-Action');
@@ -250,7 +273,9 @@ async function readLimitedBody(request, llmMaxBytes, sttMaxBytes) {
   const headDecoder = new TextDecoder('utf-8', { fatal: false });
   let body = new Uint8Array(Math.min(4096, llmMaxBytes));
   let total = 0;
-  let effectiveLimit = actionHint === 'stt' ? sttMaxBytes : llmMaxBytes;
+  let effectiveLimit = actionHint === 'stt'
+    ? sttMaxBytes
+    : (actionHint === 'writing_grade' ? writingMaxBytes : llmMaxBytes);
   let headProbed = actionHint !== null;
   let headPreview = '';
   try {
@@ -262,10 +287,15 @@ async function readLimitedBody(request, llmMaxBytes, sttMaxBytes) {
         if (/^\s*\{[^}]{0,240}"action"\s*:\s*"stt"/.test(headPreview)) {
           effectiveLimit = sttMaxBytes;
           headProbed = true;
+        } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"writing_grade"/.test(headPreview)) {
+          effectiveLimit = writingMaxBytes;
+          headProbed = true;
         } else if (total + value.byteLength >= 256) {
           headPreview += headDecoder.decode();
           if (/^\s*\{[^}]{0,240}"action"\s*:\s*"stt"/.test(headPreview)) {
             effectiveLimit = sttMaxBytes;
+          } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"writing_grade"/.test(headPreview)) {
+            effectiveLimit = writingMaxBytes;
           }
           headProbed = true;
         }
@@ -290,16 +320,74 @@ async function readLimitedBody(request, llmMaxBytes, sttMaxBytes) {
   }
 }
 
+function filterFreshTimestamps(times, windowMs, now) {
+  if (!Array.isArray(times) || !times.length) return [];
+  const cutoff = now - windowMs;
+  const out = [];
+  for (const item of times) {
+    const ts = Number(item);
+    if (Number.isFinite(ts) && ts > cutoff) out.push(ts);
+  }
+  out.sort((a, b) => a - b);
+  return out;
+}
+
+function mergeFreshTimestamps(kvTimes, memTimes) {
+  if (!kvTimes.length) return memTimes.slice();
+  if (!memTimes.length) return kvTimes.slice();
+  const kvFreq = new Map();
+  const memFreq = new Map();
+  for (const t of kvTimes) kvFreq.set(t, (kvFreq.get(t) || 0) + 1);
+  for (const t of memTimes) memFreq.set(t, (memFreq.get(t) || 0) + 1);
+  const allKeys = new Set([...kvFreq.keys(), ...memFreq.keys()]);
+  const merged = [];
+  for (const t of allKeys) {
+    const count = Math.max(kvFreq.get(t) || 0, memFreq.get(t) || 0);
+    for (let i = 0; i < count; i++) merged.push(t);
+  }
+  merged.sort((a, b) => a - b);
+  return merged;
+}
+
+function formatWindowStatus(fresh, limit, windowMs, now) {
+  const used = fresh.length;
+  const ok = used < limit;
+  const remaining = Math.max(0, limit - used);
+  const resetMs = used > 0 ? fresh[0] + windowMs : now + windowMs;
+  const retryAfterSec = ok ? 0 : Math.max(1, Math.ceil((fresh[0] + windowMs - now) / 1000));
+  return {
+    times: fresh,
+    ok,
+    used,
+    limit,
+    remaining,
+    retryAfterSec,
+    resetAt: new Date(resetMs).toISOString()
+  };
+}
+
 function readRateLimit(key, limit, windowMs, now) {
   const times = ipHits.get(key)?.times || [];
   const firstFresh = times.findIndex(timestamp => timestamp > now - windowMs);
   const fresh = firstFresh === 0 ? times : firstFresh < 0 ? [] : times.slice(firstFresh);
+  const resetMs = fresh.length > 0 ? fresh[0] + windowMs : now + windowMs;
   return {
     times: fresh,
     ok: fresh.length < limit,
+    used: fresh.length,
+    limit,
     remaining: Math.max(0, limit - fresh.length),
-    retryAfterSec: fresh.length < limit ? 0 : Math.max(1, Math.ceil((fresh[0] + windowMs - now) / 1000))
+    retryAfterSec: fresh.length < limit ? 0 : Math.max(1, Math.ceil((fresh[0] + windowMs - now) / 1000)),
+    resetAt: new Date(resetMs).toISOString()
   };
+}
+
+function recordRateLimitHit(key, limit, windowMs = WINDOW_MS, now = Date.now()) {
+  const { times } = readRateLimit(key, limit, windowMs, now);
+  if (!ipHits.has(key)) makeRoom(ipHits, entry => entry.expiresAt <= now);
+  const updated = times.concat(now);
+  ipHits.set(key, { times: updated, expiresAt: now + windowMs });
+  return formatWindowStatus(updated, limit, windowMs, now);
 }
 
 function checkRateLimit(key, limit, windowMs = WINDOW_MS) {
@@ -310,6 +398,132 @@ function checkRateLimit(key, limit, windowMs = WINDOW_MS) {
   times.push(now);
   ipHits.set(key, { times, expiresAt: now + windowMs });
   return { ok, remaining: remaining - 1, retryAfterSec };
+}
+
+async function readRollingWindowQuota(env, kvKey, memKey, limit, windowMs, now, requestId) {
+  const memFresh = filterFreshTimestamps(ipHits.get(memKey)?.times || [], windowMs, now);
+  let kvFresh = [];
+  if (typeof env?.LP_QUOTA?.get === 'function') {
+    try {
+      const raw = await env.LP_QUOTA.get(kvKey);
+      if (raw) {
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        kvFresh = filterFreshTimestamps(Array.isArray(parsed) ? parsed : parsed?.times, windowMs, now);
+      }
+    } catch (err) {
+      logError('quota_kv_error', requestId, err, env);
+    }
+  }
+  const merged = mergeFreshTimestamps(kvFresh, memFresh);
+  return formatWindowStatus(merged, limit, windowMs, now);
+}
+
+async function consumeRollingWindowQuota(env, kvKey, memKey, limit, windowMs, now, requestId, ctx) {
+  const current = await readRollingWindowQuota(env, kvKey, memKey, limit, windowMs, now, requestId);
+  const updated = current.times.concat(now);
+  if (!ipHits.has(memKey)) makeRoom(ipHits, entry => entry.expiresAt <= now);
+  ipHits.set(memKey, { times: updated, expiresAt: now + windowMs });
+  if (typeof env?.LP_QUOTA?.put === 'function') {
+    const ttlSec = Math.max(60, Math.ceil(windowMs / 1000));
+    const putTask = Promise.resolve()
+      .then(() => env.LP_QUOTA.put(kvKey, JSON.stringify({ times: updated }), { expirationTtl: ttlSec }))
+      .catch(err => logError('quota_kv_error', requestId, err, env));
+    if (typeof ctx?.waitUntil === 'function') ctx.waitUntil(putTask);
+    else await putTask;
+  }
+  return formatWindowStatus(updated, limit, windowMs, now);
+}
+
+function getWritingQuotaSpec(isJudge, rateIp) {
+  const tier = isJudge ? 'judge' : 'pub';
+  return {
+    dayKvKey: `quota:writing_day:${tier}:${rateIp}`,
+    dayMemKey: `writing_day:${tier}:${rateIp}`,
+    dayLimit: isJudge ? WRITING_JUDGE_LIMIT_PER_DAY : WRITING_PUBLIC_LIMIT_PER_DAY,
+    hourMemKey: `writing_hr:${tier}:${rateIp}`,
+    hourLimit: isJudge ? WRITING_JUDGE_BURST_PER_HOUR : WRITING_PUBLIC_BURST_PER_HOUR
+  };
+}
+
+function formatWritingQuota(dayInfo, hourInfo) {
+  const ok = dayInfo.ok && hourInfo.ok;
+  const retryAfterSec = !dayInfo.ok
+    ? dayInfo.retryAfterSec
+    : (!hourInfo.ok ? hourInfo.retryAfterSec : 0);
+  return {
+    ok,
+    used: dayInfo.used,
+    limit: dayInfo.limit,
+    remaining: dayInfo.remaining,
+    effectiveRemaining: Math.min(dayInfo.remaining, hourInfo.remaining),
+    burstUsed: hourInfo.used,
+    burstLimit: hourInfo.limit,
+    burstRemaining: hourInfo.remaining,
+    resetAt: dayInfo.resetAt,
+    burstResetAt: hourInfo.resetAt,
+    retryAfterSec,
+    period: '24h'
+  };
+}
+
+async function buildWritingQuotaCheck(env, isJudge, rateIp, now, requestId) {
+  const spec = getWritingQuotaSpec(isJudge, rateIp);
+  const dayInfo = await readRollingWindowQuota(
+    env, spec.dayKvKey, spec.dayMemKey, spec.dayLimit, DAY_WINDOW_MS, now, requestId
+  );
+  const hourInfo = readRateLimit(spec.hourMemKey, spec.hourLimit, WINDOW_MS, now);
+  return formatWritingQuota(dayInfo, hourInfo);
+}
+
+async function consumeWritingQuota(env, isJudge, rateIp, now, requestId, ctx) {
+  const spec = getWritingQuotaSpec(isJudge, rateIp);
+  const dayAfter = await consumeRollingWindowQuota(
+    env, spec.dayKvKey, spec.dayMemKey, spec.dayLimit, DAY_WINDOW_MS, now, requestId, ctx
+  );
+  const hourAfter = recordRateLimitHit(spec.hourMemKey, spec.hourLimit, WINDOW_MS, now);
+  return formatWritingQuota(dayAfter, hourAfter);
+}
+
+async function buildQuotaStatusPayload(env, isJudge, rateIp, requestId) {
+  const now = Date.now();
+  const tier = isJudge ? 'judge' : 'pub';
+  const writing = await buildWritingQuotaCheck(env, isJudge, rateIp, now, requestId);
+
+  const llmHour = readRateLimit(`llm:${tier}:${rateIp}`, isJudge ? JUDGE_LIMIT_PER_HOUR : PUBLIC_LIMIT_PER_HOUR, WINDOW_MS, now);
+  const llmDay = readRateLimit(`llm_day:${tier}:${rateIp}`, isJudge ? JUDGE_LIMIT_PER_DAY : PUBLIC_LIMIT_PER_DAY, DAY_WINDOW_MS, now);
+  const dictHour = readRateLimit(`dict:${tier}:${rateIp}`, isJudge ? DICT_JUDGE_LIMIT_PER_HOUR : DICT_PUBLIC_LIMIT_PER_HOUR, WINDOW_MS, now);
+  const dictDay = isJudge ? null : readRateLimit(`dict_day:pub:${rateIp}`, DICT_PUBLIC_LIMIT_PER_DAY, DAY_WINDOW_MS, now);
+  const sttHour = readRateLimit(`stt:${tier}:${rateIp}`, isJudge ? STT_JUDGE_LIMIT_PER_HOUR : STT_PUBLIC_LIMIT_PER_HOUR, WINDOW_MS, now);
+
+  return {
+    writing,
+    llm: {
+      used: llmHour.used,
+      limit: llmHour.limit,
+      remaining: Math.min(llmHour.remaining, llmDay.remaining),
+      dayUsed: llmDay.used,
+      dayLimit: llmDay.limit,
+      dayRemaining: llmDay.remaining,
+      resetAt: llmHour.resetAt,
+      dayResetAt: llmDay.resetAt
+    },
+    dict: {
+      used: dictHour.used,
+      limit: dictHour.limit,
+      remaining: dictDay ? Math.min(dictHour.remaining, dictDay.remaining) : dictHour.remaining,
+      dayUsed: dictDay ? dictDay.used : null,
+      dayLimit: dictDay ? dictDay.limit : null,
+      dayRemaining: dictDay ? dictDay.remaining : null,
+      resetAt: dictHour.resetAt,
+      dayResetAt: dictDay ? dictDay.resetAt : null
+    },
+    stt: {
+      used: sttHour.used,
+      limit: sttHour.limit,
+      remaining: sttHour.remaining,
+      resetAt: sttHour.resetAt
+    }
+  };
 }
 
 function recordAuthFailure(rateIp) {
@@ -350,22 +564,38 @@ class BadRequestError extends Error {
 }
 
 async function runGemini(env, payload) {
+  const isWritingGrade = payload.action === 'writing_grade';
   const model = ALLOWED_GEMINI_MODELS.has(payload.model) ? payload.model : 'gemini-3.5-flash-lite';
   const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const sysLimit = isWritingGrade ? 6000 : 2500;
+  const usrLimit = isWritingGrade ? 14000 : 10000;
+  const maxTokensCap = isWritingGrade ? 4200 : 2400;
+  const defaultTokens = isWritingGrade ? 3600 : 1800;
+  const timeoutMs = isWritingGrade ? 45000 : 25000;
+
+  const userParts = [{ text: String(payload.userPrompt || '').slice(0, usrLimit) }];
+  if (payload._chartImage) {
+    userParts.push({
+      inlineData: {
+        mimeType: payload._chartImage.mimeType,
+        data: payload._chartImage.base64
+      }
+    });
+  }
 
   const upstreamRes = await fetch(geminiUrl, {
     method: 'POST',
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       'Content-Type': 'application/json',
       'x-goog-api-key': String(env.GEMINI_API_KEY)
     },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: String(payload.systemPrompt || '').slice(0, 2500) }] },
-      contents: [{ role: 'user', parts: [{ text: String(payload.userPrompt || '').slice(0, 10000) }] }],
+      systemInstruction: { parts: [{ text: String(payload.systemPrompt || '').slice(0, sysLimit) }] },
+      contents: [{ role: 'user', parts: userParts }],
       generationConfig: {
         temperature: Math.min(0.5, Math.max(0, Number(payload.temperature) || 0.25)),
-        maxOutputTokens: Math.min(2400, Math.max(256, Number(payload.maxOutputTokens) || 1800)),
+        maxOutputTokens: Math.min(maxTokensCap, Math.max(256, Number(payload.maxOutputTokens) || defaultTokens)),
         responseMimeType: 'application/json'
       }
     })
@@ -378,13 +608,47 @@ async function runGemini(env, payload) {
   const text = (upstreamJson?.candidates?.[0]?.content?.parts || [])
     .map((pt) => pt.text || '')
     .join('\n');
-  return { text, model, provider: 'gemini' };
+  return { text, model, provider: 'gemini', visionUsed: Boolean(payload._chartImage) };
 }
 
 async function runWorkersAi(env, payload) {
-  const sys = String(payload.systemPrompt || '').slice(0, 2200)
+  const isWritingGrade = payload.action === 'writing_grade';
+  const sysLimit = isWritingGrade ? 5500 : 2200;
+  const usrLimit = isWritingGrade ? 12000 : 9000;
+  const maxTokensCap = isWritingGrade ? 4000 : 1800;
+  const defaultTokens = isWritingGrade ? 3200 : 1400;
+  const sys = String(payload.systemPrompt || '').slice(0, sysLimit)
     + ' Return ONLY raw valid JSON matching the exact schema requested, with no markdown fences and no extra prose.';
-  const usr = String(payload.userPrompt || '').slice(0, 9000);
+  const usr = String(payload.userPrompt || '').slice(0, usrLimit);
+  const temperature = Math.min(0.4, Math.max(0, Number(payload.temperature) || 0.2));
+  const maxTokens = Math.min(maxTokensCap, Math.max(400, Number(payload.maxOutputTokens) || defaultTokens));
+
+  if (isWritingGrade && payload._chartImage) {
+    const img = payload._chartImage;
+    for (const vModel of WORKERS_AI_MODELS_VISION) {
+      try {
+        const result = await env.AI.run(vModel, {
+          messages: [
+            { role: 'system', content: sys },
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: usr },
+                { type: 'image_url', image_url: { url: `data:${img.mimeType};base64,${img.base64}` } }
+              ]
+            }
+          ],
+          temperature,
+          max_tokens: maxTokens
+        });
+        const raw = typeof result === 'string'
+          ? result
+          : (result?.response || result?.choices?.[0]?.message?.content || result?.text || JSON.stringify(result || {}));
+        const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+        return { text, model: vModel, provider: 'cloudflare-workers-ai', visionUsed: true };
+      } catch (_) {}
+    }
+  }
 
   const modelList = payload.liveTurn ? WORKERS_AI_MODELS_LIVE : WORKERS_AI_MODELS_GRADE;
   let lastErr = null;
@@ -395,15 +659,15 @@ async function runWorkersAi(env, payload) {
           { role: 'system', content: sys },
           { role: 'user', content: usr }
         ],
-        temperature: Math.min(0.4, Math.max(0, Number(payload.temperature) || 0.2)),
-        max_tokens: Math.min(1800, Math.max(400, Number(payload.maxOutputTokens) || 1400))
+        temperature,
+        max_tokens: maxTokens
       });
 
       const raw = typeof result === 'string'
         ? result
         : (result?.response || result?.choices?.[0]?.message?.content || result?.text || JSON.stringify(result || {}));
       const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
-      return { text, model, provider: 'cloudflare-workers-ai' };
+      return { text, model, provider: 'cloudflare-workers-ai', visionUsed: false };
     } catch (err) {
       lastErr = err;
     }
@@ -436,21 +700,44 @@ function extractJsonObjectFromText(rawText) {
   }
 }
 
-function base64ToUint8Array(b64) {
+function base64ToUint8Array(b64, invalidMessage = 'Invalid base64 audio') {
   if (!b64 || b64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) {
-    throw new BadRequestError('Invalid base64 audio');
+    throw new BadRequestError(invalidMessage);
   }
   let bin;
   try {
     bin = atob(b64);
   } catch (_) {
-    throw new BadRequestError('Invalid base64 audio');
+    throw new BadRequestError(invalidMessage);
   }
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) {
     out[i] = bin.charCodeAt(i);
   }
   return out;
+}
+
+function parseChartImage(rawChartImage) {
+  if (rawChartImage == null) return null;
+  if (typeof rawChartImage !== 'object' || Array.isArray(rawChartImage)) {
+    throw new BadRequestError('Invalid chart image payload');
+  }
+  const mimeType = String(rawChartImage.mimeType || '').split(';')[0].trim().toLowerCase();
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(mimeType)) {
+    throw new BadRequestError('Unsupported chart image MIME type');
+  }
+  const cleanBase64 = String(rawChartImage.base64 || '')
+    .replace(/^data:[^;]+;base64,/i, '')
+    .replace(/\s+/g, '')
+    .trim();
+  const bytes = base64ToUint8Array(cleanBase64, 'Invalid base64 chart image');
+  if (!bytes.byteLength) {
+    throw new BadRequestError('Empty chart image');
+  }
+  if (bytes.byteLength > MAX_CHART_IMAGE_BYTES) {
+    throw new BadRequestError('Chart image exceeds size limit', 413);
+  }
+  return { mimeType, base64: cleanBase64, byteLength: bytes.byteLength };
 }
 
 function extractNovaTranscript(res) {
@@ -645,7 +932,7 @@ async function handleDict(payload, env, ctx, isJudge, rateIp, headers, requestId
   let cachedBody;
   if (cache) {
     const digestHex = toHex(await digestString(`${mode}:${lang}:${term.toLowerCase()}`));
-    cacheReq = new Request(`https://lp-dict-cache.internal/v2/${digestHex}`, { method: 'GET' });
+    cacheReq = new Request(`https://lp-dict-cache.internal/v3/${digestHex}`, { method: 'GET' });
     try {
       const cached = await cache.match(cacheReq);
       if (cached) cachedBody = await cached.json();
@@ -658,27 +945,38 @@ async function handleDict(payload, env, ctx, isJudge, rateIp, headers, requestId
     return jsonResp({ ...shared, cached: true }, 200, headers);
   }
 
-  const dictLimit = isJudge ? DICT_JUDGE_LIMIT_PER_HOUR : DICT_PUBLIC_LIMIT_PER_HOUR;
-  const rate = checkRateLimit('dict:' + (isJudge ? 'judge:' : 'pub:') + rateIp, dictLimit);
-  if (!rate.ok) return rateResponse(rate, headers, requestId);
+  const now = Date.now();
+  const tier = isJudge ? 'judge' : 'pub';
+  const dictHourKey = `dict:${tier}:${rateIp}`;
+  const dictHourLimit = isJudge ? DICT_JUDGE_LIMIT_PER_HOUR : DICT_PUBLIC_LIMIT_PER_HOUR;
+  const hourCheck = readRateLimit(dictHourKey, dictHourLimit, WINDOW_MS, now);
+  if (!hourCheck.ok) return rateResponse(hourCheck, headers, requestId);
+
+  const dictDayKey = `dict_day:pub:${rateIp}`;
+  const dayCheck = isJudge ? null : readRateLimit(dictDayKey, DICT_PUBLIC_LIMIT_PER_DAY, DAY_WINDOW_MS, now);
+  if (dayCheck && !dayCheck.ok) return rateResponse(dayCheck, headers, requestId);
 
   const schema = mode === 'context'
     ? '{ "selection": "...", "lang": "en|zh", "directVi": "nghĩa cụm/đoạn trong ngữ cảnh này", "contextSentence": "...", "contextVi": "dịch tự nhiên nguyên câu chứa selection", "highlightVi": "cụm tiếng Việt tương ứng với selection trong contextVi", "nuanceVi": "giải thích sắc thái/ngữ pháp/collocation ngắn gọn", "keyTerms": [{ "term": "...", "pos": "(n/v/adj/adv/phrase)", "vi": "nghĩa ngắn" }] }'
-    : '{ "term": "...", "pos": "(n)/(v)/(adj)/...", "ipa": "/.../", "vi": "nghĩa tiếng Việt chính xác", "defEn": "định nghĩa tiếng Anh chuẩn ngắn", "nuanceVi": "sắc thái dùng từ và phân biệt dễ nhầm (vd -ing và -ed)", "ctx": "ngữ cảnh học thuật/công sở/hội thoại", "contextTranslation": "dịch tự nhiên contextSentence sang tiếng Việt nếu có, rỗng nếu không", "etymologyStory": "câu chuyện gốc từ ngắn gọn dễ nhớ, phân tích gốc Latin/Hy Lạp nếu có", "cognates": [{ "word": "...", "vi": "nghĩa Việt", "note": "gốc từ ngắn" }], "collocations": ["..."], "examples": [{ "en": "...", "vi": "..." }] }';
-  const systemPrompt = 'Bạn là từ điển cho người học tiếng Anh và tiếng Trung. Trả về DUY NHẤT 1 JSON hợp lệ theo mẫu, không markdown. '
+    : '{ "term": "...", "pos": "(n)/(v)/(adj)/...", "ipa": "/.../", "vi": "nghĩa tiếng Việt chính xác", "defEn": "định nghĩa tiếng Anh chuẩn ngắn", "nuanceVi": "sắc thái dùng từ và phân biệt dễ nhầm (vd -ing và -ed)", "ctx": "ngữ cảnh học thuật/công sở/hội thoại", "contextTranslation": "dịch tự nhiên contextSentence sang tiếng Việt nếu có, rỗng nếu không", "etymologyStory": "câu chuyện gốc từ ngắn gọn dễ nhớ, phân tích gốc Latin/Hy Lạp nếu có", "cognates": [{ "word": "...", "vi": "nghĩa Việt", "note": "gốc từ ngắn" }], "collocations": ["..."], "examples": [{ "en": "...", "vi": "..." }], "ieltsUsage": { "writingTask1": "cụm/cách dùng học thuật cho IELTS Task 1 (rỗng nếu không hợp)", "writingTask2": "cụm/cách dùng nâng Band cho IELTS Task 2", "speaking": "cách diễn đạt tự nhiên cho IELTS Speaking" }, "commonMistakes": ["1-2 lỗi dễ sai về giới từ/dạng từ/collocation kèm cách sửa ngắn"] }';
+  const systemPrompt = 'Bạn là từ điển học thuật IELTS & tiếng Trung cho người Việt. Trả về DUY NHẤT 1 JSON hợp lệ gọn súc tích theo mẫu, không markdown. '
     + 'Khi lang là auto, hãy nhận diện ngôn ngữ của term. Với chế độ context, selection là term. '
-    + 'Với chế độ word hoặc deep, nếu có contextSentence, BẮT BUỘC xác định đúng pos và vi của term trong câu đó. '
+    + 'Với chế độ word hoặc deep, nếu có contextSentence, BẮT BUỘC xác định đúng pos và vi của term trong câu đó, kèm mục ieltsUsage và commonMistakes ngắn gọn thực chiến. '
     + 'Ví dụ "surprising" trong "a surprising degree" là (adj), không phải (v). Mẫu: ' + schema;
   const userPrompt = 'Tra cứu dữ liệu sau theo chế độ đã chọn: ' + JSON.stringify({
     mode, term, contextSentence, lang, course: isCacheable ? '' : course
   });
   try {
     const out = await runLlm(env, {
-      systemPrompt, userPrompt, liveTurn: true, temperature: 0.2, maxOutputTokens: mode === 'deep' ? 1100 : 750
+      systemPrompt, userPrompt, liveTurn: true, temperature: 0.2, maxOutputTokens: mode === 'deep' ? 1350 : 950
     }, requestId);
     if (!out) return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
     const parsedData = extractJsonObjectFromText(out.text);
     if (!parsedData) throw new Error('Invalid dictionary JSON');
+    const hitNow = Date.now();
+    const hourAfter = recordRateLimitHit(dictHourKey, dictHourLimit, WINDOW_MS, hitNow);
+    const dayAfter = isJudge ? null : recordRateLimitHit(dictDayKey, DICT_PUBLIC_LIMIT_PER_DAY, DAY_WINDOW_MS, hitNow);
+    const remainingQuota = dayAfter ? Math.min(hourAfter.remaining, dayAfter.remaining) : hourAfter.remaining;
     const shared = { ok: true, mode, data: parsedData, cached: false, model: out.model, provider: out.provider };
     if (cacheReq && [parsedData.vi, parsedData.defEn].some(value => typeof value === 'string' && value.trim())) {
       const serialized = JSON.stringify(shared);
@@ -690,7 +988,20 @@ async function handleDict(payload, env, ctx, isJudge, rateIp, headers, requestId
         else await putPromise;
       }
     }
-    return jsonResp({ ...shared, remainingQuota: rate.remaining }, 200, headers);
+    return jsonResp({
+      ...shared,
+      remainingQuota,
+      quota: {
+        used: hourAfter.used,
+        limit: hourAfter.limit,
+        remaining: remainingQuota,
+        dayUsed: dayAfter ? dayAfter.used : null,
+        dayLimit: dayAfter ? dayAfter.limit : null,
+        dayRemaining: dayAfter ? dayAfter.remaining : null,
+        resetAt: hourAfter.resetAt,
+        dayResetAt: dayAfter ? dayAfter.resetAt : null
+      }
+    }, 200, headers);
   } catch (err) {
     logError('dict_error', requestId, err, env);
     return errorResponse('Dictionary inference failed', 'DICT_FAILED', 502, headers, requestId);
@@ -708,7 +1019,13 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
     if (!/^\d+$/.test(cl)) {
       return errorResponse('Invalid Content-Length', 'INVALID_CONTENT_LENGTH', 400, headers, requestId);
     }
-    if (Number(cl) > MAX_STT_BODY_BYTES || (actionHint !== null && actionHint !== 'stt' && Number(cl) > MAX_BODY_BYTES)) {
+    const clNum = Number(cl);
+    const maxCl = actionHint === 'stt'
+      ? MAX_STT_BODY_BYTES
+      : (actionHint === 'writing_grade'
+        ? MAX_WRITING_BODY_BYTES
+        : (actionHint !== null ? MAX_BODY_BYTES : MAX_STT_BODY_BYTES));
+    if (clNum > maxCl) {
       return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
     }
   }
@@ -735,7 +1052,7 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
     if (!sttRate.ok) return rateResponse(sttRate, headers, requestId);
   }
 
-  const body = await readLimitedBody(request, MAX_BODY_BYTES, MAX_STT_BODY_BYTES);
+  const body = await readLimitedBody(request, MAX_BODY_BYTES, MAX_WRITING_BODY_BYTES, MAX_STT_BODY_BYTES);
   if (!body.ok) return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
   let payload;
   try {
@@ -748,37 +1065,124 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
   }
 
   const isStt = payload.action === 'stt';
+  const isWritingGrade = payload.action === 'writing_grade';
   const isTicketRequest = payload.action === 'ws_ticket';
   const ticketRate = isTicketRequest ? checkRateLimit('ws_ticket:' + rateIp, WS_TICKET_LIMIT_PER_HOUR) : null;
   if (actionHint !== 'stt' && passkey !== null) isJudge = await isValidJudgePasskey(env, passkey);
   if (!isJudge && (passkey !== null || isTicketRequest)) return rejectAuth(rateIp, headers, requestId, ticketRate);
   if (ticketRate && !ticketRate.ok) return rateResponse(ticketRate, headers, requestId);
 
-  if (!isStt && body.byteLength > MAX_BODY_BYTES) {
+  if (!isStt && !isWritingGrade && body.byteLength > MAX_BODY_BYTES) {
+    return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
+  }
+  if (isWritingGrade && body.byteLength > MAX_WRITING_BODY_BYTES) {
     return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
   }
   if (isTicketRequest) return jsonResp(await issueWsTicket(env, rawIp), 200, headers);
+  if (payload.action === 'quota_status') {
+    const qRate = checkRateLimit(
+      'quota_status:' + (isJudge ? 'judge:' : 'pub:') + rateIp,
+      isJudge ? QUOTA_STATUS_JUDGE_LIMIT_PER_HOUR : QUOTA_STATUS_PUBLIC_LIMIT_PER_HOUR
+    );
+    if (!qRate.ok) return rateResponse(qRate, headers, requestId);
+    return jsonResp({
+      ok: true,
+      judgeMode: isJudge,
+      quotas: await buildQuotaStatusPayload(env, isJudge, rateIp, requestId)
+    }, 200, headers);
+  }
   if (payload.action === 'dict') return handleDict(payload, env, ctx, isJudge, rateIp, headers, requestId);
 
   if (!isStt && !String(payload.userPrompt || '').trim()) {
     return errorResponse('Missing userPrompt', 'MISSING_USER_PROMPT', 400, headers, requestId);
   }
-  const limit = isStt
-    ? (isJudge ? STT_JUDGE_LIMIT_PER_HOUR : STT_PUBLIC_LIMIT_PER_HOUR)
-    : (isJudge ? JUDGE_LIMIT_PER_HOUR : PUBLIC_LIMIT_PER_HOUR);
-  const rate = checkRateLimit((isStt ? 'stt:' : 'llm:') + (isJudge ? 'judge:' : 'pub:') + rateIp, limit);
-  if (!rate.ok) return rateResponse(rate, headers, requestId);
+
+  if (isWritingGrade) {
+    let parsedChartImage = null;
+    try {
+      parsedChartImage = parseChartImage(payload.chartImage);
+    } catch (err) {
+      if (err instanceof BadRequestError) {
+        return errorResponse(err.message, err.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST', err.status, headers, requestId);
+      }
+      throw err;
+    }
+    const checkNow = Date.now();
+    const quotaCheck = await buildWritingQuotaCheck(env, isJudge, rateIp, checkNow, requestId);
+    if (!quotaCheck.ok) {
+      return rateResponse(quotaCheck, headers, requestId, quotaCheck);
+    }
+    try {
+      const out = await runLlm(env, { ...payload, _chartImage: parsedChartImage }, requestId);
+      if (!out) return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
+      const parsedGrade = extractJsonObjectFromText(out.text);
+      if (!parsedGrade) throw new Error('Invalid writing grade JSON');
+      const quotaAfter = await consumeWritingQuota(env, isJudge, rateIp, Date.now(), requestId, ctx);
+      return jsonResp({
+        ...out,
+        judgeMode: isJudge,
+        remainingQuota: quotaAfter.remaining,
+        quota: quotaAfter
+      }, 200, headers);
+    } catch (err) {
+      logError('writing_grade_error', requestId, err, env);
+      return errorResponse('Proxy inference failed', 'LLM_FAILED', 502, headers, requestId);
+    }
+  }
+
+  if (isStt) {
+    const sttLimit = isJudge ? STT_JUDGE_LIMIT_PER_HOUR : STT_PUBLIC_LIMIT_PER_HOUR;
+    const rate = checkRateLimit('stt:' + (isJudge ? 'judge:' : 'pub:') + rateIp, sttLimit);
+    if (!rate.ok) return rateResponse(rate, headers, requestId);
+    try {
+      const out = await runWorkersAiStt(env, payload);
+      if (!out) return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
+      return jsonResp({ ...out, judgeMode: isJudge, remainingQuota: rate.remaining }, 200, headers);
+    } catch (err) {
+      if (err instanceof BadRequestError) {
+        return errorResponse(err.message, err.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'INVALID_AUDIO', err.status, headers, requestId);
+      }
+      logError('stt_error', requestId, err, env);
+      return errorResponse('STT inference failed', 'STT_FAILED', 502, headers, requestId);
+    }
+  }
+
+  const llmTier = isJudge ? 'judge' : 'pub';
+  const llmHourKey = `llm:${llmTier}:${rateIp}`;
+  const llmDayKey = `llm_day:${llmTier}:${rateIp}`;
+  const llmHourLimit = isJudge ? JUDGE_LIMIT_PER_HOUR : PUBLIC_LIMIT_PER_HOUR;
+  const llmDayLimit = isJudge ? JUDGE_LIMIT_PER_DAY : PUBLIC_LIMIT_PER_DAY;
+  const checkNow = Date.now();
+  const hourCheck = readRateLimit(llmHourKey, llmHourLimit, WINDOW_MS, checkNow);
+  if (!hourCheck.ok) return rateResponse(hourCheck, headers, requestId);
+  const dayCheck = readRateLimit(llmDayKey, llmDayLimit, DAY_WINDOW_MS, checkNow);
+  if (!dayCheck.ok) return rateResponse(dayCheck, headers, requestId);
 
   try {
-    const out = isStt ? await runWorkersAiStt(env, payload) : await runLlm(env, payload, requestId);
+    const out = await runLlm(env, payload, requestId);
     if (!out) return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
-    return jsonResp({ ...out, judgeMode: isJudge, remainingQuota: rate.remaining }, 200, headers);
+    const hitNow = Date.now();
+    const hourAfter = recordRateLimitHit(llmHourKey, llmHourLimit, WINDOW_MS, hitNow);
+    const dayAfter = recordRateLimitHit(llmDayKey, llmDayLimit, DAY_WINDOW_MS, hitNow);
+    const remainingQuota = Math.min(hourAfter.remaining, dayAfter.remaining);
+    return jsonResp({
+      ...out,
+      judgeMode: isJudge,
+      remainingQuota,
+      quota: {
+        used: hourAfter.used,
+        limit: hourAfter.limit,
+        remaining: remainingQuota,
+        dayUsed: dayAfter.used,
+        dayLimit: dayAfter.limit,
+        dayRemaining: dayAfter.remaining,
+        resetAt: hourAfter.resetAt,
+        dayResetAt: dayAfter.resetAt
+      }
+    }, 200, headers);
   } catch (err) {
-    if (err instanceof BadRequestError) {
-      return errorResponse(err.message, err.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'INVALID_AUDIO', err.status, headers, requestId);
-    }
-    logError(isStt ? 'stt_error' : 'llm_error', requestId, err, env);
-    return errorResponse(isStt ? 'STT inference failed' : 'Proxy inference failed', isStt ? 'STT_FAILED' : 'LLM_FAILED', 502, headers, requestId);
+    logError('llm_error', requestId, err, env);
+    return errorResponse('Proxy inference failed', 'LLM_FAILED', 502, headers, requestId);
   }
 }
 

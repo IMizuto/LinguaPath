@@ -1445,7 +1445,7 @@
       dictApi.open(cleanTerm, { lang: "en", fromSearch: true });
       return;
     }
-    loadScriptOnce("assets/s4-word-dict.js?v=4").then(function () {
+    loadScriptOnce("assets/s4-word-dict.js?v=5").then(function () {
       var loadedApi = globalScope.S4Dict || globalScope.LPDict || globalScope.S4WordDict;
       if (loadedApi && typeof loadedApi.open === "function") {
         loadedApi.open(cleanTerm, { lang: "en", fromSearch: true });

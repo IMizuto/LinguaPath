@@ -22,6 +22,12 @@
     "REQUIRE_ORIGIN": "true",
     "ALLOW_LOCAL_ORIGINS": "false"
   },
+  "kv_namespaces": [
+    {
+      "binding": "LP_QUOTA",
+      "id": "ef9c3d8d598a40eab29d26d5a2d04f50"
+    }
+  ],
   "env": {
     "dev": {
       "vars": {
@@ -30,11 +36,17 @@
       },
       "ai": {
         "binding": "AI"
-      }
+      },
+      "kv_namespaces": [
+        {
+          "binding": "LP_QUOTA",
+          "id": "ef9c3d8d598a40eab29d26d5a2d04f50"
+        }
+      ]
     }
   }
-  // Optional replay marker storage. Use a namespace ID from this account.
-  // ,"kv_namespaces": [{ "binding": "LP_TICKETS", "id": "<KV_NAMESPACE_ID>" }]
+  // Optional replay marker storage. Use namespace ID from this account.
+  // ,"kv_namespaces": [{ "binding": "LP_TICKETS", "id": "<KV_NAMESPACE_ID>" }, { "binding": "LP_QUOTA", "id": "ef9c3d8d598a40eab29d26d5a2d04f50" }]
   // Optional edge rate limiter. Choose a unique positive integer namespace ID.
   // ,"ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } }]
   // Custom Domain: replace the existing workers_dev value with false after cutover.
