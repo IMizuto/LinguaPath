@@ -748,8 +748,8 @@ test('writing_grade handles Task 1 chartImage vision (Gemini + Workers AI fallba
   assert.equal(fallbackRes.status, 200);
   const fallbackData = await fallbackRes.json();
   assert.equal(fallbackData.visionUsed, false);
-  assert.equal(workersCalls[0].model, '@cf/meta/llama-4-scout-17b-16e-instruct');
-  assert.equal(workersCalls[1].model, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(workersCalls[0].model, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(workersCalls[1].model, '@cf/meta/llama-4-scout-17b-16e-instruct');
   assert.equal(workersCalls[2].model, '@cf/google/gemma-4-26b-a4b-it');
 
   assert.equal((await post({
@@ -833,7 +833,7 @@ test('writing_grade pipeline v2 streams NDJSON progress, fetches remote chartIma
       run: async (model, input) => {
         aiCalls++;
         if (aiCalls === 1) {
-          assert.equal(model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+          assert.equal(model, '@cf/google/gemma-4-26b-a4b-it');
           assert.ok(Array.isArray(input.messages[1].content));
           return { response: '<think>look at chart</think>{"chartReadingVi":"Sơ đồ 9 giai đoạn cá hồi.","chartFactsEn":"9 stages from egg to adult"}' };
         }
@@ -923,4 +923,7 @@ test('extractWorkersAiText, stripThinkingTags, and JSON fallback handle reasonin
   ]);
   assert.deepEqual(seenInputs[0].input.chat_template_kwargs, { enable_thinking: false });
   assert.equal(seenInputs[1].input.chat_template_kwargs, undefined);
+
+  const repaired = __internals.extractJsonObjectFromText('{"scores":{"tr":7,"cc":7,},"arr":[1,2,],}');
+  assert.deepEqual(repaired, { scores: { tr: 7, cc: 7 }, arr: [1, 2] });
 });

@@ -25,8 +25,8 @@ const WORKERS_AI_MODELS_GRADE = [
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 ];
 const WORKERS_AI_MODELS_VISION = [
-  '@cf/meta/llama-4-scout-17b-16e-instruct',
-  '@cf/google/gemma-4-26b-a4b-it'
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/meta/llama-4-scout-17b-16e-instruct'
 ];
 const WORKERS_AI_MODELS_LIVE = [
   '@cf/meta/llama-4-scout-17b-16e-instruct',
@@ -743,15 +743,21 @@ function stripThinkingTags(rawText) {
 
 function extractJsonObjectFromText(rawText) {
   const text = stripThinkingTags(rawText).replace(/^```(?:json)?\s*|\s*```$/gi, '').trim();
-  try {
-    const value = JSON.parse(text);
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
-  } catch (_) {
-    const start = text.indexOf('{');
-    const end = text.lastIndexOf('}');
-    if (start < 0 || end <= start) return null;
-    try { return JSON.parse(text.slice(start, end + 1)); } catch (_) { return null; }
-  }
+  const tryParse = (candidate) => {
+    try {
+      const value = JSON.parse(candidate);
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+    } catch (_) {
+      return null;
+    }
+  };
+  const direct = tryParse(text);
+  if (direct) return direct;
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  const sliced = text.slice(start, end + 1);
+  return tryParse(sliced) || tryParse(sliced.replace(/,\s*([}\]])/g, '$1'));
 }
 
 function uint8ArrayToBase64(bytes) {
@@ -1215,15 +1221,19 @@ async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rat
         systemPrompt: stages.chartSystemPrompt,
         userPrompt: stages.chartUserPrompt || 'Inspect this IELTS Academic Writing Task 1 image objectively.',
         temperature: 0.15,
-        maxOutputTokens: 900,
+        maxOutputTokens: 1200,
         _chartImage: parsedChartImage
       }, requestId);
       if (chartOut) {
         visionUsed = Boolean(chartOut.visionUsed);
         const chartObj = extractJsonObjectFromText(chartOut.text);
         if (chartObj) {
-          chartReadingVi = String(chartObj.chartReadingVi || '').trim();
-          chartFactsEn = String(chartObj.chartFactsEn || '').trim();
+          chartReadingVi = typeof chartObj.chartReadingVi === 'string'
+            ? chartObj.chartReadingVi.trim()
+            : (chartObj.chartReadingVi ? JSON.stringify(chartObj.chartReadingVi) : '');
+          chartFactsEn = typeof chartObj.chartFactsEn === 'string'
+            ? chartObj.chartFactsEn.trim()
+            : (chartObj.chartFactsEn ? JSON.stringify(chartObj.chartFactsEn) : '');
         }
       }
     } catch (chartErr) {
@@ -1258,7 +1268,7 @@ async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rat
     systemPrompt: stages.scoreSystemPrompt || payload.systemPrompt || '',
     userPrompt: scoreUserPrompt,
     temperature: 0.2,
-    maxOutputTokens: 2800,
+    maxOutputTokens: 3000,
     _chartImage: (!chartFactsEn && parsedChartImage) ? parsedChartImage : null
   }, requestId);
   if (!scoreOut) {
@@ -1302,7 +1312,7 @@ async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rat
         }
       }
       const upgradeUserPrompt = enrichPromptJson(stages.upgradeUserPrompt || stages.scoreUserPrompt || payload.userPrompt || '', {
-        chartFactsEn: chartFactsEn ? chartFactsEn.slice(0, 1400) : undefined,
+        chartFactsEn: chartFactsEn ? chartFactsEn.slice(0, 2000) : undefined,
         examinerScores: scoreObj.scores || undefined,
         examinerFindings: Object.keys(compactIssues).length ? compactIssues : undefined
       });
@@ -1617,6 +1627,7 @@ export const __internals = {
   fetchAllowedChartImage,
   extractWorkersAiText,
   stripThinkingTags,
+  extractJsonObjectFromText,
   stateSizes: () => ({ ipHits: ipHits.size, usedWsTickets: usedWsTickets.size }),
   resetState() {
     ipHits.clear();

@@ -589,7 +589,17 @@
   }
 
   function stripThinkingTags(rawText) {
-    return String(rawText || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+    return String(rawText || '')
+      .replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '')
+      .trim();
+  }
+
+  function cleanSummaryVi(rawText) {
+    return String(rawText || '')
+      .replace(/^\s*(?:Sentence|Câu)\s*1\s*[:.\-\u2013]\s*/i, '')
+      .replace(/\s*(?:Sentence|Câu)\s*2\s*[:.\-\u2013]\s*/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   function escHtml(str) {
@@ -1574,30 +1584,32 @@
       ? [
           'TASK 1 ACADEMIC CALIBRATION (2023+ Public Band Descriptors, WHOLE BANDS 1-9):',
           '- TA (scores.tr, 25%): Band 5 = mechanical detail recount, no clear overview or inaccurate data; Band 6 = overview attempted & appropriate selection, minor gaps/inaccuracies; Band 7 = clear overview of main trends/stages + key features highlighted without irrelevant speculation; Band 8 = all requirements covered sufficiently, accurate data grouping and zero outside speculation.',
+          '- VISUAL TOLERANCE: On charts without printed data labels, do NOT penalise minor +-1% estimation differences; flag ONLY clear misreads (>=2-3% off), wrong trends, or omitted key categories/years.',
+          '- TIMEFRAME & TENSE: Check whether chart years are past, present, or future projections (e.g. 2030/2040); diagnose tense errors accurately (future projections require future/projection phrasing like "is projected to rise", NOT past tense).',
           '- VISION 2-PHASE RULE: If a chart/diagram image is attached, FIRST write chartReadingVi (2-4 factual Vietnamese sentences listing chart type, axes/units, exact count of stages/categories/arrows seen on the image, and overall trends), THEN audit every number/stage/arrow in studentEssay against that image. If no image is attached, state clearly that visual audit is based on prompt description only.',
           '- TASK 1 REWRITE GUARD: In upgradedEssay for Task 1, NEVER add an emotional/opinionated conclusion (e.g. "demonstrates the importance of preserving..."). End strictly after reporting the final stage/data.'
         ].join(' ')
       : [
           'TASK 2 CALIBRATION (2023+ Public Band Descriptors, WHOLE BANDS 1-9):',
-          '- TR (scores.tr, 25%): Band 5 = partial answer, unclear position or underdeveloped main ideas; Band 6 = all parts addressed unevenly, relevant position but thin/repetitive development; Band 7 = all parts clearly addressed, clear position throughout, main ideas extended & supported; Band 8 = thorough, well-developed, tightly reasoned arguments with well-extended support.',
+          '- TR (scores.tr, 25%): Band 5 = partial answer, unclear position or underdeveloped main ideas; Band 6 = all parts addressed unevenly, relevant position but thin/repetitive development; Band 7 = all parts clearly addressed with a clear position throughout, though some arguments or concessions contain unelaborated assertions, mild over-generalisation, or minor focus drift (e.g. shifting to gym cost instead of outdoor health); Band 8 = thorough, tightly focused, well-extended arguments AND well-reasoned concessions with nuanced hedging — reserve Band 8 ONLY when support is genuinely deep without unsubstantiated claims.',
           '- PENALISE memorised/formulaic template chunks, over-generalised claims (e.g. absolute verbs like guarantees/eliminates without hedging), and irrelevant padding.'
         ].join(' ');
 
     var sharedRubric = [
       'SHARED CALIBRATION (25% each, Fit-Every-Feature rule — scores.tr, cc, lr, gra MUST be WHOLE INTEGERS 1-9; overall is floored to nearest 0.5 separately):',
-      '- CC: Band 5 = choppy/repetitive linkers; Band 6 = clear overall progression but mechanical/faulty cohesion; Band 7 = logical progression, flexible cohesive devices & clear central paragraph topic; Band 8 = seamless sequencing and unobtrusive referencing.',
-      '- LR: Band 5 = limited/repetitive lexis; Band 6 = adequate range, some collocation/word-choice errors; Band 7 = flexible & precise lexis with style/collocation awareness; Band 8 = wide, fluent, natural vocabulary with rare slips.',
-      '- GRA: Band 5 = basic structures, frequent errors causing strain; Band 6 = mix of simple/complex with recurring errors; Band 7 = variety of complex structures, frequent error-free sentences; Band 8 = wide range used flexibly, majority of sentences error-free.'
+      '- CC: Band 5 = choppy/repetitive linkers or comma splices; Band 6 = clear overall progression but mechanical/faulty cohesion or comma splices; Band 7 = logical progression and clear central paragraph topics, BUT mechanical paragraph openers ("Firstly, ... / Secondly, ... / On the other hand, ...") or bare vague pronouns ("As a result, this creates...") cap CC at 7; Band 8 = seamless, unobtrusive sequencing and precise referencing throughout.',
+      '- LR: Band 4 = very basic/repetitive lexis with frequent word-choice, word-form, or spelling errors causing strain; Band 5 = limited/repetitive lexis with noticeable errors or informal phrasing; Band 6 = adequate range OR clean/readable essay that relies on basic repetitive modifiers ("big parks", "big cities", "important role") and 3+ unnatural/imprecise collocations (e.g. "high buildings", "release stress", "a big amount of money", "more friendly") — CAP LR AT 6 when these unnatural collocations/basic repetitions appear even if grammar is fairly clean; Band 7 = flexible & natural collocations with style awareness and only rare slips; Band 8 = wide, fluent, sophisticated lexis used naturally (e.g. "upward mobility", "institutional knowledge", "groupthink", "operational efficiency") with rare slips.',
+      '- GRA: Band 5 = basic structures, frequent errors causing strain; Band 6 = mix of simple/complex with recurring errors/comma splices; Band 7 = good variety of complex structures and frequent error-free sentences, BUT subtle article/preposition slips (e.g. missing "the", "people from different ages") or mostly standard clause patterns cap GRA at 7; Band 8 = genuinely wide structural range (participle clauses, parallel/concessive variety, clean punctuation) used flexibly with the vast majority of sentences error-free.'
     ].join(' ');
 
     var rulesAndSchema = [
       'STRICT FEEDBACK RULES:',
       '1. STRICT CRITERION ISOLATION: Place each flaw in ONLY its primary criterion under criteriaIssues.{tr,cc,lr,gra} (max 5 highest-impact issues per criterion). Do NOT put vocabulary issues in TA/TR or sentence complexity advice in CC.',
-      '2. SCORE-EVIDENCE CONSISTENCY: For EVERY criterion scored below 9, you MUST provide 1-4 concrete issues in criteriaIssues[criterion]. Never give Band 5-7 and leave that criterion empty.',
+      '2. SCORE-EVIDENCE CONSISTENCY: For EVERY criterion scored <= 7, provide 1-3 concise concrete issues in criteriaIssues[criterion] with VERBATIM evidenceQuote from studentEssay; for Band 8, provide 1 concise polish issue. NEVER leave criteriaIssues[k] empty for any score <= 8.',
       '3. SURGICAL EVIDENCE & NEXT BAND TARGET: Every evidenceQuote in criteriaIssues and sentenceUpgrades MUST be copied VERBATIM from studentEssay. NEVER downgrade existing C1/C2 lexis (e.g. "master the nuances"). In nextBandTips[k], target EXACTLY Band (score[k] + 1).',
-      '4. UPGRADES REQUIRED FOR BOTH TASK 1 & TASK 2: Provide 3-5 sentenceUpgrades, 5-8 NEW topic-relevant vocabTable items (words/collocations NOT already appearing in studentEssay), and upgradedEssay (preserving original paragraph boundaries with "\\n\\n").',
+      '4. UPGRADES REQUIRED FOR BOTH TASK 1 & TASK 2: Provide 3-4 sentenceUpgrades, 5-7 NEW concise vocabTable items (collocations/words NOT already appearing in studentEssay, exampleEn <= 14 words), and upgradedEssay (preserving original paragraph boundaries with "\\n\\n"). Use single quotes (\'...\') inside Vietnamese explanations; NEVER put unescaped double quotes inside JSON strings.',
       '5. Respond ONLY in valid JSON with exact keys:',
-      '{"scores":{"tr":7,"cc":7,"lr":7,"gra":7},"chartReadingVi":"' + (isTask1 ? '2-4 Vietnamese sentences reading the chart/prompt objectively' : '') + '","summaryVi":"Sentence 1: main strength. Sentence 2: #1 priority fix.","priorityAlerts":[{"severity":"critical|major|tip","criterion":"' + (isTask1 ? 'TA' : 'TR') + '|CC|LR|GRA","titleVi":"short title","detailVi":"1-2 Vietnamese sentences"}],"criteriaFeedback":{"tr":"2 Vietnamese sentences","cc":"2 Vietnamese sentences","lr":"2 Vietnamese sentences","gra":"2 Vietnamese sentences"},"nextBandTips":{"tr":"1-2 Vietnamese sentences to reach Band N+1","cc":"...","lr":"...","gra":"..."},"criteriaIssues":{"tr":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"2 Vietnamese sentences","howToFixVi":"1 Vietnamese sentence","severity":"major"}],"cc":[],"lr":[],"gra":[]},"sentenceUpgrades":[{"evidenceQuote":"exact sentence","upgradedSentence":"Band 8.0+ sentence","targetBand":8,"techniqueVi":"Vietnamese explanation of upgrade technique"}],"vocabTable":[{"word":"new academic phrase not in essay","pos":"(n/v/adj/phrase)","band":"8.0","meaningVi":"Vietnamese meaning","replaceFrom":"simpler word from essay or empty","exampleEn":"concise academic sentence"}],"upgradedEssay":"Full Band 8.0+ rewrite preserving student ideas & paragraph structure with \\n\\n between paragraphs","strengths":["Vietnamese"],"improvements":["Vietnamese"]}'
+      '{"scores":{"tr":7,"cc":7,"lr":7,"gra":7},"chartReadingVi":"' + (isTask1 ? '2-4 Vietnamese sentences reading the chart/prompt objectively' : '') + '","summaryVi":"2 natural Vietnamese sentences stating main strength and top priority fix (NO English prefixes)","priorityAlerts":[{"severity":"critical|major|tip","criterion":"' + (isTask1 ? 'TA' : 'TR') + '|CC|LR|GRA","titleVi":"short title","detailVi":"1 concise Vietnamese sentence"}],"criteriaFeedback":{"tr":"1-2 concise Vietnamese sentences","cc":"1-2 concise Vietnamese sentences","lr":"1-2 concise Vietnamese sentences","gra":"1-2 concise Vietnamese sentences"},"nextBandTips":{"tr":"1 concise Vietnamese sentence to reach Band N+1","cc":"...","lr":"...","gra":"..."},"criteriaIssues":{"tr":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"1 concise Vietnamese sentence","howToFixVi":"1 short Vietnamese fix","severity":"major"}],"cc":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"1 concise Vietnamese sentence","howToFixVi":"1 short Vietnamese fix","severity":"major"}],"lr":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"1 concise Vietnamese sentence","howToFixVi":"1 short Vietnamese fix","severity":"minor"}],"gra":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"1 concise Vietnamese sentence","howToFixVi":"1 short Vietnamese fix","severity":"major"}]},"sentenceUpgrades":[{"evidenceQuote":"exact sentence","upgradedSentence":"Band 8.0+ sentence","targetBand":8,"techniqueVi":"1 concise Vietnamese explanation"}],"vocabTable":[{"word":"new academic phrase not in essay","pos":"(n/v/adj/phrase)","band":"8.0","meaningVi":"Vietnamese meaning","replaceFrom":"simpler word from essay or empty","exampleEn":"concise academic sentence <= 14 words"}],"upgradedEssay":"Full Band 8.0+ rewrite preserving student ideas & paragraph structure with \\n\\n between paragraphs","strengths":["Vietnamese"],"improvements":["Vietnamese"]}'
     ].join(' ');
 
     return [
@@ -1615,11 +1627,12 @@
     var o = opts || {};
     return [
       'You are an IELTS Academic Writing Task 1 Visual Fact-Checker.',
-      'Inspect the attached chart/diagram/process/map image carefully. Do NOT guess or invent unseen labels.',
-      'List: (1) chart/diagram type, (2) axes, units, time periods, or habitats/zones, (3) EXACT count and exact spelling of every stage/category/label shown on the image, (4) arrow directions / main trends / highest & lowest values.',
+      'Inspect the attached chart/diagram/process/map image carefully. Read Y-axis tick marks and horizontal/vertical gridlines precisely; do NOT guess or invent unseen labels or values.',
+      'For bar/line/pie/table charts: list chart type, axes, units, exact time periods, and a compact structured "series -> {year/category: value}" table in chartFactsEn (prefix "~" only when estimating between gridlines without printed numbers), plus highest/lowest points and crossovers.',
+      'For process diagrams or maps: list EXACT count and exact spelling of every stage/label/zone and all arrow directions.',
       o.prompt ? ('Task prompt context: ' + String(o.prompt).slice(0, 600)) : '',
       'Respond ONLY in valid JSON with exact keys:',
-      '{"chartReadingVi":"2-4 concise objective Vietnamese sentences summarizing the image (type, exact count of stages/categories, units/zones, key trends or cycle direction).","chartFactsEn":"Detailed factual English inventory of every label, stage count, arrow direction, and numeric value visible on the image for examiner cross-checking."}'
+      '{"chartReadingVi":"2-4 concise objective Vietnamese sentences summarizing the image (type, exact count of stages/categories, units/zones, key trends or cycle direction).","chartFactsEn":"Single English text string (NOT a nested JSON object) containing a factual inventory with a compact series -> {year/category: value} table (or stage count & arrow flow), every visible label, and main trends."}'
     ].filter(Boolean).join(' ');
   }
 
@@ -1633,11 +1646,13 @@
       ? [
           'TASK 1 ACADEMIC CALIBRATION (2023+ Public Band Descriptors, WHOLE BANDS 1-9):',
           '- TA (scores.tr, 25%): Band 5 = mechanical detail recount, missing overview or inaccurate data/stage count; Band 6 = overview attempted, some inaccurate details or minor speculation; Band 7 = clear overview of main trends/stages + key features highlighted accurately without speculation; Band 8 = all requirements covered sufficiently, accurate data/stages and zero outside speculation.',
-          '- Cross-check every number, stage count, label, and arrow direction in studentEssay against chartFactsEn (if provided).'
+          '- Cross-check every number, stage count, label, and arrow direction in studentEssay against chartFactsEn (if provided).',
+          '- VISUAL TOLERANCE: On charts without printed data labels, do NOT penalise minor +-1% estimation differences; flag ONLY clear misreads (>=2-3% off), wrong trends, or omitted key categories/years.',
+          '- TIMEFRAME & TENSE: Check whether chart years are past, present, or future projections (e.g. 2030/2040); diagnose tense errors accurately (future projections need future/projection phrasing like "is projected to rise", NOT past tense).'
         ].join(' ')
       : [
           'TASK 2 CALIBRATION (2023+ Public Band Descriptors, WHOLE BANDS 1-9):',
-          '- TR (scores.tr, 25%): Band 5 = partial answer, unclear position or underdeveloped main ideas; Band 6 = all parts addressed unevenly, relevant position but thin/over-generalised support; Band 7 = all parts clearly addressed, clear position throughout, main ideas extended & supported; Band 8 = thorough, well-developed, tightly reasoned arguments with nuanced hedging.',
+          '- TR (scores.tr, 25%): Band 5 = partial answer, unclear position or underdeveloped main ideas; Band 6 = all parts addressed unevenly, relevant position but thin/over-generalised support; Band 7 = all parts clearly addressed with a clear position throughout, though some arguments or concessions contain unelaborated assertions, mild over-generalisation, or minor focus drift (e.g. shifting to gym cost instead of outdoor health); Band 8 = thorough, tightly focused, well-extended arguments AND well-reasoned concessions with nuanced hedging — reserve Band 8 ONLY when support is genuinely deep without unsubstantiated claims.',
           '- Flag absolute/over-generalised claims (e.g. guarantees/eliminates without qualification) under TR.'
         ].join(' ');
 
@@ -1646,16 +1661,16 @@
       'Assign WHOLE INTEGER BANDS (1-9: 4, 5, 6, 7, 8, 9 — NO .5 increments) to the 4 criteria: scores.tr, scores.cc, scores.lr, scores.gra. Overall is computed separately by flooring to 0.5.',
       rubricAnchors,
       'SHARED CALIBRATION (25% each, Fit-Every-Feature rule):',
-      '- CC: Band 5 = choppy/repetitive linkers; Band 6 = clear progression but mechanical/faulty cohesion; Band 7 = logical progression, flexible cohesion & clear central paragraph topic; Band 8 = seamless sequencing and unobtrusive referencing.',
-      '- LR: Band 5 = limited lexis; Band 6 = adequate range, some collocation/register slips; Band 7 = flexible & precise lexis with style awareness; Band 8 = wide, fluent, natural vocabulary with rare slips.',
-      '- GRA: Band 5 = basic structures, frequent errors; Band 6 = mix of simple/complex with recurring grammar/punctuation errors; Band 7 = variety of complex structures, frequent error-free sentences; Band 8 = wide range used flexibly, majority error-free.',
+      '- CC: Band 5 = choppy/repetitive linkers or comma splices; Band 6 = clear progression but mechanical/faulty cohesion or comma splices; Band 7 = logical progression & clear central paragraph topics, BUT mechanical paragraph openers ("Firstly, ... / Secondly, ... / On the other hand, ...") or bare vague pronouns ("As a result, this creates...") cap CC at 7; Band 8 = seamless, unobtrusive sequencing and precise referencing.',
+      '- LR: Band 4 = very basic/repetitive lexis with frequent word-choice/form/spelling errors causing strain; Band 5 = limited/repetitive lexis with noticeable errors/informal phrasing; Band 6 = adequate range OR clean/readable essay that relies on basic repetitive modifiers ("big parks", "big cities", "important role") and 3+ unnatural/imprecise collocations (e.g. "high buildings", "release stress", "a big amount of money", "more friendly") — CAP LR AT 6 when these unnatural collocations/basic repetitions appear even if grammar is fairly clean; Band 7 = flexible & natural collocations with style awareness and rare slips; Band 8 = wide, fluent, sophisticated lexis used naturally (e.g. "upward mobility", "institutional knowledge", "groupthink", "operational efficiency") with rare slips.',
+      '- GRA: Band 5 = basic structures, frequent errors; Band 6 = mix of simple/complex with recurring grammar/punctuation errors (e.g. comma splices); Band 7 = good variety of complex structures & frequent error-free sentences, BUT subtle article/preposition slips (e.g. missing "the", "people from different ages") or mostly standard clause patterns cap GRA at 7; Band 8 = genuinely wide structural range (participle clauses, parallel/concessive variety, clean punctuation) used flexibly with the vast majority error-free.',
       'STRICT AUDIT RULES:',
-      '1. CRITERION ISOLATION: Put data/stage/prompt-coverage flaws ONLY in tr; paragraphing/linking/referencing flaws ONLY in cc; register/collocation/repetition flaws ONLY in lr; grammar/punctuation/clause-structure flaws ONLY in gra.',
-      '2. SCORE-EVIDENCE CONSISTENCY: Every criterion scored <= 8 MUST have at least 1-4 concrete issues in criteriaIssues[criterion] with VERBATIM evidenceQuote from studentEssay.',
+      '1. CRITERION ISOLATION: Put data/stage/prompt-coverage flaws ONLY in tr; paragraphing/linking/referencing flaws ONLY in cc; register/collocation/repetition flaws ONLY in lr; grammar/punctuation/clause-structure/tense flaws ONLY in gra.',
+      '2. SCORE-EVIDENCE CONSISTENCY: Every criterion scored <= 7 MUST provide 1-3 concise concrete issues in criteriaIssues[criterion] with VERBATIM evidenceQuote from studentEssay; Band 8 MUST have 1 concise polish issue. NEVER leave criteriaIssues[k] empty for any score <= 8.',
       '3. NEVER downgrade genuine Band 8-9 vocabulary/collocations (e.g. "master the nuances", "upward mobility"). Fix only real flaws or register slips.',
-      '4. In nextBandTips[k], state specifically what is needed to reach Band (scores[k] + 1), matching exact target band.',
+      '4. In nextBandTips[k], state concisely in 1 sentence what is needed to reach Band (scores[k] + 1), matching exact target band. Use single quotes (\'...\') inside Vietnamese explanations; NEVER put unescaped double quotes inside JSON string values.',
       '5. Respond ONLY in valid JSON (do NOT output sentenceUpgrades, vocabTable, or upgradedEssay in this phase):',
-      '{"scores":{"tr":7,"cc":7,"lr":7,"gra":7},"chartReadingVi":"' + (isTask1 ? '2-4 Vietnamese sentences summarizing chart facts or prompt' : '') + '","summaryVi":"Sentence 1: main strength. Sentence 2: #1 priority fix.","priorityAlerts":[{"severity":"critical|major|tip","criterion":"' + (isTask1 ? 'TA' : 'TR') + '|CC|LR|GRA","titleVi":"short title","detailVi":"1-2 Vietnamese sentences"}],"criteriaFeedback":{"tr":"2 Vietnamese sentences","cc":"2 Vietnamese sentences","lr":"2 Vietnamese sentences","gra":"2 Vietnamese sentences"},"nextBandTips":{"tr":"1-2 Vietnamese sentences to reach Band (scores.tr + 1)","cc":"...","lr":"...","gra":"..."},"criteriaIssues":{"tr":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"2 Vietnamese sentences","howToFixVi":"1 Vietnamese sentence","severity":"major"}],"cc":[],"lr":[],"gra":[]},"strengths":["Vietnamese"],"improvements":["Vietnamese"]}'
+      '{"scores":{"tr":7,"cc":7,"lr":7,"gra":7},"chartReadingVi":"' + (isTask1 ? '2-4 Vietnamese sentences summarizing chart facts or prompt' : '') + '","summaryVi":"2 natural Vietnamese sentences stating main strength and top priority fix (NO English prefixes)","priorityAlerts":[{"severity":"critical|major|tip","criterion":"' + (isTask1 ? 'TA' : 'TR') + '|CC|LR|GRA","titleVi":"short title","detailVi":"1 concise Vietnamese sentence"}],"criteriaFeedback":{"tr":"1-2 concise Vietnamese sentences","cc":"1-2 concise Vietnamese sentences","lr":"1-2 concise Vietnamese sentences","gra":"1-2 concise Vietnamese sentences"},"nextBandTips":{"tr":"1 concise Vietnamese sentence to reach Band (scores.tr + 1)","cc":"...","lr":"...","gra":"..."},"criteriaIssues":{"tr":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"1 concise Vietnamese sentence","howToFixVi":"1 short Vietnamese fix","severity":"major"}],"cc":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"1 concise Vietnamese sentence","howToFixVi":"1 short Vietnamese fix","severity":"major"}],"lr":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"1 concise Vietnamese sentence","howToFixVi":"1 short Vietnamese fix","severity":"minor"}],"gra":[{"evidenceQuote":"exact phrase","fix":"minimal fix","reasonVi":"1 concise Vietnamese sentence","howToFixVi":"1 short Vietnamese fix","severity":"major"}]},"strengths":["Vietnamese"],"improvements":["Vietnamese"]}'
     ].join(' ');
   }
 
@@ -1668,11 +1683,11 @@
       'You are an IELTS Band 8.5+ Writing Coach upgrading a candidate essay.',
       'You will receive prompt, chartFactsEn (if Task 1), studentEssay, and examiner findings from Phase 2.',
       'STRICT RULES:',
-      '1. sentenceUpgrades: Pick 3-5 weakest/improvable sentences from studentEssay. Copy evidenceQuote VERBATIM, provide a natural Band 8.0+ upgradedSentence, and explain the technique in Vietnamese.',
-      '2. vocabTable: Provide 5-8 high-value academic words or collocations relevant to this topic that DO NOT ALREADY APPEAR anywhere in studentEssay (never list words the student already used). Include Vietnamese meaning, replaceFrom (simpler phrase in essay or empty), and a clean exampleEn.',
+      '1. sentenceUpgrades: Pick 3-4 weakest/improvable sentences from studentEssay. Copy evidenceQuote VERBATIM, provide a natural Band 8.0+ upgradedSentence, and explain the technique concisely in Vietnamese.',
+      '2. vocabTable: Provide 5-7 high-value academic words or collocations relevant to this topic that DO NOT ALREADY APPEAR anywhere in studentEssay (never list words the student already used). Include Vietnamese meaning, replaceFrom (exact simpler/weak phrase from studentEssay or empty), and a concise exampleEn (<= 14 words).',
       '3. upgradedEssay: Rewrite the full essay at Band 8.0+ preserving the student core ideas and exact paragraph structure separated by "\\n\\n".',
       isTask1
-        ? '4. TASK 1 STRICT BOUNDARY: Keep Task 1 factual (Intro -> Overview -> Body 1 -> Body 2). NEVER invent outside facts or add an opinion/moralizing conclusion paragraph.'
+        ? '4. TASK 1 STRICT BOUNDARY & DATA FIDELITY: Keep Task 1 factual (Intro -> Overview -> Body 1 -> Body 2). Use ONLY the exact figures, years, and trends verified in chartFactsEn — NEVER alter or invent percentages/years, and NEVER add an opinion/moralizing conclusion paragraph.'
         : '4. TASK 2 STRICT BOUNDARY: Preserve logical paragraph separation (Intro -> Body 1 -> Body 2 -> Conclusion). Do NOT move body arguments into the introduction or mix paragraphs.',
       '5. Respond ONLY in valid JSON with exact keys:',
       '{"sentenceUpgrades":[{"evidenceQuote":"exact sentence","upgradedSentence":"Band 8.0+ sentence","targetBand":8,"techniqueVi":"Vietnamese explanation"}],"vocabTable":[{"word":"brand-new academic phrase","pos":"(n/v/adj/phrase)","band":"8.0","meaningVi":"Vietnamese meaning","replaceFrom":"simpler word from essay or empty","exampleEn":"concise academic sentence"}],"upgradedEssay":"Full Band 8.0+ rewrite with \\n\\n between paragraphs"}'
@@ -2032,7 +2047,7 @@
         metrics: metrics,
         scores: finalScores,
         overallBand: overallBand,
-        summaryVi: String(parsed.summaryVi || fallback.summaryVi).trim(),
+        summaryVi: cleanSummaryVi(parsed.summaryVi || fallback.summaryVi),
         priorityAlerts: priorityAlerts,
         criteriaFeedback: criteriaFeedback,
         nextBandTips: normalizedTips,
@@ -2494,7 +2509,7 @@
     var judgePasskey = String(p.judgePasskey || cfg.judgePasskey || '').trim();
     var apiKey = String(p.apiKey !== undefined ? p.apiKey : (cfg.apiKey || '')).trim();
     var model = normalizeGeminiModel(p.model || cfg.model || DEFAULT_GEMINI_MODEL);
-    var defaultTimeout = p.action === 'writing_grade' ? (p.pipeline === 'v2' ? 95000 : 48000) : 28000;
+    var defaultTimeout = p.action === 'writing_grade' ? (p.pipeline === 'v2' ? 120000 : 48000) : 28000;
     var timeoutMs = Number(p.timeoutMs) || defaultTimeout;
     var validChartImage = (p.chartImage && p.chartImage.base64 && p.chartImage.mimeType)
       ? { mimeType: String(p.chartImage.mimeType), base64: String(p.chartImage.base64) }
@@ -2969,8 +2984,8 @@
         systemPrompt: scoreSys,
         userPrompt: scoreUsr,
         temperature: 0.2,
-        maxOutputTokens: 2800,
-        timeoutMs: 95000
+        maxOutputTokens: 3000,
+        timeoutMs: 120000
       });
     }
 
@@ -3004,13 +3019,17 @@
               systemPrompt: chartSys,
               userPrompt: chartUsr,
               temperature: 0.15,
-              maxOutputTokens: 900,
+              maxOutputTokens: 1200,
               timeoutMs: 32000
             });
             byokVisionUsed = Boolean(cRes.visionUsed);
             var cObj = parseJsonLenient(cRes.rawText);
-            byokChartReadingVi = String((cObj && cObj.chartReadingVi) || '').trim();
-            byokChartFactsEn = String((cObj && cObj.chartFactsEn) || '').trim();
+            byokChartReadingVi = (cObj && typeof cObj.chartReadingVi === 'string')
+              ? cObj.chartReadingVi.trim()
+              : ((cObj && cObj.chartReadingVi) ? JSON.stringify(cObj.chartReadingVi) : '');
+            byokChartFactsEn = (cObj && typeof cObj.chartFactsEn === 'string')
+              ? cObj.chartFactsEn.trim()
+              : ((cObj && cObj.chartFactsEn) ? JSON.stringify(cObj.chartFactsEn) : '');
             emitProg({ type: 'chart', visionUsed: byokVisionUsed, chartReadingVi: byokChartReadingVi });
           }
 
@@ -3035,7 +3054,7 @@
             systemPrompt: scoreSys,
             userPrompt: JSON.stringify(byokScorePayload),
             temperature: 0.2,
-            maxOutputTokens: 2800,
+            maxOutputTokens: 3400,
             timeoutMs: 48000
           });
           var sObj = parseJsonLenient(sRes.rawText);
@@ -3369,6 +3388,7 @@
     computeWritingTaskBand: computeWritingTaskBand,
     computeFullWritingBand: computeFullWritingBand,
     stripThinkingTags: stripThinkingTags,
+    cleanSummaryVi: cleanSummaryVi,
     normalizeForMatch: normalizeForMatch,
     locateQuoteInSource: locateQuoteInSource,
     verifyQuoteInSource: verifyQuoteInSource,

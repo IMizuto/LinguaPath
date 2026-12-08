@@ -558,3 +558,39 @@ test('evaluateWritingHybrid streams NDJSON progress in v2 pipeline and passes ch
   assert.equal(res.scores.tr, 7);
   assert.equal(res.scores.cc, 8);
 });
+
+test('stripThinkingTags, summaryVi cleanup, and Chặng 2A calibrated prompts enforce rubric & schema rules', () => {
+  assert.equal(
+    LPAIVerifier.stripThinkingTags('<think>internal plan</think>\n<thought>second trace</thought>{"ok":1}'),
+    '{"ok":1}'
+  );
+
+  const essay = 'In modern cities, urban areas have high buildings and big parks. Firstly, this creates a calm space to release stress and maintain physical health of residents for a better daily routine.';
+  const rep = LPAIVerifier.verifyLlmRubricResponse({
+    scores: { tr: 7, cc: 7, lr: 6, gra: 7 },
+    summaryVi: 'Sentence 1: Bài viết rõ bố cục. Sentence 2: Cần sửa collocation.',
+    criteriaFeedback: { tr: 'Ổn.', cc: 'Rõ.', lr: 'Từ cơ bản.', gra: 'Ổn.' },
+    nextBandTips: { tr: 'Mở rộng ý.', cc: 'Liên kết tự nhiên.', lr: 'Nâng collocation.', gra: 'Đa dạng câu.' },
+    criteriaIssues: {
+      tr: [{ evidenceQuote: 'maintain physical health', fix: 'promote physical wellbeing', reasonVi: 'Hơi ngắn.', howToFixVi: 'Mở rộng.', severity: 'minor' }],
+      cc: [{ evidenceQuote: 'Firstly, this creates', fix: 'First, such spaces create', reasonVi: 'Đại từ mơ hồ.', howToFixVi: 'Nêu rõ chủ ngữ.', severity: 'minor' }],
+      lr: [{ evidenceQuote: 'high buildings', fix: 'high-rise buildings', reasonVi: 'Collocation chưa tự nhiên.', howToFixVi: 'Đổi cụm từ.', severity: 'major' }],
+      gra: [{ evidenceQuote: 'physical health of residents', fix: 'the physical health of residents', reasonVi: 'Thiếu mạo từ the.', howToFixVi: 'Thêm the.', severity: 'minor' }]
+    }
+  }, essay, { taskType: 'task2', minWords: 250 });
+
+  assert.doesNotMatch(rep.summaryVi, /Sentence\s*[12]\s*:/i);
+  assert.match(rep.summaryVi, /^Bài viết rõ bố cục/);
+  assert.match(rep.summaryVi, /Cần sửa collocation/);
+
+  const t2ScoreSys = LPAIVerifier.buildWritingScorePrompt('task2');
+  assert.match(t2ScoreSys, /CAP LR AT 6/);
+  assert.match(t2ScoreSys, /"cc":\[\{"evidenceQuote":/);
+  assert.match(t2ScoreSys, /"lr":\[\{"evidenceQuote":/);
+  assert.match(t2ScoreSys, /"gra":\[\{"evidenceQuote":/);
+  assert.match(t2ScoreSys, /NEVER leave criteriaIssues\[k\] empty/);
+
+  const t1ScoreSys = LPAIVerifier.buildWritingScorePrompt('task1');
+  assert.match(t1ScoreSys, /VISUAL TOLERANCE/);
+  assert.match(t1ScoreSys, /TIMEFRAME & TENSE/);
+});
