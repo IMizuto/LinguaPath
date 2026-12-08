@@ -2047,7 +2047,17 @@
   }
 
   /* ---------- Cấu hình dùng chung ---------- */
-  async function fetchConfig() {
+  const CONFIG_FETCH_TTL_MS = 15 * 60 * 1000;
+  const K_CFG_FETCH_TS = "lp_cfg_fetched_at_v1";
+
+  async function fetchConfig(force) {
+    if (!force && localStorage.getItem(K.cfg)) {
+      try {
+        const lastTs = Number(sessionStorage.getItem(K_CFG_FETCH_TS) || 0);
+        if (lastTs > 0 && Date.now() - lastTs < CONFIG_FETCH_TTL_MS) return false;
+      } catch (e) {}
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
     const remote = await db("study4_config");
     if (!remote || typeof remote !== "object") return false;
     const next = Object.assign({}, config, { authEnforced: false });
@@ -2068,6 +2078,7 @@
     const changed = canon(next) !== canon(config);
     config = next;
     saveConfig();
+    try { sessionStorage.setItem(K_CFG_FETCH_TS, String(Date.now())); } catch (e) {}
     return changed;
   }
   async function pushConfig(values) {
@@ -2089,6 +2100,7 @@
     }, (session && session.ph) || "", { requireAdminAuth: true });
     Object.assign(config, next);
     saveConfig();
+    try { sessionStorage.setItem(K_CFG_FETCH_TS, String(Date.now())); } catch (e) {}
   }
 
   /* ---------- Kiểm tra phiên đăng nhập với cloud ---------- */

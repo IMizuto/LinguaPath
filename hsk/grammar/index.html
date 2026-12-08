@@ -714,7 +714,6 @@
   <script src="../hsk-tts.js?v=3"></script>
   <script src="../hsk-lecture-audio.js?v=2"></script>
   <script src="./grammar_data.js?v=5"></script>
-  <script src="./grammar_data_adv.js?v=4"></script>
   <script src="./measure_words_data.js?v=2"></script>
   <script>
     const DONE_KEY = "lp_hsk_grammar_done_v1";
@@ -758,7 +757,9 @@
       return out;
     }
 
-    const topics = mergeUniqueById(window.LP_HSK_GRAMMAR_DATA, window.LP_HSK_GRAMMAR_ADV_DATA);
+    let topics = mergeUniqueById(window.LP_HSK_GRAMMAR_DATA, window.LP_HSK_GRAMMAR_ADV_DATA);
+    let advPackLoading = !Array.isArray(window.LP_HSK_GRAMMAR_ADV_DATA);
+    let userChangedTopicBeforeAdv = false;
     const measureWords = Array.isArray(window.LP_HSK_MEASURE_WORDS) ? window.LP_HSK_MEASURE_WORDS : [];
     const measureQuiz = Array.isArray(window.LP_HSK_MEASURE_QUIZ) ? window.LP_HSK_MEASURE_QUIZ : [];
 
@@ -795,6 +796,15 @@
     let showVi = true;
     let slowRate = false;
     let quizAnswers = {};
+
+    const pendingInitialTarget = (() => {
+      const reqId = (urlParams.get("id") || "").trim();
+      if (reqId && !topics.some((t) => t.id === reqId)) return { kind: "id", id: reqId, fromUrl: true };
+      if (!reqId && filterLevel > 0 && !topics.some((t) => t.level === filterLevel)) return { kind: "level", level: filterLevel };
+      const saved = localStorage.getItem(LAST_KEY) || "";
+      if (!reqId && filterLevel === 0 && saved && !topics.some((t) => t.id === saved)) return { kind: "id", id: saved, fromUrl: false };
+      return null;
+    })();
 
     let activeId = (() => {
       const reqId = (urlParams.get("id") || "").trim();
@@ -1046,6 +1056,7 @@
     }
 
     function setLevelFilter(lv) {
+      userChangedTopicBeforeAdv = true;
       if (window.HskTTS && typeof window.HskTTS.stop === "function") window.HskTTS.stop();
       filterLevel = lv;
       const list = getFilteredTopics();
@@ -1059,6 +1070,7 @@
     }
 
     function setCategoryFilter(cat) {
+      userChangedTopicBeforeAdv = true;
       if (window.HskTTS && typeof window.HskTTS.stop === "function") window.HskTTS.stop();
       filterCategory = cat;
       const list = getFilteredTopics();
@@ -1072,6 +1084,7 @@
     }
 
     function setSearchQuery(val, fromMobile) {
+      userChangedTopicBeforeAdv = true;
       searchQuery = val;
       const list = getFilteredTopics();
       if (list.length && !list.some((x) => x.id === activeId)) {
@@ -1083,6 +1096,7 @@
     }
 
     function selectTopic(id) {
+      userChangedTopicBeforeAdv = true;
       if (window.HskTTS && typeof window.HskTTS.stop === "function") window.HskTTS.stop();
       activeId = id;
       quizAnswers = {};
@@ -1158,7 +1172,7 @@
 
       let listHtml = "";
       if (!filtered.length) {
-        listHtml = `<div class="sb-empty">Không tìm thấy chuyên đề phù hợp với bộ lọc.</div>`;
+        listHtml = `<div class="sb-empty">${advPackLoading ? "Đang tải chuyên đề HSK 4–6..." : "Không tìm thấy chuyên đề phù hợp với bộ lọc."}</div>`;
       } else {
         for (const [gName, items] of groups.entries()) {
           listHtml += `<div class="sb-group">${esc(gName)} (${items.length})</div>`;
@@ -1231,7 +1245,7 @@
 
       if (!t) {
         stage.className = "main-card";
-        stage.innerHTML = mobileFilterHtml + `<div class="sb-empty">Không tìm thấy chuyên đề phù hợp với bộ lọc hiện tại.</div>`;
+        stage.innerHTML = mobileFilterHtml + `<div class="sb-empty">${advPackLoading ? "Đang tải chuyên đề HSK 4–6..." : "Không tìm thấy chuyên đề phù hợp với bộ lọc hiện tại."}</div>`;
         if (hadMobFocus) {
           const nextMob = document.getElementById("mobSearchInput");
           if (nextMob) {
@@ -1667,6 +1681,75 @@
       });
     }
     switchMode(activeMode);
+
+    function loadAdvGrammarPack() {
+      if (Array.isArray(window.LP_HSK_GRAMMAR_ADV_DATA)) {
+        advPackLoading = false;
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = "./grammar_data_adv.js?v=4";
+      s.async = true;
+      s.onload = () => {
+        advPackLoading = false;
+        const prevFiltered = getFilteredTopics();
+        const prevRenderedId = prevFiltered.length
+          ? ((prevFiltered.find((x) => x.id === activeId) || prevFiltered[0]).id)
+          : "";
+        topics = mergeUniqueById(window.LP_HSK_GRAMMAR_DATA, window.LP_HSK_GRAMMAR_ADV_DATA);
+        if (!userChangedTopicBeforeAdv && pendingInitialTarget) {
+          if (pendingInitialTarget.kind === "id" && topics.some((x) => x.id === pendingInitialTarget.id)) {
+            activeId = pendingInitialTarget.id;
+            quizAnswers = {};
+            if (pendingInitialTarget.fromUrl) {
+              try { localStorage.setItem(LAST_KEY, activeId); } catch (e) {}
+            }
+          } else if (pendingInitialTarget.kind === "level") {
+            const hit = topics.find((x) => x.level === pendingInitialTarget.level);
+            if (hit) {
+              activeId = hit.id;
+              quizAnswers = {};
+            }
+          }
+        } else if (filterLevel >= 4 || searchQuery) {
+          const nextList = getFilteredTopics();
+          if (nextList.length && !nextList.some((x) => x.id === activeId)) {
+            activeId = nextList[0].id;
+            quizAnswers = {};
+          }
+        }
+        syncTopModeBadges();
+        if (activeMode === "grammar") {
+          const activeElId = document.activeElement ? document.activeElement.id : "";
+          renderSidebar(activeElId === "sbSearchInput");
+          const nextFiltered = getFilteredTopics();
+          const nextRenderedId = nextFiltered.length
+            ? ((nextFiltered.find((x) => x.id === activeId) || nextFiltered[0]).id)
+            : "";
+          if (nextRenderedId !== prevRenderedId || !prevRenderedId) {
+            renderStage(activeElId === "mobSearchInput");
+          } else {
+            const mobSelectSpan = document.querySelector("#grammarStage .mob-select-btn span");
+            if (mobSelectSpan) mobSelectSpan.textContent = `Chọn từ ${nextFiltered.length} chuyên đề`;
+            const mobScorePill = document.querySelector("#grammarStage .mobile-filter-bar .quiz-score-pill");
+            if (mobScorePill) {
+              const doneCount = topics.filter((x) => Boolean(doneMap[x.id])).length;
+              mobScorePill.textContent = `Đã học: ${doneCount}/${topics.length}`;
+            }
+          }
+        }
+      };
+      s.onerror = () => {
+        advPackLoading = false;
+        if (activeMode === "grammar") {
+          renderSidebar(true);
+          if (!getFilteredTopics().length) renderStage(true);
+        }
+      };
+      document.body.appendChild(s);
+    }
+    setTimeout(loadAdvGrammarPack, 0);
+
     window.addEventListener("pagehide", () => {
       if (window.HskLectureAudio && window.HskLectureAudio.stop) window.HskLectureAudio.stop();
       if (window.HskTTS && window.HskTTS.stop) window.HskTTS.stop();

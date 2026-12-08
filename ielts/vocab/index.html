@@ -2,6 +2,7 @@
 <html lang="vi" data-glass-tier="study" data-course="ielts">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" id="metaThemeColor" content="#0d1813">
   <meta name="mobile-web-app-capable" content="yes">
@@ -1203,6 +1204,7 @@
       else playAudio(v.localUsAudio || v.localUkAudio, v.word, "en-US", v.localUkAudio);
     }
     function autoPlayIfNeeded() {
+      if (typeof navigator !== "undefined" && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       if (lastPlayedSerial === cardSerial || !studyQueue.length || currentMode === "list" || currentMode === "match") return;
       lastPlayedSerial = cardSerial;
       const v = studyQueue[0];

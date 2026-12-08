@@ -91,9 +91,15 @@
       if (TABS.some(function (tab) { return tab.key === saved.tab; })) activeTab = saved.tab;
     }
   } catch (error) {}
-  function saveSearchState(returnUrl) {
-    try { sessionStorage.setItem(stateKey, JSON.stringify({ query: currentQuery, tab: activeTab, returnUrl: returnUrl || "" })); }
-    catch (error) {}
+  function saveSearchState(returnUrl, reopenOnReturn) {
+    try {
+      sessionStorage.setItem(stateKey, JSON.stringify({
+        query: currentQuery,
+        tab: activeTab,
+        returnUrl: returnUrl || "",
+        reopenOnReturn: Boolean(reopenOnReturn)
+      }));
+    } catch (error) {}
   }
 
   function normalizeLessonText(text) {
@@ -644,7 +650,7 @@
           var trimmed = String(msg.query || "").trim();
           if (trimmed !== String(currentQuery || "").trim() || msg.tab !== activeTab) return;
           var items = Array.isArray(msg.items) ? msg.items : [];
-          items.forEach(function (entry) { entry.href = new URL(buildDeepLink(entry, trimmed), siteRoot).href; });
+          items.forEach(function (entry) { entry.href = resolveSearchEntryHref(entry, trimmed); });
           applySearchResultToDom({
             items: items,
             counts: msg.counts || { all: items.length },
@@ -818,6 +824,18 @@
     return "#";
   }
 
+  function resolveSearchEntryHref(entry, q) {
+    var rel = buildDeepLink(entry, q);
+    if (!rel || rel === "#" || rel.charAt(0) === "#") return rel || "#";
+    try {
+      var u = new URL(rel, siteRoot);
+      if (!u.searchParams.has("from")) u.searchParams.set("from", "search");
+      return u.href;
+    } catch (e) {
+      return new URL(rel, siteRoot).href;
+    }
+  }
+
   function queryBucket(bucketKey, q, limit) {
     if (bucketKey === "lessons") {
       var key = normalizeLessonText(q);
@@ -942,7 +960,7 @@
 
     if (targetTab !== "all") {
       var list = queryBucket(targetTab, trimmed, DEFAULTS.limitSingleTab);
-      list.forEach(function (entry) { entry.href = new URL(buildDeepLink(entry, trimmed), siteRoot).href; });
+      list.forEach(function (entry) { entry.href = resolveSearchEntryHref(entry, trimmed); });
       var countsSingle = { all: list.length, lessons: 0, ielts_vocab: 0, toeic_vocab: 0, hsk_vocab: 0, grammar: 0, ted: 0, ai_dict: 0 };
       countsSingle[targetTab] = list.length;
       var t1s = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
@@ -972,7 +990,7 @@
     rest.sort(function (a, b) { return b.normScore - a.normScore; });
 
     var merged = topLeads.concat(rest).slice(0, DEFAULTS.limitAll);
-    merged.forEach(function (entry) { entry.href = new URL(buildDeepLink(entry, trimmed), siteRoot).href; });
+    merged.forEach(function (entry) { entry.href = resolveSearchEntryHref(entry, trimmed); });
     var t1 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     return {
       items: merged,
@@ -1353,7 +1371,16 @@
     }
     if (typeof initialQuery === "string") {
       currentQuery = initialQuery;
+    } else {
+      try {
+        var latestSaved = JSON.parse(sessionStorage.getItem(stateKey) || "null");
+        if (latestSaved) {
+          if (typeof latestSaved.query === "string") currentQuery = latestSaved.query;
+          if (TABS.some(function (tab) { return tab.key === latestSaved.tab; })) activeTab = latestSaved.tab;
+        }
+      } catch (e) {}
     }
+    renderTabs();
     var inp = document.getElementById("lpGlobalSearchInput");
     var clr = document.getElementById("lpGsClear");
     if (inp) {
@@ -1466,9 +1493,22 @@
     saveSearchState(location.href);
   });
   window.addEventListener("pageshow", function (event) {
-    if (!event.persisted && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
     try {
-      if (JSON.parse(sessionStorage.getItem(stateKey))?.returnUrl === location.href) open();
+      var savedState = JSON.parse(sessionStorage.getItem(stateKey) || "null");
+      if (!savedState || !savedState.returnUrl) return;
+      var isBack = Boolean(event.persisted) || performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+      if (!isBack && !savedState.reopenOnReturn) return;
+      var norm = function (urlStr) {
+        var u = new URL(urlStr || location.href, location.href);
+        var p = (u.pathname || "/").replace(/\/+/g, "/").replace(/\/index\.html?$/i, "/");
+        if (!p.startsWith("/")) p = "/" + p;
+        return u.origin + p + (u.search || "") + (u.hash || "");
+      };
+      if (norm(savedState.returnUrl) !== norm(location.href)) return;
+      savedState.returnUrl = "";
+      savedState.reopenOnReturn = false;
+      sessionStorage.setItem(stateKey, JSON.stringify(savedState));
+      open();
     } catch (error) {}
   });
 

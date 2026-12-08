@@ -2576,7 +2576,7 @@ function renderMain() {
     bodyHtml = `
       ${currentLesson.youtubeId ? `
         <div class="video-box">
-          <iframe src="https://www.youtube.com/embed/${currentLesson.youtubeId}?rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+          <iframe src="https://www.youtube.com/embed/${currentLesson.youtubeId}?rel=0" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
         </div>
         <div style="display:flex;justify-content:flex-end;margin-top:-12px;margin-bottom:16px;">
           <a href="https://www.youtube.com/watch?v=${currentLesson.youtubeId}" target="_blank" rel="noopener noreferrer" class="btn mini-btn lp-chip-inline" style="text-decoration:none;font-size:12px;font-weight:700;">

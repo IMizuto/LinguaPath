@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-free-";
-const CACHE_NAME = "lp-free-shell-v185";
+const CACHE_NAME = "lp-free-shell-v186";
 const OFFLINE_CACHE = "lp-free-offline-v1";
 const WHISPER_CACHE = "lp-free-whisper-v1";
 const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
@@ -11,7 +11,7 @@ const SHARED_LEGACY_OFFLINE = "linguapath-offline-packs-v1";
 const SHARED_LEGACY_WHISPER = new Set(["lp-whisper-runtime-v1", "transformers-cache"]);
 const MAX_RUNTIME_ENTRIES = 100;
 const MAX_RUNTIME_BYTES = 25 * 1024 * 1024;
-const MAX_SINGLE_ASSET_BYTES = 2.5 * 1024 * 1024;
+const MAX_SINGLE_ASSET_BYTES = 2.8 * 1024 * 1024;
 const MAX_PENDING_RUNTIME_WRITES = 6;
 const OFFLINE_TTL_MS = 24 * 60 * 60 * 1000;
 const INSTALL_BATCH_SIZE = 6;
@@ -26,7 +26,10 @@ const CORE_ASSETS = [
   "./assets/ghibli/ghibli-theme.css",
   "./assets/ghibli/ghibli-theme.js",
   "./assets/s4-word-dict.js",
+  "./assets/s4-global-search.js",
   "./assets/lp-vocab-collector.js",
+  "./assets/lp-ai-verifier.js",
+  "./assets/lp-ai-coach.js",
   "./assets/s4-offline.js",
   "./settings/index.html",
   "./library/index.html",
@@ -78,7 +81,8 @@ const OFFLINE_PACKS = {
   ],
   speaking: [
     "./ielts/speaking/index.html", "./ielts/speaking/speaking_data.js", "./ielts/speaking/speaking_toolkit_data.js",
-    "./ielts/speaking/speaking.js", "./ielts/speaking/speaking_parser.js", "./ielts/speaking/speaking.css"
+    "./ielts/speaking/speaking.js", "./ielts/speaking/speaking_parser.js", "./ielts/speaking/speaking.css",
+    "./assets/lp-ipa-audio.js"
   ],
   ted: ["./tedtalks/index.html", "./tedtalks/data/manifest.js", "./tedtalks/tedtalks_data.js"],
   toeic: [

@@ -1696,6 +1696,7 @@
       else playAudio(usSrc, wText, "en-US", ukSrc);
     }
     function autoPlayIfNeeded() {
+      if (typeof navigator !== "undefined" && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       if (lastPlayedSerial === cardSerial || !studyQueue.length || currentMode === "list" || currentMode === "match" || currentMode === "confusables") return;
       lastPlayedSerial = cardSerial;
       const v = studyQueue[0];

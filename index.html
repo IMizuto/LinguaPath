@@ -1219,7 +1219,7 @@
     }
 
     async function ensureAiCoachScripts() {
-      await lpLoadScriptOnce("assets/lp-ai-verifier.js?v=6");
+      await lpLoadScriptOnce("assets/lp-ai-verifier.js?v=9");
       await lpLoadScriptOnce("assets/lp-ai-coach.js?v=4");
       window.LPAICoach.mountCoachWidget("lpHomeAiCoachHost", { libraryHref: "library/index.html" });
     }
@@ -1736,7 +1736,7 @@
     updateDashboardStats();
     applyViewFromHash();
   </script>
-  <script src="assets/s4-global-search.js?v=8"></script>
+  <script src="assets/s4-global-search.js?v=9"></script>
   <script src="assets/s4-offline.js"></script>
   <script>
     const loadCoach = () => ensureAiCoachScripts().catch(() => {});

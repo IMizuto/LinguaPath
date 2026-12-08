@@ -733,10 +733,14 @@
       }
     }
     if (!isOffline) {
-      // Google Translate TTS (CORS-clean, đã loại bỏ Youdao bị chặn ORB trên Chromium)
-      if (chunk) {
+      // Google Translate TTS (chỉ gọi khi trang đặt meta referrer=no-referrer để tránh lỗi 404/ORB trên Chromium)
+      const hasNoReferrer = !!(
+        typeof document !== "undefined" &&
+        typeof document.querySelector === "function" &&
+        document.querySelector('meta[name="referrer"][content="no-referrer"]')
+      );
+      if (chunk && hasNoReferrer) {
         urls.push(["gtts_api", `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=zh-CN&q=${enc}`, 5000]);
-        urls.push(["gtts_twob", `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${enc}`, 5000]);
       }
     }
 
@@ -746,6 +750,10 @@
         await playUrlAudio(url, rate, token, tier, timeoutMs, planMeta);
         return true;
       } catch (e) {
+        if (e && e.name === "NotAllowedError") {
+          lastDebug.error = "autoplay_blocked:NotAllowedError";
+          return false;
+        }
         lastDebug.error = `${tier}:${e && e.message ? e.message : "fail"}`;
       }
     }
@@ -843,6 +851,7 @@
   }
 
   function notifyAudioFailure(text, opts) {
+    if (String((lastDebug && lastDebug.error) || "").includes("NotAllowedError")) return;
     const offline = typeof navigator !== "undefined" && navigator.onLine === false;
     const msg = offline
       ? "Đang ngoại tuyến và thiết bị chưa có giọng zh-CN. Hãy tải gói Pinyin MP3 (12.4 MB) hoặc kết nối mạng."

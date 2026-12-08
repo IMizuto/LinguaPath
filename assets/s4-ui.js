@@ -128,6 +128,52 @@
   }
 
   const NAV_TRAIL_KEY = "lp_nav_trail_v1";
+  const GLOBAL_SEARCH_STATE_KEY = "lp_global_search_v1";
+
+  function normalizeSearchReturnKey(urlStr) {
+    try {
+      const u = new URL(urlStr || location.href, location.href);
+      let p = (u.pathname || "/").replace(/\/+/g, "/").replace(/\/index\.html?$/i, "/");
+      if (!p.startsWith("/")) p = "/" + p;
+      return u.origin + p + (u.search || "") + (u.hash || "");
+    } catch (e) {
+      return String(urlStr || "");
+    }
+  }
+
+  function readSearchReturnUrl() {
+    let fromParam = "";
+    try {
+      fromParam = String(new URLSearchParams(location.search).get("from") || "").toLowerCase();
+    } catch (e) {
+      fromParam = "";
+    }
+    if (fromParam !== "search") return "";
+    try {
+      const raw = sessionStorage.getItem(GLOBAL_SEARCH_STATE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      const ret = parsed && typeof parsed.returnUrl === "string" ? parsed.returnUrl.trim() : "";
+      if (!ret) return "";
+      const u = new URL(ret, location.href);
+      if (u.origin !== location.origin) return "";
+      if (normalizeRouteKey(u.href) === normalizeRouteKey(location.href)) return "";
+      return u.href;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function markSearchReopenOnReturn(targetHref) {
+    try {
+      const raw = sessionStorage.getItem(GLOBAL_SEARCH_STATE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.returnUrl) return;
+      if (normalizeSearchReturnKey(parsed.returnUrl) !== normalizeSearchReturnKey(targetHref)) return;
+      parsed.reopenOnReturn = true;
+      sessionStorage.setItem(GLOBAL_SEARCH_STATE_KEY, JSON.stringify(parsed));
+    } catch (e) {}
+  }
 
   function getUiSiteRootSafe() {
     if (typeof getUiSiteRoot === "function") return getUiSiteRoot();
@@ -204,6 +250,8 @@
       fromParam = "";
     }
     const cameFromRoadmap = fromParam === "roadmap";
+    const searchReturnUrl = readSearchReturnUrl();
+    if (searchReturnUrl) return searchReturnUrl;
 
     if (!rel) {
       if (hash === "#ielts") {
@@ -248,6 +296,10 @@
 
     const targetKey = normalizeRouteKey(resolvedHref);
     const curKey = normalizeRouteKey(location.href);
+    const searchReturnHref = readSearchReturnUrl();
+    if (searchReturnHref && normalizeSearchReturnKey(searchReturnHref) === normalizeSearchReturnKey(resolvedHref)) {
+      markSearchReopenOnReturn(resolvedHref);
+    }
 
     // Same-document #ielts -> Portal root
     if (
@@ -281,11 +333,21 @@
 
   function bindUpNavigation(el) {
     if (!el || el.id === "btnBackPortal") return;
+    const initialSearchHref = readSearchReturnUrl();
+    if (initialSearchHref) {
+      if (el.tagName === "A") el.setAttribute("href", initialSearchHref);
+      el.setAttribute("title", "Quay về kết quả tìm kiếm");
+      const labelSpan = el.querySelector("span");
+      if (labelSpan && labelSpan.textContent.trim() !== "Tìm kiếm") {
+        labelSpan.textContent = "Tìm kiếm";
+      }
+    }
     if (el.dataset && el.dataset.lpUpBound === "1") return;
     if (el.dataset) el.dataset.lpUpBound = "1";
     el.addEventListener("click", function (e) {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      const href = (el.tagName === "A" ? el.getAttribute("href") : el.getAttribute("data-lp-up-href")) || resolveParentUrl();
+      const searchHref = readSearchReturnUrl();
+      const href = searchHref || (el.tagName === "A" ? el.getAttribute("href") : el.getAttribute("data-lp-up-href")) || resolveParentUrl();
       if (!href) return;
       e.preventDefault();
       navigateUp(href);
@@ -303,20 +365,26 @@
     try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
     const fromParam = params ? String(params.get("from") || "").toLowerCase() : "";
     const ref = String(document.referrer || "").toLowerCase();
-    const cameFromRoadmap = fromParam === "roadmap" || (o.checkReferrer !== false && ref.includes("/roadmap/"));
+    const searchReturnHref = readSearchReturnUrl();
+    const cameFromSearch = Boolean(searchReturnHref);
+    const cameFromRoadmap = !cameFromSearch && (fromParam === "roadmap" || (o.checkReferrer !== false && ref.includes("/roadmap/")));
 
     const course = o.course || inferCoursePrefix();
     const roadmapHref = o.roadmapUrl || (course === "ted" ? "../ielts/roadmap/index.html" : "../roadmap/index.html");
     const defaultHref = o.defaultUrl || el.getAttribute("href") || (course === "ielts" ? "../../index.html#ielts" : "../index.html");
 
-    const targetHref = cameFromRoadmap ? roadmapHref : defaultHref;
-    const targetLabel = cameFromRoadmap ? (o.roadmapLabel || "Lộ trình") : (o.defaultLabel || "");
-    const targetTitle = cameFromRoadmap ? (o.roadmapTitle || "Quay về Lộ trình học") : (o.defaultTitle || el.getAttribute("title") || "");
+    const targetHref = cameFromSearch ? searchReturnHref : (cameFromRoadmap ? roadmapHref : defaultHref);
+    const targetLabel = cameFromSearch
+      ? (o.searchLabel || "Tìm kiếm")
+      : (cameFromRoadmap ? (o.roadmapLabel || "Lộ trình") : (o.defaultLabel || ""));
+    const targetTitle = cameFromSearch
+      ? (o.searchTitle || "Quay về kết quả tìm kiếm")
+      : (cameFromRoadmap ? (o.roadmapTitle || "Quay về Lộ trình học") : (o.defaultTitle || el.getAttribute("title") || ""));
 
     if (el.tagName === "A") {
       el.setAttribute("href", targetHref);
       bindUpNavigation(el);
-    } else if (cameFromRoadmap) {
+    } else if (cameFromRoadmap || cameFromSearch) {
       el.onclick = function (e) {
         if (e && e.preventDefault) e.preventDefault();
         navigateUp(targetHref);
@@ -1611,13 +1679,21 @@
     }
   });
 
-  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+  window.addEventListener('pageshow', function (event) {
     try {
-      if (JSON.parse(sessionStorage.getItem('lp_global_search_v1'))?.returnUrl === location.href) {
-        window.addEventListener('pageshow', openGlobalSearch, { once: true });
-      }
+      const raw = sessionStorage.getItem(GLOBAL_SEARCH_STATE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !saved.returnUrl) return;
+      const isBackNav = Boolean(event.persisted) || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+      if (!isBackNav && !saved.reopenOnReturn) return;
+      if (normalizeSearchReturnKey(saved.returnUrl) !== normalizeSearchReturnKey(location.href)) return;
+      saved.returnUrl = '';
+      saved.reopenOnReturn = false;
+      sessionStorage.setItem(GLOBAL_SEARCH_STATE_KEY, JSON.stringify(saved));
+      openGlobalSearch();
     } catch (error) {}
-  }
+  });
 
   let tacticsReleaseFocus = null;
   let tacticsEscBound = false;
