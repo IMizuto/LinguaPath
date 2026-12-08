@@ -15,20 +15,31 @@ const DEV_ORIGINS = new Set([
 
 const ALLOWED_GEMINI_MODELS = new Set([
   'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite'
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash'
 ]);
 
 const WORKERS_AI_MODELS_GRADE = [
-  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-  '@cf/meta/llama-4-scout-17b-16e-instruct'
+  '@cf/google/gemma-4-26b-a4b-it',
+  '@cf/meta/llama-4-scout-17b-16e-instruct',
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 ];
 const WORKERS_AI_MODELS_VISION = [
-  '@cf/meta/llama-4-scout-17b-16e-instruct'
+  '@cf/meta/llama-4-scout-17b-16e-instruct',
+  '@cf/google/gemma-4-26b-a4b-it'
 ];
 const WORKERS_AI_MODELS_LIVE = [
   '@cf/meta/llama-4-scout-17b-16e-instruct',
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 ];
+const ALLOWED_CHART_IMAGE_HOSTS = new Set([
+  's4-media1.study4.com',
+  'lh7-rt.googleusercontent.com',
+  'lh7-us.googleusercontent.com',
+  'ielts-thanhloan.com',
+  'imizuto.github.io'
+]);
+const MAX_REMOTE_CHART_IMAGE_BYTES = 1536 * 1024;
 const WORKERS_AI_STT_NOVA = '@cf/deepgram/nova-3';
 const WORKERS_AI_STT_WHISPER_TURBO = '@cf/openai/whisper-large-v3-turbo';
 const WORKERS_AI_STT_WHISPER_BASE = '@cf/openai/whisper';
@@ -606,12 +617,35 @@ async function runGemini(env, payload) {
     throw new Error(upstreamJson?.error?.message || `Gemini HTTP ${upstreamRes.status}`);
   }
   const text = (upstreamJson?.candidates?.[0]?.content?.parts || [])
+    .filter((pt) => pt && !pt.thought)
     .map((pt) => pt.text || '')
     .join('\n');
   return { text, model, provider: 'gemini', visionUsed: Boolean(payload._chartImage) };
 }
 
-async function runWorkersAi(env, payload) {
+function extractWorkersAiText(result) {
+  if (typeof result === 'string') return result;
+  if (!result || typeof result !== 'object') return '';
+  if (Array.isArray(result.choices)) {
+    const msg = result.choices[0]?.message;
+    if (typeof msg?.content === 'string' && msg.content.trim()) return msg.content;
+    return '';
+  }
+  const raw = result.response ?? result.text;
+  if (typeof raw === 'string') return raw;
+  if (raw && typeof raw === 'object') return JSON.stringify(raw);
+  return '';
+}
+
+function describeWorkersAiShape(result, text) {
+  const keys = (result && typeof result === 'object') ? Object.keys(result).slice(0, 6).join(',') : typeof result;
+  const msg = result?.choices?.[0]?.message;
+  const finish = result?.choices?.[0]?.finish_reason || '';
+  const rLen = typeof msg?.reasoning_content === 'string' ? msg.reasoning_content.length : (typeof msg?.reasoning === 'string' ? msg.reasoning.length : 0);
+  return `keys=${keys};finish=${finish};tLen=${String(text || '').length};rLen=${rLen};head=${String(text || '').slice(0, 80)}`;
+}
+
+async function runWorkersAi(env, payload, requestId) {
   const isWritingGrade = payload.action === 'writing_grade';
   const sysLimit = isWritingGrade ? 5500 : 2200;
   const usrLimit = isWritingGrade ? 12000 : 9000;
@@ -627,7 +661,7 @@ async function runWorkersAi(env, payload) {
     const img = payload._chartImage;
     for (const vModel of WORKERS_AI_MODELS_VISION) {
       try {
-        const result = await env.AI.run(vModel, {
+        const visionOpts = {
           messages: [
             { role: 'system', content: sys },
             {
@@ -640,13 +674,20 @@ async function runWorkersAi(env, payload) {
           ],
           temperature,
           max_tokens: maxTokens
-        });
-        const raw = typeof result === 'string'
-          ? result
-          : (result?.response || result?.choices?.[0]?.message?.content || result?.text || JSON.stringify(result || {}));
-        const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+        };
+        if (vModel.includes('gemma-4')) {
+          visionOpts.chat_template_kwargs = { enable_thinking: false };
+        }
+        const result = await env.AI.run(vModel, visionOpts);
+        const text = extractWorkersAiText(result);
+        if (!text.trim() || !extractJsonObjectFromText(text)) {
+          logError('workers_ai_vision_empty_or_invalid', requestId, new Error(`${vModel}: empty or non-JSON response (${describeWorkersAiShape(result, text)})`), env);
+          continue;
+        }
         return { text, model: vModel, provider: 'cloudflare-workers-ai', visionUsed: true };
-      } catch (_) {}
+      } catch (err) {
+        logError('workers_ai_vision_failed', requestId, err, env);
+      }
     }
   }
 
@@ -654,21 +695,28 @@ async function runWorkersAi(env, payload) {
   let lastErr = null;
   for (const model of modelList) {
     try {
-      const result = await env.AI.run(model, {
+      const textOpts = {
         messages: [
           { role: 'system', content: sys },
           { role: 'user', content: usr }
         ],
         temperature,
         max_tokens: maxTokens
-      });
-
-      const raw = typeof result === 'string'
-        ? result
-        : (result?.response || result?.choices?.[0]?.message?.content || result?.text || JSON.stringify(result || {}));
-      const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+      };
+      if (model.includes('gemma-4')) {
+        textOpts.chat_template_kwargs = { enable_thinking: false };
+      }
+      const result = await env.AI.run(model, textOpts);
+      const text = extractWorkersAiText(result);
+      if (!text.trim() || (isWritingGrade && !extractJsonObjectFromText(text))) {
+        const invalidErr = new Error(`${model}: empty or non-JSON response (${describeWorkersAiShape(result, text)})`);
+        logError('workers_ai_model_failed', requestId, invalidErr, env);
+        lastErr = invalidErr;
+        continue;
+      }
       return { text, model, provider: 'cloudflare-workers-ai', visionUsed: false };
     } catch (err) {
+      logError('workers_ai_model_failed', requestId, err, env);
       lastErr = err;
     }
   }
@@ -684,11 +732,17 @@ async function runLlm(env, payload, requestId) {
       logError('gemini_fallback_to_workers_ai', requestId, err, env);
     }
   }
-  return env?.AI ? runWorkersAi(env, payload) : null;
+  return env?.AI ? runWorkersAi(env, payload, requestId) : null;
+}
+
+function stripThinkingTags(rawText) {
+  return String(rawText || '')
+    .replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '')
+    .trim();
 }
 
 function extractJsonObjectFromText(rawText) {
-  const text = String(rawText || '').trim().replace(/^```(?:json)?\s*|\s*```$/gi, '').trim();
+  const text = stripThinkingTags(rawText).replace(/^```(?:json)?\s*|\s*```$/gi, '').trim();
   try {
     const value = JSON.parse(text);
     return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
@@ -697,6 +751,119 @@ function extractJsonObjectFromText(rawText) {
     const end = text.lastIndexOf('}');
     if (start < 0 || end <= start) return null;
     try { return JSON.parse(text.slice(start, end + 1)); } catch (_) { return null; }
+  }
+}
+
+function uint8ArrayToBase64(bytes) {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const sub = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...sub);
+  }
+  return btoa(binary);
+}
+
+function validateChartImageUrl(rawUrl) {
+  let u;
+  try {
+    u = new URL(String(rawUrl || '').trim());
+  } catch (_) {
+    throw new BadRequestError('Invalid chart image URL');
+  }
+  if (u.protocol !== 'https:') {
+    throw new BadRequestError('Chart image URL must use HTTPS');
+  }
+  if (u.username || u.password || (u.port && u.port !== '443')) {
+    throw new BadRequestError('Chart image URL format not allowed');
+  }
+  if (!ALLOWED_CHART_IMAGE_HOSTS.has(u.hostname.toLowerCase())) {
+    throw new BadRequestError('Chart image URL host not allowed');
+  }
+  return u;
+}
+
+async function fetchAllowedChartImage(rawUrl, requestId, env) {
+  let currentUrl = validateChartImageUrl(rawUrl);
+  try {
+    for (let hop = 0; hop < 3; hop++) {
+      const res = await fetch(currentUrl.toString(), {
+        method: 'GET',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(12000),
+        headers: {
+          Accept: 'image/webp,image/png,image/jpeg,*/*;q=0.5'
+        }
+      });
+
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get('Location');
+        try { await res.body?.cancel(); } catch (_) {}
+        if (!loc) return null;
+        currentUrl = validateChartImageUrl(new URL(loc, currentUrl).toString());
+        continue;
+      }
+
+      if (!res.ok) {
+        try { await res.body?.cancel(); } catch (_) {}
+        logError('chart_fetch_http_error', requestId, new Error(`HTTP ${res.status}`), env);
+        return null;
+      }
+
+      const rawCt = (res.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+      const mimeType = rawCt === 'image/jpg' ? 'image/jpeg' : rawCt;
+      if (!ALLOWED_IMAGE_MIME_TYPES.has(mimeType)) {
+        try { await res.body?.cancel(); } catch (_) {}
+        return null;
+      }
+
+      const clHdr = res.headers.get('Content-Length');
+      if (clHdr && /^\d+$/.test(clHdr) && Number(clHdr) > MAX_REMOTE_CHART_IMAGE_BYTES) {
+        try { await res.body?.cancel(); } catch (_) {}
+        return null;
+      }
+
+      let bytes;
+      if (res.body && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let total = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!value || !value.byteLength) continue;
+          total += value.byteLength;
+          if (total > MAX_REMOTE_CHART_IMAGE_BYTES) {
+            try { await reader.cancel(); } catch (_) {}
+            return null;
+          }
+          chunks.push(value);
+        }
+        bytes = new Uint8Array(total);
+        let offset = 0;
+        for (const chunk of chunks) {
+          bytes.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+      } else {
+        const ab = await res.arrayBuffer();
+        if (ab.byteLength > MAX_REMOTE_CHART_IMAGE_BYTES) return null;
+        bytes = new Uint8Array(ab);
+      }
+
+      if (!bytes.byteLength) return null;
+      return {
+        mimeType,
+        base64: uint8ArrayToBase64(bytes),
+        byteLength: bytes.byteLength,
+        fetchedRemote: true
+      };
+    }
+    return null;
+  } catch (err) {
+    if (err instanceof BadRequestError) throw err;
+    logError('chart_fetch_failed', requestId, err, env);
+    return null;
   }
 }
 
@@ -1008,6 +1175,171 @@ async function handleDict(payload, env, ctx, isJudge, rateIp, headers, requestId
   }
 }
 
+function enrichPromptJson(rawPrompt, extraFields) {
+  try {
+    const obj = JSON.parse(String(rawPrompt || '{}'));
+    if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+      return JSON.stringify({ ...obj, ...extraFields });
+    }
+  } catch (_) {}
+  const lines = [String(rawPrompt || '')];
+  for (const [k, v] of Object.entries(extraFields || {})) {
+    if (v !== undefined && v !== null && v !== '') {
+      lines.push(`${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rateIp, requestId, ctx, emit) {
+  const stages = (payload.stages && typeof payload.stages === 'object') ? payload.stages : {};
+  const hasChartPhase = Boolean(parsedChartImage && stages.chartSystemPrompt);
+  const totalSteps = hasChartPhase ? 3 : 2;
+  let visionUsed = false;
+  let chartReadingVi = '';
+  let chartFactsEn = '';
+
+  if (hasChartPhase) {
+    await emit({
+      type: 'progress',
+      phase: 'chart',
+      step: 1,
+      totalSteps,
+      percent: 18,
+      messageVi: 'AI Vision đang đọc biểu đồ, trục và các giai đoạn...'
+    });
+    try {
+      const chartOut = await runLlm(env, {
+        ...payload,
+        action: 'writing_grade',
+        systemPrompt: stages.chartSystemPrompt,
+        userPrompt: stages.chartUserPrompt || 'Inspect this IELTS Academic Writing Task 1 image objectively.',
+        temperature: 0.15,
+        maxOutputTokens: 900,
+        _chartImage: parsedChartImage
+      }, requestId);
+      if (chartOut) {
+        visionUsed = Boolean(chartOut.visionUsed);
+        const chartObj = extractJsonObjectFromText(chartOut.text);
+        if (chartObj) {
+          chartReadingVi = String(chartObj.chartReadingVi || '').trim();
+          chartFactsEn = String(chartObj.chartFactsEn || '').trim();
+        }
+      }
+    } catch (chartErr) {
+      logError('writing_chart_phase_failed', requestId, chartErr, env);
+    }
+    await emit({
+      type: 'chart',
+      visionUsed,
+      chartReadingVi
+    });
+  }
+
+  const scoreStep = hasChartPhase ? 2 : 1;
+  await emit({
+    type: 'progress',
+    phase: 'score',
+    step: scoreStep,
+    totalSteps,
+    percent: hasChartPhase ? 52 : 38,
+    messageVi: 'AI đang chấm bốn tiêu chí IELTS (TA/TR, CC, LR, GRA)...'
+  });
+
+  const scoreUserPrompt = enrichPromptJson(stages.scoreUserPrompt || payload.userPrompt || '', {
+    hasChartImageAttached: Boolean(parsedChartImage && (visionUsed || !hasChartPhase)),
+    chartReadingVi: chartReadingVi || undefined,
+    chartFactsEn: chartFactsEn || undefined
+  });
+
+  const scoreOut = await runLlm(env, {
+    ...payload,
+    action: 'writing_grade',
+    systemPrompt: stages.scoreSystemPrompt || payload.systemPrompt || '',
+    userPrompt: scoreUserPrompt,
+    temperature: 0.2,
+    maxOutputTokens: 2800,
+    _chartImage: (!chartFactsEn && parsedChartImage) ? parsedChartImage : null
+  }, requestId);
+  if (!scoreOut) {
+    throw new BadRequestError('No AI backend configured on proxy', 503);
+  }
+  const scoreObj = extractJsonObjectFromText(scoreOut.text);
+  if (!scoreObj) throw new Error('Invalid writing grade JSON');
+  visionUsed = visionUsed || Boolean(scoreOut.visionUsed);
+  if (chartReadingVi && !String(scoreObj.chartReadingVi || '').trim()) {
+    scoreObj.chartReadingVi = chartReadingVi;
+  }
+
+  await emit({
+    type: 'scored',
+    scores: scoreObj.scores || null
+  });
+
+  const quotaAfter = await consumeWritingQuota(env, isJudge, rateIp, Date.now(), requestId, ctx);
+
+  await emit({
+    type: 'progress',
+    phase: 'upgrade',
+    step: totalSteps,
+    totalSteps,
+    percent: 82,
+    messageVi: 'AI đang soạn bảng từ vựng học thuật và bài viết lại Band 8.0+...'
+  });
+
+  if (stages.upgradeSystemPrompt) {
+    try {
+      const compactIssues = {};
+      if (scoreObj.criteriaIssues && typeof scoreObj.criteriaIssues === 'object') {
+        for (const ck of ['tr', 'cc', 'lr', 'gra']) {
+          const list = Array.isArray(scoreObj.criteriaIssues[ck]) ? scoreObj.criteriaIssues[ck] : [];
+          if (list.length) {
+            compactIssues[ck] = list.slice(0, 4).map((it) => ({
+              q: String(it?.evidenceQuote || '').slice(0, 140),
+              fix: String(it?.fix || '').slice(0, 140)
+            }));
+          }
+        }
+      }
+      const upgradeUserPrompt = enrichPromptJson(stages.upgradeUserPrompt || stages.scoreUserPrompt || payload.userPrompt || '', {
+        chartFactsEn: chartFactsEn ? chartFactsEn.slice(0, 1400) : undefined,
+        examinerScores: scoreObj.scores || undefined,
+        examinerFindings: Object.keys(compactIssues).length ? compactIssues : undefined
+      });
+      const upOut = await runLlm(env, {
+        ...payload,
+        action: 'writing_grade',
+        systemPrompt: stages.upgradeSystemPrompt,
+        userPrompt: upgradeUserPrompt,
+        temperature: 0.25,
+        maxOutputTokens: 2600,
+        _chartImage: null
+      }, requestId);
+      const upObj = upOut ? extractJsonObjectFromText(upOut.text) : null;
+      if (upObj) {
+        if (Array.isArray(upObj.sentenceUpgrades)) scoreObj.sentenceUpgrades = upObj.sentenceUpgrades;
+        if (Array.isArray(upObj.vocabTable)) scoreObj.vocabTable = upObj.vocabTable;
+        if (typeof upObj.upgradedEssay === 'string' && upObj.upgradedEssay.trim()) {
+          scoreObj.upgradedEssay = upObj.upgradedEssay;
+        }
+      }
+    } catch (upErr) {
+      logError('writing_upgrade_phase_failed', requestId, upErr, env);
+    }
+  }
+
+  return {
+    text: JSON.stringify(scoreObj),
+    model: scoreOut.model,
+    provider: scoreOut.provider,
+    visionUsed,
+    pipeline: 'v2',
+    judgeMode: isJudge,
+    remainingQuota: quotaAfter.remaining,
+    quota: quotaAfter
+  };
+}
+
 async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) {
   const contentType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
   if (contentType !== 'application/json') {
@@ -1093,14 +1425,19 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
   }
   if (payload.action === 'dict') return handleDict(payload, env, ctx, isJudge, rateIp, headers, requestId);
 
-  if (!isStt && !String(payload.userPrompt || '').trim()) {
+  const hasPipelineV2Prompt = isWritingGrade && payload.pipeline === 'v2' && Boolean(String(payload?.stages?.scoreUserPrompt || '').trim());
+  if (!isStt && !hasPipelineV2Prompt && !String(payload.userPrompt || '').trim()) {
     return errorResponse('Missing userPrompt', 'MISSING_USER_PROMPT', 400, headers, requestId);
   }
 
   if (isWritingGrade) {
     let parsedChartImage = null;
     try {
-      parsedChartImage = parseChartImage(payload.chartImage);
+      if (payload.chartImage != null) {
+        parsedChartImage = parseChartImage(payload.chartImage);
+      } else if (payload.chartImageUrl && String(payload.chartImageUrl).trim()) {
+        parsedChartImage = await fetchAllowedChartImage(payload.chartImageUrl, requestId, env);
+      }
     } catch (err) {
       if (err instanceof BadRequestError) {
         return errorResponse(err.message, err.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST', err.status, headers, requestId);
@@ -1112,6 +1449,49 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
     if (!quotaCheck.ok) {
       return rateResponse(quotaCheck, headers, requestId, quotaCheck);
     }
+
+    if (payload.pipeline === 'v2') {
+      if (!env?.GEMINI_API_KEY && !env?.AI) {
+        return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
+      }
+      if (payload.streamProgress === true && typeof TransformStream === 'function') {
+        const { readable, writable } = new TransformStream();
+        const writer = writable.getWriter();
+        const emit = async (evt) => {
+          await writer.write(textEncoder.encode(JSON.stringify(evt) + '\n'));
+        };
+        const streamTask = (async () => {
+          try {
+            const finalOut = await runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rateIp, requestId, ctx, emit);
+            await emit({ type: 'result', data: finalOut });
+          } catch (err) {
+            logError('writing_grade_stream_error', requestId, err, env);
+            try {
+              await emit({ type: 'error', error: 'Proxy inference failed', code: 'LLM_FAILED', requestId });
+            } catch (_) {}
+          } finally {
+            try { await writer.close(); } catch (_) {}
+          }
+        })();
+        if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(streamTask);
+        return new Response(readable, {
+          status: 200,
+          headers: { ...headers, 'Content-Type': 'application/x-ndjson; charset=utf-8' }
+        });
+      }
+
+      try {
+        const finalOut = await runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rateIp, requestId, ctx, async () => {});
+        return jsonResp(finalOut, 200, headers);
+      } catch (err) {
+        if (err instanceof BadRequestError && err.status === 503) {
+          return errorResponse(err.message, 'AI_UNAVAILABLE', 503, headers, requestId);
+        }
+        logError('writing_grade_error', requestId, err, env);
+        return errorResponse('Proxy inference failed', 'LLM_FAILED', 502, headers, requestId);
+      }
+    }
+
     try {
       const out = await runLlm(env, { ...payload, _chartImage: parsedChartImage }, requestId);
       if (!out) return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
@@ -1233,6 +1613,10 @@ export const __internals = {
   consumeWsTicket,
   issueWsTicket,
   normalizeRateLimitIp,
+  validateChartImageUrl,
+  fetchAllowedChartImage,
+  extractWorkersAiText,
+  stripThinkingTags,
   stateSizes: () => ({ ipHits: ipHits.size, usedWsTickets: usedWsTickets.size }),
   resetState() {
     ipHits.clear();

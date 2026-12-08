@@ -158,6 +158,20 @@
       .replace(/\n/g, '<br>');
   }
 
+  const WRITING_AI_DISCLAIMER_TEXT = 'Điểm do AI ước lượng theo bảng mô tả band công khai của IELTS (2023+), chỉ mang tính tham khảo tự luyện. Bốn tiêu chí chấm theo thang 1–9; Band bài viết là trung bình bốn tiêu chí, làm tròn xuống nửa band gần nhất (0.5). Với Full Test, điểm tổng hợp tính theo trọng số 1/3 Task 1 + 2/3 Task 2 trên điểm tiêu chí gốc, làm tròn xuống nửa band.';
+
+  function formatBandCriterion(val) {
+    const n = Number(val);
+    if (!isFinite(n) || n <= 0) return '--';
+    return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1);
+  }
+
+  function formatBandOverall(val) {
+    const n = Number(val);
+    if (!isFinite(n) || n <= 0) return '--';
+    return n.toFixed(1);
+  }
+
   function renderPzPromptHtml(taskData, fallbackText) {
     if (taskData && taskData.promptHtml && taskData.promptHtml.trim()) {
       return taskData.promptHtml;
@@ -613,24 +627,41 @@
     let taskObj = null;
     let taskType = 'task2';
     if (sub) {
-      if (sub.type === 'practice_full' && currentReviewPzTask === 'task2' && sub.task2) {
+      if (sub.type === 'practice_full') {
+        if (currentReviewPzTask === 'task2' && sub.task2) {
+          taskObj = sub.task2;
+          taskType = 'task2';
+        } else if (sub.task1) {
+          taskObj = sub.task1;
+          taskType = 'task1';
+        }
+      } else if (sub.type === 'free_custom') {
+        taskObj = (sub.task2 && !sub.task1) ? sub.task2 : sub.task1;
+        taskType = sub.freeTaskType === 'task2' ? 'task2' : 'task1';
+      } else if (sub.task2 && !sub.task1) {
         taskObj = sub.task2;
         taskType = 'task2';
       } else if (sub.task1) {
         taskObj = sub.task1;
-        taskType = (sub.task1.minWords === 150 || /task\s*1/i.test(String(sub.testCode || sub.task1.title || ''))) ? 'task1' : 'task2';
+        taskType = (Number(sub.task1.minWords) === 150 || /task\s*1/i.test(String(sub.testCode || sub.task1.title || ''))) ? 'task1' : 'task2';
       }
     }
     const domEssay = document.getElementById('reviewUserEssay')?.textContent || '';
     const essayText = (taskObj && taskObj.userText) ? taskObj.userText : (domEssay === '(Chưa có nội dung bài viết)' ? '' : domEssay);
     const minWords = (taskObj && taskObj.minWords) ? Number(taskObj.minWords) : (taskType === 'task1' ? 150 : 250);
     const prompt = (taskObj && taskObj.prompt) ? taskObj.prompt : (document.getElementById('reviewPromptText')?.textContent || '');
-    const images = (taskObj && Array.isArray(taskObj.images) && taskObj.images.length)
-      ? taskObj.images
-      : ((activeLesson && Array.isArray(activeLesson.images) && activeLesson.images.length) ? activeLesson.images : []);
-    let finalImages = images;
-    if ((!finalImages || !finalImages.length) && sub && sub.type === 'free_custom' && sub.freeChartId && freeChartDataUrlMap[sub.freeChartId]) {
-      finalImages = [freeChartDataUrlMap[sub.freeChartId]];
+    let finalImages = [];
+    if (taskType === 'task1') {
+      if (taskObj && Array.isArray(taskObj.images) && taskObj.images.length) {
+        finalImages = taskObj.images;
+      } else if (activeLesson && Array.isArray(activeLesson.images) && activeLesson.images.length) {
+        finalImages = activeLesson.images;
+      }
+      if ((!finalImages || !finalImages.length) && sub && sub.type === 'free_custom' && sub.freeChartId && freeChartDataUrlMap[sub.freeChartId]) {
+        finalImages = [freeChartDataUrlMap[sub.freeChartId]];
+      }
+    } else if (taskObj && Array.isArray(taskObj.images) && taskObj.images.length) {
+      finalImages = taskObj.images;
     }
     const chartImageUrl = finalImages[0] || '';
     const domSample = document.getElementById('reviewSampleEssay')?.textContent || '';
@@ -803,12 +834,16 @@
   function renderWritingV2HeroHtml(report) {
     const v = report.verification || {};
     const m = report.metrics || {};
-    const bandText = report.notRated ? '--' : Number(report.overallBand || 0).toFixed(1);
+    const bandText = report.notRated ? '--' : formatBandOverall(report.overallBand);
     const isOk = v.status === 'verified';
     const pillCls = isOk ? 'lp-v-pill-ok' : (v.status === 'partial_warning' ? 'lp-v-pill-warn' : 'lp-v-pill-danger');
     const groundText = v.totalChecked > 0
       ? `Xác thực trích dẫn: ${v.verifiedCount}/${v.totalChecked} (${v.groundingRatePct}%)`
       : 'Khớp nguyên văn 100%';
+    const isAiGraded = report.source && report.source !== 'deterministic' && report.source !== 'deterministic_fallback';
+    const sourceBadgeText = isAiGraded
+      ? (report.visionUsed ? 'Chấm bằng AI · Vision biểu đồ' : 'Chấm bằng AI')
+      : 'Kiểm định định lượng 0ms';
 
     const fallbackHtml = report.fallbackReason
       ? `<div class="lp-v-fallback-note">${wIcon('info', 13)}<span>${escHtml(report.fallbackReason)}</span></div>`
@@ -844,10 +879,11 @@
         <div class="w-v2-hero-band">
           <span class="w-v2-hero-kicker">BAND ƯỚC LƯỢNG</span>
           <div class="w-v2-hero-score">${escHtml(bandText)}</div>
-          <div class="w-v2-hero-sub">${escHtml(report.tierLabel || 'Kiểm định IELTS')} · ${escHtml(report.model || '')}<br>Mỗi tiêu chí chiếm 25% điểm bài viết.</div>
+          <div class="w-v2-hero-sub">${escHtml(report.tierLabel || 'Kiểm định IELTS')} · ${escHtml(report.model || '')}<br>4 tiêu chí (25%/mục) · Làm tròn ↓ 0.5.</div>
         </div>
         <div class="w-v2-hero-meta">
           <div class="w-v2-meta-badges">
+            <span class="w-ai-prog-badge">${escHtml(sourceBadgeText)}</span>
             <span class="lp-v-pill ${pillCls}">${escHtml(groundText)}</span>
             ${typeof m.wordCount === 'number' ? `<span class="w-review-prompt-tag">${m.wordCount} từ · ${m.paragraphCount || 0} đoạn</span>` : ''}
             ${typeof m.awlCount === 'number' ? `<span class="w-review-prompt-tag">AWL: ${m.awlCount} (${m.awlDensityPct || 0}%)</span>` : ''}
@@ -868,10 +904,10 @@
     const issues = report.criteriaIssues || {};
     const upgradeCount = (report.sentenceUpgrades || []).length + (report.vocabTable || []).length;
     const tabs = [
-      { key: 'tr', name: isTask1 ? 'Task Achievement' : 'Task Response', band: report.notRated ? '--' : Number(scores.tr || 0).toFixed(1), sub: `${(issues.tr || []).length} điểm cần chú ý` },
-      { key: 'cc', name: 'Coherence & Cohesion', band: report.notRated ? '--' : Number(scores.cc || 0).toFixed(1), sub: `${(issues.cc || []).length} điểm cần chú ý` },
-      { key: 'lr', name: 'Lexical Resource', band: report.notRated ? '--' : Number(scores.lr || 0).toFixed(1), sub: `${(issues.lr || []).length} điểm cần chú ý` },
-      { key: 'gra', name: 'Grammatical Range', band: report.notRated ? '--' : Number(scores.gra || 0).toFixed(1), sub: `${(issues.gra || []).length} điểm cần chú ý` },
+      { key: 'tr', name: isTask1 ? 'Task Achievement' : 'Task Response', band: report.notRated ? '--' : formatBandCriterion(scores.tr), sub: `${(issues.tr || []).length} điểm cần chú ý` },
+      { key: 'cc', name: 'Coherence & Cohesion', band: report.notRated ? '--' : formatBandCriterion(scores.cc), sub: `${(issues.cc || []).length} điểm cần chú ý` },
+      { key: 'lr', name: 'Lexical Resource', band: report.notRated ? '--' : formatBandCriterion(scores.lr), sub: `${(issues.lr || []).length} điểm cần chú ý` },
+      { key: 'gra', name: 'Grammatical Range', band: report.notRated ? '--' : formatBandCriterion(scores.gra), sub: `${(issues.gra || []).length} điểm cần chú ý` },
       { key: 'upgrade', name: 'Nâng cấp & Viết lại', band: '8.0+', sub: upgradeCount ? `${upgradeCount} gợi ý + bài mẫu` : 'Từ vựng & viết lại' }
     ];
     return `<div class="w-v2-tabs" role="tablist">${tabs.map(t => `
@@ -980,7 +1016,7 @@
     return `<div class="w-v2-crit-panel w-v2-tone-${critKey}">
       <div class="w-v2-crit-head">
         <h3 class="w-v2-crit-title">${escHtml(descInfo.labelEn)}</h3>
-        <span class="w-v2-crit-band-pill">Band ${report.notRated ? '--' : critScore.toFixed(1)}</span>
+        <span class="w-v2-crit-band-pill">Band ${report.notRated ? '--' : formatBandCriterion(critScore)}</span>
       </div>
       <p class="w-v2-crit-feedback">${escHtml(feedback)}</p>
       ${descInfo.descriptorEn ? `<details class="w-v2-descriptor">
@@ -1039,6 +1075,7 @@
           ${renderWritingV2LeftPanelHtml(report, activeV2Tab)}
           ${renderWritingV2RightPanelHtml(report, activeV2EssayText, activeV2SampleText, activeV2Tab, activeV2RightPane)}
         </div>
+        <div class="w-v2-ai-disclaimer">${escHtml(WRITING_AI_DISCLAIMER_TEXT)}</div>
       </div>
     `;
   }
@@ -1147,11 +1184,11 @@
     const fbEl = document.getElementById('aiFeedbackText');
     const corEl = document.getElementById('aiCorrectionsText');
 
-    if (overallEl) overallEl.value = report.overallBand ? Number(report.overallBand).toFixed(1) : '';
-    if (trEl && report.scores) trEl.value = report.scores.tr ? Number(report.scores.tr).toFixed(1) : '';
-    if (ccEl && report.scores) ccEl.value = report.scores.cc ? Number(report.scores.cc).toFixed(1) : '';
-    if (lrEl && report.scores) lrEl.value = report.scores.lr ? Number(report.scores.lr).toFixed(1) : '';
-    if (graEl && report.scores) graEl.value = report.scores.gra ? Number(report.scores.gra).toFixed(1) : '';
+    if (overallEl) overallEl.value = report.overallBand ? formatBandOverall(report.overallBand) : '';
+    if (trEl && report.scores) trEl.value = report.scores.tr ? formatBandCriterion(report.scores.tr) : '';
+    if (ccEl && report.scores) ccEl.value = report.scores.cc ? formatBandCriterion(report.scores.cc) : '';
+    if (lrEl && report.scores) lrEl.value = report.scores.lr ? formatBandCriterion(report.scores.lr) : '';
+    if (graEl && report.scores) graEl.value = report.scores.gra ? formatBandCriterion(report.scores.gra) : '';
 
     if (fbEl) {
       const fbLines = [
@@ -1224,23 +1261,63 @@
     if (sub.type === 'practice_full') {
       const e1 = sub.aiEvaluationByTask.task1 || {};
       const e2 = sub.aiEvaluationByTask.task2 || {};
-      const b1 = parseFloat(e1.bandOverall);
-      const b2 = parseFloat(e2.bandOverall);
-      let combinedBand = evalObj.bandOverall || '';
-      if (isFinite(b1) && b1 > 0 && isFinite(b2) && b2 > 0) {
-        const roundFn = (window.LPAIVerifier && window.LPAIVerifier.roundIeltsBand)
-          ? window.LPAIVerifier.roundIeltsBand
-          : (n => Math.round(n * 2) / 2);
-        combinedBand = roundFn((b1 + 2 * b2) / 3).toFixed(1);
-      } else if (isFinite(b2) && b2 > 0) {
-        combinedBand = b2.toFixed(1);
-      } else if (isFinite(b1) && b1 > 0) {
-        combinedBand = b1.toFixed(1);
+      let fullCalc = null;
+      if (window.LPAIVerifier && typeof window.LPAIVerifier.computeFullWritingBand === 'function') {
+        fullCalc = window.LPAIVerifier.computeFullWritingBand(e1, e2);
+      } else {
+        const b1 = parseFloat(e1.bandOverall);
+        const b2 = parseFloat(e2.bandOverall);
+        const floorFn = n => Math.floor(Math.max(1.0, Math.min(9.0, n)) * 2 + 1e-9) / 2;
+        if (isFinite(b1) && b1 > 0 && isFinite(b2) && b2 > 0) {
+          const ov = floorFn((b1 + 2 * b2) / 3);
+          fullCalc = { overall: ov, method: 'task_2', task1Band: b1, task2Band: b2, formulaVi: 'Tính theo trọng số 1/3 Task 1 + 2/3 Task 2, làm tròn xuống nửa band.' };
+        } else {
+          const single = (isFinite(b2) && b2 > 0) ? b2 : ((isFinite(b1) && b1 > 0) ? b1 : 0);
+          fullCalc = { overall: single, method: 'single', task1Band: isFinite(b1) ? b1 : 0, task2Band: isFinite(b2) ? b2 : 0, formulaVi: '' };
+        }
       }
-      sub.aiEvaluation = Object.assign({}, evalObj, { bandOverall: combinedBand });
+      const combinedBand = fullCalc && fullCalc.overall > 0 ? fullCalc.overall.toFixed(1) : (evalObj.bandOverall || '');
+      sub.aiEvaluation = Object.assign({}, evalObj, {
+        bandOverall: combinedBand,
+        fullTestBreakdown: fullCalc
+      });
     } else {
       sub.aiEvaluation = Object.assign({}, evalObj);
     }
+  }
+
+  function updateFullWritingSummaryBar(sub) {
+    const host = document.getElementById('writingFullTestSummary');
+    if (!host) return;
+    if (!sub || sub.type !== 'practice_full') {
+      host.style.display = 'none';
+      host.innerHTML = '';
+      return;
+    }
+    const e1 = (sub.aiEvaluationByTask && sub.aiEvaluationByTask.task1) || {};
+    const e2 = (sub.aiEvaluationByTask && sub.aiEvaluationByTask.task2) || {};
+    const calc = (window.LPAIVerifier && typeof window.LPAIVerifier.computeFullWritingBand === 'function')
+      ? window.LPAIVerifier.computeFullWritingBand(e1, e2)
+      : (sub.aiEvaluation && sub.aiEvaluation.fullTestBreakdown) || null;
+    if (!calc || (!calc.task1Band && !calc.task2Band)) {
+      host.style.display = 'none';
+      host.innerHTML = '';
+      return;
+    }
+    host.style.display = 'block';
+    host.innerHTML = `
+      <div class="w-full-band-bar">
+        <div class="w-full-band-left">
+          <div class="w-full-band-title">Điểm Writing Tổng Hợp (Full Test · 1/3 Task 1 + 2/3 Task 2)</div>
+          <div class="w-full-band-formula">${escHtml(calc.formulaVi || 'Tính trực tiếp từ 8 tiêu chí gốc và làm tròn xuống nửa band (0.5).')}</div>
+        </div>
+        <div class="w-full-band-chips">
+          <span class="w-full-band-chip">Task 1 (1/3): ${calc.task1Band > 0 ? calc.task1Band.toFixed(1) : 'Chưa chấm'}</span>
+          <span class="w-full-band-chip">Task 2 (2/3): ${calc.task2Band > 0 ? calc.task2Band.toFixed(1) : 'Chưa chấm'}</span>
+          <span class="w-full-band-chip is-total">Writing Overall: ${calc.overall > 0 ? calc.overall.toFixed(1) : '--'}</span>
+        </div>
+      </div>
+    `;
   }
 
   function renderWritingQuotaPill(writingQuota, cfgOverride) {
@@ -1329,13 +1406,13 @@
     const rep = normalizeReportForV2(report || activeV2Report, ctx.essayText);
     const isTask1 = (rep && rep.taskType === 'task1') || ctx.taskType === 'task1';
     const scores = (rep && rep.scores) || {};
-    const overall = rep && !rep.notRated ? Number(rep.overallBand || 0).toFixed(1) : '--';
+    const overall = rep && !rep.notRated ? formatBandOverall(rep.overallBand) : '--';
     const now = new Date();
     const dateLabel = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const critKeys = ['tr', 'cc', 'lr', 'gra'];
 
     const critBlocks = critKeys.map(ck => {
-      const scoreVal = rep && !rep.notRated ? Number(scores[ck] || 0).toFixed(1) : '--';
+      const scoreVal = rep && !rep.notRated ? formatBandCriterion(scores[ck]) : '--';
       const descInfo = (window.LPAIVerifier && typeof window.LPAIVerifier.getOfficialBandDescriptor === 'function')
         ? window.LPAIVerifier.getOfficialBandDescriptor(ck, Number(scores[ck] || 0), isTask1 ? 'task1' : 'task2')
         : { labelEn: ck.toUpperCase(), bandInt: 6, nextBandInt: 7, descriptorEn: '' };
@@ -1385,7 +1462,7 @@
       </section>
     ` : '';
 
-    const imgHtml = (ctx.images && ctx.images.length)
+    const imgHtml = (isTask1 && ctx.images && ctx.images.length)
       ? `<div class="p-imgs">${ctx.images.map(src => `<img src="${escHtml(src)}" alt="Biểu đồ đề thi">`).join('')}</div>`
       : '';
 
@@ -1414,6 +1491,7 @@
         .p-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px;}
         .p-table th,.p-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top;}
         .p-table th{background:#f1f5f9;}
+        .p-disclaimer{margin-top:16px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;}
         @media print{body{margin:12mm;}}
       </style></head><body>
       <div class="p-head">
@@ -1423,16 +1501,17 @@
       <div class="p-box"><b>Đề bài:</b><div>${escHtml(ctx.prompt || '')}</div>${imgHtml}</div>
       <div class="p-scores">
         <div class="p-sc main"><span>Overall</span><b>${escHtml(overall)}</b></div>
-        <div class="p-sc"><span>${isTask1 ? 'TA' : 'TR'} (25%)</span><b>${rep && !rep.notRated ? Number(scores.tr || 0).toFixed(1) : '--'}</b></div>
-        <div class="p-sc"><span>CC (25%)</span><b>${rep && !rep.notRated ? Number(scores.cc || 0).toFixed(1) : '--'}</b></div>
-        <div class="p-sc"><span>LR (25%)</span><b>${rep && !rep.notRated ? Number(scores.lr || 0).toFixed(1) : '--'}</b></div>
-        <div class="p-sc"><span>GRA (25%)</span><b>${rep && !rep.notRated ? Number(scores.gra || 0).toFixed(1) : '--'}</b></div>
+        <div class="p-sc"><span>${isTask1 ? 'TA' : 'TR'} (25%)</span><b>${rep && !rep.notRated ? formatBandCriterion(scores.tr) : '--'}</b></div>
+        <div class="p-sc"><span>CC (25%)</span><b>${rep && !rep.notRated ? formatBandCriterion(scores.cc) : '--'}</b></div>
+        <div class="p-sc"><span>LR (25%)</span><b>${rep && !rep.notRated ? formatBandCriterion(scores.lr) : '--'}</b></div>
+        <div class="p-sc"><span>GRA (25%)</span><b>${rep && !rep.notRated ? formatBandCriterion(scores.gra) : '--'}</b></div>
       </div>
       ${rep && rep.summaryVi ? `<div class="p-box"><b>Tổng quan:</b> ${escHtml(rep.summaryVi)}${rep.chartReadingVi ? `<div style="margin-top:6px;"><b>Cách AI đọc biểu đồ:</b> ${escHtml(rep.chartReadingVi)}</div>` : ''}</div>` : ''}
       ${(rep && rep.priorityAlerts && rep.priorityAlerts.length) ? `<div class="p-box"><b>Điểm chú ý ưu tiên:</b><ul>${rep.priorityAlerts.map(a => `<li><b>[${escHtml(a.criterion || '')}] ${escHtml(a.titleVi || '')}:</b> ${escHtml(a.detailVi || '')}</li>`).join('')}</ul></div>` : ''}
       <div class="p-box"><b>Bài viết của bạn (${(rep && rep.metrics && rep.metrics.wordCount) || countWords(ctx.essayText)} từ):</b><div class="p-essay">${escHtml(ctx.essayText || '')}</div></div>
       ${critBlocks}
       ${upgradeHtml}
+      <div class="p-disclaimer">${escHtml(WRITING_AI_DISCLAIMER_TEXT)}</div>
     </body></html>`;
   }
 
@@ -1559,6 +1638,151 @@
   };
 
   let isWritingVerifierBusy = false;
+  let writingProgTimer = null;
+  let writingProgState = {
+    percent: 15,
+    phase: 'chart',
+    hasChart: false,
+    messageVi: '',
+    quotaText: ''
+  };
+
+  function getWritingQuotaLabelForProgress() {
+    if (!window.LPAIVerifier) return 'Đang chuẩn bị AI';
+    const cfg = window.LPAIVerifier.getConfig ? window.LPAIVerifier.getConfig() : {};
+    if (cfg && cfg.apiKey) return 'BYOK · Không giới hạn';
+    const cached = window.LPAIVerifier.getCachedQuotaStatus ? window.LPAIVerifier.getCachedQuotaStatus() : null;
+    const wq = cached && cached.quotas && cached.quotas.writing;
+    if (wq && typeof wq.used === 'number' && typeof wq.limit === 'number') {
+      return `${wq.used}/${wq.limit} bài đã chấm hôm nay`;
+    }
+    return '0/5 bài đã chấm hôm nay';
+  }
+
+  function renderWritingAiProgressPanel() {
+    const panel = document.getElementById('writingAiProgressPanel');
+    if (!panel) return;
+    const steps = writingProgState.hasChart
+      ? [
+          { key: 'chart', label: '1. Đọc biểu đồ (AI Vision)' },
+          { key: 'score', label: '2. Chấm bốn tiêu chí IELTS' },
+          { key: 'upgrade', label: '3. Từ vựng & Viết lại 8.0+' }
+        ]
+      : [
+          { key: 'score', label: '1. Chấm bốn tiêu chí IELTS' },
+          { key: 'upgrade', label: '2. Từ vựng & Viết lại 8.0+' }
+        ];
+    const order = steps.map(s => s.key);
+    const activeIdx = Math.max(0, order.indexOf(writingProgState.phase));
+
+    panel.innerHTML = `
+      <div class="w-ai-prog-head">
+        <div class="w-ai-prog-title-wrap">
+          <span class="w-ai-prog-badge">
+            <svg class="w-ai-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            <span>Đang chấm bằng AI</span>
+          </span>
+          <span>${escHtml(writingProgState.percent)}%</span>
+        </div>
+        <span class="w-ai-prog-quota">${escHtml(writingProgState.quotaText)}</span>
+      </div>
+      <div class="w-ai-prog-bar"><div class="w-ai-prog-fill" style="width:${Math.min(100, Math.max(8, writingProgState.percent))}%"></div></div>
+      <div class="w-ai-prog-steps">
+        ${steps.map((s, idx) => {
+          const isDone = writingProgState.phase === 'verify' || idx < activeIdx;
+          const isActive = writingProgState.phase !== 'verify' && idx === activeIdx;
+          const cls = isDone ? 'is-done' : (isActive ? 'is-active' : '');
+          const mark = isDone ? '✓' : (isActive ? '●' : '○');
+          return `<span class="w-ai-prog-step ${cls}"><span>${mark}</span><span>${escHtml(s.label)}</span></span>`;
+        }).join('')}
+      </div>
+      <p class="w-ai-prog-msg">${escHtml(writingProgState.messageVi)}</p>
+    `;
+  }
+
+  function showWritingAiProgress(hasChart) {
+    const panel = document.getElementById('writingAiProgressPanel');
+    const btnHybrid = document.getElementById('btnWritingHybridVerify');
+    if (btnHybrid) {
+      if (!btnHybrid.dataset.origHtml) btnHybrid.dataset.origHtml = btnHybrid.innerHTML;
+      btnHybrid.innerHTML = `<svg class="w-ai-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>Đang chấm...</span>`;
+    }
+    writingProgState = {
+      hasChart: Boolean(hasChart),
+      phase: hasChart ? 'chart' : 'score',
+      percent: hasChart ? 14 : 22,
+      quotaText: getWritingQuotaLabelForProgress(),
+      messageVi: hasChart
+        ? 'Đang đọc biểu đồ và chấm bốn tiêu chí bằng AI, rồi soạn bảng từ vựng và bài viết lại. Thường mất 20 đến 45 giây, hãy giữ trang này mở.'
+        : 'Đang chấm bốn tiêu chí bằng AI, rồi soạn bảng từ vựng và bài viết lại. Việc này có thể mất 25 đến 60 giây, hãy giữ trang này mở.'
+    };
+    if (panel) {
+      panel.style.display = 'flex';
+      renderWritingAiProgressPanel();
+    }
+    if (writingProgTimer) clearInterval(writingProgTimer);
+    writingProgTimer = setInterval(() => {
+      if (writingProgState.percent < 92) {
+        writingProgState.percent = Math.min(92, writingProgState.percent + 2);
+        renderWritingAiProgressPanel();
+      }
+    }, 1200);
+  }
+
+  function updateWritingAiProgress(evt) {
+    if (!evt || typeof evt !== 'object') return;
+    if (evt.phase) writingProgState.phase = evt.phase;
+    if (typeof evt.percent === 'number' && evt.percent > writingProgState.percent) {
+      writingProgState.percent = Math.min(99, Math.round(evt.percent));
+    }
+    if (evt.messageVi) {
+      writingProgState.messageVi = evt.messageVi + ' Hãy giữ trang này mở.';
+    }
+    if (evt.type === 'chart') {
+      writingProgState.phase = 'score';
+      if (writingProgState.percent < 42) writingProgState.percent = 42;
+    } else if (evt.type === 'scored') {
+      writingProgState.phase = 'upgrade';
+      if (writingProgState.percent < 76) writingProgState.percent = 76;
+    }
+    renderWritingAiProgressPanel();
+  }
+
+  function hideWritingAiProgress() {
+    if (writingProgTimer) {
+      clearInterval(writingProgTimer);
+      writingProgTimer = null;
+    }
+    const panel = document.getElementById('writingAiProgressPanel');
+    if (panel) {
+      panel.style.display = 'none';
+      panel.innerHTML = '';
+    }
+    const btnHybrid = document.getElementById('btnWritingHybridVerify');
+    if (btnHybrid && btnHybrid.dataset.origHtml) {
+      btnHybrid.innerHTML = btnHybrid.dataset.origHtml;
+    }
+  }
+
+  global.recalcManualWritingOverall = function () {
+    const tr = parseFloat(document.getElementById('aiScoreTR')?.value);
+    const cc = parseFloat(document.getElementById('aiScoreCC')?.value);
+    const lr = parseFloat(document.getElementById('aiScoreLR')?.value);
+    const gra = parseFloat(document.getElementById('aiScoreGRA')?.value);
+    if (![tr, cc, lr, gra].every(v => isFinite(v) && v >= 1 && v <= 9)) return;
+    let overall = 0;
+    if (window.LPAIVerifier && typeof window.LPAIVerifier.computeWritingTaskBand === 'function') {
+      overall = window.LPAIVerifier.computeWritingTaskBand({ tr, cc, lr, gra }, { wholeCriteria: false });
+    } else {
+      overall = Math.floor(Math.max(1.0, Math.min(9.0, (tr + cc + lr + gra) / 4)) * 2 + 1e-9) / 2;
+    }
+    const overallEl = document.getElementById('aiScoreOverall');
+    if (overallEl && overall > 0) {
+      overallEl.value = overall.toFixed(1);
+      global.updateAiScoreBadge();
+    }
+  };
+
   global.runVerifiedWritingGrade = async function (mode) {
     if (!window.LPAIVerifier || isWritingVerifierBusy) return;
     const ctx = getActiveReviewEssayContext();
@@ -1569,6 +1793,7 @@
 
     const btnHybrid = document.getElementById('btnWritingHybridVerify');
     const btnLocal = document.getElementById('btnWritingLocalVerify');
+    const isAiMode = mode !== 'local';
     isWritingVerifierBusy = true;
     if (btnHybrid) btnHybrid.disabled = true;
     if (btnLocal) btnLocal.disabled = true;
@@ -1577,24 +1802,30 @@
       if (ctx.taskType === 'task1' && !ctx.chartImageUrl && ctx.sub && ctx.sub.type === 'free_custom' && ctx.sub.freeChartId) {
         ctx.chartImageUrl = await FreeChartStore.get(ctx.sub.freeChartId);
       }
+      if (isAiMode) {
+        showWritingAiProgress(ctx.taskType === 'task1' && Boolean(ctx.chartImageUrl));
+      }
       const report = await window.LPAIVerifier.evaluateWritingHybrid({
         essayText: ctx.essayText,
         prompt: ctx.prompt,
         taskType: ctx.taskType,
         minWords: ctx.minWords,
         chartImageUrl: ctx.taskType === 'task1' ? ctx.chartImageUrl : ''
-      }, { mode: mode === 'local' ? 'local' : 'hybrid' });
+      }, {
+        mode: mode === 'local' ? 'local' : 'hybrid',
+        onProgress: isAiMode ? updateWritingAiProgress : undefined
+      });
 
       applyWritingVerifierReportToForm(report, { renderOnly: false });
 
       if (ctx.sub) {
         const evalTaskKey = getActiveEvalTaskKey(ctx.sub);
         setSubTaskEvaluation(ctx.sub, evalTaskKey, {
-          bandOverall: report.notRated ? '' : Number(report.overallBand || 0).toFixed(1),
-          bandTR: report.notRated ? '' : Number(report.scores.tr || 0).toFixed(1),
-          bandCC: report.notRated ? '' : Number(report.scores.cc || 0).toFixed(1),
-          bandLR: report.notRated ? '' : Number(report.scores.lr || 0).toFixed(1),
-          bandGRA: report.notRated ? '' : Number(report.scores.gra || 0).toFixed(1),
+          bandOverall: report.notRated ? '' : formatBandOverall(report.overallBand),
+          bandTR: report.notRated ? '' : formatBandCriterion(report.scores.tr),
+          bandCC: report.notRated ? '' : formatBandCriterion(report.scores.cc),
+          bandLR: report.notRated ? '' : formatBandCriterion(report.scores.lr),
+          bandGRA: report.notRated ? '' : formatBandCriterion(report.scores.gra),
           feedback: document.getElementById('aiFeedbackText')?.value.trim() || '',
           corrections: document.getElementById('aiCorrectionsText')?.value.trim() || '',
           verification: report.verification || null,
@@ -1602,6 +1833,7 @@
           updatedAt: new Date().toISOString()
         });
         saveWritingSubmissionRecord(ctx.sub);
+        updateFullWritingSummaryBar(ctx.sub);
       }
 
       if (report.quota) {
@@ -1613,12 +1845,13 @@
       const statusEl = document.getElementById('aiSaveStatus');
       if (statusEl) {
         const v = report.verification || {};
-        statusEl.innerHTML = `<span style="color:var(--hl-green,#10b981);font-weight:700;display:inline-flex;align-items:center;gap:4px;">${wIcon('check', 13)}<span>${escHtml(report.tierLabel || 'Đã kiểm chứng')} · Band ${report.notRated ? '--' : Number(report.overallBand).toFixed(1)} · Xác thực trích dẫn ${v.groundingRatePct != null ? v.groundingRatePct : 100}%</span></span>`;
+        statusEl.innerHTML = `<span style="color:var(--hl-green,#10b981);font-weight:700;display:inline-flex;align-items:center;gap:4px;">${wIcon('check', 13)}<span>${escHtml(report.tierLabel || 'Đã kiểm chứng')} · Band ${report.notRated ? '--' : formatBandOverall(report.overallBand)} · Xác thực trích dẫn ${v.groundingRatePct != null ? v.groundingRatePct : 100}%</span></span>`;
       }
       if (window.S4UI) {
-        window.S4UI.toast(report.fallbackReason ? 'info' : 'success', report.notRated ? 'Bài viết quá ngắn để chấm Band.' : `Đã chấm & kiểm chứng: Band ${Number(report.overallBand).toFixed(1)} (Xác thực ${report.verification ? report.verification.groundingRatePct : 100}%).`);
+        window.S4UI.toast(report.fallbackReason ? 'info' : 'success', report.notRated ? 'Bài viết quá ngắn để chấm Band.' : `Đã chấm & kiểm chứng: Band ${formatBandOverall(report.overallBand)} (Xác thực ${report.verification ? report.verification.groundingRatePct : 100}%).`);
       }
     } finally {
+      if (isAiMode) hideWritingAiProgress();
       isWritingVerifierBusy = false;
       if (btnHybrid) btnHybrid.disabled = false;
       if (btnLocal) btnLocal.disabled = false;
@@ -1710,6 +1943,7 @@
     if (corText) corText.value = evalData.corrections || '';
 
     global.updateAiScoreBadge();
+    updateFullWritingSummaryBar(subRecord);
     hydrateWritingAiConfigInputs();
     refreshWritingQuotaPill(false);
 
@@ -1776,6 +2010,7 @@
 
     saveWritingSubmissionRecord(sub);
     global.updateAiScoreBadge();
+    updateFullWritingSummaryBar(sub);
 
     const statusEl = document.getElementById('aiSaveStatus');
     if (statusEl) {
@@ -3010,7 +3245,7 @@
       promptText.innerHTML = renderPzPromptHtml(safeTask);
     }
 
-    const hasImages = !!(safeTask.images && safeTask.images.length > 0);
+    const hasImages = Boolean(taskKey === 'task1' && safeTask.images && safeTask.images.length > 0);
     if (promptGrid) {
       promptGrid.classList.toggle('has-chart', hasImages);
     }
@@ -3336,12 +3571,20 @@
     const safeSubIdJs = escJsAttr(sub.id);
     let scoreBadgeHtml = '';
     if (hasScore) {
-      const subScoreDetails = [
+      let subScoreDetails = [
         ai.bandTR ? `TR ${escHtml(ai.bandTR)}` : '',
         ai.bandCC ? `CC ${escHtml(ai.bandCC)}` : '',
         ai.bandLR ? `LR ${escHtml(ai.bandLR)}` : '',
         ai.bandGRA ? `GRA ${escHtml(ai.bandGRA)}` : ''
       ].filter(Boolean).join(' • ');
+
+      if (sub.type === 'practice_full' && sub.aiEvaluationByTask) {
+        const e1 = sub.aiEvaluationByTask.task1 || {};
+        const e2 = sub.aiEvaluationByTask.task2 || {};
+        if (e1.bandOverall || e2.bandOverall) {
+          subScoreDetails = `T1: ${escHtml(e1.bandOverall || '--')} • T2: ${escHtml(e2.bandOverall || '--')} (1:2)`;
+        }
+      }
 
       scoreBadgeHtml = `
         <div class="w-history-score-badge graded">
@@ -4755,7 +4998,7 @@
         questionType: activeLesson.questionType || 'Essay',
         prompt: activeLesson.prompt || '',
         promptHtml: activeLesson.promptHtml || '',
-        images: activeLesson.images || [],
+        images: (taskKey === 'task2') ? [] : (activeLesson.images || []),
         userText: activeLesson.userText || '',
         sampleText: activeLesson.sampleText || '',
         minWords: (activeLesson.category === 'Task 1') ? 150 : 250

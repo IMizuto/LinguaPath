@@ -95,11 +95,11 @@ test('Band Sanity Guard calibrates weak, short/no-overview, Band 7.5-8.0 minor-t
     'Subsequently, the juvenile fish enter the estuary for gradual physiological adaptation before heading out to the open ocean. In marine waters, they spend an extended period undergoing substantial growth and maturation. Eventually, fully grown salmon swim back through the estuary and return to their original river spawning grounds, thereby completing the biological cycle.'
   ].join('\n');
 
-  const verifiedBand8 = LPAIVerifier.verifyLlmRubricResponse({
-    scores: { tr: 7.5, cc: 8.0, lr: 7.5, gra: 8.0 },
+  const verifiedBand75 = LPAIVerifier.verifyLlmRubricResponse({
+    scores: { tr: 7, cc: 8, lr: 8, gra: 8 },
     summaryVi: 'Bài viết trình bày mạch lạc và kiểm soát tốt câu phức.',
     criteriaIssues: {
-      tr: [],
+      tr: [{ evidenceQuote: 'seven distinct stages', fix: 'nine distinct stages', reasonVi: 'Cần đối chiếu đúng nhãn.', howToFixVi: 'Đếm kỹ nhãn trên hình.', severity: 'minor' }],
       cc: [],
       lr: [{ evidenceQuote: 'mature adult fish', fix: 'adult fish', reasonVi: 'Hơi dư từ.', howToFixVi: 'Rút gọn cụm từ.', severity: 'minor' }],
       gra: [
@@ -109,7 +109,24 @@ test('Band Sanity Guard calibrates weak, short/no-overview, Band 7.5-8.0 minor-t
     }
   }, strongEssay, { taskType: 'task1', minWords: 150 });
 
-  assert.equal(verifiedBand8.scores.gra, 8.0);
+  assert.equal(verifiedBand75.scores.gra, 8);
+  assert.equal(verifiedBand75.overallBand, 7.5);
+  assert.equal(verifiedBand75.verification.sanityPassed, true);
+
+  const verifiedBand8 = LPAIVerifier.verifyLlmRubricResponse({
+    scores: { tr: 8, cc: 8, lr: 8, gra: 8 },
+    summaryVi: 'Bài viết trình bày mạch lạc và kiểm soát tốt câu phức.',
+    criteriaIssues: {
+      tr: [],
+      cc: [],
+      lr: [{ evidenceQuote: 'mature adult fish', fix: 'adult fish', reasonVi: 'Hơi dư từ.', howToFixVi: 'Rút gọn cụm từ.', severity: 'minor' }],
+      gra: [
+        { evidenceQuote: 'where incubation takes place over several months prior to emergence', fix: 'where they incubate for several months prior to emergence', reasonVi: 'Có thể diễn đạt tự nhiên hơn.', howToFixVi: 'Thử mệnh đề chủ động.', severity: 'minor' }
+      ]
+    }
+  }, strongEssay, { taskType: 'task1', minWords: 150 });
+
+  assert.equal(verifiedBand8.scores.gra, 8);
   assert.equal(verifiedBand8.overallBand, 8.0);
   assert.equal(verifiedBand8.verification.sanityPassed, true);
 
@@ -313,4 +330,231 @@ test('getOfficialSpeakingBandDescriptor & Speaking v2 criteriaIssues verificatio
   assert.equal(spV2.vocabTable[0].word, 'hospitable');
   assert.ok(spV2.improvedSample.includes('hospitable'));
   assert.equal(spV2.verification.groundingRatePct, 100);
+});
+
+test('IELTS Writing scoring math floors half bands and avoids double rounding on full tests', () => {
+  assert.equal(LPAIVerifier.floorHalfBand(7.0), 7.0);
+  assert.equal(LPAIVerifier.floorHalfBand(7.25), 7.0);
+  assert.equal(LPAIVerifier.floorHalfBand(7.5), 7.5);
+  assert.equal(LPAIVerifier.floorHalfBand(7.75), 7.5);
+  assert.equal(LPAIVerifier.floorHalfBand(7.9999999999), 8.0);
+  assert.equal(LPAIVerifier.roundWritingCriterionBand(7.4), 7);
+  assert.equal(LPAIVerifier.roundWritingCriterionBand(7.6), 8);
+  assert.equal(LPAIVerifier.roundWritingCriterionBand(7.5, { allowHalf: true }), 7.5);
+  assert.equal(LPAIVerifier.roundIeltsOverallBand(6.25), 6.5);
+  assert.equal(LPAIVerifier.roundIeltsOverallBand(6.75), 7.0);
+
+  assert.equal(LPAIVerifier.computeWritingTaskBand({ tr: 7, cc: 7, lr: 7, gra: 7 }), 7.0);
+  assert.equal(LPAIVerifier.computeWritingTaskBand({ tr: 7, cc: 7, lr: 7, gra: 8 }), 7.0);
+  assert.equal(LPAIVerifier.computeWritingTaskBand({ tr: 7, cc: 7, lr: 8, gra: 8 }), 7.5);
+  assert.equal(LPAIVerifier.computeWritingTaskBand({ tr: 7, cc: 8, lr: 8, gra: 8 }), 7.5);
+  assert.equal(LPAIVerifier.computeWritingTaskBand({ tr: 8, cc: 8, lr: 8, gra: 8 }), 8.0);
+  assert.equal(
+    LPAIVerifier.computeWritingTaskBand({ tr: 7.5, cc: 8.0, lr: 7.5, gra: 8.0 }, { wholeCriteria: false }),
+    7.5
+  );
+
+  // Full Test anti-double-rounding: T1(7,7,7,8)=29 + 2*T2(7,8,8,8)=62 => 91/12 = 7.5833 => 7.5 (not 7.0!)
+  const fullNoDoubleRound = LPAIVerifier.computeFullWritingBand(
+    { bandTR: 7, bandCC: 7, bandLR: 7, bandGRA: 8, bandOverall: '7.0' },
+    { bandTR: 7, bandCC: 8, bandLR: 8, bandGRA: 8, bandOverall: '7.5' }
+  );
+  assert.equal(fullNoDoubleRound.method, 'criteria_8');
+  assert.equal(fullNoDoubleRound.overall, 7.5);
+  assert.equal(fullNoDoubleRound.task1Band, 7.0);
+  assert.equal(fullNoDoubleRound.task2Band, 7.5);
+
+  const full65 = LPAIVerifier.computeFullWritingBand(
+    { tr: 6, cc: 6, lr: 6, gra: 6 },
+    { tr: 7, cc: 7, lr: 7, gra: 7 }
+  );
+  assert.equal(full65.overall, 6.5);
+
+  const fallbackTask2 = LPAIVerifier.computeFullWritingBand(
+    { bandOverall: '6.0' },
+    { bandOverall: '6.5' }
+  );
+  assert.equal(fallbackTask2.method, 'task_2');
+  assert.equal(fallbackTask2.overall, 6.0);
+
+  const fallback65 = LPAIVerifier.computeFullWritingBand(
+    { bandOverall: '6.0' },
+    { bandOverall: '7.0' }
+  );
+  assert.equal(fallback65.overall, 6.5);
+});
+
+test('stripThinkingTags, 3-phase prompt builders, and 4 post-checks enforce quality', () => {
+  const withThink = '<think>Internal reasoning step\ncheck rubric</think>{"ok":true}';
+  assert.equal(LPAIVerifier.stripThinkingTags(withThink), '{"ok":true}');
+
+  const chartPrompt = LPAIVerifier.buildWritingChartPrompt({ prompt: 'Salmon life cycle' });
+  const scorePrompt = LPAIVerifier.buildWritingScorePrompt('task1');
+  const upgradePrompt = LPAIVerifier.buildWritingUpgradePrompt('task1');
+  assert.match(chartPrompt, /chartReadingVi/);
+  assert.match(scorePrompt, /WHOLE INTEGER BANDS/);
+  assert.match(upgradePrompt, /TASK 1 STRICT BOUNDARY/);
+
+  // Test post-checks on Task 2: duplicate vocabTable filtering, nextBandTips N+1 normalization, missing-evidence advisory
+  const t2Essay = [
+    'While some people argue that staying in a single position throughout one’s career brings valuable stability, others contend that switching jobs yields greater advantages for individuals, companies, and society as a whole. Although long-term loyalty offers undeniable security, I believe that periodic career transitions are ultimately more beneficial in a rapidly evolving economy.',
+    '',
+    'Advocates of career longevity highlight financial predictability and deep institutional expertise. When employees stay with one organization for decades, they master the nuances of company operations, avoid unnecessary disruption, and maintain consistent workflow standards across teams. From an employer perspective, low turnover preserves institutional knowledge and eliminates substantial recruitment and onboarding costs. However, remaining in one static environment can gradually foster groupthink, reduce creative problem-solving, and limit long-term operational efficiency when market conditions shift rapidly.',
+    '',
+    'Nevertheless, changing jobs strategically accelerates upward mobility and exposes professionals to diverse working cultures, modern tools, and demanding client expectations. For individuals, transitioning to a new role often prevents professional stagnation and brings faster salary progression than internal promotions typically allow. For companies, recruiting external talent injects fresh perspectives, transfers proven best practices across industries, and strengthens organizational resilience. On a societal level, a fluid labor market ensures that skilled workers migrate efficiently from declining sectors toward emerging industries such as clean energy and artificial intelligence, stimulating sustainable economic dynamism.',
+    '',
+    'In conclusion, although staying in one job provides comfort and operational continuity, the drawbacks of stagnation outweigh these perks. Encouraging responsible job mobility empowers workers to reach their potential while helping businesses innovate and remain competitive.'
+  ].join('\n');
+
+  const t2Report = LPAIVerifier.verifyLlmRubricResponse(
+    '<think>checking</think>' + JSON.stringify({
+      scores: { tr: 7, cc: 6, lr: 8, gra: 7 },
+      overallBand: 7.5,
+      summaryVi: 'Bài viết lập luận rõ ràng.',
+      criteriaFeedback: {
+        tr: 'Ý tưởng đầy đủ nhưng có thể đào sâu ví dụ hơn.',
+        cc: 'Cấu trúc rõ nhưng liên kết giữa một số câu còn hơi máy móc.',
+        lr: 'Từ vựng học thuật chính xác và tự nhiên.',
+        gra: 'Câu phức đa dạng.'
+      },
+      nextBandTips: {
+        tr: 'Để đạt được band 8.0, hãy mở rộng thêm ví dụ thực tế.',
+        cc: 'Để đạt được band 6.5, cần đa dạng phương tiện liên kết.',
+        lr: 'Để đạt được band 9.0, duy trì sự tự nhiên.',
+        gra: 'Để đạt được band 8.0, tăng độ chính xác dấu câu.'
+      },
+      criteriaIssues: {
+        tr: [{ evidenceQuote: 'greater advantages', fix: 'tangible benefits', reasonVi: 'Hơi chung chung.', howToFixVi: 'Cụ thể hóa.', severity: 'minor' }],
+        cc: [],
+        lr: [],
+        gra: [{ evidenceQuote: 'stay for decades', fix: 'remain with one employer for decades', reasonVi: 'Cụm ngắn.', howToFixVi: 'Mở rộng.', severity: 'minor' }]
+      },
+      vocabTable: [
+        { word: 'nuances', pos: '(n)', band: '8.0', meaningVi: 'sắc thái', replaceFrom: 'details', exampleEn: 'Nuances matter.' },
+        { word: 'groupthink', pos: '(n)', band: '8.0', meaningVi: 'tư duy nhóm', replaceFrom: 'consensus', exampleEn: 'Avoid groupthink.' },
+        { word: 'operational efficiency', pos: '(phrase)', band: '8.0', meaningVi: 'hiệu suất', replaceFrom: 'productivity', exampleEn: 'Improve operational efficiency.' },
+        { word: 'career stagnation', pos: '(n.phr)', band: '8.0', meaningVi: 'sự trì trệ nghề nghiệp', replaceFrom: 'slow progress', exampleEn: 'Job mobility prevents career stagnation.' }
+      ],
+      upgradedEssay: 'Paragraph 1.\n\nParagraph 2.'
+    }),
+    t2Essay,
+    { taskType: 'task2', minWords: 250 }
+  );
+
+  // Overall (7+6+8+7)/4 = 7.0; reportedOverall 7.5 adjusted to 7.0
+  assert.equal(t2Report.overallBand, 7.0);
+  assert.equal(t2Report.verification.scoringMethod, 'ielts_writing_floor_half');
+  // Duplicate vocab filtered: nuances, groupthink, operational efficiency => 3 filtered, only career stagnation remains
+  assert.equal(t2Report.verification.filteredDuplicateVocabCount, 3);
+  assert.deepEqual(t2Report.vocabTable.map(v => v.word), ['career stagnation']);
+  // nextBandTips for CC (score 6) normalized from "band 8.0" -> "Band 7"
+  assert.match(t2Report.nextBandTips.cc, /Band 7/);
+  assert.doesNotMatch(t2Report.nextBandTips.cc, /band 8/i);
+  // Missing evidence on CC (score 6 <= 7 with 0 issues) flagged + advisory synthesized
+  assert.ok(t2Report.verification.missingEvidenceCriteria.includes('CC'));
+  assert.equal(t2Report.criteriaIssues.cc.length, 1);
+  assert.equal(t2Report.criteriaIssues.cc[0].isAdvisory, true);
+
+  // Test Task 1 rewrite speculation guard
+  const t1Essay = 'The diagram shows the life cycle of a salmon.\n\nOverall, there are nine stages.\n\nFirst, eggs hatch in the river.\n\nFinally, adult fish return to spawn.';
+  const t1Report = LPAIVerifier.verifyLlmRubricResponse({
+    scores: { tr: 7, cc: 7, lr: 7, gra: 7 },
+    criteriaIssues: {
+      tr: [{ evidenceQuote: 'nine stages', fix: 'nine stages', reasonVi: 'Đúng.', howToFixVi: 'Giữ nguyên.', severity: 'minor' }],
+      cc: [{ evidenceQuote: 'First,', fix: 'Initially,', reasonVi: 'Ổn.', howToFixVi: 'Đa dạng.', severity: 'minor' }],
+      lr: [{ evidenceQuote: 'adult fish', fix: 'mature salmon', reasonVi: 'Đơn giản.', howToFixVi: 'Dùng thuật ngữ.', severity: 'minor' }],
+      gra: [{ evidenceQuote: 'eggs hatch in the river', fix: 'the eggs hatch in freshwater', reasonVi: 'Ổn.', howToFixVi: 'Mở rộng.', severity: 'minor' }]
+    },
+    upgradedEssay: [
+      'The diagram illustrates the life cycle of a salmon.',
+      'Overall, the process comprises nine main stages across freshwater and marine habitats.',
+      'Initially, eggs hatch in the upper river before salmon migrate to the ocean and later return to spawn.',
+      'In conclusion, this demonstrates the importance of preserving the delicate balance of aquatic ecosystems for future generations.'
+    ].join('\n\n')
+  }, t1Essay, { taskType: 'task1', minWords: 150 });
+
+  assert.equal(t1Report.verification.trimmedTask1Speculation, true);
+  assert.doesNotMatch(t1Report.upgradedEssay, /preserving the delicate balance/i);
+  assert.match(t1Report.upgradedEssay, /return to spawn/);
+});
+
+test('evaluateWritingHybrid streams NDJSON progress in v2 pipeline and passes chartImageUrl when client canvas CORS fails', async () => {
+  const progressEvents = [];
+  const sentBodies = [];
+  mock.method(globalThis, 'fetch', async (_url, init) => {
+    const body = JSON.parse(init.body);
+    sentBodies.push(body);
+    const enc = new TextEncoder();
+    const lines = [
+      JSON.stringify({ type: 'progress', phase: 'chart', step: 1, totalSteps: 3, percent: 20, messageVi: 'Đang đọc biểu đồ...' }) + '\n',
+      JSON.stringify({ type: 'chart', visionUsed: true, chartReadingVi: 'Đọc được 9 giai đoạn.' }) + '\n',
+      JSON.stringify({ type: 'progress', phase: 'score', step: 2, totalSteps: 3, percent: 55, messageVi: 'Đang chấm 4 tiêu chí...' }) + '\n',
+      JSON.stringify({
+        type: 'result',
+        data: {
+          text: JSON.stringify({
+            scores: { tr: 7, cc: 8, lr: 8, gra: 7 },
+            chartReadingVi: 'Đọc được 9 giai đoạn.',
+            summaryVi: 'Bài viết rõ ràng.',
+            criteriaFeedback: { tr: 'Đủ ý.', cc: 'Mạch lạc.', lr: 'Từ tốt.', gra: 'Ít lỗi.' },
+            nextBandTips: { tr: 'Nâng cấp chi tiết.', cc: 'Đa dạng nối.', lr: 'Thêm collocation.', gra: 'Giữ độ chính xác.' },
+            criteriaIssues: {
+              tr: [{ evidenceQuote: 'nine stages', fix: 'nine distinct stages', reasonVi: 'Cần rõ hơn.', howToFixVi: 'Thêm distinct.', severity: 'minor' }],
+              cc: [],
+              lr: [],
+              gra: [{ evidenceQuote: 'eggs hatch', fix: 'the eggs hatch', reasonVi: 'Thiếu mạo từ.', howToFixVi: 'Thêm the.', severity: 'minor' }]
+            },
+            sentenceUpgrades: [],
+            vocabTable: [],
+            upgradedEssay: 'The diagram illustrates nine stages.\n\nOverall, the cycle repeats.'
+          }),
+          model: '@cf/google/gemma-4-26b-a4b-it',
+          visionUsed: true,
+          quota: { used: 1, limit: 5, remaining: 4 }
+        }
+      }) + '\n'
+    ];
+    const stream = new ReadableStream({
+      start(controller) {
+        for (const l of lines) controller.enqueue(enc.encode(l));
+        controller.close();
+      }
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8' }
+    });
+  });
+
+  const essay = [
+    'The diagram illustrates the natural life cycle of a salmon, tracing its biological development from an egg to a mature adult fish across three distinct aquatic environments.',
+    '',
+    'Overall, there are nine stages in this cyclical process occurring sequentially in the river, the estuary, and the open ocean, before mature salmon return to freshwater spawning areas.',
+    '',
+    'Initially, adult salmon lay eggs in the upper river where incubation takes place over several months before the eggs hatch during the emergence stage. Once hatched, the young fish remain in freshwater for rearing, gradually feeding and gaining strength before migrating downstream toward coastal waters.',
+    '',
+    'Subsequently, the young salmon enter the estuary, where they undergo estuary rearing and physiological adaptation to saltwater. After this transitional phase, they migrate to rearing areas in the open ocean, experiencing substantial growth and maturation. Finally, fully grown salmon swim back toward the river to spawn, restarting the natural cycle.'
+  ].join('\n');
+
+  const res = await LPAIVerifier.evaluateWritingHybrid({
+    essayText: essay,
+    prompt: 'Describe salmon life cycle',
+    taskType: 'task1',
+    minWords: 150,
+    chartImageUrl: 'https://s4-media1.study4.com/media/salmon.png'
+  }, {
+    proxyUrl: 'https://proxy.test/',
+    apiKey: '',
+    onProgress: (evt) => progressEvents.push(evt)
+  });
+
+  assert.equal(sentBodies[0].pipeline, 'v2');
+  assert.equal(sentBodies[0].streamProgress, true);
+  assert.equal(sentBodies[0].chartImageUrl, 'https://s4-media1.study4.com/media/salmon.png');
+  assert.ok(progressEvents.some(e => e.phase === 'chart'));
+  assert.ok(progressEvents.some(e => e.type === 'chart' && e.visionUsed === true));
+  assert.equal(res.visionUsed, true);
+  assert.equal(res.overallBand, 7.5);
+  assert.equal(res.scores.tr, 7);
+  assert.equal(res.scores.cc, 8);
 });

@@ -735,7 +735,7 @@ test('writing_grade handles Task 1 chartImage vision (Gemini + Workers AI fallba
     AI: {
       run: async (model, input) => {
         workersCalls.push({ model, input });
-        if (model.includes('llama-4-scout')) throw new Error('vision unavailable');
+        if (Array.isArray(input?.messages?.[1]?.content)) throw new Error('vision unavailable');
         return { response: '{"scores":{"tr":6.5}}' };
       }
     }
@@ -749,7 +749,8 @@ test('writing_grade handles Task 1 chartImage vision (Gemini + Workers AI fallba
   const fallbackData = await fallbackRes.json();
   assert.equal(fallbackData.visionUsed, false);
   assert.equal(workersCalls[0].model, '@cf/meta/llama-4-scout-17b-16e-instruct');
-  assert.equal(workersCalls[1].model, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+  assert.equal(workersCalls[1].model, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(workersCalls[2].model, '@cf/google/gemma-4-26b-a4b-it');
 
   assert.equal((await post({
     action: 'writing_grade',
@@ -778,4 +779,148 @@ test('writing_grade handles Task 1 chartImage vision (Gemini + Workers AI fallba
     headers: { ...bypassHeaders, ...judgeHeaders },
     env: { JUDGE_PASSKEY: judge }
   })).status, 413);
+});
+
+test('fetchAllowedChartImage enforces SSRF allowlist, safe redirects, MIME and size caps', async () => {
+  const { fetchAllowedChartImage } = __internals;
+  await assert.rejects(() => fetchAllowedChartImage('https://evil.example.com/chart.png', 'r1', {}), /host not allowed/i);
+  await assert.rejects(() => fetchAllowedChartImage('http://s4-media1.study4.com/chart.png', 'r2', {}), /HTTPS/i);
+  await assert.rejects(() => fetchAllowedChartImage('https://127.0.0.1/chart.png', 'r3', {}), /host not allowed/i);
+
+  const imgBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).includes('redirect-bad')) {
+      return new Response(null, { status: 302, headers: { Location: 'https://evil.internal/secret.png' } });
+    }
+    if (String(url).includes('redirect-ok')) {
+      return new Response(null, { status: 302, headers: { Location: 'https://lh7-rt.googleusercontent.com/final.png' } });
+    }
+    if (String(url).includes('bad-mime')) {
+      return new Response('<html>not image</html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+    }
+    if (String(url).includes('too-big')) {
+      return new Response(new Uint8Array(1600 * 1024), { status: 200, headers: { 'Content-Type': 'image/png' } });
+    }
+    return new Response(imgBytes, { status: 200, headers: { 'Content-Type': 'image/png' } });
+  });
+
+  await assert.rejects(
+    () => fetchAllowedChartImage('https://s4-media1.study4.com/redirect-bad.png', 'r4', {}),
+    /host not allowed/i
+  );
+
+  const ok = await fetchAllowedChartImage('https://s4-media1.study4.com/redirect-ok.png', 'r5', {});
+  assert.equal(ok.mimeType, 'image/png');
+  assert.equal(ok.base64, Buffer.from(imgBytes).toString('base64'));
+  assert.equal(ok.fetchedRemote, true);
+
+  assert.equal(await fetchAllowedChartImage('https://s4-media1.study4.com/bad-mime.png', 'r6', {}), null);
+  assert.equal(await fetchAllowedChartImage('https://s4-media1.study4.com/too-big.png', 'r7', {}), null);
+});
+
+test('writing_grade pipeline v2 streams NDJSON progress, fetches remote chartImageUrl, consumes 1 quota, and survives phase 3 failure', async () => {
+  const pngBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).startsWith('https://s4-media1.study4.com/')) {
+      return new Response(pngBytes, { status: 200, headers: { 'Content-Type': 'image/png' } });
+    }
+    throw new Error('Unexpected fetch: ' + url);
+  });
+
+  let aiCalls = 0;
+  const env = {
+    AI: {
+      run: async (model, input) => {
+        aiCalls++;
+        if (aiCalls === 1) {
+          assert.equal(model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+          assert.ok(Array.isArray(input.messages[1].content));
+          return { response: '<think>look at chart</think>{"chartReadingVi":"Sơ đồ 9 giai đoạn cá hồi.","chartFactsEn":"9 stages from egg to adult"}' };
+        }
+        if (aiCalls === 2) {
+          return {
+            choices: [{
+              message: {
+                content: '<think>grading</think>{"scores":{"tr":7,"cc":8,"lr":7,"gra":7},"summaryVi":"Tốt.","criteriaFeedback":{"tr":"ok","cc":"ok","lr":"ok","gra":"ok"},"nextBandTips":{"tr":"t","cc":"t","lr":"t","gra":"t"},"criteriaIssues":{"tr":[],"cc":[],"lr":[],"gra":[]}}'
+              }
+            }]
+          };
+        }
+        throw new Error('Phase 3 upgrade timeout');
+      }
+    }
+  };
+
+  const res = await post({
+    action: 'writing_grade',
+    pipeline: 'v2',
+    streamProgress: true,
+    chartImageUrl: 'https://s4-media1.study4.com/media/salmon.png',
+    stages: {
+      chartSystemPrompt: 'Inspect chart',
+      chartUserPrompt: 'Inspect salmon diagram',
+      scoreSystemPrompt: 'Score essay',
+      scoreUserPrompt: JSON.stringify({ prompt: 'Salmon', studentEssay: 'Essay text' }),
+      upgradeSystemPrompt: 'Upgrade essay',
+      upgradeUserPrompt: JSON.stringify({ prompt: 'Salmon', studentEssay: 'Essay text' })
+    }
+  }, { env, clientIp: '203.0.113.55' });
+
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('Content-Type'), /application\/x-ndjson/i);
+  const rawBody = await res.text();
+  const events = rawBody.trim().split('\n').map(l => JSON.parse(l));
+  assert.ok(events.some(e => e.type === 'progress' && e.phase === 'chart'));
+  assert.ok(events.some(e => e.type === 'chart' && e.visionUsed === true));
+  assert.ok(events.some(e => e.type === 'progress' && e.phase === 'score'));
+  assert.ok(events.some(e => e.type === 'scored'));
+  const resultEvt = events.find(e => e.type === 'result');
+  assert.ok(resultEvt);
+  assert.equal(resultEvt.data.visionUsed, true);
+  assert.equal(resultEvt.data.quota.used, 1);
+  assert.equal(resultEvt.data.quota.remaining, 4);
+  const parsedResult = JSON.parse(resultEvt.data.text);
+  assert.equal(parsedResult.chartReadingVi, 'Sơ đồ 9 giai đoạn cá hồi.');
+  assert.equal(parsedResult.scores.tr, 7);
+});
+
+test('extractWorkersAiText, stripThinkingTags, and JSON fallback handle reasoning_content & empty choices safely', async () => {
+  const { extractWorkersAiText, stripThinkingTags } = __internals;
+  assert.equal(
+    extractWorkersAiText({ choices: [{ message: { content: null, reasoning_content: 'only reasoning' } }] }),
+    ''
+  );
+  assert.equal(
+    stripThinkingTags('<thought>internal trace</thought>{"ok":true}<think>extra</think>'),
+    '{"ok":true}'
+  );
+
+  const triedModels = [];
+  const seenInputs = [];
+  const env = {
+    AI: {
+      run: async (model, input) => {
+        triedModels.push(model);
+        seenInputs.push({ model, input });
+        if (model === '@cf/google/gemma-4-26b-a4b-it') {
+          return { choices: [{ message: { content: null, reasoning_content: 'ran out of tokens' } }] };
+        }
+        return { choices: [{ message: { content: '{"scores":{"tr":7,"cc":7,"lr":7,"gra":7}}' } }] };
+      }
+    }
+  };
+
+  const res = await post({
+    action: 'writing_grade',
+    userPrompt: 'Task 2 essay'
+  }, { env, clientIp: '203.0.113.66' });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+  assert.deepEqual(triedModels, [
+    '@cf/google/gemma-4-26b-a4b-it',
+    '@cf/meta/llama-4-scout-17b-16e-instruct'
+  ]);
+  assert.deepEqual(seenInputs[0].input.chat_template_kwargs, { enable_thinking: false });
+  assert.equal(seenInputs[1].input.chat_template_kwargs, undefined);
 });

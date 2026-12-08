@@ -342,6 +342,16 @@
     return Math.round(Number(avg || 0) * 2) / 2;
   }
 
+  function floorHalfBand(avg) {
+    if (global.LPAIVerifier && typeof global.LPAIVerifier.floorHalfBand === 'function') {
+      return global.LPAIVerifier.floorHalfBand(avg);
+    }
+    var val = Number(avg || 0);
+    if (!isFinite(val) || val <= 0) return 0;
+    val = Math.max(1.0, Math.min(9.0, val));
+    return Math.floor(val * 2 + 1e-9) / 2;
+  }
+
   function isScoreUnrated(val) {
     var n = Number(val || 0);
     return !isFinite(n) || n <= 0;
@@ -360,7 +370,7 @@
     if (!scoresObj || ['fc', 'lr', 'gra', 'pr'].some(function (key) { return isScoreUnrated(scoresObj[key]); })) return null;
     var sum = Number(scoresObj.fc || 0) + Number(scoresObj.lr || 0) + Number(scoresObj.gra || 0) + Number(scoresObj.pr || 0);
     if (sum <= 0) return 0;
-    return Math.max(1.0, roundIeltsBand(sum / 4));
+    return Math.max(1.0, floorHalfBand(sum / 4));
   }
 
   function applyManualBandScore(scoresObj, key, val) {
@@ -4692,6 +4702,7 @@
       + (grade.prEstimatedNote
         ? '<div style="font-size:11.5px;color:' + (grade.hasRealAudio ? 'var(--lg-green);font-weight:700' : 'var(--lg-ink-muted)') + ';">' + escHtml(grade.prEstimatedNote) + '</div>'
         : '')
+      + '<div style="font-size:11px;color:var(--lg-ink-muted);padding-top:4px;border-top:1px dashed var(--lg-hairline);">Điểm do AI ước lượng theo IELTS Speaking Band Descriptors để tự luyện; Band Speaking là trung bình 4 tiêu chí làm tròn xuống nửa band gần nhất (0.5).</div>'
       + '</div>';
   }
 

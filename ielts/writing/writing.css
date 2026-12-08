@@ -4743,3 +4743,207 @@ html.dark .w-free-btn-danger {
     min-height: 44px;
   }
 }
+
+/* =========================================================================
+   AI GRADING PROGRESS PANEL, FULL-TEST BREAKDOWN & DISCLAIMER
+   ========================================================================= */
+.w-ai-progress-panel {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(20, 184, 166, 0.34);
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.08), rgba(15, 23, 42, 0.03));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html.dark .w-ai-progress-panel {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(15, 23, 42, 0.38));
+}
+
+.w-ai-prog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.w-ai-prog-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.w-ai-prog-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(20, 184, 166, 0.16);
+  color: #0d9488;
+  border: 1px solid rgba(20, 184, 166, 0.3);
+}
+
+html.dark .w-ai-prog-badge {
+  color: #2dd4bf;
+}
+
+.w-ai-prog-quota {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.w-ai-prog-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.w-ai-prog-fill {
+  height: 100%;
+  width: 15%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #14b8a6, #2dd4bf);
+  transition: width 0.35s ease;
+}
+
+.w-ai-prog-msg {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.w-ai-prog-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.w-ai-prog-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+}
+
+.w-ai-prog-step.is-active {
+  border-color: rgba(20, 184, 166, 0.48);
+  background: rgba(20, 184, 166, 0.12);
+  color: #0d9488;
+}
+
+html.dark .w-ai-prog-step.is-active {
+  color: #2dd4bf;
+}
+
+.w-ai-prog-step.is-done {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+html.dark .w-ai-prog-step.is-done {
+  color: #34d399;
+}
+
+@keyframes lpAiSpin {
+  to { transform: rotate(360deg); }
+}
+
+.w-ai-spin {
+  animation: lpAiSpin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-ai-spin {
+    animation: none;
+  }
+  .w-ai-prog-fill {
+    transition: none;
+  }
+}
+
+.w-full-band-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.w-full-band-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.w-full-band-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.w-full-band-formula {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.w-full-band-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.w-full-band-chip {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.w-full-band-chip.is-total {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+}
+
+html.dark .w-full-band-chip.is-total {
+  color: #34d399;
+}
+
+.w-v2-ai-disclaimer {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft, rgba(148, 163, 184, 0.06));
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
