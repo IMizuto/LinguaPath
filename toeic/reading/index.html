@@ -1918,6 +1918,24 @@
       .cbt-split.mob-view-right .cbt-right { flex: 1 1 100%; }
     }
 
+    @media (max-width: 768px) {
+      .part-tabs,
+      .pal-left {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+        min-width: 0;
+      }
+      .part-tabs::-webkit-scrollbar,
+      .pal-left::-webkit-scrollbar { display: none; }
+      .part-tab,
+      .pal-label,
+      .q-pal-btn { flex-shrink: 0; }
+    }
+
     @media (max-width: 640px) {
       .rd-shell.is-single .quiz-opts { grid-template-columns: minmax(0, 1fr); }
       .dict-backdrop { align-items: flex-end; padding: 0; }
@@ -2052,14 +2070,14 @@
     <div class="rd-topbar-wrap">
       <header class="lp-topbar lp-glass">
         <div class="lp-top-left">
-          <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" aria-label="Mục lục bộ đọc" aria-expanded="false">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-            <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
-          </button>
           <a href="../index.html" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học TOEIC">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             <span>TOEIC</span>
           </a>
+          <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" aria-label="Mục lục bộ đọc" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
+          </button>
           <div class="lp-brand">
             <div class="lp-brand-icon" aria-hidden="true">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -2070,9 +2088,9 @@
           </div>
         </div>
         <div class="lp-top-actions">
-          <button type="button" class="lp-icon-btn lp-btn-lectures" id="btnOpenLectures" title="Mở Bài giảng Chiến thuật TOEIC Reading (8 chuyên đề ETS)" aria-label="Mở Bài giảng Chiến thuật">
+          <button type="button" class="lp-icon-btn lp-btn-lectures" id="btnOpenLectures" title="Mở Chiến thuật TOEIC Reading (8 chuyên đề ETS)" aria-label="Mở Chiến thuật TOEIC Reading">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-            <span>Bài giảng</span>
+            <span>Chiến thuật</span>
           </button>
           <button type="button" class="lp-icon-btn donate" id="btnReadingDonate" title="Ủng hộ dự án" aria-label="Ủng hộ dự án">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>

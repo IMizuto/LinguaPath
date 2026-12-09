@@ -840,7 +840,7 @@
     if (bucketKey === "lessons") {
       var key = normalizeLessonText(q);
       if (key.length < 2) return [];
-      var selectedCourse = location.hash === "#ielts" ? "ielts" : (location.hash === "#toeic" ? "toeic" : document.documentElement.dataset.course);
+      var selectedCourse = (location.pathname.toLowerCase().includes("/ielts/") || location.hash === "#ielts") ? "ielts" : (location.hash === "#toeic" ? "toeic" : document.documentElement.dataset.course);
       var baseLessons = (globalScope.LP_LESSON_SEARCH_DATA || []).slice();
       baseLessons.push({
         title: "Tủ Sách & Tài Liệu (Đọc EPUB / PDF / Truyện Anh–Trung)",
@@ -1340,7 +1340,7 @@
     }
     if (searchWorker && !workerFailed) {
       var reqId = ++workerReqSeq;
-      var selectedCourse = location.hash === "#ielts" ? "ielts" : (location.hash === "#toeic" ? "toeic" : document.documentElement.dataset.course);
+      var selectedCourse = (location.pathname.toLowerCase().includes("/ielts/") || location.hash === "#ielts") ? "ielts" : (location.hash === "#toeic" ? "toeic" : document.documentElement.dataset.course);
       searchWorker.postMessage({
         type: "search",
         reqId: reqId,

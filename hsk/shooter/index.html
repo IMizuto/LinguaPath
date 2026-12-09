@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi" data-glass-tier="study" data-course="hsk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" id="metaThemeColor" content="#0d1813">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LinguaPath">
+  <link rel="manifest" href="../../manifest.json">
+  <script>
+  (function () {
+    try {
+      var s = localStorage.getItem("s4_theme_style");
+      if (s === null) { s = "ghibli"; localStorage.setItem("s4_theme_style", "ghibli"); }
+      var d = localStorage.getItem("s4_vocab_dark");
+      if (d === null) { d = "1"; localStorage.setItem("s4_vocab_dark", "1"); }
+      var isDark = !(d === "0" || d === "false");
+      if (s === "ghibli") document.documentElement.classList.add("theme-ghibli");
+      if (isDark) document.documentElement.classList.add("dark");
+      var mt = document.getElementById("metaThemeColor");
+      if (mt) mt.setAttribute("content", isDark ? (s === "ghibli" ? "#0d1813" : "#0b1120") : (s === "ghibli" ? "#efe8d5" : "#eaf1fb"));
+      function syncSafeTop() {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isPortrait = window.innerHeight >= window.innerWidth;
+        var maxDim = Math.max(window.screen.height || 0, window.screen.width || 0);
+        var isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || (isIOS && isPortrait && Math.abs(window.innerHeight - maxDim) < 28);
+        var topPx = (isIOS && isStandalone && isPortrait) ? (maxDim >= 812 ? "50px" : "24px") : "0px";
+        document.documentElement.style.setProperty("--s4-safe-top", topPx);
+        document.documentElement.style.setProperty("--s4-top-inset", "max(env(safe-area-inset-top, 0px), " + topPx + ")");
+      }
+      syncSafeTop();
+      window.addEventListener("resize", syncSafeTop);
+      window.addEventListener("orientationchange", function () { setTimeout(syncSafeTop, 80); });
+    } catch (e) {}
+  })();
+  </script>
+  <link rel="icon" href="../../icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../icon-192.png">
+  <title>Bắn từ Hán tự HSK 1–6 &amp; 3.0 (5,212 từ) | LinguaPath</title>
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=73">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
+  <style>
+    :root {
+      --bg: var(--lg-wash, #f1f5f9);
+      --card: var(--lg-surface, #ffffff);
+      --text: var(--lg-ink, #0f172a);
+      --muted: var(--lg-ink-muted, #64748b);
+      --border: var(--lg-hairline, #e2e8f0);
+      --primary: var(--lg-accent, #dc2626);
+      --danger: var(--lg-rose, #dc2626);
+      --ok: var(--lg-green, #10b981);
+      --t1: #dc2626;
+      --t2: #16a34a;
+      --t3: #2563eb;
+      --t4: #9333ea;
+      --t5: #64748b;
+    }
+    html.dark {
+      --t1: #f87171;
+      --t2: #4ade80;
+      --t3: #60a5fa;
+      --t4: #c084fc;
+      --t5: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: transparent !important;
+      color: var(--lg-ink, var(--text));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .lp-hsk-topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: calc(8px + var(--s4-top-inset, env(safe-area-inset-top, 0px))) 14px 4px;
+    }
+    .lp-hsk-topbar-wrap .lp-topbar {
+      max-width: 960px;
+      margin: 0 auto;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .lp-top-left, .lp-brand, .lp-brand-text { min-width: 0; }
+    .lp-brand { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+    .lp-brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--lg-accent-soft, rgba(220, 38, 38, 0.14));
+      color: var(--lg-accent, #dc2626);
+      flex-shrink: 0;
+    }
+    .lp-brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--lg-ink, var(--text));
+    }
+    .shooter-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 14px calc(22px + env(safe-area-inset-bottom, 0px));
+    }
+    .stage-card {
+      background: var(--lg-surface, var(--card));
+      backdrop-filter: var(--lg-blur, blur(14px));
+      -webkit-backdrop-filter: var(--lg-blur, blur(14px));
+      border: 1px solid var(--lg-hairline, var(--border));
+      box-shadow: var(--lg-shadow, 0 8px 26px rgba(15, 23, 42, 0.08));
+      border-radius: 22px;
+      padding: 16px 18px;
+      min-height: 380px;
+    }
+    .ctrl-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-wash, var(--bg));
+      color: var(--lg-ink, var(--text));
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .pill-toggle:hover { border-color: var(--lg-accent, var(--primary)); }
+    .pill-toggle.on {
+      background: var(--lg-accent-soft, rgba(220, 38, 38, 0.14));
+      border-color: var(--lg-accent, #dc2626);
+      color: var(--lg-accent, #dc2626);
+    }
+    html.dark .pill-toggle.on { color: #fca5a5; }
+    .btn-primary-big {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #16a34a, #0d9488);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+      font-family: inherit;
+    }
+    .btn-primary-big:hover { filter: brightness(1.05); }
+    .btn-primary-big.blue {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+    }
+    .finish-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .finish-box {
+      border: 1.5px solid var(--lg-hairline, var(--border));
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      background: var(--lg-wash, var(--bg));
+    }
+    .tone-1 { color: var(--t1); }
+    .tone-2 { color: var(--t2); }
+    .tone-3 { color: var(--t3); }
+    .tone-4 { color: var(--t4); }
+    .tone-5 { color: var(--t5); }
+
+    @media (max-width: 768px) {
+      .lp-hsk-topbar-wrap {
+        padding: calc(6px + var(--s4-top-inset, env(safe-area-inset-top, 0px))) 8px 2px;
+      }
+      .lp-hsk-topbar-wrap .lp-topbar {
+        padding: 6px 8px;
+        gap: 6px;
+        min-height: 46px;
+      }
+      .shooter-shell {
+        padding: 6px 8px calc(16px + env(safe-area-inset-bottom, 0px));
+      }
+      .stage-card {
+        padding: 12px 11px;
+        border-radius: 18px;
+      }
+    }
+    @media (max-width: 520px) {
+      .lp-brand-icon { width: 30px; height: 30px; border-radius: 9px; }
+      .lp-brand-title { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
+  <div class="lp-aurora-layer" aria-hidden="true"></div>
+
+  <div class="lp-hsk-topbar-wrap">
+    <header class="lp-topbar lp-glass">
+      <div class="lp-top-left">
+        <a href="../index.html" class="lp-back-pill" id="lpBackBtn" title="Về trang chủ HSK">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>HSK</span>
+        </a>
+        <div class="lp-brand">
+          <div class="lp-brand-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+          <div class="lp-brand-text">
+            <h1 class="lp-brand-title">Bắn từ Hán tự</h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-top-actions">
+        <a class="lp-icon-btn" href="../vocab/index.html" title="Từ vựng SRS HSK">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
+          <span class="lp-hide-xs">Từ vựng</span>
+        </a>
+        <button type="button" class="lp-icon-btn donate" id="btnShooterDonate" title="Ủng hộ dự án" aria-label="Ủng hộ dự án">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span class="lp-hide-xs">Ủng hộ</span>
+        </button>
+        <button type="button" class="lp-icon-btn" id="btnShooterDark" data-lp-theme-toggle="1" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối"></button>
+      </div>
+    </header>
+  </div>
+
+  <main class="shooter-shell">
+    <div class="stage-card" id="shooterStage"></div>
+  </main>
+
+  <script src="../../assets/s4-ui.js?v=71"></script>
+  <script src="../hsk-tts.js?v=3"></script>
+  <script src="../hanzi-writer.min.js"></script>
+  <script src="../vocab/vocab_data.js?v=4"></script>
+  <script src="../vocab/vocab_hsk3_modern.js?v=1"></script>
+  <script src="../vocab/vocab_examples_vi.js?v=1"></script>
+  <script src="../vocab/hsk-shooter.js?v=4"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const SRS_KEY = "lp_hsk_vocab_srs_v1";
+      const DAYS_KEY = "lp_hsk_vocab_days_v1";
+      const SET_KEY = "lp_hsk_vocab_settings_v1";
+
+      function esc(s) {
+        if (window.S4UI && typeof window.S4UI.escapeHtml === "function") {
+          return window.S4UI.escapeHtml(String(s == null ? "" : s));
+        }
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function safeJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const val = JSON.parse(raw);
+          return val !== null && val !== undefined ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function getTodayStr() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function dueAt(days) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + Math.max(1, Math.round(days)));
+        return d.getTime();
+      }
+
+      function fuzz(i) {
+        return i >= 7 ? Math.round(i * (0.92 + Math.random() * 0.16)) : i;
+      }
+
+      function detectToneFromSyllable(syl) {
+        if (/[āēīōūǖ]/.test(syl)) return 1;
+        if (/[áéíóúǘ]/.test(syl)) return 2;
+        if (/[ǎěǐǒǔǚ]/.test(syl)) return 3;
+        if (/[àèìòùǜ]/.test(syl)) return 4;
+        return 5;
+      }
+
+      const savedSettings = safeJson(SET_KEY, {});
+      const useToneColor = savedSettings.toneColor !== false;
+
+      function renderPinyinHtml(w) {
+        const py = (w && w.pinyin) || "";
+        if (!useToneColor) return "<span>" + esc(py) + "</span>";
+        const syls = py.split(/\s+/).filter(Boolean);
+        const nums = ((w && w.pinyinNum) || "").split(/\s+/).filter(Boolean);
+        const html = syls.map(function (s, i) {
+          let t = detectToneFromSyllable(s);
+          if (nums[i]) {
+            const m = nums[i].match(/([1-5])$/);
+            if (m) t = Number(m[1]);
+          }
+          return '<span class="tone-' + t + '">' + esc(s) + "</span>";
+        }).join(" ");
+        return "<span>" + html + "</span>";
+      }
+
+      function parseLevelParam(raw) {
+        const s = String(raw || "").trim().toLowerCase();
+        if (s === "all") return "all";
+        if (s === "3m" || s === "hsk3m" || s === "modern") return "3m";
+        const n = Number(s);
+        if (n >= 1 && n <= 6) return String(n);
+        return null;
+      }
+
+      const BASE_WORDS = Array.isArray(window.LP_HSK_VOCAB_DATA) ? window.LP_HSK_VOCAB_DATA : [];
+      const MODERN_WORDS = Array.isArray(window.LP_HSK3_MODERN_VOCAB) ? window.LP_HSK3_MODERN_VOCAB : [];
+      const LIBRARY_HSK_WORDS = (function () {
+        try {
+          const raw = safeJson("lp_library_vocab_v1", {});
+          if (!raw || typeof raw !== "object") return [];
+          const out = [];
+          Object.keys(raw).forEach(function (k) {
+            const item = raw[k];
+            if (!item || !item.id || item.targetCourse !== "hsk") return;
+            const lv = String(item.hskLevel || "").trim().toLowerCase() === "3m"
+              ? "3m"
+              : (Number(item.hskLevel) >= 1 && Number(item.hskLevel) <= 6) ? Number(item.hskLevel) : 3;
+            out.push({
+              id: String(item.id),
+              word: String(item.term || "").trim(),
+              trad: "",
+              pinyin: String(item.phonetic || "").trim(),
+              pinyinNum: "",
+              hanViet: String(item.hanViet || "").trim(),
+              pos: String(item.pos || "").trim(),
+              defVi: String(item.meaningVi || item.meaningEn || "(Từ thu hoạch từ Tủ Sách)").trim(),
+              defEn: String(item.meaningEn || "").trim(),
+              level: lv,
+              topic: "Tủ Sách & Tài Liệu",
+              ex: item.contextSentence ? { z: String(item.contextSentence), p: "", e: item.bookTitle ? ("Nguồn: " + item.bookTitle) : "" } : null,
+              source: "library"
+            });
+          });
+          return out;
+        } catch (e) {
+          return [];
+        }
+      })();
+
+      const ALL_WORDS = BASE_WORDS.concat(MODERN_WORDS, LIBRARY_HSK_WORDS);
+      const WORDS_BY_ID = new Map();
+      const WORDS_BY_WORD = new Map();
+      const WORDS_BY_LEVEL = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], "3m": [] };
+      const EX_EXTRA_MAP = window.LP_HSK_VOCAB_EX_EXTRA || {};
+      const EX_VI_MAP = window.LP_HSK_VOCAB_EX_VI || {};
+
+      ALL_WORDS.forEach(function (w) {
+        if ((!w.ex || !w.ex.z) && EX_EXTRA_MAP[w.id]) w.ex = EX_EXTRA_MAP[w.id];
+        if (EX_VI_MAP[w.id]) w.exVi = EX_VI_MAP[w.id];
+        WORDS_BY_ID.set(w.id, w);
+        if (!WORDS_BY_WORD.has(w.word)) WORDS_BY_WORD.set(w.word, w);
+        if (WORDS_BY_LEVEL[w.level]) WORDS_BY_LEVEL[w.level].push(w);
+      });
+
+      function mapPoolEntries(rawWords, fallbackLv) {
+        if (!Array.isArray(rawWords)) return [];
+        return rawWords.map(function (it) {
+          if (typeof it === "string") return WORDS_BY_ID.get(it) || WORDS_BY_WORD.get(it) || null;
+          if (!it || typeof it !== "object") return null;
+          if (it.id && WORDS_BY_ID.has(it.id)) return WORDS_BY_ID.get(it.id);
+          if (it.word && WORDS_BY_WORD.has(it.word)) return WORDS_BY_WORD.get(it.word);
+          const exObj = (it.ex && it.ex.z) ? { z: it.ex.z, p: it.ex.py || it.ex.p || "", v: it.ex.vi || it.ex.v || "", e: it.ex.e || "" } : null;
+          const tempCard = {
+            id: String(it.id || ("tmp_" + it.word)),
+            level: it.level || fallbackLv || 1,
+            word: String(it.word || "").trim(),
+            pinyin: String(it.pinyin || "").trim(),
+            pinyinNum: String(it.pinyinNum || "").trim(),
+            hanViet: String(it.hanViet || it.hv || "").trim(),
+            pos: String(it.pos || "").trim(),
+            defVi: String(it.defVi || it.vi || "").trim(),
+            defEn: String(it.defEn || "").trim(),
+            ex: exObj
+          };
+          if (tempCard.word) {
+            WORDS_BY_ID.set(tempCard.id, tempCard);
+            if (!WORDS_BY_WORD.has(tempCard.word)) WORDS_BY_WORD.set(tempCard.word, tempCard);
+          }
+          return tempCard.word ? tempCard : null;
+        }).filter(Boolean);
+      }
+
+      const sp = new URLSearchParams(window.location.search);
+      const fromParam = String(sp.get("from") || "").trim().toLowerCase();
+      const lvParam = parseLevelParam(sp.get("lv") || sp.get("level"));
+
+      let lessonPool = null;
+      let vocabPool = null;
+
+      if (fromParam === "lesson") {
+        try {
+          const rawLes = sessionStorage.getItem("lp_hsk_lesson_shooter_pool") || sessionStorage.getItem("lp_hsk_lesson_srs_pool");
+          if (rawLes) {
+            const parsed = JSON.parse(rawLes);
+            const mapped = mapPoolEntries(parsed && parsed.words, parsed && parsed.level ? parsed.level : lvParam);
+            if (mapped.length) {
+              lessonPool = {
+                title: (parsed && parsed.title) || "Từ mới bài giảng",
+                words: mapped
+              };
+            }
+          }
+        } catch (e) {}
+      } else if (fromParam === "vocab") {
+        try {
+          const rawVocab = sessionStorage.getItem("lp_hsk_vocab_shooter_pool");
+          if (rawVocab) {
+            const parsed = JSON.parse(rawVocab);
+            const listSrc = Array.isArray(parsed && parsed.words)
+              ? parsed.words
+              : (Array.isArray(parsed && parsed.ids) ? parsed.ids : []);
+            const mapped = mapPoolEntries(listSrc, parsed && parsed.level ? parsed.level : lvParam);
+            if (mapped.length) {
+              vocabPool = {
+                title: (parsed && parsed.title) || (parsed && parsed.topic) || "Gói từ vựng đang học",
+                level: parsed && parsed.level ? parseLevelParam(parsed.level) : null,
+                words: mapped
+              };
+            }
+          }
+        } catch (e) {}
+      }
+
+      function getWordsByLevel(lvId) {
+        const norm = parseLevelParam(lvId);
+        if (!norm || norm === "all") return ALL_WORDS;
+        return WORDS_BY_LEVEL[norm === "3m" ? "3m" : Number(norm)] || ALL_WORDS;
+      }
+
+      const levelChoices = [
+        { id: "all", label: "Tất cả (" + ALL_WORDS.length.toLocaleString("en-US") + ")", count: ALL_WORDS.length },
+        { id: "1", label: "HSK 1", count: WORDS_BY_LEVEL[1].length },
+        { id: "2", label: "HSK 2", count: WORDS_BY_LEVEL[2].length },
+        { id: "3", label: "HSK 3", count: WORDS_BY_LEVEL[3].length },
+        { id: "4", label: "HSK 4", count: WORDS_BY_LEVEL[4].length },
+        { id: "5", label: "HSK 5", count: WORDS_BY_LEVEL[5].length },
+        { id: "6", label: "HSK 6", count: WORDS_BY_LEVEL[6].length },
+        { id: "3m", label: "HSK 3.0", count: WORDS_BY_LEVEL["3m"].length }
+      ];
+
+      const initialLevel = lvParam || (vocabPool && vocabPool.level) || "all";
+
+      function readSrsMap() {
+        const raw = safeJson(SRS_KEY, {});
+        return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+      }
+
+      function saveSrsMap(srsMap) {
+        try { localStorage.setItem(SRS_KEY, JSON.stringify(srsMap)); } catch (e) {}
+      }
+
+      function logActivity(id) {
+        try {
+          const dayLog = safeJson(DAYS_KEY, {});
+          const today = getTodayStr();
+          const arr = Array.isArray(dayLog[today]) ? dayLog[today] : (dayLog[today] = []);
+          if (!arr.includes(id)) arr.push(id);
+          localStorage.setItem(DAYS_KEY, JSON.stringify(dayLog));
+        } catch (e) {}
+      }
+
+      function rateWordSRS(id, quality) {
+        const srsMap = readSrsMap();
+        const now = Date.now();
+        let st = srsMap[id];
+        if (!st || st.ignored) {
+          st = { reps: 0, interval: 0, ease: 2.5, due: 0, lapses: 0, firstLearnedDate: getTodayStr() };
+        }
+        if (!st.firstLearnedDate) st.firstLearnedDate = getTodayStr();
+        st.ignored = false;
+
+        if (quality === 0) {
+          st.reps = 0;
+          st.lapses = (st.lapses || 0) + 1;
+          st.ease = Math.max(1.3, (st.ease || 2.5) - 0.2);
+          st.interval = 0;
+          st.due = now + 10 * 60 * 1000;
+        } else {
+          st.reps = (st.reps || 0) + 1;
+          st.ease = st.ease || 2.5;
+          if (quality === 1) {
+            st.reps = Math.max(1, st.reps - 1);
+            st.interval = st.interval < 1 ? 1 : Math.min(14, Math.max(1, Math.round(st.interval * 0.5)));
+            st.ease = Math.max(1.3, st.ease - 0.15);
+          } else if (quality === 2) {
+            st.interval = st.reps === 1 ? 1 : st.reps === 2 ? 3 : Math.max((st.interval || 1) + 1, Math.round((st.interval || 1) * st.ease));
+          } else {
+            st.interval = st.reps === 1 ? 4 : st.reps === 2 ? 7 : Math.max((st.interval || 1) + 2, Math.round((st.interval || 1) * st.ease * 1.3));
+            st.ease = Math.min(3, st.ease + 0.15);
+          }
+          st.interval = Math.min(365, fuzz(st.interval));
+          st.due = dueAt(st.interval);
+        }
+        st.lastReview = now;
+        st.updatedAt = now;
+        srsMap[id] = st;
+        saveSrsMap(srsMap);
+        logActivity(id);
+      }
+
+      function syncDarkIcon() {
+        const btn = document.getElementById("btnShooterDark");
+        if (!btn) return;
+        const isDark = document.documentElement.classList.contains("dark");
+        if (window.S4UI && typeof window.S4UI.renderThemeButton === "function") {
+          window.S4UI.renderThemeButton(btn, isDark);
+        } else {
+          btn.innerHTML = isDark
+            ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
+            : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+          btn.title = isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối";
+        }
+        const meta = document.getElementById("metaThemeColor");
+        if (meta) {
+          const isGhibli = document.documentElement.classList.contains("theme-ghibli");
+          meta.setAttribute("content", isDark ? (isGhibli ? "#0d1813" : "#0b1120") : (isGhibli ? "#efe8d5" : "#eaf1fb"));
+        }
+      }
+
+      function toggleDarkMode() {
+        if (typeof window.toggleDarkModeOnly === "function") {
+          window.toggleDarkModeOnly();
+          syncDarkIcon();
+          return;
+        }
+        const next = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", next);
+        if (document.body) document.body.classList.toggle("dark", next);
+        try { localStorage.setItem("s4_vocab_dark", next ? "1" : "0"); } catch (e) {}
+        syncDarkIcon();
+      }
+
+      const darkBtn = document.getElementById("btnShooterDark");
+      if (darkBtn) darkBtn.addEventListener("click", toggleDarkMode);
+
+      const donateBtn = document.getElementById("btnShooterDonate");
+      if (donateBtn) {
+        donateBtn.addEventListener("click", function () {
+          if (window.S4Auth && typeof window.S4Auth.openDonateModal === "function") {
+            window.S4Auth.openDonateModal();
+          } else if (window.S4UI && typeof window.S4UI.openDonateModal === "function") {
+            window.S4UI.openDonateModal();
+          } else {
+            window.location.href = "../../index.html?donate=1";
+          }
+        });
+      }
+
+      if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(syncDarkIcon).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+      }
+      syncDarkIcon();
+
+      if (window.S4UI && typeof window.S4UI.initSmartBackButton === "function") {
+        window.S4UI.initSmartBackButton({
+          element: "#lpBackBtn",
+          defaultUrl: fromParam === "lesson" ? "../lessons/index.html" : (fromParam === "vocab" ? "../vocab/index.html" : "../index.html"),
+          defaultLabel: fromParam === "lesson" ? "Bài giảng" : (fromParam === "vocab" ? "Từ vựng" : "HSK"),
+          roadmapUrl: "../roadmap/index.html",
+          roadmapLabel: "Lộ trình HSK"
+        });
+      }
+
+      const stageEl = document.getElementById("shooterStage");
+      if (stageEl && window.HskWordShooter && typeof window.HskWordShooter.mount === "function") {
+        const levelTitle = initialLevel === "all"
+          ? "Tất cả 5,212 từ HSK 1–6 & 3.0"
+          : (initialLevel === "3m" ? "HSK 3.0 Hiện đại" : ("HSK " + initialLevel));
+        const activePackWords = (lessonPool && lessonPool.words) || (vocabPool && vocabPool.words) || getWordsByLevel(initialLevel);
+
+        window.HskWordShooter.mount(stageEl, {
+          scopeTitle: (lessonPool && lessonPool.title) || (vocabPool && vocabPool.title) || levelTitle,
+          levelChoices: levelChoices,
+          initialLevel: initialLevel,
+          lessonPool: lessonPool || null,
+          getWordsByLevel: getWordsByLevel,
+          getPackWords: function () { return activePackWords; },
+          getLevelWords: function () { return getWordsByLevel(initialLevel); },
+          getSrsReviewWords: function () {
+            const srsMap = readSrsMap();
+            const pool = getWordsByLevel(initialLevel);
+            const learned = pool.filter(function (w) {
+              const st = srsMap[w.id];
+              return st && !st.ignored && (st.reps > 0 || st.lastReview);
+            });
+            return learned.length >= 4 ? learned : activePackWords;
+          },
+          renderPinyin: function (w) { return renderPinyinHtml(w); },
+          writingHref: function (w) {
+            return "../writing/index.html?char=" + encodeURIComponent(w && w.word ? w.word : "") + "&from=shooter";
+          },
+          onWordResult: function (w, ok) {
+            if (!w || !w.id || !WORDS_BY_ID.has(w.id)) return;
+            logActivity(w.id);
+            const srsMap = readSrsMap();
+            const st = srsMap[w.id];
+            const now = Date.now();
+            if (st && !st.ignored && (!st.due || now >= st.due)) {
+              rateWordSRS(w.id, ok ? 2 : 0);
+            } else if (!ok && st && !st.ignored) {
+              st.due = now;
+              st.updatedAt = now;
+              srsMap[w.id] = st;
+              saveSrsMap(srsMap);
+            }
+          }
+        });
+      } else if (stageEl) {
+        stageEl.innerHTML = '<div class="finish-box"><h3>Chưa nạp được mô-đun Game Bắn từ Hán tự</h3><p style="color:var(--muted);font-size:13.5px;">Vui lòng tải lại trang hoặc kiểm tra kết nối mạng.</p></div>';
+      }
+    })();
+  </script>
+  <script src="../../auth.js?v=45"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=30"></script>
+</body>
+</html>

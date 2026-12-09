@@ -6,7 +6,7 @@
   "use strict";
 
   global.LP_READING_TOOLKIT = {
-    title: "Cẩm nang Chiến thuật IELTS Reading",
+    title: "Chiến thuật IELTS Reading",
     subtitle: "Quy trình 60 phút, phân biệt bẫy T/F/NG vs Y/N/NG & kỹ thuật đoán nghĩa không cần từ điển",
     badge: "4 Nhóm Bí Kíp",
     accentIcon: "reading",

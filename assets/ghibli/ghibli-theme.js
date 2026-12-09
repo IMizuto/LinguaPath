@@ -35,7 +35,7 @@
   function detectGlassTier() {
     const p = (location.pathname || '/').replace(/\\/g, '/').toLowerCase();
     const norm = p.replace(/\/index\.html?$/, '/');
-    if (norm === '/' || /^\/linguapath(?:_official)?\/?$/i.test(norm) || /\/(hsk|toeic)\/?$/.test(norm) || /\/roadmap\/?$/.test(norm)) {
+    if (norm === '/' || /^\/linguapath(?:_official)?\/?$/i.test(norm) || /\/(ielts|hsk|toeic)\/?$/.test(norm) || /\/roadmap\/?$/.test(norm)) {
       return 'portal';
     }
     return 'study';

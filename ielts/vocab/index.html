@@ -184,7 +184,7 @@
     .skip-known-btn { display: inline-flex; align-items: center; gap: 4px; background: var(--lg-wash, var(--bg)); border: 1px solid var(--lg-hairline, var(--border)); color: var(--muted); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .skip-known-btn:hover { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
     .fc-front { text-align: center; }
-    .fc-front-img { max-width: 100%; max-height: 165px; border-radius: 12px; object-fit: contain; background: var(--lg-wash, var(--bg)); margin: 0 auto 10px auto; display: block; border: 1px solid var(--lg-hairline, var(--border)); }
+    .fc-front-img { max-width: 100%; max-height: 160px; border-radius: 12px; object-fit: contain; background: var(--lg-wash, var(--bg)); margin: 0 auto 10px auto; display: block; border: 1px solid var(--lg-hairline, var(--border)); }
     .fc-word { font-size: 28px; font-weight: 800; color: var(--primary); }
     .fc-pos { font-size: 16px; color: var(--muted); font-weight: 500; }
     .fc-ipa { font-size: 16.5px; color: var(--danger); font-family: monospace; margin: 4px 0 8px 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -263,7 +263,7 @@
     .s4-ans-toast.wrong { background: #dc2626; }
     .center { text-align: center; }
     .word-card { background: var(--lg-surface, var(--card)) !important; border: 1px solid var(--lg-hairline, var(--border)) !important; border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-    .word-card-img { width: 135px; height: 98px; object-fit: cover; border-radius: 10px; border: 1px solid var(--lg-hairline, var(--border)); flex-shrink: 0; }
+    .word-card-img { width: 128px; height: 94px; object-fit: cover; border-radius: 12px; border: 1px solid var(--lg-hairline, var(--border)); background: var(--lg-wash, var(--bg)); flex-shrink: 0; }
     .badge-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: var(--success-soft); color: var(--success); }
     .badge-status.ign { background: var(--warn-soft); color: var(--warn); }
     .list-search-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -308,7 +308,8 @@
       .sess-bar { margin-bottom: 5px; height: 4px; }
       .flashcard-wrap { padding: 10px 12px; border-radius: 16px; }
       .fc-top-bar { margin-bottom: 4px; font-size: 11px; }
-      .fc-front-img { max-height: 100px; margin-bottom: 4px; }
+      .fc-front-img { max-height: 104px; margin-bottom: 4px; }
+      .word-card-img { width: 96px; height: 72px; }
       .fc-word { font-size: 22px; }
       .fc-pos { font-size: 13.5px; }
       .fc-ipa { font-size: 14px; margin: 2px 0 4px 0; }
@@ -381,12 +382,12 @@
   <div class="main-wrap">
     <header class="lp-topbar lp-glass lp-vocab-topbar">
       <div class="lp-top-left">
-        <a class="lp-back-pill" id="vocabBackBtn" href="../../index.html#ielts" title="Về Khóa học IELTS">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <a class="lp-back-pill" id="vocabBackBtn" href="../index.html" title="Về Khóa học IELTS">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
           <span>IELTS</span>
         </a>
         <button type="button" class="lp-icon-btn vocab-menu-btn" id="vocabMenuBtn" onclick="toggleSidebar(true)" title="Chủ đề" aria-label="Mở danh sách chủ đề">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
           <span>Chủ đề</span>
         </button>
       </div>
@@ -394,36 +395,36 @@
       <div class="mode-dd-wrap" id="modeDdWrap">
         <button class="mode-dd-btn" id="modeDdBtn" onclick="event.stopPropagation();document.getElementById('modeDdMenu').classList.toggle('open')">
           <span id="modeDdLabel">Thông minh</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="mode-dd-menu" id="modeDdMenu">
-          <button class="mode-dd-item active" data-mode="smart" onclick="setMode('smart')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Học thông minh</span><span class="dd-chk"></span></button>
-          <button class="mode-dd-item" data-mode="flashcard" onclick="setMode('flashcard')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Flashcard (SRS)</span><span class="dd-chk"></span></button>
-          <button class="mode-dd-item" data-mode="quiz" onclick="setMode('quiz')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Trắc nghiệm</span><span class="dd-chk"></span></button>
-          <button class="mode-dd-item" data-mode="listen" onclick="setMode('listen')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg> Luyện nghe &amp; Chính tả</span><span class="dd-chk"></span></button>
-          <button class="mode-dd-item" data-mode="match" onclick="setMode('match')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg> Ghép cặp từ &amp; nghĩa</span><span class="dd-chk"></span></button>
-          <button class="mode-dd-item" data-mode="cloze" onclick="setMode('cloze')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Điền từ vào ngữ cảnh</span><span class="dd-chk"></span></button>
-          <button class="mode-dd-item" data-mode="list" onclick="setMode('list')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Danh sách từ</span><span class="dd-chk"></span></button>
+          <button class="mode-dd-item active" data-mode="smart" onclick="setMode('smart')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Học thông minh</span><span class="dd-chk"></span></button>
+          <button class="mode-dd-item" data-mode="flashcard" onclick="setMode('flashcard')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Flashcard SRS</span><span class="dd-chk"></span></button>
+          <button class="mode-dd-item" data-mode="quiz" onclick="setMode('quiz')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Trắc nghiệm</span><span class="dd-chk"></span></button>
+          <button class="mode-dd-item" data-mode="listen" onclick="setMode('listen')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg> Nghe &amp; Chính tả</span><span class="dd-chk"></span></button>
+          <button class="mode-dd-item" data-mode="match" onclick="setMode('match')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg> Ghép cặp</span><span class="dd-chk"></span></button>
+          <button class="mode-dd-item" data-mode="cloze" onclick="setMode('cloze')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Điền ngữ cảnh</span><span class="dd-chk"></span></button>
+          <button class="mode-dd-item" data-mode="list" onclick="setMode('list')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Danh sách</span><span class="dd-chk"></span></button>
         </div>
       </div>
 
       <div class="mode-nav" id="modeNav">
-        <button class="mode-btn active" data-mode="smart" onclick="setMode('smart')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Học</button>
-        <button class="mode-btn" data-mode="flashcard" onclick="setMode('flashcard')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Flashcard</button>
-        <button class="mode-btn" data-mode="quiz" onclick="setMode('quiz')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Trắc nghiệm</button>
-        <button class="mode-btn" data-mode="listen" onclick="setMode('listen')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg> Nghe</button>
-        <button class="mode-btn" data-mode="match" onclick="setMode('match')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg> Ghép cặp</button>
-        <button class="mode-btn" data-mode="cloze" onclick="setMode('cloze')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Điền từ</button>
-        <button class="mode-btn" data-mode="list" onclick="setMode('list')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Danh sách</button>
+        <button class="mode-btn active" data-mode="smart" onclick="setMode('smart')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Học</button>
+        <button class="mode-btn" data-mode="flashcard" onclick="setMode('flashcard')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Flashcard</button>
+        <button class="mode-btn" data-mode="quiz" onclick="setMode('quiz')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Trắc nghiệm</button>
+        <button class="mode-btn" data-mode="listen" onclick="setMode('listen')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg> Nghe</button>
+        <button class="mode-btn" data-mode="match" onclick="setMode('match')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg> Ghép cặp</button>
+        <button class="mode-btn" data-mode="cloze" onclick="setMode('cloze')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Điền từ</button>
+        <button class="mode-btn" data-mode="list" onclick="setMode('list')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Danh sách</button>
       </div>
 
       <div class="lp-top-actions">
         <button type="button" class="lp-icon-btn lp-confusable-btn" id="btnVocabConfusables" onclick="window.S4UI?.openTacticsModal(window.LP_VOCAB_CONFUSABLES_MODAL)" title="Bảng phân biệt 32 cặp từ dễ nhầm & lỗi học thuật IELTS" aria-label="Cặp từ dễ nhầm">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span class="lp-hide-xs">Dễ nhầm</span>
         </button>
         <button type="button" class="lp-icon-btn lp-donate-btn" onclick="window.S4Auth && window.S4Auth.openDonateModal()" title="Ủng hộ dự án & Mặt trận Tổ quốc" aria-label="Ủng hộ dự án">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
           <span>Ủng hộ</span>
         </button>
         <button type="button" class="lp-icon-btn" id="vocabThemeBtn" data-lp-theme-toggle="1" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối"></button>
@@ -1329,7 +1330,7 @@
       if (window.S4UI && typeof window.S4UI.initSmartBackButton === "function") {
         window.S4UI.initSmartBackButton({
           element: "#vocabBackBtn",
-          defaultUrl: "../../index.html#ielts",
+          defaultUrl: "../index.html",
           defaultLabel: "IELTS",
           roadmapUrl: "../roadmap/index.html",
           roadmapLabel: "Lộ trình"
@@ -1748,7 +1749,7 @@
         enToVi: dir === "en2vi" || (dir === "mix" && Math.random() < 0.5),
         choices: shuffle([v, ...pickDistractors(v)])
       }));
-      const img = v.localImg ? `<img class="fc-front-img" style="max-height:165px;" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : "";
+      const img = v.localImg ? `<img class="fc-front-img" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : "";
       const prompt = q.enToVi
         ? `<div class="center">${img}<div class="fc-word">${v.word} <span class="fc-pos">${v.pos}</span></div>
              <div class="fc-ipa">${v.ipa} <button class="audio-pill" onclick="playVocab('${escJsAttr(v.id)}','us')" aria-label="Phát âm">${vIcon("volume", 14)}</button></div></div>`
@@ -1932,7 +1933,7 @@
     function clozeHtml(v) {
       const c = makeCloze(v);
       cardCache.answers = c ? c.answers : [normalizeAns(v.word)];
-      const img = v.localImg ? `<img class="fc-front-img" style="max-height:140px;" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : "";
+      const img = v.localImg ? `<img class="fc-front-img" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : "";
       const hint = `Gợi ý: <b>${v.word[0]}… (${v.word.length} ký tự)</b>`;
       const postColloc = collocationHtml(v, true);
       return `<div class="quiz-box center">${headerHtml(v, `<span style="font-size:12.5px;color:var(--muted);">${hint}</span>`)}

@@ -39,6 +39,7 @@ class BackNavigationPolicyTest {
             assertTrue(policy.isPortalRootUrl(origin + path + "?source=app#other"))
             assertFalse(policy.isPortalRootUrl(origin + path + "?source=app#IELTS"))
         }
+        assertFalse(policy.isPortalRootUrl(origin + "/LinguaPath/ielts/index.html"))
         assertFalse(policy.isPortalRootUrl(origin + "/LinguaPath/library/index.html"))
         assertFalse(policy.isPortalRootUrl(origin + "/LinguaPath"))
         assertFalse(policy.isPortalRootUrl(null))
@@ -52,16 +53,19 @@ class BackNavigationPolicyTest {
 
         assertNull(policy.resolveParentUrl("${prefix}index.html", base))
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}index.html#ielts", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}ielts/index.html", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}ielts/", base))
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}hsk/index.html", base))
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}toeic/index.html", base))
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}tedtalks/index.html", base))
         assertEquals("${prefix}ielts/roadmap/index.html", policy.resolveParentUrl("${prefix}tedtalks/index.html?from=roadmap", base))
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}library/index.html", base))
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}settings/index.html", base))
-        assertEquals("${prefix}index.html#ielts", policy.resolveParentUrl("${prefix}ielts/roadmap/index.html", base))
-        assertEquals("${prefix}index.html#ielts", policy.resolveParentUrl("${prefix}ielts/vocab/index.html", base))
+        assertEquals("${prefix}ielts/index.html", policy.resolveParentUrl("${prefix}ielts/roadmap/index.html", base))
+        assertEquals("${prefix}ielts/index.html", policy.resolveParentUrl("${prefix}ielts/vocab/index.html", base))
         assertEquals("${prefix}ielts/roadmap/index.html", policy.resolveParentUrl("${prefix}ielts/vocab/index.html?from=roadmap", base))
         assertEquals("${prefix}hsk/index.html", policy.resolveParentUrl("${prefix}hsk/vocab/index.html", base))
+        assertEquals("${prefix}hsk/index.html", policy.resolveParentUrl("${prefix}hsk/shooter/index.html", base))
         assertEquals("${prefix}hsk/roadmap/index.html", policy.resolveParentUrl("${prefix}hsk/vocab/index.html?from=roadmap", base))
     }
 }

@@ -115,7 +115,7 @@
     if (opts.skill === "listening" || (!opts.skill && (Array.isArray(root.LP_TOEIC_LISTENING_LECTURES) || path.indexOf("/toeic/listening") !== -1))) {
       return {
         skill: "listening",
-        title: opts.title || "Bài giảng Chiến thuật TOEIC Listening",
+        title: opts.title || "Chiến thuật TOEIC Listening",
         subtitle: opts.subtitle || "10 chuyên đề Part 1–4 chuẩn ETS • Kèm âm thanh US/UK",
         storageKey: opts.storageKey || "lp_toeic_listening_lectures_done_v1",
         lastKey: opts.lastKey || "lp_toeic_listening_lecture_last_v1",
@@ -130,7 +130,7 @@
     if (opts.skill === "reading" || (!opts.skill && (Array.isArray(root.LP_TOEIC_READING_LECTURES) || path.indexOf("/toeic/reading") !== -1))) {
       return {
         skill: "reading",
-        title: opts.title || "Bài giảng Chiến thuật TOEIC Reading",
+        title: opts.title || "Chiến thuật TOEIC Reading",
         subtitle: opts.subtitle || "8 chuyên đề Part 5–7 chuẩn ETS • Kèm âm thanh US/UK",
         storageKey: opts.storageKey || "lp_toeic_reading_lectures_done_v1",
         lastKey: opts.lastKey || "lp_toeic_reading_lecture_last_v1",
@@ -144,7 +144,7 @@
 
     return {
       skill: "sw",
-      title: opts.title || "Bài giảng Chiến thuật TOEIC Speaking & Writing",
+      title: opts.title || "Chiến thuật TOEIC Speaking & Writing",
       subtitle: opts.subtitle || "10 chuyên đề Speaking Q1–11 & Writing Q1–8 chuẩn ETS",
       storageKey: opts.storageKey || "lp_toeic_sw_lectures_done_v1",
       lastKey: opts.lastKey || "lp_toeic_sw_lecture_last_v1",
@@ -430,10 +430,15 @@
       "@media (max-width:860px){",
       "  .lp-tlm-backdrop{padding:0;}",
       "  .lp-tlm-panel{height:100vh;height:100dvh;max-width:100%;border-radius:0;border:none;}",
-      "  .lp-tlm-header{padding:calc(10px + var(--s4-safe-top,0px)) 12px 10px;}",
+      "  .lp-tlm-header{padding:calc(8px + var(--s4-safe-top,0px)) 10px 8px;gap:6px;flex-wrap:nowrap;}",
+      "  .lp-tlm-hleft{flex:1 1 auto;min-width:0;gap:7px;}",
+      "  .lp-tlm-hicon{width:30px;height:30px;border-radius:9px;}",
+      "  .lp-tlm-title-row{flex-wrap:nowrap;gap:5px;}",
       "  .lp-tlm-sub{display:none;}",
-      "  .lp-tlm-title{font-size:14.2px;}",
+      "  .lp-tlm-title{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
+      "  .lp-tlm-hactions{gap:5px;flex-shrink:0;}",
       "  .lp-tlm-accent-btn{padding:4px 8px;font-size:11px;}",
+      "  .lp-tlm-close-btn{width:30px;height:30px;border-radius:9px;}",
       "  .lp-tlm-mobile-bar{display:flex;}",
       "  .lp-tlm-sidebar{",
       "    position:absolute;inset:0;width:100%;z-index:5;",
@@ -446,6 +451,22 @@
       "  .lp-tlm-body-doc th,.lp-tlm-body-doc td{padding:6px 8px;font-size:12.6px;}",
       "  .lp-tlm-footer{padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));}",
       "  .lp-tlm-nav-btn{padding:7px 10px;font-size:12px;}",
+      "}",
+      "@media (max-width:640px){",
+      "  .lp-tlm-panel{height:100vh;height:100dvh;}",
+      "  .lp-tlm-header{padding:calc(6px + var(--s4-safe-top,0px)) 10px 6px;gap:6px;flex-wrap:nowrap;}",
+      "  .lp-tlm-prog-pill{display:none;}",
+      "  .lp-tlm-skill-tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}",
+      "  .lp-tlm-skill-tabs::-webkit-scrollbar{display:none;}",
+      "  .lp-tlm-skill-tab{white-space:nowrap;}",
+      "  .lp-tlm-part-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;}",
+      "  .lp-tlm-part-tabs::-webkit-scrollbar{display:none;}",
+      "  .lp-tlm-part-pill{flex-shrink:0;white-space:nowrap;}",
+      "}",
+      "@media (max-width:580px){",
+      "  .lp-tlm-title{font-size:13px;}",
+      "  .lp-tlm-accent-btn{padding:4px 7px;font-size:10.5px;}",
+      "  .lp-tlm-close-btn{width:28px;height:28px;}",
       "}"
     ].join("\n");
 
@@ -476,7 +497,7 @@
       +     '<div class="lp-tlm-hicon">' + SVG.book + '</div>'
       +     '<div class="lp-tlm-htext">'
       +       '<div class="lp-tlm-title-row">'
-      +         '<h2 class="lp-tlm-title" id="lpTlmModalTitle">Bài giảng Chiến thuật TOEIC</h2>'
+      +         '<h2 class="lp-tlm-title" id="lpTlmModalTitle">Chiến thuật TOEIC</h2>'
       +         '<span class="lp-tlm-prog-pill" id="lpTlmProgPill">0/0 đã học</span>'
       +       '</div>'
       +       '<p class="lp-tlm-sub" id="lpTlmModalSub"></p>'

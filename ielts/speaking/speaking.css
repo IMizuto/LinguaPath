@@ -2107,6 +2107,10 @@ html:not(.dark) .sp-exam-shell .s4-cbt-exit-btn {
   padding-right: 4px;
 }
 
+.sp-modal-body > * {
+  flex-shrink: 0;
+}
+
 .sp-picker-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2561,6 +2565,29 @@ html:not(.dark) .sp-exam-shell .s4-cbt-exit-btn {
   .sp-quiz-options,
   .sp-drill-options {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sp-v2-right-col {
+    position: static;
+    max-height: none;
+  }
+
+  .top-switch {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .top-switch::-webkit-scrollbar {
+    display: none;
+  }
+
+  .top-switch-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 
@@ -3069,6 +3096,65 @@ html:not(.dark) .sp-exam-shell .s4-cbt-exit-btn {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 12px;
+}
+
+@media (max-width: 768px), (max-height: 740px) {
+  .sp-modal-backdrop {
+    padding: 8px;
+    align-items: flex-end;
+  }
+
+  .sp-modal-box,
+  .sp-tk-modal-box {
+    width: 100%;
+    max-height: 92dvh;
+    padding: 12px 14px;
+    border-radius: 20px 20px 14px 14px;
+    gap: 8px;
+  }
+
+  .sp-modal-head {
+    padding-bottom: 8px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .sp-modal-head > div {
+    min-width: 0;
+  }
+
+  .sp-modal-head h3 {
+    font-size: 14.5px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sp-modal-head p {
+    display: none;
+  }
+
+  .sp-tk-tabs,
+  .sp-modal-filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 0 8px;
+    flex-shrink: 0;
+  }
+
+  .sp-tk-tabs::-webkit-scrollbar,
+  .sp-modal-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sp-tk-tab,
+  .sp-filter-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 640px) {

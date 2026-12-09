@@ -245,6 +245,12 @@
       body.drawer-open .fnd-sidebar { transform: translateX(0); }
       body.drawer-open .fnd-drawer-backdrop { display: block; }
     }
+    @media (max-width: 768px) {
+      .fnd-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
+      .fnd-tabs::-webkit-scrollbar { display: none; }
+      .fnd-tab { flex-shrink: 0; white-space: nowrap; }
+      .fnd-main .fnd-card { position: static; }
+    }
     @media (max-width: 680px) {
       .fnd-vocab-grid { grid-template-columns: minmax(0, 1fr); }
       .fnd-card { padding: 14px; border-radius: 18px; }
@@ -259,10 +265,10 @@
   <div class="fnd-wrap">
     <header class="lp-topbar lp-glass">
       <div class="lp-top-left">
+        <a id="lpBackBtn" class="lp-back-pill" href="../index.html">IELTS</a>
         <button type="button" class="lp-icon-btn" id="btnMobileMenu" aria-label="Mở danh sách cụm học">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
-        <a id="lpBackBtn" class="lp-back-pill" href="../../index.html#ielts">IELTS</a>
         <div class="lp-brand">
           <div class="lp-brand-text">
             <span class="lp-brand-title">Nhập môn A0–A2</span>
@@ -833,7 +839,7 @@
     if (window.S4UI && typeof window.S4UI.initSmartBackButton === "function") {
       window.S4UI.initSmartBackButton({
         element: "#lpBackBtn",
-        defaultUrl: "../../index.html#ielts",
+        defaultUrl: "../index.html",
         defaultLabel: "IELTS",
         roadmapUrl: "../roadmap/index.html",
         roadmapLabel: "Lộ trình IELTS"

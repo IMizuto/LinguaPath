@@ -123,7 +123,7 @@
     if (opts.skill === "listening" || (!opts.skill && (Array.isArray(root.LP_HSK_LISTENING_LECTURES) || path.indexOf("/hsk/listening") !== -1))) {
       return {
         skill: "listening",
-        title: opts.title || "Bài giảng Chiến thuật Nghe HSK",
+        title: opts.title || "Chiến thuật Nghe HSK",
         subtitle: opts.subtitle || "6 chuyên đề HSK 1–6 • Phân tích bẫy nghe & âm thanh HSK",
         storageKey: opts.storageKey || "lp_hsk_listening_lectures_done_v1",
         lastKey: opts.lastKey || "lp_hsk_listening_lecture_last_v1",
@@ -137,7 +137,7 @@
     if (opts.skill === "reading" || (!opts.skill && (Array.isArray(root.LP_HSK_READING_LECTURES) || path.indexOf("/hsk/reading") !== -1))) {
       return {
         skill: "reading",
-        title: opts.title || "Bài giảng Chiến thuật Đọc hiểu HSK",
+        title: opts.title || "Chiến thuật Đọc hiểu HSK",
         subtitle: opts.subtitle || "6 chuyên đề HSK 1–6 • Phá bẫy câu bệnh 病句 & đọc học thuật",
         storageKey: opts.storageKey || "lp_hsk_reading_lectures_done_v1",
         lastKey: opts.lastKey || "lp_hsk_reading_lecture_last_v1",
@@ -151,7 +151,7 @@
     if (opts.skill === "writing" || (!opts.skill && (Array.isArray(root.LP_HSK_WRITING_LECTURES) || path.indexOf("/hsk/writing") !== -1))) {
       return {
         skill: "writing",
-        title: opts.title || "Bài giảng Chiến thuật Viết chữ Hán & HSK",
+        title: opts.title || "Chiến thuật Viết chữ Hán & HSK",
         subtitle: opts.subtitle || "6 chuyên đề HSK 1–6 • Bút thuận, ghép câu & tóm tắt 缩写",
         storageKey: opts.storageKey || "lp_hsk_writing_lectures_done_v1",
         lastKey: opts.lastKey || "lp_hsk_writing_lecture_last_v1",
@@ -164,7 +164,7 @@
 
     return {
       skill: "speaking",
-      title: opts.title || "Bài giảng Chiến thuật Nói & Khẩu ngữ HSKK",
+      title: opts.title || "Chiến thuật Nói & Khẩu ngữ HSKK",
       subtitle: opts.subtitle || "6 chuyên đề Phát âm Bắc Kinh & HSKK Sơ–Trung–Cao cấp",
       storageKey: opts.storageKey || "lp_hsk_speaking_lectures_done_v1",
       lastKey: opts.lastKey || "lp_hsk_speaking_lecture_last_v1",
@@ -458,12 +458,16 @@
       "@media (max-width:860px){",
       "  .lp-hlm-backdrop{padding:0;}",
       "  .lp-hlm-panel{height:100vh;height:100dvh;max-width:100%;border-radius:0;border:none;}",
-      "  .lp-hlm-header{padding:calc(10px + var(--s4-safe-top,0px)) 12px 10px;gap:8px;}",
+      "  .lp-hlm-header{padding:calc(8px + var(--s4-safe-top,0px)) 10px 8px;gap:6px;flex-wrap:nowrap;}",
+      "  .lp-hlm-hleft{flex:1 1 auto;min-width:0;gap:7px;}",
+      "  .lp-hlm-hicon{width:30px;height:30px;border-radius:9px;}",
+      "  .lp-hlm-title-row{flex-wrap:nowrap;gap:5px;}",
       "  .lp-hlm-sub{display:none;}",
-      "  .lp-hlm-title{font-size:14px;}",
-      "  .lp-hlm-hactions{width:100%;justify-content:flex-start;gap:5px;}",
-      "  .lp-hlm-ctrl-btn{padding:5px 8px;font-size:11px;}",
-      "  .lp-hlm-close-btn{margin-left:auto;width:31px;height:31px;}",
+      "  .lp-hlm-title{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
+      "  .lp-hlm-hactions{width:auto;flex:0 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-end;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}",
+      "  .lp-hlm-hactions::-webkit-scrollbar{display:none;}",
+      "  .lp-hlm-ctrl-btn{padding:5px 8px;font-size:11px;flex-shrink:0;}",
+      "  .lp-hlm-close-btn{margin-left:2px;width:30px;height:30px;border-radius:9px;}",
       "  .lp-hlm-mobile-bar{display:flex;}",
       "  .lp-hlm-sidebar{",
       "    position:absolute;inset:0;width:100%;z-index:5;",
@@ -476,6 +480,19 @@
       "  .lp-hlm-body-doc th,.lp-hlm-body-doc td{padding:6px 8px;font-size:12.6px;}",
       "  .lp-hlm-footer{padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));}",
       "  .lp-hlm-nav-btn{padding:7px 10px;font-size:12px;}",
+      "}",
+      "@media (max-width:640px){",
+      "  .lp-hlm-panel{height:100vh;height:100dvh;}",
+      "  .lp-hlm-header{padding:calc(6px + var(--s4-safe-top,0px)) 10px 6px;gap:6px;flex-wrap:nowrap;}",
+      "  .lp-hlm-prog-pill{display:none;}",
+      "  .lp-hlm-filter-row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;}",
+      "  .lp-hlm-filter-row::-webkit-scrollbar{display:none;}",
+      "  .lp-hlm-filter-pill{flex-shrink:0;white-space:nowrap;}",
+      "}",
+      "@media (max-width:580px){",
+      "  .lp-hlm-title{font-size:13px;}",
+      "  .lp-hlm-ctrl-btn{padding:4px 6px;font-size:10.5px;gap:3px;}",
+      "  .lp-hlm-close-btn{width:28px;height:28px;}",
       "}"
     ].join("\n");
 
@@ -506,7 +523,7 @@
       +     '<div class="lp-hlm-hicon">' + SVG.book + '</div>'
       +     '<div class="lp-hlm-htext">'
       +       '<div class="lp-hlm-title-row">'
-      +         '<h2 class="lp-hlm-title" id="lpHlmModalTitle">Bài giảng Chiến thuật HSK</h2>'
+      +         '<h2 class="lp-hlm-title" id="lpHlmModalTitle">Chiến thuật HSK</h2>'
       +         '<span class="lp-hlm-prog-pill" id="lpHlmProgPill">0/0 đã học</span>'
       +       '</div>'
       +       '<p class="lp-hlm-sub" id="lpHlmModalSub"></p>'

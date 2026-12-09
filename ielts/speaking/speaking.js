@@ -9719,7 +9719,7 @@
       + '    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">'
       + '      <button type="button" class="btn mini-btn" onclick="window.exitPzExamToLobby()">' + spIcon('arrowLeft', 13) + '<span>Về Sảnh Practice Zone</span></button>'
       + '      <div style="display:flex;gap:8px;flex-wrap:wrap;">'
-      + '        <button type="button" class="btn mini-btn" onclick="window.openSpeakingToolkit && window.openSpeakingToolkit()">' + spIcon('book', 13) + '<span>Cẩm nang Công thức</span></button>'
+      + '        <button type="button" class="btn mini-btn" onclick="window.openSpeakingToolkit && window.openSpeakingToolkit()">' + spIcon('book', 13) + '<span>Chiến thuật</span></button>'
       + '        <button type="button" class="btn mini-btn" onclick="window.startRandomSpeakingExam()">' + spIcon('refresh', 13) + '<span>Thi thử đề Ngẫu nhiên khác</span></button>'
       + '        <button type="button" class="btn btn-primary" onclick="window._spSavePzReport()">' + spIcon(pzExam.savedToHistory ? 'check' : 'backup', 14) + '<span>' + (pzExam.savedToHistory ? 'Đã lưu Báo cáo' : 'Lưu Báo cáo Mock Test') + '</span></button>'
       + '      </div>'
@@ -10287,7 +10287,7 @@
     if (global.S4UI && typeof global.S4UI.initSmartBackButton === 'function') {
       global.S4UI.initSmartBackButton({
         element: '#lpBackBtn',
-        defaultUrl: '../../index.html#ielts',
+        defaultUrl: '../index.html',
         defaultLabel: 'IELTS',
         roadmapUrl: '../roadmap/index.html',
         roadmapLabel: 'Lộ trình'
@@ -10602,7 +10602,7 @@
     if (!body) return;
     var tk = global.LP_SPEAKING_TOOLKIT;
     if (!tk) {
-      body.innerHTML = '<div class="sp-tk-card">Chưa nạp dữ liệu Cẩm nang Speaking. Hãy tải lại trang.</div>';
+      body.innerHTML = '<div class="sp-tk-card">Chưa nạp dữ liệu Chiến thuật Speaking. Hãy tải lại trang.</div>';
       return;
     }
 

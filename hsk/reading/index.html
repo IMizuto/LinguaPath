@@ -358,6 +358,18 @@
       .pane-card { padding: 14px; border-radius: 15px; }
       .para-zh { font-size: 17px; }
     }
+    @media (max-width: 768px) {
+      .pane-sticky { position: static; max-height: none; overflow-y: visible; }
+      .lv-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .lv-pills::-webkit-scrollbar { display: none; }
+      .lv-pill { flex-shrink: 0; white-space: nowrap; }
+    }
     @media (max-width: 580px) {
       .lp-hsk-topbar { width: calc(100% - 16px); }
       .lp-hide-sm { display: none !important; }
@@ -373,13 +385,13 @@
 
   <header class="lp-topbar lp-glass lp-hsk-topbar">
     <div class="lp-top-left">
-      <button type="button" class="lp-icon-btn menu-btn" onclick="toggleDrawer(true)" title="Mở danh sách bài đọc" aria-label="Mở danh sách bài đọc">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-      </button>
       <a href="../index.html" class="lp-back-pill" id="lpBackBtn">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
         <span>HSK</span>
       </a>
+      <button type="button" class="lp-icon-btn menu-btn" onclick="toggleDrawer(true)" title="Mở danh sách bài đọc" aria-label="Mở danh sách bài đọc">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
       <div class="lp-brand">
         <span class="lp-brand-icon" aria-hidden="true">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -390,9 +402,9 @@
       </div>
     </div>
     <div class="lp-top-actions">
-      <button type="button" class="lp-icon-btn lp-btn-lectures" id="btnOpenLectures" title="Mở Bài giảng Chiến thuật Đọc hiểu HSK (6 chuyên đề)" aria-label="Mở Bài giảng Chiến thuật">
+      <button type="button" class="lp-icon-btn lp-btn-lectures" id="btnOpenLectures" title="Mở Chiến thuật Đọc hiểu HSK (6 chuyên đề)" aria-label="Mở Chiến thuật Đọc hiểu HSK">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-        <span>Bài giảng</span>
+        <span>Chiến thuật</span>
       </button>
       <a class="lp-icon-btn lp-hide-sm" href="../vocab/index.html" title="Từ vựng HSK">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>

@@ -1364,7 +1364,7 @@
       <span>🀄 <b>Giảng giải ${list.length} từ mới trọng tâm</b> — kèm Từ loại, Chiết tự, Cụm ghép &amp; Ví dụ áp dụng (bấm 🔊 nghe · ✍️ tập viết)</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="ctrl-btn on" onclick="launchLessonSrs('${escJsAttr(lesson.id)}')">✨ Ôn SRS bài này (${list.length} từ)</button>
-        <button class="ctrl-btn" onclick="launchLessonShooter('${escJsAttr(lesson.id)}')">🚀 Chơi Game Bắn từ (${list.length} từ)</button>
+        <button class="ctrl-btn" onclick="launchLessonShooter('${escJsAttr(lesson.id)}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Chơi Bắn từ (${list.length} từ)</button>
       </div>
     </div>` : "";
 

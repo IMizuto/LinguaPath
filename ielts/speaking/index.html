@@ -77,14 +77,14 @@
   <div class="sp-topbar-wrap">
     <header class="lp-topbar lp-glass" id="spTopbar">
       <div class="lp-top-left">
+        <a href="../index.html" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học IELTS">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>IELTS</span>
+        </a>
         <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" title="Thu gọn / Mở rộng danh sách bài bên trái" aria-label="Mục lục bài học" aria-expanded="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
           <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
         </button>
-        <a href="../../index.html#ielts" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học IELTS">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-          <span>IELTS</span>
-        </a>
         <div class="lp-brand">
           <div class="lp-brand-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
@@ -97,6 +97,10 @@
 
       <div class="lp-top-actions">
         <span class="prog-pill" id="topProgText"><span class="sp-prog-lbl">Đã học: </span>0/2490</span>
+        <button type="button" class="lp-icon-btn lp-study-pill-btn tactics" id="btnSpeakingTactics" onclick="window.openSpeakingToolkit && window.openSpeakingToolkit()" title="Mở Chiến thuật IELTS Speaking" aria-label="Mở Chiến thuật IELTS Speaking">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          <span class="lp-tk-btn-lbl">Chiến thuật</span>
+        </button>
         <button type="button" class="lp-icon-btn" id="btnOpenHistoryModal" title="Xem toàn bộ lịch sử bài nói &amp; chấm điểm">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           <span class="sp-hist-lbl">Lịch sử</span> (<span id="topHistoryCount">0</span>)
@@ -294,9 +298,9 @@
               <span>Bài tiếp theo</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
-            <button type="button" class="btn mini-btn" id="btnOpenToolkitStudio" onclick="window.openSpeakingToolkit && window.openSpeakingToolkit()" title="Mở Cẩm nang Công thức Speaking (Discourse Markers, 12 công thức Part 1, 7 khung Part 2, 25 từ phát âm)">
+            <button type="button" class="btn mini-btn" id="btnOpenToolkitStudio" onclick="window.openSpeakingToolkit && window.openSpeakingToolkit()" title="Mở Chiến thuật IELTS Speaking (Discourse Markers, 12 công thức Part 1, 7 khung Part 2, 25 từ phát âm)">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
-              <span>Cẩm nang Công thức</span>
+              <span>Chiến thuật</span>
             </button>
             <button type="button" class="btn btn-primary" onclick="window.openPracticeZoneFromStudio && window.openPracticeZoneFromStudio()" title="Thử sức ngay với Phòng Thi Thật Practice Zone">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
@@ -457,9 +461,9 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
                 <span>Kho 1,084 Bộ Đề</span>
               </button>
-              <button type="button" class="btn mini-btn sp-hero-sec-btn" id="btnOpenToolkitLobby" onclick="window.openSpeakingToolkit && window.openSpeakingToolkit()" title="Mở Cẩm nang Công thức Speaking (mặc định đóng)">
+              <button type="button" class="btn mini-btn sp-hero-sec-btn" id="btnOpenToolkitLobby" onclick="window.openSpeakingToolkit && window.openSpeakingToolkit()" title="Mở Chiến thuật IELTS Speaking (mặc định đóng)">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
-                <span>Cẩm nang Công thức</span>
+                <span>Chiến thuật</span>
               </button>
               <button type="button" class="btn mini-btn sp-hero-sec-btn" id="btnPzToggleDrawer" onclick="window.toggleSpeakingSidebar && window.toggleSpeakingSidebar()" title="Mở hoặc thu gọn cây danh sách bộ đề ở cạnh trái">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
@@ -795,7 +799,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
           </span>
           <div>
-            <h3 id="spToolkitTitle">Cẩm nang Công thức IELTS Speaking</h3>
+            <h3 id="spToolkitTitle">Chiến thuật IELTS Speaking</h3>
             <p>Discourse Markers • 12 Công thức Part 1 • 7 Khung Part 2 • 8 Khung Part 3 • 25 Từ Phát âm IPA</p>
           </div>
         </div>

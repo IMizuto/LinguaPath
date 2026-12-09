@@ -1040,8 +1040,9 @@
     .lp-study-topbar .lp-back-pill, .menu-toggle-btn, .lp-study-pill-btn { height: 32px; padding: 0 9px; font-size: 12px; }
     .lp-study-pill-btn.donate { width: 32px; min-width: 32px; padding: 0; }
     .lp-study-topbar #topDarkBtn_read { width: 32px; min-width: 32px; height: 32px; padding: 0; }
-    .top-switch { margin: 0 8px 6px; padding: 4px 7px; max-width: calc(100% - 16px); gap: 4px; scroll-padding-inline: 10px; }
-    .top-switch-btn { padding: 5px 9px; font-size: 11.5px; }
+    .top-switch { margin: 0 8px 6px; padding: 4px 7px; max-width: calc(100% - 16px); gap: 4px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-padding-inline: 10px; }
+    .top-switch::-webkit-scrollbar { display: none; }
+    .top-switch-btn { padding: 5px 9px; font-size: 11.5px; flex-shrink: 0; white-space: nowrap; }
     .brand-title { font-size: 13.5px; }
     .main-area {
       padding: 12px 10px calc(36px + env(safe-area-inset-bottom, 12px)) 10px !important;
@@ -1063,7 +1064,7 @@
     .dic-sentence { font-size: 15px; padding: 12px 10px; line-height: 2.0; }
     .dic-input { font-size: 15px; padding: 4px 6px; }
     .reading-grid { grid-template-columns: 1fr; }
-    .vocab-inspector { position: static; max-height: none; }
+    .lesson-header, .vocab-inspector { position: static; max-height: none; }
   }
   @media (max-width: 640px) {
     .brand-title { display: none !important; }
@@ -1090,14 +1091,14 @@
 
 <header class="lp-topbar lp-glass lp-study-topbar">
   <div class="lp-top-left">
+    <a href="../index.html" class="lp-back-pill" id="readingSmartBack" title="Về Khóa học IELTS">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>IELTS</span>
+    </a>
     <button type="button" class="menu-toggle-btn" id="btnToggleSidebar" onclick="toggleMobileSidebar()" title="Thu gọn / Mở rộng danh sách bài bên trái">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
       <span class="s4-desk-sb-lbl">Ẩn mục lục</span><span class="s4-mob-sb-lbl">Mục lục</span>
     </button>
-    <a href="../../index.html#ielts" class="lp-back-pill" id="readingSmartBack" title="Về Khóa học IELTS">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-      <span>IELTS</span>
-    </a>
     <div class="brand-title">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       <span>IELTS Reading</span>
@@ -1108,7 +1109,7 @@
     <button type="button" class="lp-icon-btn" aria-label="Tra cứu toàn cục" title="Tra cứu toàn cục (Ctrl+K)" onclick="window.S4UI?.openGlobalSearch()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
     </button>
-    <button type="button" class="lp-study-pill-btn tactics" id="btnReadingTactics" onclick="window.S4UI?.openTacticsModal(window.LP_READING_TOOLKIT)" title="Mở Cẩm nang Chiến thuật, bẫy T/F/NG &amp; đoán nghĩa IELTS Reading" aria-label="Cẩm nang Chiến thuật Reading">
+    <button type="button" class="lp-study-pill-btn tactics" id="btnReadingTactics" onclick="window.S4UI?.openTacticsModal(window.LP_READING_TOOLKIT)" title="Mở Chiến thuật, bẫy T/F/NG &amp; đoán nghĩa IELTS Reading" aria-label="Chiến thuật Reading">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
       <span class="lp-tk-btn-lbl">Chiến thuật</span>
     </button>
@@ -1259,7 +1260,7 @@ function rIcon(name, size) {
   if (window.S4UI && typeof window.S4UI.initSmartBackButton === 'function') {
     window.S4UI.initSmartBackButton({
       element: '#readingSmartBack',
-      defaultUrl: '../../index.html#ielts',
+      defaultUrl: '../index.html',
       defaultLabel: 'IELTS',
       roadmapUrl: '../roadmap/index.html',
       roadmapLabel: 'Lộ trình'

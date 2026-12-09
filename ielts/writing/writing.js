@@ -466,7 +466,7 @@
     if (global.S4UI && typeof global.S4UI.initSmartBackButton === 'function') {
       global.S4UI.initSmartBackButton({
         element: '#lpBackBtn',
-        defaultUrl: '../../index.html#ielts',
+        defaultUrl: '../index.html',
         defaultLabel: 'IELTS',
         roadmapUrl: '../roadmap/index.html',
         roadmapLabel: 'Lộ trình'

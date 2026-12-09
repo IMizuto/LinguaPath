@@ -1644,10 +1644,14 @@
       .container { padding: 18px 14px; border-radius: 20px; }
     }
 
-    @media (max-width: 640px) {
-      .quiz-opts { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 768px), (max-height: 740px) {
       .g-cs-grid { grid-template-columns: minmax(0, 1fr); }
-      .g-cs-panel { padding: 14px 13px 18px; border-radius: 18px; }
+      .g-cs-backdrop { padding: 8px; align-items: flex-end; }
+      .g-cs-panel { max-height: 92dvh; padding: 14px 13px 18px; border-radius: 20px 20px 14px 14px; }
+      .g-cs-head { position: static; flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; padding-bottom: 8px; padding-top: 0; }
+      .g-cs-title { font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .g-cs-title span { overflow: hidden; text-overflow: ellipsis; }
+      .g-cs-head > button { flex-shrink: 0; }
       .g-cs-tabs, .cs-tabs {
         flex-wrap: nowrap;
         overflow-x: auto;
@@ -1658,6 +1662,10 @@
       }
       .g-cs-tabs::-webkit-scrollbar, .cs-tabs::-webkit-scrollbar { display: none; }
       .g-cs-tab { flex-shrink: 0; white-space: nowrap; }
+    }
+
+    @media (max-width: 640px) {
+      .quiz-opts { grid-template-columns: minmax(0, 1fr); }
       .lesson-title { font-size: 18.5px; }
       .g-pitfall-wrap { overflow-x: visible; border: none; border-radius: 0; }
       .g-pitfall-table { display: block; width: 100%; background: transparent; }
@@ -1763,14 +1771,14 @@
     <div class="gr-topbar-wrap">
       <header class="lp-topbar lp-glass">
         <div class="lp-top-left">
-          <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" aria-label="Mục lục chuyên đề" aria-expanded="false">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-            <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
-          </button>
           <a href="../index.html" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học TOEIC">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             <span>TOEIC</span>
           </a>
+          <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" aria-label="Mục lục chuyên đề" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
+          </button>
           <div class="lp-brand">
             <div class="lp-brand-icon" aria-hidden="true">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
@@ -1781,9 +1789,9 @@
           </div>
         </div>
         <div class="lp-top-actions">
-          <button type="button" class="lp-icon-btn btn-top-cheatsheet" id="btnTopbarCheatSheet" title="Mở Cheat Sheet công thức 5s &amp; 20 Bẫy Part 5–6">
+          <button type="button" class="lp-icon-btn btn-top-cheatsheet" id="btnTopbarCheatSheet" title="Mở Chiến thuật công thức 5s &amp; 20 Bẫy Part 5–6">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            <span>Cheat Sheet</span>
+            <span>Chiến thuật</span>
           </button>
           <button type="button" class="lp-icon-btn donate" id="btnGrammarDonate" title="Ủng hộ dự án" aria-label="Ủng hộ dự án">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
@@ -1799,7 +1807,7 @@
     </main>
   </div>
 
-  <div class="g-cs-backdrop" id="cheatSheetModal" role="dialog" aria-modal="true" aria-label="Cheat Sheet Ngữ pháp TOEIC">
+  <div class="g-cs-backdrop" id="cheatSheetModal" role="dialog" aria-modal="true" aria-label="Chiến thuật Ngữ pháp TOEIC">
     <div id="cheatSheetHost" style="width:100%;max-width:900px;min-width:0;"></div>
   </div>
 
@@ -2111,8 +2119,8 @@
             +   '</div>'
             +   '<div class="unit-header-sub">'
             +     '<span class="unit-meta' + (isFull ? " is-full" : "") + '">' + doneCount + '/' + items.length + ' chuyên đề</span>'
-            +     '<button type="button" class="unit-cs-btn" data-unit-cs="' + lv + '" title="Mở Cheat Sheet ' + esc(meta.shortName) + '">'
-            +       svgIcon("layers", 11) + '<span>Cheat Sheet</span>'
+            +     '<button type="button" class="unit-cs-btn" data-unit-cs="' + lv + '" title="Mở Chiến thuật ' + esc(meta.shortName) + '">'
+            +       svgIcon("layers", 11) + '<span>Chiến thuật</span>'
             +     '</button>'
             +   '</div>'
             + '</div>'
@@ -2429,7 +2437,7 @@
           + '<div class="lesson-head-row">'
           +   '<h2 class="lesson-title">Bài ' + pad2(l.order) + ': ' + esc(l.title) + '</h2>'
           +   '<div class="lesson-head-actions">'
-          +     '<button type="button" class="btn btn-cheatsheet" id="btnLessonCheatSheet" data-open-cs-lv="' + lv + '">' + svgIcon("layers", 14) + '<span>Cheat Sheet</span></button>'
+          +     '<button type="button" class="btn btn-cheatsheet" id="btnLessonCheatSheet" data-open-cs-lv="' + lv + '">' + svgIcon("layers", 14) + '<span>Chiến thuật</span></button>'
           +     '<button type="button" class="btn btn-done' + (isDone ? " completed" : "") + '" id="btnToggleDone">' + doneBtnContent + '</button>'
           +   '</div>'
           + '</div>'
@@ -2633,7 +2641,7 @@
 
         host.innerHTML = '<div class="g-cs-panel">'
           + '<div class="g-cs-head">'
-          +   '<div class="g-cs-title">' + svgIcon("layers", 16) + '<span>Cheat Sheet Công thức 5s &amp; 20 Bẫy TOEIC</span></div>'
+          +   '<div class="g-cs-title">' + svgIcon("layers", 16) + '<span>Chiến thuật Ngữ pháp TOEIC</span></div>'
           +   '<button type="button" class="btn" id="btnCloseCheatSheet" style="padding:5px 11px;font-size:12px;">' + svgIcon("close", 13) + '<span>Đóng</span></button>'
           + '</div>'
           + '<div class="g-cs-tabs cs-tabs" role="tablist">' + tabsHtml + '</div>'

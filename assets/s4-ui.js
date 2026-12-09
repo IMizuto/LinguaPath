@@ -81,7 +81,14 @@
     hsk: '<path d="M4 7h16"/><path d="M12 3v18"/><path d="M7 11h10v7H7z"/>',
     toeic: '<rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
     keyboard: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/>',
-    smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>'
+    smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+    trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+    volumeOff: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
+    pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    crosshair: '<circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/>',
+    bookOpen: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    compare: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+    heartFilled: '<path fill="currentColor" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'
   };
 
   const TONE_ICON_NAMES = {
@@ -185,8 +192,7 @@
       const u = new URL(urlStr || location.href, location.href);
       let p = (u.pathname || "/").replace(/\/+/g, "/").replace(/\/index\.html?$/i, "/");
       if (!p.startsWith("/")) p = "/" + p;
-      const h = (u.hash || "").toLowerCase() === "#ielts" ? "#ielts" : "";
-      return p + h;
+      return p;
     } catch (e) {
       return "";
     }
@@ -242,7 +248,6 @@
       rel = curPath.slice(sitePath.length);
     }
     rel = rel.replace(/^\/+/, "").replace(/index\.html?$/i, "");
-    const hash = (location.hash || "").toLowerCase();
     let fromParam = "";
     try {
       fromParam = String(new URLSearchParams(location.search).get("from") || "").toLowerCase();
@@ -254,15 +259,16 @@
     if (searchReturnUrl) return searchReturnUrl;
 
     if (!rel) {
-      if (hash === "#ielts") {
-        return new URL("index.html", siteRootUrl).href;
-      }
       return null;
     }
 
     if (rel === "tedtalks/") {
       if (cameFromRoadmap) return o.roadmapUrl || new URL("ielts/roadmap/index.html", siteRootUrl).href;
       return o.defaultUrl || new URL("index.html", siteRootUrl).href;
+    }
+
+    if (rel === "ielts/") {
+      return new URL("index.html", siteRootUrl).href;
     }
 
     if (rel === "hsk/" || rel === "toeic/" || rel === "library/" || rel === "settings/") {
@@ -274,9 +280,9 @@
     const sub = parts[1] ? parts[1].toLowerCase() : "";
 
     if (course === "ielts") {
-      if (sub === "roadmap") return new URL("index.html#ielts", siteRootUrl).href;
+      if (sub === "roadmap") return new URL("ielts/index.html", siteRootUrl).href;
       if (cameFromRoadmap) return o.roadmapUrl || new URL("ielts/roadmap/index.html", siteRootUrl).href;
-      return o.defaultUrl || new URL("index.html#ielts", siteRootUrl).href;
+      return o.defaultUrl || new URL("ielts/index.html", siteRootUrl).href;
     }
 
     if (course === "hsk" || course === "toeic") {
@@ -295,20 +301,9 @@
     if (!resolvedHref) return false;
 
     const targetKey = normalizeRouteKey(resolvedHref);
-    const curKey = normalizeRouteKey(location.href);
     const searchReturnHref = readSearchReturnUrl();
     if (searchReturnHref && normalizeSearchReturnKey(searchReturnHref) === normalizeSearchReturnKey(resolvedHref)) {
       markSearchReopenOnReturn(resolvedHref);
-    }
-
-    // Same-document #ielts -> Portal root
-    if (
-      typeof window.openPortal === "function" &&
-      curKey.endsWith("/#ielts") &&
-      targetKey === curKey.replace(/#ielts$/, "")
-    ) {
-      window.openPortal();
-      return true;
     }
 
     const trail = syncNavTrail();
@@ -371,7 +366,7 @@
 
     const course = o.course || inferCoursePrefix();
     const roadmapHref = o.roadmapUrl || (course === "ted" ? "../ielts/roadmap/index.html" : "../roadmap/index.html");
-    const defaultHref = o.defaultUrl || el.getAttribute("href") || (course === "ielts" ? "../../index.html#ielts" : "../index.html");
+    const defaultHref = o.defaultUrl || el.getAttribute("href") || (course === "ielts" ? "../index.html" : "../index.html");
 
     const targetHref = cameFromSearch ? searchReturnHref : (cameFromRoadmap ? roadmapHref : defaultHref);
     const targetLabel = cameFromSearch
@@ -1771,7 +1766,7 @@
 
   function openTacticsModal(config, initialTabId) {
     if (!config || !Array.isArray(config.tabs) || !config.tabs.length) {
-      toast('warn', 'Chưa nạp được dữ liệu Cẩm nang Chiến thuật.');
+      toast('warn', 'Chưa nạp được dữ liệu Chiến thuật.');
       return;
     }
     if (activeTacticsConfig !== config) activeTacticsTab = '';
@@ -1790,7 +1785,7 @@
             </div>
             <p class="lp-tk-sub" id="lpTacticsSub"></p>
           </div>
-          <button type="button" class="lp-tk-close" id="lpTacticsCloseBtn" aria-label="Đóng cẩm nang">${icon('close', 14)}<span>Đóng</span></button>
+          <button type="button" class="lp-tk-close" id="lpTacticsCloseBtn" aria-label="Đóng chiến thuật">${icon('close', 14)}<span>Đóng</span></button>
         </div>
         <div class="lp-tk-tabs" id="lpTacticsTabs" role="tablist"></div>
         <div class="lp-tk-body modal-scroll" id="lpTacticsBody"></div>
@@ -1815,7 +1810,7 @@
     const titleEl = bd.querySelector('#lpTacticsTitle');
     const subEl = bd.querySelector('#lpTacticsSub');
     const badgeEl = bd.querySelector('#lpTacticsBadge');
-    if (titleEl) titleEl.innerHTML = `${icon(config.accentIcon || 'lightbulb', 17)}<span>${escapeHtml(config.title || 'Cẩm nang Chiến thuật')}</span>`;
+    if (titleEl) titleEl.innerHTML = `${icon(config.accentIcon || 'lightbulb', 17)}<span>${escapeHtml(config.title || 'Chiến thuật')}</span>`;
     if (subEl) subEl.textContent = config.subtitle || '';
     if (badgeEl) {
       if (config.badge) {

@@ -70,10 +70,45 @@
       position: sticky; top: 0; z-index: 50;
       padding: calc(8px + var(--s4-top-inset, env(safe-area-inset-top, 0px))) 14px 4px;
     }
-    .lp-hsk-topbar-wrap .lp-topbar { margin-bottom: 0; }
+    .lp-hsk-topbar-wrap .lp-topbar { margin-bottom: 0; flex-wrap: nowrap; gap: 6px; }
+    .lp-hsk-topbar-wrap .lp-top-left { flex: 0 0 auto; gap: 6px; }
+    .lp-hsk-topbar-wrap .lp-top-actions { flex-shrink: 0; gap: 5px; }
     .menu-btn { display: none; }
     .mode-btn, .pill-toggle, .pack-btn, .skip-btn, .lp-icon-btn { display: inline-flex; align-items: center; gap: 5px; }
     .mode-btn svg, .pill-toggle svg, .pack-btn svg, .skip-btn svg, .lp-icon-btn svg, .btn-primary-big svg { flex-shrink: 0; }
+    .mode-nav { display: flex; flex-wrap: nowrap; justify-content: center; gap: 3px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; align-items: center; }
+    .mode-nav::-webkit-scrollbar { display: none; }
+    .mode-nav .mode-btn { padding: 5px 8px; font-size: 11.8px; gap: 4px; }
+    .mode-dd-wrap { display: none; position: relative; flex: 1 1 auto; min-width: 0; }
+    .mode-dd-btn {
+      width: 100%; height: 32px; padding: 0 9px; border-radius: 999px;
+      border: 1px solid var(--lg-hairline, var(--border)); background: var(--lg-wash, var(--bg));
+      color: var(--lg-ink, var(--text)); font-weight: 800; font-size: 12px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0; font-family: inherit;
+    }
+    #modeDdLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; display: inline-flex; align-items: center; gap: 5px; }
+    .mode-dd-menu {
+      display: none; position: absolute; left: 0; right: auto;
+      min-width: min(255px, calc(100vw - 24px)); max-width: calc(100vw - 20px); top: calc(100% + 6px);
+      background: var(--lg-surface-strong, var(--card));
+      backdrop-filter: var(--lg-blur, blur(16px)); -webkit-backdrop-filter: var(--lg-blur, blur(16px));
+      border: 1px solid var(--lg-hairline, var(--border)); border-radius: 16px; padding: 6px;
+      box-shadow: var(--lg-shadow, 0 12px 32px rgba(0,0,0,0.22)); z-index: 10010;
+      overscroll-behavior: contain; touch-action: manipulation;
+    }
+    .mode-dd-menu.open { display: block; }
+    .mode-dd-item {
+      width: 100%; text-align: left; padding: 9px 11px; border: none; background: transparent;
+      color: var(--lg-ink, var(--text)); font-size: 13px; font-weight: 700; border-radius: 10px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: inherit;
+    }
+    .mode-dd-item > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
+    .mode-dd-item:hover { background: var(--lg-wash, var(--bg)); }
+    .mode-dd-item.active { background: var(--lg-accent-soft, rgba(220,38,38,0.14)); color: var(--lg-accent, var(--primary)); font-weight: 800; }
+    @media (max-width: 1180px) {
+      .mode-nav { display: none; }
+      .mode-dd-wrap { display: block; }
+    }
 
     .layout {
       max-width: 1280px; margin: 0 auto; display: grid;
@@ -127,7 +162,13 @@
       box-shadow: var(--lg-shadow, 0 4px 16px rgba(0,0,0,0.05));
       border-radius: 18px; padding: 10px 12px;
     }
-    .mode-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .bar-head-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .bar-pack-title {
+      margin: 0; font-size: 14.5px; font-weight: 800; color: var(--lg-ink, var(--text));
+      line-height: 1.3; overflow-wrap: anywhere;
+    }
     .mode-btn {
       padding: 6px 11px; border-radius: 999px; border: 1px solid var(--lg-hairline, var(--border));
       background: var(--lg-wash, var(--bg)); color: var(--lg-ink, var(--text)); font-size: 12.5px; font-weight: 700;
@@ -324,7 +365,7 @@
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 80; }
     body.drawer-open { overflow: hidden !important; }
     @media (max-width: 1024px) {
-      .menu-btn { display: inline-flex; }
+      .menu-btn { display: inline-flex; height: 32px; padding: 0 9px; font-size: 12px; }
       .layout { grid-template-columns: minmax(0, 1fr); padding: 10px 10px 60px; }
       .sidebar {
         display: none; position: fixed; top: 0; left: 0; bottom: 0; width: min(86vw, var(--lp-sidebar-w, 336px));
@@ -341,8 +382,23 @@
       .srs-buttons { grid-template-columns: repeat(2, 1fr); gap: 6px; }
       .srs-btn { padding: 10px 6px; font-size: 12.5px; }
     }
+    @media (max-width: 768px) {
+      .lp-hsk-topbar-wrap .lp-topbar { padding: 6px 8px; gap: 5px; min-height: 46px; }
+      .lp-hsk-topbar-wrap .lp-back-pill { height: 32px; padding: 0 9px; font-size: 12px; gap: 3px; }
+      .zh-ctrl-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .zh-ctrl-row::-webkit-scrollbar { display: none; }
+      .ctrl-group { flex-wrap: nowrap; flex-shrink: 0; }
+      .pill-toggle { flex-shrink: 0; white-space: nowrap; }
+    }
     @media (max-width: 560px) {
       .lp-hsk-topbar-wrap { padding: calc(6px + var(--s4-top-inset, env(safe-area-inset-top, 0px))) 8px 2px; }
+      .menu-btn { width: 32px; min-width: 32px; padding: 0; justify-content: center; }
+      .menu-btn span { display: none; }
     }
   </style>
 </head>
@@ -354,30 +410,51 @@
   <div class="lp-hsk-topbar-wrap">
     <header class="lp-topbar lp-glass">
       <div class="lp-top-left">
-        <button type="button" class="lp-icon-btn menu-btn" onclick="toggleDrawer(true)" aria-label="Chọn gói từ vựng">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-          <span class="lp-hide-xs">Chọn gói</span>
-        </button>
         <a href="../index.html" class="lp-back-pill" id="lpBackBtn" title="Về trang chủ HSK">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
           <span>HSK</span>
         </a>
-        <div class="lp-brand">
-          <div class="lp-brand-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
-          </div>
-          <div class="lp-brand-text">
-            <h1 class="lp-brand-title" id="topTitle">Từ vựng HSK SRS</h1>
-          </div>
+        <button type="button" class="lp-icon-btn menu-btn" onclick="toggleDrawer(true)" aria-label="Chọn gói từ vựng" title="Chọn gói từ vựng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          <span>Chọn gói</span>
+        </button>
+      </div>
+
+      <div class="mode-dd-wrap" id="modeDdWrap">
+        <button type="button" class="mode-dd-btn" id="modeDdBtn" onclick="event.stopPropagation();document.getElementById('modeDdMenu').classList.toggle('open')">
+          <span id="modeDdLabel">Học thông minh</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="mode-dd-menu" id="modeDdMenu">
+          <button type="button" class="mode-dd-item active" data-mode="smart" onclick="switchMode('smart')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg> Học thông minh</span><span class="dd-chk"></span></button>
+          <button type="button" class="mode-dd-item" data-mode="flashcard" onclick="switchMode('flashcard')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Flashcard SRS</span><span class="dd-chk"></span></button>
+          <button type="button" class="mode-dd-item" data-mode="quiz" onclick="switchMode('quiz')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Trắc nghiệm</span><span class="dd-chk"></span></button>
+          <button type="button" class="mode-dd-item" data-mode="listen" onclick="switchMode('listen')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg> Nghe &amp; Chính tả</span><span class="dd-chk"></span></button>
+          <button type="button" class="mode-dd-item" data-mode="match" onclick="switchMode('match')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg> Ghép cặp</span><span class="dd-chk"></span></button>
+          <button type="button" class="mode-dd-item" data-mode="cloze" onclick="switchMode('cloze')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Điền ngữ cảnh</span><span class="dd-chk"></span></button>
+          <button type="button" class="mode-dd-item" data-mode="list" onclick="switchMode('list')"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Danh sách</span><span class="dd-chk"></span></button>
+          <button type="button" class="mode-dd-item" data-mode="shooter" onclick="openStandaloneShooter()"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Bắn từ</span><span class="dd-chk"></span></button>
         </div>
       </div>
+
+      <div class="mode-nav" id="modeNav">
+        <button type="button" class="mode-btn active" data-mode="smart" onclick="switchMode('smart')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg> Học</button>
+        <button type="button" class="mode-btn" data-mode="flashcard" onclick="switchMode('flashcard')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Flashcard</button>
+        <button type="button" class="mode-btn" data-mode="quiz" onclick="switchMode('quiz')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Trắc nghiệm</button>
+        <button type="button" class="mode-btn" data-mode="listen" onclick="switchMode('listen')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg> Nghe</button>
+        <button type="button" class="mode-btn" data-mode="match" onclick="switchMode('match')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg> Ghép cặp</button>
+        <button type="button" class="mode-btn" data-mode="cloze" onclick="switchMode('cloze')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Điền từ</button>
+        <button type="button" class="mode-btn" data-mode="list" onclick="switchMode('list')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Danh sách</button>
+        <button type="button" class="mode-btn" data-mode="shooter" onclick="openStandaloneShooter()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Bắn từ</button>
+      </div>
+
       <div class="lp-top-actions">
         <a class="lp-icon-btn" href="../lessons/index.html" title="Bài giảng HSK">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-          <span class="lp-hide-xs">Bài giảng</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span class="lp-hide-xs">Bài giảng HSK</span>
         </a>
         <button type="button" class="lp-icon-btn donate" id="btnVocabDonate" title="Ủng hộ dự án" aria-label="Ủng hộ dự án">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
           <span class="lp-hide-xs">Ủng hộ</span>
         </button>
         <button type="button" class="lp-icon-btn" id="btnDarkToggle" data-lp-theme-toggle="1" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối"></button>
@@ -393,41 +470,11 @@
     </aside>
 
     <section class="main-col">
-      <!-- Mode bar & Chinese controls -->
+      <!-- Pack title & Chinese controls -->
       <div class="bar-card">
-        <div class="mode-bar" id="modeBar">
-          <button type="button" class="mode-btn active" data-mode="smart">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-            <span>Học thông minh</span>
-          </button>
-          <button type="button" class="mode-btn" data-mode="flashcard">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            <span>Flashcard SRS</span>
-          </button>
-          <button type="button" class="mode-btn" data-mode="quiz">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Trắc nghiệm</span>
-          </button>
-          <button type="button" class="mode-btn" data-mode="listen">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
-            <span>Nghe &amp; Chính tả</span>
-          </button>
-          <button type="button" class="mode-btn" data-mode="match">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-            <span>Ghép cặp</span>
-          </button>
-          <button type="button" class="mode-btn" data-mode="cloze">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            <span>Điền ngữ cảnh</span>
-          </button>
-          <button type="button" class="mode-btn" data-mode="shooter">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Bắn từ</span>
-          </button>
-          <button type="button" class="mode-btn" data-mode="list">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-            <span>Danh sách</span>
-          </button>
+        <div class="bar-head-row">
+          <h1 class="bar-pack-title" id="topTitle">Từ vựng HSK SRS</h1>
+          <div style="font-weight:700;font-size:12.5px;color:var(--muted);" id="packStatsInline"></div>
         </div>
         <div class="zh-ctrl-row">
           <div class="ctrl-group">
@@ -439,7 +486,6 @@
               <span>Tra 5,212 từ</span>
             </button>
           </div>
-          <div style="font-weight:700;color:var(--muted);" id="packStatsInline"></div>
         </div>
       </div>
 
@@ -463,7 +509,6 @@
   <script src="./vocab_data.js?v=4"></script>
   <script src="./vocab_hsk3_modern.js?v=1"></script>
   <script src="./vocab_examples_vi.js?v=1"></script>
-  <script src="./hsk-shooter.js?v=3"></script>
   <script>
     const SRS_KEY = "lp_hsk_vocab_srs_v1";
     const DAYS_KEY = "lp_hsk_vocab_days_v1";
@@ -816,7 +861,20 @@
       grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
       file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>',
       plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
-      skip: '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/>'
+      skip: '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/>',
+      layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+      quiz: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+      zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'
+    };
+    const HSK_MODE_META = {
+      smart: { label: "Học thông minh", icon: "sparkles" },
+      flashcard: { label: "Flashcard SRS", icon: "layers" },
+      quiz: { label: "Trắc nghiệm", icon: "quiz" },
+      listen: { label: "Nghe & Chính tả", icon: "volume" },
+      match: { label: "Ghép cặp", icon: "grid" },
+      cloze: { label: "Điền ngữ cảnh", icon: "edit" },
+      list: { label: "Danh sách", icon: "book" },
+      shooter: { label: "Bắn từ", icon: "zap" }
     };
     function vIcon(name, size) {
       const s = size || 14;
@@ -1963,50 +2021,13 @@
 
     function renderStage() {
       const stage = document.getElementById("stage");
+      if (!stage) return;
       stage.classList.toggle("hide-py", !userSettings.showPinyin);
       const qBtn = document.getElementById("btnQuickSearchHsk");
       if (qBtn) qBtn.classList.toggle("on", currentMode === "list");
 
-      if (currentMode !== "shooter" && window.HskWordShooter) {
-        window.HskWordShooter.unmount();
-      }
       if (currentMode === "shooter") {
-        if (window.HskWordShooter) {
-          window.HskWordShooter.mount(stage, {
-            scopeTitle: currentTopic === "__ALL__" ? ("Toàn bộ " + levelDisplayName(currentLevel)) : currentTopic,
-            lessonPool: lessonShooterPool,
-            getPackWords: () => getActiveWords(),
-            getLevelWords: () => WORDS_BY_LEVEL[currentLevel] || ALL_WORDS,
-            getSrsReviewWords: () => {
-              const lvPool = WORDS_BY_LEVEL[currentLevel] || [];
-              const learned = lvPool.filter((w) => {
-                const st = srsMap[w.id];
-                return st && !st.ignored && (st.reps > 0 || st.lastReview);
-              });
-              return learned.length >= 4 ? learned : getActiveWords();
-            },
-            renderPinyin: (w) => renderPinyinHtml(w, true),
-            writingHref: (w) => writingHref(w),
-            onWordResult: (w, ok) => {
-              if (!w || !w.id || !WORDS_BY_ID.has(w.id)) return;
-              logActivity(w.id);
-              const st = srsMap[w.id];
-              const now = Date.now();
-              if (st && !st.ignored && (!st.due || now >= st.due)) {
-                rateWordSRS(w.id, ok ? 2 : 0);
-                renderStatsCard();
-                renderSidebar();
-              } else if (!ok && st && !st.ignored) {
-                st.due = now;
-                st.updatedAt = now;
-                saveSrs();
-                renderStatsCard();
-              }
-            }
-          });
-        } else {
-          stage.innerHTML = `<div class="finish-box"><h3>${vIcon("alert", 18)} Không nạp được mô-đun Game Bắn từ</h3></div>`;
-        }
+        openStandaloneShooter();
         return;
       }
       if (currentMode === "list") {
@@ -2107,7 +2128,19 @@
     }
 
     function syncCtrlButtons() {
-      document.querySelectorAll("#modeBar .mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === currentMode));
+      document.querySelectorAll("#modeNav .mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === currentMode));
+      document.querySelectorAll("#modeDdMenu .mode-dd-item").forEach((b) => {
+        const act = b.dataset.mode === currentMode;
+        b.classList.toggle("active", act);
+        const chk = b.querySelector(".dd-chk");
+        if (chk) chk.innerHTML = act ? vIcon("check", 14) : "";
+      });
+      const ddLbl = document.getElementById("modeDdLabel");
+      if (ddLbl && HSK_MODE_META[currentMode]) {
+        ddLbl.innerHTML = `${vIcon(HSK_MODE_META[currentMode].icon, 14)}<span>${HSK_MODE_META[currentMode].label}</span>`;
+      }
+      const ddMenu = document.getElementById("modeDdMenu");
+      if (ddMenu) ddMenu.classList.remove("open");
       const bPy = document.getElementById("btnPinyin");
       bPy.classList.toggle("on", userSettings.showPinyin);
       bPy.innerHTML = `${vIcon("eye", 13)}<span>Pinyin: ${userSettings.showPinyin ? "Hiện" : "Ẩn"}</span>`;
@@ -2234,12 +2267,38 @@
       if (!tryRestoreSession(false)) buildStudyQueue(false);
       renderAll();
     }
+    function openStandaloneShooter() {
+      try {
+        const pool = getActiveWords();
+        const scopeTitle = currentTopic === "__LESSON__" && lessonSrsPool
+          ? lessonSrsPool.title
+          : (currentTopic === "__ALL__" ? ("Toàn bộ " + levelDisplayName(currentLevel)) : currentTopic);
+        if (Array.isArray(pool) && pool.length) {
+          sessionStorage.setItem("lp_hsk_vocab_shooter_pool", JSON.stringify({
+            level: currentLevel,
+            title: scopeTitle,
+            words: pool
+          }));
+        }
+      } catch (e) {}
+      const ddMenu = document.getElementById("modeDdMenu");
+      if (ddMenu) ddMenu.classList.remove("open");
+      const lvParam = currentLevel === undefined || currentLevel === null ? "all" : String(currentLevel);
+      window.location.href = "../shooter/index.html?from=vocab&level=" + encodeURIComponent(lvParam);
+    }
     function switchMode(mode) {
+      if (mode === "shooter") {
+        openStandaloneShooter();
+        return;
+      }
+      if (!HSK_MODE_META[mode]) mode = "smart";
       currentMode = mode;
       isFlipped = false;
       matchState = null;
       bumpCard();
       if (currentMode === "smart" && studyQueue.length && !studyQueue[0]._task) pickNextSmartItem(true);
+      const ddMenu = document.getElementById("modeDdMenu");
+      if (ddMenu) ddMenu.classList.remove("open");
       saveSessionState();
       renderAll();
     }
@@ -2264,9 +2323,12 @@
     function startExtraPractice() { extraPracticeMode = true; buildStudyQueue(true); renderAll(); }
     function exitPractice() { extraPracticeMode = false; buildStudyQueue(false); renderAll(); }
 
-    document.getElementById("modeBar").addEventListener("click", (e) => {
-      const btn = e.target.closest(".mode-btn");
-      if (btn) switchMode(btn.dataset.mode);
+    document.addEventListener("click", (e) => {
+      const ddMenu = document.getElementById("modeDdMenu");
+      const ddWrap = document.getElementById("modeDdWrap");
+      if (ddMenu && ddMenu.classList.contains("open") && (!ddWrap || !ddWrap.contains(e.target))) {
+        ddMenu.classList.remove("open");
+      }
     });
 
     window.toggleHskDictEnFirst = function (checked) {
@@ -2361,6 +2423,10 @@
     (function bootFromUrl() {
       try {
         const sp = new URLSearchParams(window.location.search);
+        if (sp.get("mode") === "shooter") {
+          window.location.replace("../shooter/index.html" + (window.location.search || ""));
+          return;
+        }
         const lvParam = parseLevelParam(sp.get("lv") || sp.get("level"));
         if (lvParam !== null) {
           currentLevel = lvParam;

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-free-";
-const CACHE_NAME = "lp-free-shell-v186";
+const CACHE_NAME = "lp-free-shell-v193";
 const OFFLINE_CACHE = "lp-free-offline-v1";
 const WHISPER_CACHE = "lp-free-whisper-v1";
 const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
@@ -18,6 +18,7 @@ const INSTALL_BATCH_SIZE = 6;
 const SKIP_RUNTIME_URL_RE = /\.(mp4|webm|pdf|gif)$|\/(?:reading_u_2|listening_practice_zone|reading_synonyms|vocab_expanded_gloss|s4-dict-local-index)\.js$/i;
 const CORE_ASSETS = [
   "./index.html",
+  "./ielts/index.html",
   "./manifest.json",
   "./icon-192.png",
   "./assets/s4-ui.css",
@@ -63,6 +64,7 @@ const OFFLINE_PACKS = {
     "./hsk/lessons/lessons_hsk2.js", "./hsk/lessons/lessons_hsk3.js", "./hsk/lessons/lessons_hsk4.js",
     "./hsk/lessons/lessons_hsk5.js", "./hsk/lessons/lessons_hsk6.js",
     "./hsk/vocab/index.html", "./hsk/vocab/vocab_data.js", "./hsk/vocab/hsk-shooter.js",
+    "./hsk/shooter/index.html",
     "./hsk/vocab/vocab_examples_vi.js", "./hsk/vocab/vocab_hsk3_modern.js",
     "./hsk/hsk-lecture-audio.js", "./hsk/hsk-lectures-modal.js",
     "./hsk/listening/listening_lectures.js", "./hsk/reading/reading_lectures.js",

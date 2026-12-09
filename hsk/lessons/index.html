@@ -598,6 +598,27 @@
       .main-card { padding: 14px; border-radius: 18px; }
       .quiz-opts { grid-template-columns: minmax(0, 1fr); }
     }
+    @media (max-width: 768px) {
+      .page-toc {
+        position: static;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .page-toc::-webkit-scrollbar { display: none; }
+      .page-toc-btn,
+      .page-toc-label { flex-shrink: 0; white-space: nowrap; }
+      .py-studio-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 3px;
+      }
+      .py-studio-tabs::-webkit-scrollbar { display: none; }
+      .py-studio-tabs > button { flex-shrink: 0; white-space: nowrap; }
+    }
     @media (max-width: 640px) {
       .step-roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
       .rw-pair { grid-template-columns: minmax(0, 1fr); }
@@ -621,14 +642,14 @@
   <div class="lp-hsk-topbar-wrap">
     <header class="lp-topbar lp-glass">
       <div class="lp-top-left">
-        <button type="button" class="lp-icon-btn menu-btn" onclick="toggleDrawer(true)" aria-label="Mở danh sách bài học">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-          <span class="lp-hide-xs">Bài học</span>
-        </button>
         <a href="../index.html" class="lp-back-pill" id="lpBackBtn" title="Về trang chủ HSK">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
           <span>HSK</span>
         </a>
+        <button type="button" class="lp-icon-btn menu-btn" onclick="toggleDrawer(true)" aria-label="Mở danh sách bài học">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          <span class="lp-hide-xs">Bài học</span>
+        </button>
         <div class="lp-brand">
           <div class="lp-brand-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
@@ -1778,7 +1799,10 @@
     }
 
     function launchLessonShooter(lessonId) {
-      launchLessonSrs(lessonId, "shooter");
+      const l = findLessonById(lessonId) || getCurrentLesson();
+      if (!l || !l.vocab || !l.vocab.length) return;
+      saveLessonVocabPoolForSrs(l);
+      window.location.href = "../shooter/index.html?from=lesson";
     }
 
     function renderLectureTab(l, swHelpers) {

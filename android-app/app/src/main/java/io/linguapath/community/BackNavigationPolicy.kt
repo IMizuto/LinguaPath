@@ -58,7 +58,8 @@ object BackNavigationPolicy {
         if (rel.equals("tedtalks/", ignoreCase = true)) {
             return if (cameFromRoadmap) "${baseRoot}ielts/roadmap/index.html" else "${baseRoot}index.html"
         }
-        if (rel.equals("hsk/", ignoreCase = true) ||
+        if (rel.equals("ielts/", ignoreCase = true) ||
+            rel.equals("hsk/", ignoreCase = true) ||
             rel.equals("toeic/", ignoreCase = true) ||
             rel.equals("library/", ignoreCase = true) ||
             rel.equals("settings/", ignoreCase = true)
@@ -71,12 +72,7 @@ object BackNavigationPolicy {
         val sub = parts.getOrNull(1)?.lowercase().orEmpty()
 
         return when (course) {
-            "ielts" -> when {
-                sub == "roadmap" -> "${baseRoot}index.html#ielts"
-                cameFromRoadmap -> "${baseRoot}ielts/roadmap/index.html"
-                else -> "${baseRoot}index.html#ielts"
-            }
-            "hsk", "toeic" -> when {
+            "ielts", "hsk", "toeic" -> when {
                 sub == "roadmap" -> "$baseRoot$course/index.html"
                 cameFromRoadmap -> "$baseRoot$course/roadmap/index.html"
                 else -> "$baseRoot$course/index.html"

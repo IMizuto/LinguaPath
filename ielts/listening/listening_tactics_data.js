@@ -6,7 +6,7 @@
   "use strict";
 
   global.LP_LISTENING_TOOLKIT = {
-    title: "Cẩm nang Chiến thuật IELTS Listening",
+    title: "Chiến thuật IELTS Listening",
     subtitle: "Dự đoán trước khi nghe, né 7 bẫy tự sửa (Distractors), định vị Map & khóa chặt chính tả",
     badge: "4 Nhóm Bí Kíp",
     accentIcon: "listening",

@@ -294,6 +294,20 @@
     @media (max-width: 820px) {
       .pair-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    @media (max-width: 768px) {
+      .tabs,
+      .pill-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      .tabs::-webkit-scrollbar,
+      .pill-row::-webkit-scrollbar { display: none; }
+      .tab-btn,
+      .sel-pill { flex-shrink: 0; white-space: nowrap; }
+    }
     @media (max-width: 640px) {
       .tabs { gap: 6px; }
       .tab-btn { padding: 8px 10px; font-size: 12px; }
@@ -361,9 +375,9 @@
       </div>
     </div>
     <div class="lp-top-actions">
-      <button type="button" class="lp-icon-btn lp-btn-lectures" id="btnOpenLectures" title="Mở Bài giảng Chiến thuật Nói &amp; HSKK (6 chuyên đề)" aria-label="Mở Bài giảng Chiến thuật">
+      <button type="button" class="lp-icon-btn lp-btn-lectures" id="btnOpenLectures" title="Mở Chiến thuật Nói &amp; HSKK (6 chuyên đề)" aria-label="Mở Chiến thuật Nói &amp; HSKK">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-        <span>Bài giảng</span>
+        <span>Chiến thuật</span>
       </button>
       <a class="lp-icon-btn lp-hide-sm" href="../lessons/index.html" title="Giáo trình 106 bài HSK">
         <span id="spkLessonsIcon" aria-hidden="true"></span>

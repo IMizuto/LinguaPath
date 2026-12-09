@@ -249,6 +249,17 @@
     html.dark .g-pf-wrong { color: #fca5a5; }
     html.dark .g-pf-right { color: #6ee7b7; }
     @media (max-width: 640px) { .g-exp-list { columns: 1; } }
+    @media (max-width: 768px), (max-height: 740px) {
+      .g-cs-backdrop { padding: 8px; align-items: flex-end; }
+      .g-cs-panel { max-height: 92dvh; padding: 14px 14px 18px; border-radius: 20px 20px 14px 14px; }
+      .g-cs-head { position: static; flex-wrap: nowrap; gap: 8px; margin-bottom: 8px; padding-bottom: 8px; padding-top: 0; }
+      .g-cs-title { font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .g-cs-title span { overflow: hidden; text-overflow: ellipsis; }
+      .g-cs-head > button { flex-shrink: 0; }
+      .g-cs-tabs, .cs-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; margin-bottom: 10px; }
+      .g-cs-tabs::-webkit-scrollbar, .cs-tabs::-webkit-scrollbar { display: none; }
+      .g-cs-tab { flex-shrink: 0; white-space: nowrap; }
+    }
     .nav-footer.lp-lesson-nav { margin-top: 24px; padding: 12px 14px; border-radius: 18px; background: var(--lg-wash); border: 1px solid var(--lg-divider); }
     @media (min-width: 1025px) {
       .sidebar-backdrop { display: none !important; pointer-events: none !important; }
@@ -311,14 +322,14 @@
     <div class="gr-topbar-wrap">
       <header class="lp-topbar lp-glass">
         <div class="lp-top-left">
+          <a href="../index.html" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học IELTS">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>IELTS</span>
+          </a>
           <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" aria-label="Mục bài học" aria-expanded="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
             <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
           </button>
-          <a href="../../index.html#ielts" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học IELTS">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-            <span>IELTS</span>
-          </a>
           <div class="lp-brand">
             <div class="lp-brand-icon" aria-hidden="true">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
@@ -329,9 +340,9 @@
           </div>
         </div>
         <div class="lp-top-actions">
-          <button type="button" class="lp-icon-btn btn-top-cheatsheet" id="btnTopbarCheatSheet" onclick="toggleCheatSheetPanel()" title="Mở Cheat Sheet / Mind Map 5 Tầng &amp; Lỗi IELTS">
+          <button type="button" class="lp-icon-btn btn-top-cheatsheet" id="btnTopbarCheatSheet" onclick="toggleCheatSheetPanel()" title="Mở Chiến thuật / Mind Map 5 Tầng &amp; Lỗi IELTS">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            <span>Cheat Sheet</span>
+            <span>Chiến thuật</span>
           </button>
           <button type="button" class="lp-icon-btn donate" id="btnGrammarDonate" title="Ủng hộ dự án">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
@@ -346,7 +357,7 @@
     </div>
   </div>
 
-  <div class="g-cs-backdrop" id="cheatSheetModal" role="dialog" aria-modal="true" aria-label="Cheat Sheet Ngữ pháp IELTS">
+  <div class="g-cs-backdrop" id="cheatSheetModal" role="dialog" aria-modal="true" aria-label="Chiến thuật Ngữ pháp IELTS">
     <div id="cheatSheetHost" style="width:100%;max-width:860px;"></div>
   </div>
 
@@ -454,7 +465,7 @@
     if (window.S4UI && typeof window.S4UI.initSmartBackButton === "function") {
       window.S4UI.initSmartBackButton({
         element: "#lpBackBtn",
-        defaultUrl: "../../index.html#ielts",
+        defaultUrl: "../index.html",
         defaultLabel: "IELTS",
         roadmapUrl: "../roadmap/index.html",
         roadmapLabel: "Lộ trình"
@@ -589,7 +600,7 @@
         const uEsc = csTarget.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const tierObj = TIER_BY_UNIT[uTitle];
         const tierTag = tierObj ? ("Tầng " + tierObj.order + " · ") : "";
-        gDiv.innerHTML = `<div class="unit-title"><span>${tierTag}${uTitle.replace("[Grammar] ", "")}</span><span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="unit-cs-btn" onclick="openUnitCheatSheet('${uEsc}')" title="Mở Cheat Sheet tóm tắt chương">${svgIcon("layers", 11)}<span>Cheat Sheet</span></button><span>${unitDone}/${unitTotal}</span></span></div>`;
+        gDiv.innerHTML = `<div class="unit-title"><span>${tierTag}${uTitle.replace("[Grammar] ", "")}</span><span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="unit-cs-btn" onclick="openUnitCheatSheet('${uEsc}')" title="Mở Chiến thuật tóm tắt chương">${svgIcon("layers", 11)}<span>Chiến thuật</span></button><span>${unitDone}/${unitTotal}</span></span></div>`;
 
         let secIndex = 0;
         secMap.forEach((lessons, secName) => {
@@ -966,7 +977,7 @@ window.S4FormatTheoryHtml = function(rawHtml) {
       const isDone = !!completedMap[l.id];
       let btnsHtml = '<button id="btnToggleDone" class="btn btn-done ' + (isDone ? 'completed' : '') + '" onclick="toggleDone(\'' + l.id + '\')">' + renderDoneBtnHtml(isDone) + '</button>';
       if (window.LINGUAPATH_GRAMMAR_SIDECAR && window.LINGUAPATH_GRAMMAR_SIDECAR.cheatSheets) {
-        btnsHtml += '<button type="button" class="btn btn-cheatsheet" id="btnToggleCheatSheet" onclick="toggleCheatSheetPanel()">' + svgIcon("layers", 14) + '<span>Cheat Sheet &amp; Lỗi IELTS</span></button>';
+        btnsHtml += '<button type="button" class="btn btn-cheatsheet" id="btnToggleCheatSheet" onclick="toggleCheatSheetPanel()">' + svgIcon("layers", 14) + '<span>Chiến thuật &amp; Lỗi IELTS</span></button>';
       }
       if (l.localPdfPath) {
         btnsHtml += '<button class="btn btn-pdf" id="btnTogglePdf" onclick="togglePdf()">' + svgIcon("layers", 14) + '<span>Xem Slide PDF</span></button>';
@@ -1429,7 +1440,7 @@ window.S4FormatTheoryHtml = function(rawHtml) {
 
       host.innerHTML = `<div class="g-cs-panel">
         <div class="g-cs-head">
-          <div class="g-cs-title">${svgIcon("layers", 15)}<span>Cheat Sheet / Mind Map Ngữ pháp IELTS</span></div>
+          <div class="g-cs-title">${svgIcon("layers", 15)}<span>Chiến thuật Ngữ pháp IELTS</span></div>
           <button type="button" class="btn btn-done" style="padding:4px 10px;font-size:12px;" onclick="toggleCheatSheetPanel(false)">${svgIcon("close", 13)}<span>Đóng</span></button>
         </div>
         <div class="g-cs-tabs">${tabsHtml}</div>

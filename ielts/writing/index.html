@@ -50,6 +50,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
   <link rel="stylesheet" href="writing.css?v=14">
+  <style>
+    @media (max-width: 768px) {
+      .w-v2-essay-col,
+      .lesson-header { position: static !important; max-height: none; }
+      .top-switch { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .top-switch::-webkit-scrollbar { display: none; }
+      .top-switch-btn { flex-shrink: 0; white-space: nowrap; }
+    }
+  </style>
 </head>
 <body>
   <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
@@ -58,14 +67,14 @@
   <!-- TOPBAR HEADER ĐỒNG BỘ CHUẨN LIQUID GLASS LINGUAPATH -->
   <header class="topbar lp-topbar lp-glass">
     <div class="topbar-left lp-top-left">
+      <a href="../index.html" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học IELTS">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>IELTS</span>
+      </a>
       <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" title="Thu gọn / Mở rộng danh sách bài bên trái" aria-label="Mục bài học">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
       </button>
-      <a href="../../index.html#ielts" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học IELTS">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        <span>IELTS</span>
-      </a>
       <div class="lp-brand brand-title">
         <div class="lp-brand-icon" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
