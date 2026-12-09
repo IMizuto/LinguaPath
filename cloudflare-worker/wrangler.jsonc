@@ -8,19 +8,19 @@
     "binding": "AI"
   },
   "observability": {
-    "enabled": true,
-    "head_sampling_rate": 1,
+    "enabled": false,
     "logs": {
-      "enabled": true,
-      "invocation_logs": true
+      "enabled": false,
+      "invocation_logs": false
     },
     "traces": {
-      "enabled": true
+      "enabled": false
     }
   },
   "vars": {
     "REQUIRE_ORIGIN": "true",
-    "ALLOW_LOCAL_ORIGINS": "false"
+    "ALLOW_LOCAL_ORIGINS": "false",
+    "REQUIRE_JUDGE_PASSKEY": "true"
   },
   "kv_namespaces": [
     {
@@ -32,7 +32,8 @@
     "dev": {
       "vars": {
         "REQUIRE_ORIGIN": "true",
-        "ALLOW_LOCAL_ORIGINS": "true"
+        "ALLOW_LOCAL_ORIGINS": "true",
+        "REQUIRE_JUDGE_PASSKEY": "true"
       },
       "ai": {
         "binding": "AI"

@@ -99,6 +99,10 @@ function isOriginRequired(env) {
   return String(env?.REQUIRE_ORIGIN ?? 'true').toLowerCase() !== 'false';
 }
 
+function isPasskeyRequired(env) {
+  return String(env?.REQUIRE_JUDGE_PASSKEY ?? 'true').toLowerCase() !== 'false';
+}
+
 function securityHeaders() {
   return {
     'X-Content-Type-Options': 'nosniff',
@@ -445,10 +449,17 @@ async function consumeRollingWindowQuota(env, kvKey, memKey, limit, windowMs, no
   return formatWindowStatus(updated, limit, windowMs, now);
 }
 
-function getWritingQuotaSpec(isJudge, rateIp) {
+async function getQuotaBucketHash(env, rateIp, now) {
+  const dayStamp = new Date(now).toISOString().slice(0, 10);
+  const salt = String(env?.WS_TICKET_SECRET || env?.JUDGE_PASSKEY || 'lp-anon-quota-v1');
+  return (await hmacSignHex('lp-quota:' + salt + ':' + dayStamp, rateIp)).slice(0, 24);
+}
+
+async function getWritingQuotaSpec(env, isJudge, rateIp, now) {
   const tier = isJudge ? 'judge' : 'pub';
+  const bucketHash = await getQuotaBucketHash(env, rateIp, now);
   return {
-    dayKvKey: `quota:writing_day:${tier}:${rateIp}`,
+    dayKvKey: `quota:writing_day:${tier}:${bucketHash}`,
     dayMemKey: `writing_day:${tier}:${rateIp}`,
     dayLimit: isJudge ? WRITING_JUDGE_LIMIT_PER_DAY : WRITING_PUBLIC_LIMIT_PER_DAY,
     hourMemKey: `writing_hr:${tier}:${rateIp}`,
@@ -478,7 +489,7 @@ function formatWritingQuota(dayInfo, hourInfo) {
 }
 
 async function buildWritingQuotaCheck(env, isJudge, rateIp, now, requestId) {
-  const spec = getWritingQuotaSpec(isJudge, rateIp);
+  const spec = await getWritingQuotaSpec(env, isJudge, rateIp, now);
   const dayInfo = await readRollingWindowQuota(
     env, spec.dayKvKey, spec.dayMemKey, spec.dayLimit, DAY_WINDOW_MS, now, requestId
   );
@@ -487,7 +498,7 @@ async function buildWritingQuotaCheck(env, isJudge, rateIp, now, requestId) {
 }
 
 async function consumeWritingQuota(env, isJudge, rateIp, now, requestId, ctx) {
-  const spec = getWritingQuotaSpec(isJudge, rateIp);
+  const spec = await getWritingQuotaSpec(env, isJudge, rateIp, now);
   const dayAfter = await consumeRollingWindowQuota(
     env, spec.dayKvKey, spec.dayMemKey, spec.dayLimit, DAY_WINDOW_MS, now, requestId, ctx
   );
@@ -1051,6 +1062,9 @@ async function handleWebSocket(request, env, headers, requestId, rawIp, rateIp) 
     const auth = isAuthLocked(rateIp);
     if (!auth.ok) return rateResponse(auth, headers, requestId);
   }
+  if (isPasskeyRequired(env) && passkey === null && !ticket) {
+    return errorResponse('Personal AI Passkey or ticket required', 'PASSKEY_REQUIRED', 403, headers, requestId);
+  }
   if (passkey !== null && !await isValidJudgePasskey(env, passkey)) {
     return rejectAuth(rateIp, headers, requestId);
   }
@@ -1373,7 +1387,8 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
   }
 
   const passkey = request.headers.get('X-LP-Judge-Passkey');
-  if (passkey !== null) {
+  const passkeyRequired = isPasskeyRequired(env);
+  if (passkey !== null || passkeyRequired) {
     const auth = isAuthLocked(rateIp);
     if (!auth.ok) return rateResponse(auth, headers, requestId);
   }
@@ -1384,9 +1399,20 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
   if (!edgeRate.ok) return rateResponse(edgeRate, headers, requestId);
 
   let isJudge = false;
+  let judgeChecked = false;
+  if (passkeyRequired) {
+    if (passkey === null) {
+      return errorResponse('Personal AI Passkey required', 'PASSKEY_REQUIRED', 403, headers, requestId);
+    }
+    isJudge = await isValidJudgePasskey(env, passkey);
+    judgeChecked = true;
+    if (!isJudge) return rejectAuth(rateIp, headers, requestId);
+  }
+
   if (actionHint === 'stt') {
-    if (passkey !== null) {
+    if (!judgeChecked && passkey !== null) {
       isJudge = await isValidJudgePasskey(env, passkey);
+      judgeChecked = true;
       if (!isJudge) return rejectAuth(rateIp, headers, requestId);
     }
     const sttRate = readRateLimit('stt:' + (isJudge ? 'judge:' : 'pub:') + rateIp,
@@ -1410,7 +1436,10 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
   const isWritingGrade = payload.action === 'writing_grade';
   const isTicketRequest = payload.action === 'ws_ticket';
   const ticketRate = isTicketRequest ? checkRateLimit('ws_ticket:' + rateIp, WS_TICKET_LIMIT_PER_HOUR) : null;
-  if (actionHint !== 'stt' && passkey !== null) isJudge = await isValidJudgePasskey(env, passkey);
+  if (!judgeChecked && passkey !== null) {
+    isJudge = await isValidJudgePasskey(env, passkey);
+    judgeChecked = true;
+  }
   if (!isJudge && (passkey !== null || isTicketRequest)) return rejectAuth(rateIp, headers, requestId, ticketRate);
   if (ticketRate && !ticketRate.ok) return rateResponse(ticketRate, headers, requestId);
 
@@ -1598,6 +1627,7 @@ export default {
           ok: true,
           service: 'linguapath-ai-proxy',
           status: 'healthy',
+          passkeyRequired: isPasskeyRequired(env),
           capabilities: { llm: Boolean(env?.GEMINI_API_KEY || env?.AI), stt: Boolean(env?.AI), sttWs: Boolean(env?.AI), dictCache: true }
         }, 200, headers);
       }

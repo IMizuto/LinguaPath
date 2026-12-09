@@ -590,7 +590,7 @@
       <a class="st-anchor-pill" href="#sec-goals">Mục tiêu</a>
       <a class="st-anchor-pill" href="#sec-profile">Hồ sơ</a>
       <a class="st-anchor-pill" href="#sec-data">Offline &amp; Sao lưu</a>
-      <a class="st-anchor-pill" href="#sec-account">Tài khoản</a>
+      <a class="st-anchor-pill" href="#sec-account">AI &amp; Thiết bị</a>
     </nav>
 
     <div class="st-grid">
@@ -760,8 +760,8 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>
             <div>
-              <h2 class="st-card-title">Hồ sơ cá nhân</h2>
-              <p class="st-card-desc">Tên hiển thị, ảnh đại diện và mục tiêu đồng bộ trên máy chủ</p>
+              <h2 class="st-card-title">Hồ sơ học tập cục bộ</h2>
+              <p class="st-card-desc">Tên hiển thị, ảnh đại diện và mục tiêu lưu 100% trên thiết bị</p>
             </div>
           </div>
           <span class="st-saved-badge" id="badge-profile" role="status" aria-live="polite">✓ Đã lưu</span>
@@ -865,8 +865,8 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
             <div>
-              <h2 class="st-card-title">Tài khoản &amp; Vùng nguy hiểm</h2>
-              <p class="st-card-desc">Đồng bộ đám mây, cài đặt ứng dụng và đặt lại dữ liệu</p>
+              <h2 class="st-card-title">AI cá nhân &amp; Vùng nguy hiểm</h2>
+              <p class="st-card-desc">API Key riêng (BYOK), Passkey chấm AI, cài App và đặt lại dữ liệu</p>
             </div>
           </div>
           <span class="st-saved-badge" id="badge-account" role="status" aria-live="polite">✓ Đã xong</span>
@@ -889,7 +889,7 @@
 
   <script src="../assets/s4-ui.js?v=71"></script>
   <script src="../assets/s4-offline.js"></script>
-  <script src="../auth.js?v=44"></script>
+  <script src="../auth.js?v=45"></script>
   <script src="../assets/ghibli/ghibli-theme.js?v=30"></script>
   <script>
   (function () {
@@ -917,7 +917,7 @@
       "s4_read_last_rendered_html", "s4_read_last_sidebar_html", "s4_read_last_lesson_cache"
     ];
     const SENSITIVE_KEYS = [
-      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "s4_fb_admin_auth_v1"
+      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "lp_ai_judge_passkey_v1", "lp_local_profile_v1", "s4_fb_admin_auth_v1"
     ];
 
     function isProgressKey(k) {
@@ -998,112 +998,112 @@
     function renderProfileAndAccount() {
       const profileMount = document.getElementById("stProfileMount");
       const accountMount = document.getElementById("stAccountActions");
-      const u = window.S4Auth?.getCurrentUser?.();
+      const u = window.S4Auth?.getCurrentUser?.() || { username: "local", displayName: "Học viên", avatar: "av_cap", targetBand: "7.0" };
 
       if (profileMount) {
-        if (!u) {
-          profileMount.innerHTML = `
-            <div class="st-profile-head">
-              <div class="st-card-icon" style="width:46px;height:46px;border-radius:999px;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              </div>
-              <div class="st-profile-meta">
-                <h4>Chế độ Khách (Lưu trên trình duyệt)</h4>
-                <p>Đăng nhập để đồng bộ từ vựng SRS, lộ trình và điểm thi thử giữa máy tính &amp; điện thoại.</p>
-              </div>
+        const avHtml = window.S4Auth?.renderAvatarHtml
+          ? window.S4Auth.renderAvatarHtml(u.avatar, 48, u.displayName || "Học viên")
+          : "";
+        const bands = ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0"]
+          .map(b => `<option value="${b}" ${String(u.targetBand || "7.0") === b ? "selected" : ""}>Band ${b}</option>`).join("");
+        profileMount.innerHTML = `
+          <div class="st-profile-head">
+            ${avHtml}
+            <div class="st-profile-meta">
+              <h4>${window.S4UI?.escapeHtml?.(u.displayName || "Học viên") || ""}</h4>
+              <p>Lưu cục bộ trên thiết bị (Zero-PII) &nbsp;•&nbsp; Mục tiêu Band ${window.S4UI?.escapeHtml?.(u.targetBand || "7.0")}</p>
             </div>
-            <div class="st-btn-row">
-              <button type="button" class="st-btn primary" id="btnSettingsLogin">Đăng nhập / Tạo tài khoản</button>
+          </div>
+          <div class="st-form-grid">
+            <div>
+              <label class="st-field-label" for="inpQuickName" style="margin-top:0;">Tên hiển thị</label>
+              <input class="st-input" id="inpQuickName" maxlength="40" value="${window.S4UI?.escapeHtml?.(u.displayName || "Học viên") || ""}">
             </div>
-          `;
-          profileMount.querySelector("#btnSettingsLogin")?.addEventListener("click", () => window.S4Auth?.openLoginModal?.(false));
-        } else {
-          const avHtml = window.S4Auth?.renderAvatarHtml
-            ? window.S4Auth.renderAvatarHtml(u.avatar, 48, u.displayName || u.username)
-            : "";
-          const bands = ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0"]
-            .map(b => `<option value="${b}" ${String(u.targetBand || "7.0") === b ? "selected" : ""}>Band ${b}</option>`).join("");
-          profileMount.innerHTML = `
-            <div class="st-profile-head">
-              ${avHtml}
-              <div class="st-profile-meta">
-                <h4>${window.S4UI?.escapeHtml?.(u.displayName || u.username) || ""}</h4>
-                <p>@${window.S4UI?.escapeHtml?.(u.username || "")} &nbsp;•&nbsp; Mục tiêu Band ${window.S4UI?.escapeHtml?.(u.targetBand || "7.0")}</p>
-              </div>
+            <div>
+              <label class="st-field-label" for="selQuickBand" style="margin-top:0;">Mục tiêu Band</label>
+              <select class="st-select" id="selQuickBand">${bands}</select>
             </div>
-            <div class="st-form-grid">
-              <div>
-                <label class="st-field-label" for="inpQuickName" style="margin-top:0;">Tên hiển thị</label>
-                <input class="st-input" id="inpQuickName" maxlength="40" value="${window.S4UI?.escapeHtml?.(u.displayName || u.username) || ""}">
-              </div>
-              <div>
-                <label class="st-field-label" for="selQuickBand" style="margin-top:0;">Mục tiêu Band</label>
-                <select class="st-select" id="selQuickBand">${bands}</select>
-              </div>
-            </div>
-            <div class="st-btn-row" style="margin-top:12px;">
-              <button type="button" class="st-btn primary" id="btnSaveQuickProfile">Lưu thay đổi hồ sơ</button>
-              <button type="button" class="st-btn" id="btnOpenFullProfile">Đổi Avatar &amp; Mật khẩu</button>
-            </div>
-          `;
-          profileMount.querySelector("#btnSaveQuickProfile")?.addEventListener("click", async (ev) => {
-            const btn = ev.currentTarget;
-            const nextName = profileMount.querySelector("#inpQuickName")?.value || "";
-            const nextBand = profileMount.querySelector("#selQuickBand")?.value || "7.0";
-            btn.disabled = true;
-            try {
+          </div>
+          <div class="st-btn-row" style="margin-top:12px;">
+            <button type="button" class="st-btn primary" id="btnSaveQuickProfile">Lưu hồ sơ trên máy</button>
+            <button type="button" class="st-btn" id="btnOpenFullProfile">Đổi Avatar &amp; Xem tiến độ</button>
+          </div>
+        `;
+        profileMount.querySelector("#btnSaveQuickProfile")?.addEventListener("click", async (ev) => {
+          const btn = ev.currentTarget;
+          const nextName = profileMount.querySelector("#inpQuickName")?.value || "";
+          const nextBand = profileMount.querySelector("#selQuickBand")?.value || "7.0";
+          btn.disabled = true;
+          try {
+            if (window.S4Auth?.updateQuickProfile) {
               await window.S4Auth.updateQuickProfile({ displayName: nextName, targetBand: nextBand });
-              localStorage.setItem("lp_target_ielts_band", nextBand);
-              syncGoalsUi();
-              renderProfileAndAccount();
-              flashSaved("profile");
-              window.S4UI?.toast?.("success", "Đã cập nhật hồ sơ cá nhân.");
-            } catch (err) {
-              window.S4UI?.toast?.("warn", "Chưa lưu được lên máy chủ. Vui lòng kiểm tra mạng.");
-            } finally {
-              btn.disabled = false;
             }
-          });
-          profileMount.querySelector("#btnOpenFullProfile")?.addEventListener("click", () => window.S4Auth?.openProfileModal?.("edit"));
-        }
+            localStorage.setItem("lp_target_ielts_band", nextBand);
+            syncGoalsUi();
+            renderProfileAndAccount();
+            flashSaved("profile");
+            window.S4UI?.toast?.("success", "Đã lưu hồ sơ cục bộ trên thiết bị.");
+          } catch (err) {
+            window.S4UI?.toast?.("warn", "Không thể lưu hồ sơ cục bộ.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+        profileMount.querySelector("#btnOpenFullProfile")?.addEventListener("click", () => window.S4Auth?.openProfileModal?.("edit"));
       }
 
       if (accountMount) {
-        if (!u) {
-          accountMount.innerHTML = `
-            <p style="margin:0 0 10px;font-size:13px;color:var(--lg-ink-sub);">Bạn chưa đăng nhập tài khoản đám mây. Dữ liệu đang được lưu cục bộ trên trình duyệt này.</p>
-            <div class="st-btn-row">
-              <button type="button" class="st-btn primary" id="btnAccLogin">Đăng nhập đồng bộ</button>
-              <button type="button" class="st-btn" id="btnAccInstall">Tải / Cài App PWA &amp; APK</button>
+        let savedByok = "";
+        let savedPasskey = "";
+        try {
+          savedByok = localStorage.getItem("lp_speaking_gemini_key_v1") || "";
+          savedPasskey = localStorage.getItem("lp_ai_judge_passkey_v1") || "";
+        } catch (e) {}
+        accountMount.innerHTML = `
+          <p style="margin:0 0 10px;font-size:13px;color:var(--lg-ink-sub);">Chế độ <strong>Zero-PII (Luật 91/2025/QH15)</strong>: không đăng nhập máy chủ. Chấm Writing/Nói mặc định chạy <strong>On-Device 100%</strong>; dán khóa bên dưới (chỉ lưu trên máy bạn) để bật AI chuyên sâu:</p>
+          <div class="st-form-grid" style="margin-bottom:10px;">
+            <div>
+              <label class="st-field-label" for="inpByokKey" style="margin-top:0;">API Key AI cá nhân (BYOK — Gemini / Groq / OpenRouter)</label>
+              <input class="st-input" id="inpByokKey" type="password" autocomplete="off" placeholder="AIza... / gsk_... / sk-or-..." value="${window.S4UI?.escapeHtml?.(savedByok) || ""}">
             </div>
-          `;
-          accountMount.querySelector("#btnAccLogin")?.addEventListener("click", () => window.S4Auth?.openLoginModal?.(false));
-          accountMount.querySelector("#btnAccInstall")?.addEventListener("click", () => window.S4Auth?.openInstallModal?.());
-        } else {
-          accountMount.innerHTML = `
-            <p style="margin:0 0 10px;font-size:13px;color:var(--lg-ink-sub);">Đang đăng nhập dưới tên <strong>@${window.S4UI?.escapeHtml?.(u.username || "")}</strong> — 100% phi lợi nhuận cho cộng đồng.</p>
-            <div class="st-btn-row">
-              <button type="button" class="st-btn primary" id="btnSyncNow">Đồng bộ Cloud ngay</button>
-              <button type="button" class="st-btn" id="btnAccInstall">Cài đặt / Cập nhật App</button>
-              <button type="button" class="st-btn danger" id="btnSettingsLogout">Đăng xuất</button>
+            <div>
+              <label class="st-field-label" for="inpJudgePasskey" style="margin-top:0;">Passkey AI riêng (chủ dự án / giám khảo)</label>
+              <input class="st-input" id="inpJudgePasskey" type="password" autocomplete="off" placeholder="Chỉ nhập nếu được cấp Passkey" value="${window.S4UI?.escapeHtml?.(savedPasskey) || ""}">
             </div>
-          `;
-          accountMount.querySelector("#btnSyncNow")?.addEventListener("click", async (ev) => {
-            const btn = ev.currentTarget;
-            btn.disabled = true;
-            try {
-              await window.S4Auth.syncNow({ push: true });
-              flashSaved("account");
-              window.S4UI?.toast?.("success", "Đã đẩy và đồng bộ tiến độ lên Cloud.");
-            } catch (e) {
-              window.S4UI?.toast?.("warn", "Không thể đồng bộ lúc này.");
-            } finally {
-              btn.disabled = false;
-            }
-          });
-          accountMount.querySelector("#btnAccInstall")?.addEventListener("click", () => window.S4Auth?.openInstallModal?.());
-          accountMount.querySelector("#btnSettingsLogout")?.addEventListener("click", () => window.S4Auth?.logout?.());
-        }
+          </div>
+          <div class="st-btn-row">
+            <button type="button" class="st-btn primary" id="btnSaveAiKeys">Lưu khóa AI</button>
+            <button type="button" class="st-btn" id="btnClearAiKeys">Xóa khóa AI</button>
+            <button type="button" class="st-btn" id="btnAccInstall">Cài đặt / Cập nhật App</button>
+          </div>
+        `;
+        accountMount.querySelector("#btnSaveAiKeys")?.addEventListener("click", () => {
+          const byokVal = (accountMount.querySelector("#inpByokKey")?.value || "").trim();
+          const pkVal = (accountMount.querySelector("#inpJudgePasskey")?.value || "").trim();
+          try {
+            if (byokVal) localStorage.setItem("lp_speaking_gemini_key_v1", byokVal);
+            else localStorage.removeItem("lp_speaking_gemini_key_v1");
+            if (pkVal) localStorage.setItem("lp_ai_judge_passkey_v1", pkVal);
+            else localStorage.removeItem("lp_ai_judge_passkey_v1");
+            flashSaved("account");
+            window.S4UI?.toast?.("success", "Đã lưu cấu hình AI cá nhân trên thiết bị.");
+          } catch (e) {
+            window.S4UI?.toast?.("warn", "Không thể lưu vào bộ nhớ trình duyệt.");
+          }
+        });
+        accountMount.querySelector("#btnClearAiKeys")?.addEventListener("click", () => {
+          try {
+            localStorage.removeItem("lp_speaking_gemini_key_v1");
+            localStorage.removeItem("lp_ai_judge_passkey_v1");
+          } catch (e) {}
+          const kInp = accountMount.querySelector("#inpByokKey");
+          const pInp = accountMount.querySelector("#inpJudgePasskey");
+          if (kInp) kInp.value = "";
+          if (pInp) pInp.value = "";
+          flashSaved("account");
+          window.S4UI?.toast?.("success", "Đã xóa API Key & Passkey AI khỏi thiết bị.");
+        });
+        accountMount.querySelector("#btnAccInstall")?.addEventListener("click", () => window.S4Auth?.openInstallModal?.());
       }
     }
 

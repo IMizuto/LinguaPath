@@ -832,6 +832,11 @@
       proxyUrl = storedP || DEFAULT_PROXY_URL;
     }
     if (!judgePasskey) judgePasskey = readStoragePref('lp_ai_judge_passkey_v1');
+    var cleanProxy = String(proxyUrl || '').trim().replace(/\/+$/, '');
+    var isDefaultProxy = cleanProxy === DEFAULT_PROXY_URL.replace(/\/+$/, '');
+    if (isDefaultProxy && !judgePasskey) {
+      proxyUrl = '';
+    }
     return { proxyUrl: proxyUrl, judgePasskey: judgePasskey };
   }
 

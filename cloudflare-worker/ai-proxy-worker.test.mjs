@@ -40,19 +40,25 @@ function headersFor(origin, headers, clientIp) {
   return result;
 }
 
+function withPublicOptOut(env) {
+  return Object.prototype.hasOwnProperty.call(env || {}, 'REQUIRE_JUDGE_PASSKEY')
+    ? env
+    : { REQUIRE_JUDGE_PASSKEY: 'false', ...(env || {}) };
+}
+
 function post(payload, { origin = pages, headers, clientIp = ip, env = {}, ctx, stream } = {}) {
   return worker.fetch(new Request(url, {
     method: 'POST',
     headers: headersFor(origin, { 'Content-Type': 'application/json', ...headers }, clientIp),
     body: stream || JSON.stringify(payload),
     ...(stream && { duplex: 'half' })
-  }), env, ctx);
+  }), withPublicOptOut(env), ctx);
 }
 
 function ws(query = '', { origin = pages, headers, clientIp = ip, env = {} } = {}) {
   return worker.fetch(new Request(url + query, {
     headers: headersFor(origin, { Upgrade: 'websocket', ...headers }, clientIp)
-  }), env);
+  }), withPublicOptOut(env));
 }
 
 function mockUpgrade() {
@@ -167,7 +173,7 @@ test('only root GET exposes the minimal healthcheck and other methods return 405
   const response = await worker.fetch(new Request(url), { AI: {} });
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    ok: true, service: 'linguapath-ai-proxy', status: 'healthy',
+    ok: true, service: 'linguapath-ai-proxy', status: 'healthy', passkeyRequired: true,
     capabilities: { llm: true, stt: true, sttWs: true, dictCache: true }
   });
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
@@ -926,4 +932,74 @@ test('extractWorkersAiText, stripThinkingTags, and JSON fallback handle reasonin
 
   const repaired = __internals.extractJsonObjectFromText('{"scores":{"tr":7,"cc":7,},"arr":[1,2,],}');
   assert.deepEqual(repaired, { scores: { tr: 7, cc: 7 }, arr: [1, 2] });
+});
+
+test('fail-closed passkey mode blocks unauthenticated POST and WebSocket before reading body or running AI', async () => {
+  const aiRun = mock.fn(async () => ({ response: '{"ok":true}' }));
+  for (const env of [{ REQUIRE_JUDGE_PASSKEY: undefined, AI: { run: aiRun }, JUDGE_PASSKEY: judge }, { REQUIRE_JUDGE_PASSKEY: 'true', AI: { run: aiRun }, JUDGE_PASSKEY: judge }]) {
+    for (const payload of [
+      { userPrompt: 'Hello' },
+      { action: 'writing_grade', userPrompt: 'Essay' },
+      dictPayload,
+      sttPayload,
+      { action: 'quota_status' },
+      { action: 'ws_ticket' }
+    ]) {
+      const body = idleStream();
+      const res = await post(null, { env, stream: body.stream, headers: payload.action === 'stt' ? sttHeaders : undefined });
+      assert.equal(res.status, 403);
+      assert.equal(body.pulls(), 0);
+      assert.equal((await res.json()).code, 'PASSKEY_REQUIRED');
+    }
+    const wsRes = await ws('', { env });
+    assert.equal(wsRes.status, 403);
+    assert.equal((await wsRes.json()).code, 'PASSKEY_REQUIRED');
+  }
+  assert.equal(aiRun.mock.callCount(), 0);
+});
+
+test('fail-closed passkey mode allows requests with valid X-LP-Judge-Passkey and WebSocket tickets', async () => {
+  const { env: wsBaseEnv, run: wsRun, socket } = mockUpgrade();
+  const env = {
+    REQUIRE_JUDGE_PASSKEY: 'true',
+    JUDGE_PASSKEY: judge,
+    AI: { run: async () => ({ response: '{"scores":{"tr":7,"cc":7,"lr":7,"gra":7}}' }) }
+  };
+
+  const gradeRes = await post({ action: 'writing_grade', userPrompt: 'Essay' }, { env, headers: judgeHeaders });
+  assert.equal(gradeRes.status, 200);
+  const gradeBody = await gradeRes.json();
+  assert.equal(gradeBody.judgeMode, true);
+
+  const ticketRes = await post({ action: 'ws_ticket' }, { env, headers: judgeHeaders });
+  assert.equal(ticketRes.status, 200);
+  const { ticket } = await ticketRes.json();
+
+  const wsEnv = { ...wsBaseEnv, REQUIRE_JUDGE_PASSKEY: 'true' };
+  const wsRes = await ws('?ticket=' + ticket, { env: wsEnv });
+  assert.equal(wsRes.status, 101);
+  assert.equal(wsRes.webSocket, socket);
+  assert.equal(wsRun.mock.callCount(), 1);
+});
+
+test('LP_QUOTA KV keys hash client IP instead of storing raw IP addresses', async () => {
+  const storedKeys = [];
+  const kvEnv = {
+    REQUIRE_JUDGE_PASSKEY: 'true',
+    JUDGE_PASSKEY: judge,
+    WS_TICKET_SECRET: 'kv-hash-secret',
+    AI: { run: async () => ({ response: '{"scores":{"tr":7}}' }) },
+    LP_QUOTA: {
+      get: mock.fn(async k => { storedKeys.push(k); return null; }),
+      put: mock.fn(async k => { storedKeys.push(k); })
+    }
+  };
+
+  const res = await post({ action: 'writing_grade', userPrompt: 'Essay' }, { env: kvEnv, headers: judgeHeaders, clientIp: ip });
+  assert.equal(res.status, 200);
+  assert.ok(storedKeys.length >= 2);
+  for (const key of storedKeys) {
+    assert.equal(key.includes(ip), false);
+    assert.match(key, /^quota:writing_day:judge:[a-f0-9]{24}$/);
+  }
 });

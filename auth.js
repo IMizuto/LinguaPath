@@ -1,6 +1,7 @@
-/* LinguaPath - Hệ thống tài khoản, Hồ sơ cá nhân & Quản trị viên
- * - Tài khoản, hồ sơ cá nhân (Avatar, Tên, Mục tiêu Band, Mật khẩu) và tiến độ học đều đồng bộ qua Firebase Realtime Database.
- * - Hỗ trợ học Offline: dữ liệu lưu cục bộ và tự động đồng bộ lên Cloud khi có mạng.
+/* LinguaPath - Hồ sơ học tập Cục bộ (Local-First Zero-PII) & Điều hướng Ứng dụng
+ * - Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15: không thu thập email/tài khoản, không đồng bộ đám mây.
+ * - Toàn bộ tiến độ học, hồ sơ hiển thị và sách cá nhân lưu 100% cục bộ trên thiết bị (localStorage / IndexedDB)
+ *   và sao lưu/chuyển thiết bị qua tệp JSON.
  */
 (function () {
   "use strict";
@@ -24,10 +25,12 @@
     return fallback;
   };
 
-  const DB = "https://study4-app-default-rtdb.firebaseio.com";
-  const FB_WEB_API_KEY = "AIzaSyB9vsoae9UBmmnXn2pyGlyUL2lwOp0Wtbc";
-  const FB_ADMIN_EMAIL = "";
-  const K = { cfg: "s4_auth_config_v2", session: "s4_auth_session_v2", cache: "s4_auth_cache_v2", fbAdmin: "s4_fb_admin_auth_v1" };
+  const LOCAL_PROFILE_KEY = "lp_local_profile_v1";
+  const LEGACY_AUTH_KEYS = [
+    "s4_auth_users_v1", "s4_auth_session_v1", "s4_auth_session_v2",
+    "s4_auth_cache_v2", "s4_auth_config_v1", "s4_auth_config_v2",
+    "s4_fb_admin_auth_v1", "lp_cfg_fetched_at_v1"
+  ];
   const P_SRS = "s4_vocab_srs_v1", P_DAYS = "s4_vocab_days_v2", P_SET = "s4_vocab_settings_v2", P_VSES = "s4_vocab_active_session_v2";
   const VOCAB_SCOPE_KEYS = [P_SRS, P_DAYS, P_SET, P_VSES];
   const P_GDONE = "s4_grammar_done", P_GLAST = "s4_grammar_last";
@@ -154,12 +157,8 @@
   }
 
   const DEFAULT_CONFIG = {
-    authEnforced: false, // Mở khóa 100% tự do
-    contactNote: "20% số tiền ủng hộ (Donate) sẽ được trích chuyển trực tiếp tới Mặt trận Tổ quốc Việt Nam để ủng hộ đồng bào & các hoạt động thiện nguyện.",
-    bankCode: "MB",
-    bankAccount: "0988888888",
-    bankOwner: "HOANG NGUYEN",
-    transferMemo: "UNG HO LINGUAPATH",
+    authEnforced: false,
+    contactNote: "LinguaPath — Nền tảng tự học ngoại ngữ (IELTS, HSK, TOEIC) phi lợi nhuận 100% vì cộng đồng, lưu dữ liệu hoàn toàn trên thiết bị của bạn.",
     freeVocabTopicsCount: 999,
     freeGrammarSectionsCount: 999
   };
@@ -177,29 +176,57 @@
     } catch (e) { return fb; }
   }
 
-  ["s4_auth_users_v1", "s4_auth_session_v1", "s4_auth_config_v1"].forEach(k => rawRemove(k));
-  Object.keys(localStorage).forEach(k => { if (k.startsWith("s4_profile_")) rawRemove(k); });
+  let config = Object.assign({}, DEFAULT_CONFIG);
+  let legacyMigrated = false;
 
-  const hadCachedConfig = !!localStorage.getItem(K.cfg);
-  let config = Object.assign({}, DEFAULT_CONFIG, loadObj(K.cfg, {}));
-  if (!config.contactNote || config.contactNote.includes("kích hoạt") || config.contactNote.includes("Kích Hoạt")) {
-    config.contactNote = DEFAULT_CONFIG.contactNote;
+  function buildDefaultLocalProfile() {
+    let band = "7.0";
+    try { band = localStorage.getItem("lp_target_ielts_band") || "7.0"; } catch (e) {}
+    return {
+      username: "local",
+      displayName: "Học viên",
+      avatar: "av_cap",
+      targetBand: band,
+      bio: "",
+      role: "basic",
+      status: "active",
+      expiresAt: "PERM",
+      localOnly: true
+    };
   }
-  let session = loadObj(K.session, null);   // { username, ph }
-  let cache = loadObj(K.cache, {});         // Hồ sơ theo tên đăng nhập
 
-  const saveConfig = () => rawSet(K.cfg, JSON.stringify(config));
-  const saveSession = () => { if (session) rawSet(K.session, JSON.stringify(session)); else rawRemove(K.session); };
-  const saveCache = () => rawSet(K.cache, JSON.stringify(cache));
-  let removedCachedHash = false;
-  Object.keys(cache).forEach(uname => {
-    const rec = cache[uname];
-    if (rec && Object.prototype.hasOwnProperty.call(rec, "passwordHash")) {
-      delete rec.passwordHash;
-      removedCachedHash = true;
-    }
-  });
-  if (removedCachedHash) saveCache();
+  function sanitizeLocalProfile(raw) {
+    const base = buildDefaultLocalProfile();
+    const src = raw && typeof raw === "object" ? raw : {};
+    const name = String(src.displayName || "").trim().slice(0, 40) || base.displayName;
+    const rawAvt = String(src.avatar || "").trim();
+    const avt = isAllowedAvatarDataUrl(rawAvt) ? rawAvt : normalizeAvatarId(rawAvt || base.avatar);
+    const band = String(src.targetBand || "").trim().slice(0, 16) || base.targetBand;
+    const bio = String(src.bio || "").trim().slice(0, 100);
+    return {
+      username: "local",
+      displayName: name,
+      avatar: avt,
+      targetBand: band,
+      bio: bio,
+      role: "basic",
+      status: "active",
+      expiresAt: "PERM",
+      createdAt: typeof src.createdAt === "string" ? src.createdAt.slice(0, 32) : "",
+      localOnly: true
+    };
+  }
+
+  function loadLocalProfile() {
+    const stored = loadObj(LOCAL_PROFILE_KEY, null);
+    return sanitizeLocalProfile(stored);
+  }
+
+  function saveLocalProfile(next) {
+    const clean = sanitizeLocalProfile(next);
+    try { rawSet(LOCAL_PROFILE_KEY, JSON.stringify(clean)); } catch (e) {}
+    return clean;
+  }
 
   const normalizeDirPath = p => {
     let s = String(p || "/").replace(/\\/g, "/").replace(/\/index\.html?$/i, "/");
@@ -250,442 +277,73 @@
     return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
   }
 
-  function simpleHash(str) {
-    let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
-    for (let i = 0, ch; i < str.length; i++) {
-      ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return ((h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0")).toUpperCase();
-  }
-  async function sha256Hex(str) {
-    if (window.crypto && crypto.subtle && window.TextEncoder) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-    return "L" + simpleHash(str);
-  }
-  async function hashPwLegacy(username, pw) {
-    return sha256Hex("s4|" + username + "|" + pw);
-  }
-  async function hashPwV2(username, pw) {
-    if (window.crypto && crypto.subtle && typeof crypto.subtle.importKey === "function" && window.TextEncoder) {
-      try {
-        const enc = new TextEncoder();
-        const baseKey = await crypto.subtle.importKey("raw", enc.encode(String(pw || "")), "PBKDF2", false, ["deriveBits"]);
-        const bits = await crypto.subtle.deriveBits(
-          { name: "PBKDF2", salt: enc.encode("lp-v2|" + username), iterations: 100000, hash: "SHA-256" },
-          baseKey,
-          256
-        );
-        const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("");
-        return "v2_" + hex;
-      } catch (e) {}
-    }
-    return hashPwLegacy(username, pw);
-  }
-  async function hashPw(username, pw) {
-    return hashPwV2(username, pw);
-  }
-  async function deriveReadKey(username, ph) {
-    return sha256Hex("lp-read|" + username + "|" + ph);
-  }
-  function makeWriteProofToken(ph) {
-    let rand = "";
+  /* ---------- Hồ sơ cục bộ (Không kết nối Cloud / Không PII) ---------- */
+  function migrateLegacyAuthState() {
+    if (legacyMigrated) return;
+    legacyMigrated = true;
     try {
-      if (window.crypto && typeof crypto.getRandomValues === "function") {
-        const arr = new Uint8Array(6);
-        crypto.getRandomValues(arr);
-        rand = Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join("");
+      const existingLocal = loadObj(LOCAL_PROFILE_KEY, null);
+      if (!existingLocal) {
+        const legSess = loadObj("s4_auth_session_v2", null);
+        const legCache = loadObj("s4_auth_cache_v2", {});
+        const uname = legSess && legSess.username;
+        const legRec = (uname && legCache && legCache[uname]) || null;
+        if (legRec && typeof legRec === "object") {
+          saveLocalProfile({
+            displayName: legRec.displayName || "Học viên",
+            avatar: legRec.avatar || "av_cap",
+            targetBand: legRec.targetBand || "7.0",
+            bio: legRec.bio || "",
+            createdAt: legRec.createdAt || ""
+          });
+        }
       }
-    } catch (e) {}
-    if (!rand) rand = Math.random().toString(36).slice(2, 12);
-    return String(ph || "") + "|" + Date.now() + "_" + rand;
-  }
 
-  /* ---------- Firebase REST & Ghi Nguyên tử Chống lộ authProof ---------- */
-
-  async function db(path, method, body, opts) {
-    opts = opts || {};
-    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = setTimeout(() => ctl && ctl.abort(), opts.timeout || 12000);
-    try {
-      const init = { method: method || "GET" };
-      if (body !== undefined) { init.headers = { "Content-Type": "application/json" }; init.body = JSON.stringify(body); }
-      if (opts.ifMatch) init.headers = { ...init.headers, "If-Match": opts.ifMatch };
-      if (ctl) init.signal = ctl.signal;
-      if (opts.keepalive) init.keepalive = true;
-      let url = path ? `${DB}/${path}.json` : `${DB}/.json`;
-      if (opts.authToken) url += `?auth=${encodeURIComponent(opts.authToken)}`;
-      const res = await fetch(url, init);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return await res.json();
-    } finally { clearTimeout(timer); }
-  }
-
-  /* ---------- Phiên Firebase Authentication riêng cho Quản trị viên ---------- */
-  function loadFbAdminAuth() {
-    try {
-      const legacy = localStorage.getItem(K.fbAdmin);
-      if (legacy !== null) rawRemove(K.fbAdmin);
-      const stored = sessionStorage.getItem(K.fbAdmin);
-      const auth = JSON.parse(stored === null ? legacy : stored);
-      if (!auth || typeof auth !== "object") return {};
-      if (stored === null) saveFbAdminAuth(auth);
-      return auth;
-    } catch (e) { return {}; }
-  }
-  function saveFbAdminAuth(next) {
-    try { _setItem.call(sessionStorage, K.fbAdmin, JSON.stringify(next)); } catch (e) {}
-  }
-  function clearFbAdminTokens(keepPrefs) {
-    const cur = keepPrefs ? loadFbAdminAuth() : {};
-    rawRemove(K.fbAdmin);
-    try { _removeItem.call(sessionStorage, K.fbAdmin); } catch (e) {}
-    if (keepPrefs && (cur.apiKey || cur.email)) {
-      saveFbAdminAuth({ apiKey: cur.apiKey || "", email: cur.email || "" });
-    }
-  }
-  function fbAuthErrText(code) {
-    const c = String(code || "").toUpperCase();
-    if (c.includes("INVALID_LOGIN_CREDENTIALS") || c.includes("INVALID_PASSWORD") || c.includes("EMAIL_NOT_FOUND")) {
-      return "Email hoặc mật khẩu Firebase Auth không đúng.";
-    }
-    if (c.includes("API_KEY_INVALID")) return "Firebase Web API Key không hợp lệ.";
-    if (c.includes("INVALID_EMAIL")) return "Định dạng Email không hợp lệ.";
-    if (c.includes("USER_DISABLED")) return "Tài khoản Firebase này đã bị vô hiệu hóa.";
-    if (c.includes("TOO_MANY_ATTEMPTS_TRY_LATER")) return "Thử đăng nhập sai quá nhiều lần. Vui lòng đợi ít phút.";
-    return code ? ("Lỗi Firebase Auth: " + code) : "Không thể xác thực với Firebase Auth.";
-  }
-  async function fbAdminSignIn(apiKey, email, password) {
-    const key = String(apiKey || FB_WEB_API_KEY).trim();
-    const mail = String(email || FB_ADMIN_EMAIL).trim();
-    if (!key) throw new Error("Chưa có Firebase Web API Key.");
-    if (!mail || !password) throw new Error("Vui lòng nhập đầy đủ Email và Mật khẩu Firebase.");
-    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(key)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: mail, password: String(password), returnSecureToken: true })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.idToken) {
-      throw new Error(fbAuthErrText(data && data.error && data.error.message));
-    }
-    const next = {
-      apiKey: key,
-      email: data.email || mail,
-      uid: data.localId || "",
-      idToken: data.idToken,
-      refreshToken: data.refreshToken || "",
-      expiresAt: Date.now() + Math.max(60, Number(data.expiresIn || 3600)) * 1000
-    };
-    saveFbAdminAuth(next);
-    return next;
-  }
-  async function getFbAdminIdToken(forceRefresh) {
-    const st = loadFbAdminAuth();
-    if (!forceRefresh && st.idToken && Number(st.expiresAt || 0) > Date.now() + 60000) {
-      return st.idToken;
-    }
-    const apiKey = st.apiKey || FB_WEB_API_KEY;
-    if (!st.refreshToken || !apiKey) return "";
-    try {
-      const body = `grant_type=refresh_token&refresh_token=${encodeURIComponent(st.refreshToken)}`;
-      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.id_token) {
-        clearFbAdminTokens(true);
-        return "";
+      // Cứu hộ tiến độ từng bị cất vào key ẩn (nếu có) gộp ngược vào localStorage chính, không bao giờ xóa tiến độ chính
+      const rescueKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith("s4_auth_profile_") || k.startsWith("lp_auth_profile_"))) {
+          rescueKeys.push(k);
+        }
       }
-      const next = {
-        apiKey: apiKey,
-        email: st.email || FB_ADMIN_EMAIL,
-        uid: data.user_id || st.uid || "",
-        idToken: data.id_token,
-        refreshToken: data.refresh_token || st.refreshToken,
-        expiresAt: Date.now() + Math.max(60, Number(data.expires_in || 3600)) * 1000
-      };
-      saveFbAdminAuth(next);
-      return next.idToken;
-    } catch (e) {
-      return "";
-    }
-  }
-
-  function isAuthDeniedErr(e) {
-    const msg = String((e && e.message) || "");
-    return msg.includes("HTTP 401") || msg.includes("HTTP 403");
-  }
-
-  async function requireAdminIdToken(forceRefresh) {
-    const token = await getFbAdminIdToken(!!forceRefresh);
-    if (!token) throw new Error("Vui lòng đăng nhập Firebase Admin Auth trước khi thực hiện thao tác quản trị.");
-    return token;
-  }
-
-  async function runWithAdminToken(fn) {
-    const token = await requireAdminIdToken(false);
-    try {
-      return await fn(token);
-    } catch (e) {
-      if (!isAuthDeniedErr(e)) throw e;
-      return fn(await requireAdminIdToken(true));
-    }
-  }
-
-  function stripSensitiveFields(obj) {
-    const out = {};
-    Object.keys(obj || {}).forEach(k => {
-      if (k !== "authProof" && k !== "passwordHash" && k !== "readKey" && k !== "check") out[k] = obj[k];
-    });
-    return out;
-  }
-
-  // Ghi nguyên tử (Multi-location PATCH /.json): đẩy mã chứng thực dùng 1 lần vào nhánh ẩn
-  // study4_write_proof/$actor (.read: false) và tuyệt đối KHÔNG lưu authProof/passwordHash vào nút công khai.
-  async function dbSecureWrite(actor, targetPath, payload, proofPh, opts) {
-    opts = opts || {};
-    const normActor = actor || (session && session.username) || "";
-    const ph = proofPh || (session && session.ph) || "";
-    const multi = {};
-    if (normActor && normActor !== "admin" && !opts.requireAdminAuth && ph) {
-      multi[`study4_write_proof/${normActor}`] = makeWriteProofToken(ph);
-    }
-    if (opts.delete) {
-      multi[targetPath] = null;
-    } else if (opts.replace) {
-      multi[targetPath] = stripSensitiveFields(payload);
-    } else {
-      const clean = stripSensitiveFields(payload);
-      Object.keys(clean).forEach(k => {
-        multi[`${targetPath}/${k}`] = clean[k];
-      });
-      multi[`${targetPath}/authProof`] = null;
-      if (targetPath.startsWith("study4_users/")) {
-        multi[`${targetPath}/passwordHash`] = null;
-        multi[`${targetPath}/readKey`] = null;
-        multi[`${targetPath}/check`] = null;
-      }
-    }
-
-    if ((opts.requireAdminAuth || normActor === "admin") && !Object.prototype.hasOwnProperty.call(opts, "authToken")) {
-      return runWithAdminToken(token => db("", "PATCH", multi, { ...opts, authToken: token }));
-    }
-    return db("", "PATCH", multi, opts);
-  }
-
-  // Lưu mã băm mật khẩu & readKey sang nhánh bảo mật riêng (study4_auth/$username có .read: false)
-  // và tự động gỡ passwordHash + authProof khỏi nhánh hồ sơ công khai study4_users/$username.
-  async function syncAuthSecret(uname, newPh, proofPh, opts) {
-    if (!uname || !newPh) return false;
-    try {
-      const readKey = await deriveReadKey(uname, newPh);
-      const body = {
-        passwordHash: newPh,
-        readKey: readKey,
-        prevPh: proofPh || newPh,
-        updatedAt: Date.now()
-      };
-      if (uname === "admin" || isAdmin() || (opts && opts.requireAdminAuth)) {
-        await runWithAdminToken(token => db(`study4_auth/${uname}`, "PUT", body, { authToken: token }));
-        dbSecureWrite("admin", `study4_users/${uname}`, {}, "", { requireAdminAuth: true }).catch(() => {});
-      } else {
-        await db(`study4_auth/${uname}`, "PUT", body);
-        dbSecureWrite(uname, `study4_users/${uname}`, {}, newPh).catch(() => {});
-      }
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  // Kiểm tra mật khẩu tương thích cả trước và sau khi cập nhật Rules mới trên Firebase Console.
-  async function verifyAuthSecret(uname, ph, userRec) {
-    if (!uname || !ph || !userRec) return false;
-    if (userRec.passwordHash) {
-      if (userRec.passwordHash !== ph) return false;
-      syncAuthSecret(uname, ph, ph).catch(() => {});
-      return true;
-    }
-    if (!userRec.username && !userRec.role) return false;
-    try {
-      await db(`study4_auth/${uname}/check/${ph}`);
-      return true;
-    } catch (e) {
-      if (isAuthDeniedErr(e)) return false;
-      throw e;
-    }
-  }
-
-  async function readRemoteProgress(uname, ph) {
-    const activePh = ph || (session && session.ph) || "";
-    if (activePh) {
-      try {
-        const rk = await deriveReadKey(uname, activePh);
-        const priv = await db(`study4_progress_priv/${uname}/${rk}`);
-        if (priv && typeof priv === "object") return priv;
-      } catch (e) {
-        if (!isAuthDeniedErr(e)) throw e;
-      }
-    }
-    try {
-      const leg = await db(`study4_progress/${uname}`);
-      if (leg && typeof leg === "object") {
-        leg._fromLegacy = true;
-        return leg;
-      }
-    } catch (e) {
-      if (!isAuthDeniedErr(e)) throw e;
-    }
-    return null;
-  }
-
-  async function writeRemoteProgress(uname, body, ph, opts) {
-    const activePh = ph || (session && session.ph) || "";
-    if (!activePh) throw new Error("Thiếu mã xác thực phiên để đồng bộ Cloud.");
-    const cleanBody = stripSensitiveFields(body);
-    const rk = await deriveReadKey(uname, activePh);
-    const multi = {
-      [`study4_progress_priv/${uname}/${rk}`]: cleanBody
-    };
-    if (uname !== "admin") multi[`study4_write_proof/${uname}`] = makeWriteProofToken(activePh);
-    if (opts && opts.scrubLegacy) {
-      multi[`study4_progress/${uname}`] = null;
-    }
-    const small = JSON.stringify(multi).length < 60000;
-    const nextOpts = { keepalive: !!(opts && opts.keepalive && small) };
-    if (uname === "admin") {
-      await runWithAdminToken(token => db("", "PATCH", multi, { ...nextOpts, authToken: token }));
-    } else {
-      await db("", "PATCH", multi, nextOpts);
-    }
-    return true;
-  }
-
-  // Di trú tiến độ từ readKey cũ sang readKey mới khi chính người dùng đổi mật khẩu.
-  async function migrateProgressOnPwChange(uname, oldPh, newPh, preloadedRemote) {
-    if (!uname || !newPh) return false;
-    try {
-      const prevRemote = (preloadedRemote !== undefined)
-        ? preloadedRemote
-        : ((oldPh && oldPh !== newPh) ? await readRemoteProgress(uname, oldPh).catch(() => null) : null);
-      const local = (session && session.username === uname) ? readProgress() : {};
-      const localTombs = (session && session.username === uname) ? getTombstones(uname) : emptyTombs();
-      const rdata = (prevRemote && prevRemote.data) || {};
-      const rtombs = (prevRemote && prevRemote.tombstones) || emptyTombs();
-      const mergedData = hasProgress(rdata)
-        ? mergeProgress(local, rdata, { dirty: true, localTs: Date.now() }, Number((prevRemote && prevRemote.updatedAt) || 0), localTombs, rtombs)
-        : local;
-      const mergedTombs = mergeTombstones(localTombs, rtombs);
-      if (session && session.username === uname && !sameProgress(mergedData, local)) {
-        writeProgress(mergedData);
-      }
-      await writeRemoteProgress(uname, {
-        data: mergedData,
-        tombstones: mergedTombs,
-        updatedAt: Date.now()
-      }, newPh, { scrubLegacy: Boolean(prevRemote && prevRemote._fromLegacy) });
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  // Đọc & gộp toàn bộ tiến độ của một học viên từ mọi nhánh readKey trong study4_progress_priv và nhánh cũ study4_progress.
-  async function collectAllUserProgressForAdmin(uname) {
-    const token = await getFbAdminIdToken();
-    if (!token) return null;
-    const authOpts = { authToken: token };
-    const [privRes, legRes] = await Promise.allSettled([
-      db("study4_progress_priv/" + uname, "GET", undefined, authOpts),
-      db("study4_progress/" + uname, "GET", undefined, authOpts)
-    ]);
-    const entries = [];
-    if (privRes.status === "fulfilled" && privRes.value && typeof privRes.value === "object") {
-      const pm = privRes.value;
-      if (pm.data && typeof pm.data === "object") {
-        entries.push(pm);
-      } else {
-        Object.keys(pm).forEach(rk => {
-          const item = pm[rk];
-          if (item && typeof item === "object" && item.data && typeof item.data === "object") {
-            entries.push(item);
+      if (rescueKeys.length) {
+        let merged = readProgress();
+        let changed = false;
+        rescueKeys.forEach(rk => {
+          const prof = loadObj(rk, null);
+          if (prof && hasProgress(prof)) {
+            merged = mergeProgress(merged, prof);
+            changed = true;
           }
+          rawRemove(rk);
         });
+        if (changed) writeProgress(merged);
       }
-    }
-    if (legRes.status === "fulfilled" && legRes.value && typeof legRes.value === "object" && legRes.value.data) {
-      entries.push(legRes.value);
-    }
-    if (!entries.length) return null;
-    entries.sort((a, b) => Number(a.updatedAt || 0) - Number(b.updatedAt || 0));
-    let accData = Object.assign({}, entries[0].data);
-    let accTombs = normalizeTombs(entries[0].tombstones || emptyTombs());
-    let accTs = Number(entries[0].updatedAt || 0);
-    for (let i = 1; i < entries.length; i++) {
-      const item = entries[i];
-      const rts = Number(item.updatedAt || 0);
-      accData = mergeProgress(accData, item.data, { dirty: true, localTs: accTs }, rts, accTombs, item.tombstones || emptyTombs());
-      accTombs = mergeTombstones(accTombs, item.tombstones || emptyTombs());
-      accTs = Math.max(accTs, rts);
-    }
-    return { data: accData, tombstones: accTombs, updatedAt: accTs || Date.now(), sourcesCount: entries.length };
+
+      // Dọn dẹp khóa phiên/token/sync Firebase cũ
+      LEGACY_AUTH_KEYS.forEach(k => rawRemove(k));
+      try { _removeItem.call(sessionStorage, "s4_fb_admin_auth_v1"); } catch (e) {}
+      const extraAuthKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith("s4_profile_") || k.startsWith("s4_auth_sync_") || k.startsWith("s4_auth_tombs_") || k.startsWith("lp_auth_sync_") || k.startsWith("lp_auth_tombs_"))) {
+          extraAuthKeys.push(k);
+        }
+      }
+      extraAuthKeys.forEach(k => rawRemove(k));
+    } catch (e) {}
   }
 
-  // Ghi bản tiến độ đã gộp vào đúng readKey mới cho học viên khi Admin đặt lại mật khẩu hoặc đồng bộ lại.
-  async function writeMergedProgressToReadKeyForAdmin(uname, merged, targetPh) {
-    if (!uname || !merged || !merged.data || !targetPh) return false;
-    const rk = await deriveReadKey(uname, targetPh);
-    const multi = {
-      [`study4_progress_priv/${uname}/${rk}`]: {
-        data: stripSensitiveFields(merged.data),
-        tombstones: merged.tombstones || emptyTombs(),
-        updatedAt: Date.now()
-      }
-    };
-    await runWithAdminToken(token => db("", "PATCH", multi, { authToken: token }));
-    return true;
-  }
-
-  /* ---------- Người dùng hiện tại ---------- */
-  function effective(u) {
-    if (u && u.role === "vip" && u.expiresAt && u.expiresAt !== "PERM" && todayNum() > Number(u.expiresAt)) {
-      return Object.assign({}, u, { role: "basic", expiredVipAt: u.expiresAt });
-    }
-    return u;
-  }
   function getCurrentUser() {
-    if (!session || !session.username) return null;
-    const u = cache[session.username];
-    if (!u || u.status === "blocked") return null;
-    return effective(u);
+    migrateLegacyAuthState();
+    return loadLocalProfile();
   }
   function isFullAccess() {
     return true;
   }
-  function isAdmin() { const u = getCurrentUser(); return !!u && u.role === "admin"; }
-
-  function cacheUserRecord(rec) {
-    const prev = cache[rec.username] || {};
-    cache[rec.username] = {
-      username: rec.username,
-      displayName: rec.displayName || prev.displayName || rec.username,
-      avatar: rec.avatar || prev.avatar || "av_cap",
-      targetBand: rec.targetBand || prev.targetBand || "7.0",
-      bio: rec.bio !== undefined ? rec.bio : (prev.bio || ""),
-      role: rec.role || "basic",
-      status: rec.status || "active",
-      expiresAt: rec.expiresAt || "PERM",
-      createdAt: rec.createdAt || prev.createdAt || ""
-    };
-    saveCache();
+  function isAdmin() {
+    return false;
   }
 
   function renderAvatarHtml(avatarStr, sizePx, fallbackName) {
@@ -1796,450 +1454,11 @@
     return Object.keys(map).some(k => isTrackedDraftKey(k) && Boolean(map[k]));
   }
 
-  const getSync = u => loadObj("s4_auth_sync_" + u, null);
-  const setSync = (u, patch) => rawSet("s4_auth_sync_" + u, JSON.stringify(Object.assign({ base: 0, dirty: false, localTs: 0, resetAt: 0, vocabResetAt: 0, pendingOverwrite: null, lastCloudSyncAt: 0, lastCloudSyncErr: "" }, getSync(u) || {}, patch)));
-
-  let changeCounter = 0, pushTimer = null, pendingOverwriteMem = null;
-  function allowOverwriteOnce(scope) {
-    const normScope = scope === "vocab" ? "vocab" : "all";
-    const now = Date.now();
-    if (!session || !session.username) return;
-    const ow = { scope: normScope, ts: now, expiresAt: now + 86400000, user: session.username };
-    pendingOverwriteMem = ow;
-    setSync(session.username, { dirty: true, localTs: now, pendingOverwrite: ow });
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { pushProgress().catch(() => {}); }, 250);
-  }
-  function onProgressChanged() {
-    if (!session) return;
-    changeCounter++;
-    const now = Date.now();
-    setSync(session.username, { dirty: true, localTs: now });
-    const hasOw = Boolean(pendingOverwriteMem && pendingOverwriteMem.expiresAt > now && (!pendingOverwriteMem.user || pendingOverwriteMem.user === session.username));
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { pushProgress().catch(() => {}); }, hasOw ? 250 : 3500);
-  }
-  Storage.prototype.setItem = function (k, v) {
-    const isTracked = !hookSuspended && this === localStorage && (PROGRESS_KEYS.indexOf(k) >= 0 || isTrackedDraftKey(k));
-    const prevVal = isTracked ? localStorage.getItem(k) : null;
-    _setItem.call(this, k, v);
-    if (isTracked) {
-      if (session && session.username) recordLocalDeletionDelta(session.username, k, prevVal, String(v));
-      onProgressChanged();
+  function allowOverwriteOnce() {}
+  function refreshAfterDataChange() {
+    if (isHomePage() && typeof window.updateDashboardStats === "function") {
+      window.updateDashboardStats();
     }
-  };
-  Storage.prototype.removeItem = function (k) {
-    const isTracked = !hookSuspended && this === localStorage && (PROGRESS_KEYS.indexOf(k) >= 0 || isTrackedDraftKey(k));
-    const prevVal = isTracked ? localStorage.getItem(k) : null;
-    _removeItem.call(this, k);
-    if (isTracked) {
-      if (session && session.username) recordLocalDeletionDelta(session.username, k, prevVal, null);
-      onProgressChanged();
-    }
-  };
-
-  async function pushProgress(opts) {
-    if (!session) return false;
-    const uname = session.username;
-    const mark = changeCounter;
-    const ts = Date.now();
-    let data = readProgress();
-    let mergedTombs = getTombstones(uname);
-    const rawSync = getSync(uname);
-    const sync = rawSync || {};
-    const memOw = (pendingOverwriteMem && pendingOverwriteMem.expiresAt > ts && (!pendingOverwriteMem.user || pendingOverwriteMem.user === uname))
-      ? pendingOverwriteMem
-      : null;
-    const ow = (sync.pendingOverwrite && sync.pendingOverwrite.expiresAt > ts)
-      ? sync.pendingOverwrite
-      : memOw;
-    let nextResetAt = Number(sync.resetAt || 0);
-    let nextVocabResetAt = Number(sync.vocabResetAt || 0);
-    let remoteReadOk = false;
-    let fromLegacy = false;
-
-    try {
-      const remote = await readRemoteProgress(uname, session.ph);
-      remoteReadOk = true;
-      fromLegacy = Boolean(remote && remote._fromLegacy);
-      const rdata = (remote && remote.data) || {};
-      const rtombs = (remote && remote.tombstones) || emptyTombs();
-      const rResetAt = Number((remote && remote.resetAt) || 0);
-      const rVocabResetAt = Number((remote && remote.vocabResetAt) || 0);
-
-      if (ow && ow.scope === "all") {
-        nextResetAt = Math.max(ts, rResetAt + 1);
-        nextVocabResetAt = Math.max(ts, rVocabResetAt + 1);
-        mergedTombs = emptyTombs();
-      } else if (ow && ow.scope === "vocab") {
-        mergedTombs = mergeTombstones(mergedTombs, rtombs);
-        if (hasProgress(rdata)) {
-          const rNonVocab = Object.assign({}, rdata);
-          VOCAB_SCOPE_KEYS.forEach(k => delete rNonVocab[k]);
-          const merged = mergeProgress(data, rNonVocab, { dirty: true, localTs: ts }, (remote && remote.updatedAt) || 0, mergedTombs, rtombs);
-          VOCAB_SCOPE_KEYS.forEach(k => {
-            if (data[k] !== undefined) merged[k] = data[k];
-            else delete merged[k];
-          });
-          if (!sameProgress(merged, data)) { data = merged; writeProgress(merged); }
-        }
-        nextResetAt = Math.max(nextResetAt, rResetAt);
-        nextVocabResetAt = Math.max(ts, rVocabResetAt + 1);
-      } else if (rawSync && remote && rResetAt > nextResetAt) {
-        data = Object.assign({}, rdata);
-        writeProgress(data);
-        mergedTombs = normalizeTombs(rtombs);
-        nextResetAt = rResetAt;
-        nextVocabResetAt = Math.max(nextVocabResetAt, rVocabResetAt);
-      } else if (rawSync && remote && rVocabResetAt > nextVocabResetAt) {
-        mergedTombs = mergeTombstones(mergedTombs, rtombs);
-        const lWithoutVocab = Object.assign({}, data);
-        VOCAB_SCOPE_KEYS.forEach(k => delete lWithoutVocab[k]);
-        const merged = mergeProgress(lWithoutVocab, rdata, { dirty: true, localTs: ts }, (remote && remote.updatedAt) || 0, mergedTombs, rtombs);
-        VOCAB_SCOPE_KEYS.forEach(k => {
-          if (rdata[k] !== undefined) merged[k] = rdata[k];
-          else delete merged[k];
-        });
-        if (!sameProgress(merged, data)) { data = merged; writeProgress(merged); }
-        nextResetAt = Math.max(nextResetAt, rResetAt);
-        nextVocabResetAt = rVocabResetAt;
-      } else {
-        const localTombsBefore = mergedTombs;
-        mergedTombs = mergeTombstones(localTombsBefore, rtombs);
-        if (hasProgress(rdata)) {
-          const merged = mergeProgress(data, rdata, { dirty: true, localTs: ts }, (remote && remote.updatedAt) || 0, localTombsBefore, rtombs);
-          if (!sameProgress(merged, data)) { data = merged; writeProgress(merged); }
-        }
-        nextResetAt = Math.max(nextResetAt, rResetAt);
-        nextVocabResetAt = Math.max(nextVocabResetAt, rVocabResetAt);
-      }
-    } catch (e) { /* Không đọc được Cloud: vẫn đẩy bản local hiện có */ }
-
-    if (!remoteReadOk && ow) {
-      if (ow.scope === "all") {
-        nextResetAt = Math.max(ts, nextResetAt + 1);
-        nextVocabResetAt = Math.max(ts, nextVocabResetAt + 1);
-      } else if (ow.scope === "vocab") {
-        nextVocabResetAt = Math.max(ts, nextVocabResetAt + 1);
-      }
-    }
-
-    setTombstones(uname, mergedTombs);
-    const authProof = (session && session.ph) || "";
-    const body = { data: data, tombstones: mergedTombs, updatedAt: ts };
-    if (nextResetAt > 0) body.resetAt = nextResetAt;
-    if (nextVocabResetAt > 0) body.vocabResetAt = nextVocabResetAt;
-    try {
-      await writeRemoteProgress(uname, body, authProof, {
-        keepalive: !!(opts && opts.keepalive),
-        scrubLegacy: fromLegacy
-      });
-    } catch (pushErr) {
-      setSync(uname, {
-        dirty: true,
-        lastCloudSyncErr: (pushErr && pushErr.message) ? pushErr.message : "Không đẩy được tiến độ lên Cloud."
-      });
-      throw pushErr;
-    }
-    pendingOverwriteMem = null;
-    setSync(uname, {
-      base: ts,
-      dirty: changeCounter !== mark,
-      resetAt: nextResetAt,
-      vocabResetAt: nextVocabResetAt,
-      pendingOverwrite: null,
-      lastCloudSyncAt: Date.now(),
-      lastCloudSyncErr: ""
-    });
-    return true;
-  }
-
-  function reloadOnce(tag) {
-    const k = "s4_reload_" + tag;
-    const last = Number(sessionStorage.getItem(k) || 0);
-    if (Date.now() - last < 15000) return false;
-    sessionStorage.setItem(k, String(Date.now()));
-    location.reload();
-    return true;
-  }
-  function refreshAfterDataChange(tag) {
-    if (isHomePage() && typeof window.updateDashboardStats === "function") { window.updateDashboardStats(); return; }
-    reloadOnce(tag);
-  }
-
-  async function syncProgress(forceMerge) {
-    if (!session) return;
-    const uname = session.username;
-    const sync = getSync(uname);
-    const now = Date.now();
-    const hasPendingOw = Boolean(
-      (sync && sync.pendingOverwrite && sync.pendingOverwrite.expiresAt > now) ||
-      (pendingOverwriteMem && pendingOverwriteMem.expiresAt > now && (!pendingOverwriteMem.user || pendingOverwriteMem.user === uname))
-    );
-    if (hasPendingOw) {
-      await pushProgress();
-      return;
-    }
-    const remote = await readRemoteProgress(uname, session.ph);
-    const local = readProgress();
-    const localTombs = getTombstones(uname);
-    const rdata = (remote && remote.data) || {};
-    const rtombs = (remote && remote.tombstones) || emptyTombs();
-    const rts = (remote && remote.updatedAt) || 0;
-    const rResetAt = Number((remote && remote.resetAt) || 0);
-    const rVocabResetAt = Number((remote && remote.vocabResetAt) || 0);
-    const lResetAt = Number((sync && sync.resetAt) || 0);
-    const lVocabResetAt = Number((sync && sync.vocabResetAt) || 0);
-    let target = null, needPush = false;
-    let nextTombs = mergeTombstones(localTombs, rtombs);
-
-    if (!remote) {
-      if (hasProgress(local)) needPush = true;
-    } else if (sync && rResetAt > lResetAt) {
-      target = Object.assign({}, rdata);
-      nextTombs = normalizeTombs(rtombs);
-      needPush = false;
-    } else if (sync && rVocabResetAt > lVocabResetAt) {
-      if (!sync.dirty) {
-        target = Object.assign({}, rdata);
-      } else {
-        const lWithoutVocab = Object.assign({}, local);
-        VOCAB_SCOPE_KEYS.forEach(k => delete lWithoutVocab[k]);
-        target = mergeProgress(lWithoutVocab, rdata, sync, rts, localTombs, rtombs);
-        VOCAB_SCOPE_KEYS.forEach(k => {
-          if (rdata[k] !== undefined) target[k] = rdata[k];
-          else delete target[k];
-        });
-        needPush = !sameProgress(target, rdata);
-      }
-    } else if (forceMerge || !sync) {
-      target = mergeProgress(local, rdata, sync, rts, localTombs, rtombs);
-      needPush = !sameProgress(target, rdata) || Boolean(remote._fromLegacy);
-    } else if (!sync.dirty) {
-      if (rts > (sync.base || 0)) target = rdata;
-    } else if (rts > (sync.base || 0)) {
-      target = mergeProgress(local, rdata, sync, rts, localTombs, rtombs);
-      needPush = true;
-    } else {
-      needPush = true;
-    }
-
-    setTombstones(uname, nextTombs);
-    let changedLocal = false;
-    if (target && !sameProgress(target, local)) { writeProgress(target); changedLocal = true; }
-    if (needPush) {
-      setSync(uname, {
-        resetAt: Math.max(lResetAt, rResetAt),
-        vocabResetAt: Math.max(lVocabResetAt, rVocabResetAt)
-      });
-      await pushProgress();
-    } else {
-      setSync(uname, {
-        base: remote ? rts : 0,
-        dirty: false,
-        resetAt: Math.max(lResetAt, rResetAt),
-        vocabResetAt: Math.max(lVocabResetAt, rVocabResetAt),
-        lastCloudSyncAt: Date.now(),
-        lastCloudSyncErr: ""
-      });
-    }
-    if (changedLocal) refreshAfterDataChange("progress");
-  }
-
-  /* ---------- Cấu hình dùng chung ---------- */
-  const CONFIG_FETCH_TTL_MS = 15 * 60 * 1000;
-  const K_CFG_FETCH_TS = "lp_cfg_fetched_at_v1";
-
-  async function fetchConfig(force) {
-    if (!force && localStorage.getItem(K.cfg)) {
-      try {
-        const lastTs = Number(sessionStorage.getItem(K_CFG_FETCH_TS) || 0);
-        if (lastTs > 0 && Date.now() - lastTs < CONFIG_FETCH_TTL_MS) return false;
-      } catch (e) {}
-    }
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
-    const remote = await db("study4_config");
-    if (!remote || typeof remote !== "object") return false;
-    const next = Object.assign({}, config, { authEnforced: false });
-    if (typeof remote.contactNote === "string") {
-      if (remote.contactNote.includes("kích hoạt") || remote.contactNote.includes("Kích Hoạt")) {
-        next.contactNote = DEFAULT_CONFIG.contactNote;
-      } else {
-        next.contactNote = remote.contactNote.slice(0, 400);
-      }
-    }
-    // Chỉ chấp nhận cấu hình ngân hàng từ Cloud khi có cờ xác thực Admin hợp lệ
-    if (remote.adminVerified === true && remote.updatedBy === "admin") {
-      if (typeof remote.bankCode === "string" && /^[A-Z0-9]{2,12}$/i.test(remote.bankCode.trim())) next.bankCode = remote.bankCode.trim().toUpperCase();
-      if (typeof remote.bankAccount === "string" && /^[0-9]{6,22}$/.test(remote.bankAccount.trim())) next.bankAccount = remote.bankAccount.trim();
-      if (typeof remote.bankOwner === "string" && remote.bankOwner.trim().length >= 3 && remote.bankOwner.trim().length <= 60) next.bankOwner = remote.bankOwner.trim();
-      if (typeof remote.transferMemo === "string" && remote.transferMemo.trim().length <= 80) next.transferMemo = remote.transferMemo.trim();
-    }
-    const changed = canon(next) !== canon(config);
-    config = next;
-    saveConfig();
-    try { sessionStorage.setItem(K_CFG_FETCH_TS, String(Date.now())); } catch (e) {}
-    return changed;
-  }
-  async function pushConfig(values) {
-    const next = {
-      contactNote: String(values.contactNote || "").trim().slice(0, 400),
-      bankCode: String(values.bankCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, ""),
-      bankAccount: String(values.bankAccount || "").replace(/\D/g, ""),
-      bankOwner: String(values.bankOwner || "").trim(),
-      transferMemo: String(values.transferMemo || "").trim().slice(0, 80)
-    };
-    if (!/^[A-Z0-9]{2,12}$/.test(next.bankCode)) throw new Error("Mã ngân hàng phải gồm 2–12 chữ cái hoặc chữ số.");
-    if (!/^[0-9]{6,22}$/.test(next.bankAccount)) throw new Error("Số tài khoản phải gồm 6–22 chữ số.");
-    if (next.bankOwner.length < 3 || next.bankOwner.length > 60) throw new Error("Tên chủ tài khoản phải dài từ 3 đến 60 ký tự.");
-    await dbSecureWrite("admin", "study4_config", {
-      ...next,
-      adminVerified: true,
-      updatedBy: "admin",
-      updatedAt: new Date().toISOString()
-    }, (session && session.ph) || "", { requireAdminAuth: true });
-    Object.assign(config, next);
-    saveConfig();
-    try { sessionStorage.setItem(K_CFG_FETCH_TS, String(Date.now())); } catch (e) {}
-  }
-
-  /* ---------- Kiểm tra phiên đăng nhập với cloud ---------- */
-  function clearLocalProgressKeys() {
-    PROGRESS_KEYS.forEach(k => rawRemove(k));
-    const draftKeys = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (isTrackedDraftKey(k)) draftKeys.push(k);
-    }
-    draftKeys.forEach(k => rawRemove(k));
-  }
-  async function forceLogout(msg) {
-    const cur = session;
-    pendingOverwriteMem = null;
-    if (cur) {
-      try { rawSet("s4_auth_profile_" + cur.username, JSON.stringify(readProgress())); } catch (e) {}
-      hookSuspended = true;
-      clearLocalProgressKeys();
-      hookSuspended = false;
-    }
-    HTML_CACHE_KEYS.forEach(k => rawRemove(k));
-    cache = {};
-    rawRemove(K.cache);
-    clearFbAdminTokens(true);
-    session = null;
-    saveSession();
-    if (msg) sessionStorage.setItem("s4_logout_msg", msg);
-    location.reload();
-  }
-  async function refreshSession() {
-    if (!session) return;
-    let rec;
-    try { rec = await db(`study4_users/${session.username}`); } catch (e) { return; }
-    if (!rec || rec.deleted || (!rec.username && !rec.passwordHash && !rec.role)) return forceLogout("Tài khoản không còn tồn tại.");
-    let pwOk = true;
-    try {
-      pwOk = await verifyAuthSecret(session.username, session.ph, rec);
-    } catch (e) {
-      return;
-    }
-    if (!pwOk) return forceLogout("Mật khẩu đã được thay đổi, vui lòng đăng nhập lại.");
-    if (rec.status === "blocked") return forceLogout("Tài khoản của bạn đã bị quản trị viên khóa.");
-    const before = canon(effective(cache[session.username] || {}));
-    cacheUserRecord(rec);
-    const eff = effective(cache[session.username]);
-    if (rec.role === "vip" && eff.role === "basic") dbSecureWrite(session.username, `study4_users/${session.username}`, { role: "basic" }, session.ph).catch(() => {});
-    if (before !== canon(eff)) {
-      renderTopBar();
-      if (!isHomePage()) reloadOnce("role");
-    }
-  }
-
-  /* ---------- Đăng nhập / Đăng ký / Mã kích hoạt ---------- */
-  const USER_RE = /^[a-z0-9_]{3,20}$/;
-
-  async function startSession(rec, ph) {
-    cacheUserRecord(rec);
-    session = { username: rec.username, ph: ph };
-    saveSession();
-    const prof = loadObj("s4_auth_profile_" + rec.username, null);
-    if (prof) {
-      writeProgress(mergeProgress(readProgress(), prof));
-      rawRemove("s4_auth_profile_" + rec.username);
-    }
-    try { await syncProgress(true); } catch (e) { setSync(rec.username, { dirty: true, localTs: Date.now() }); }
-  }
-
-  async function loginFromActiveSession(uname, phV2, phV1) {
-    const rec = cache[uname];
-    const ph = session && session.username === uname && session.ph;
-    if (!rec || rec.status === "blocked" || !ph || (ph !== phV2 && ph !== phV1)) return false;
-    await startSession(rec, ph);
-    return true;
-  }
-
-  async function doLogin(uname, pass) {
-    const phV2 = await hashPwV2(uname, pass);
-    const phV1 = await hashPwLegacy(uname, pass);
-    let rec = null;
-    try {
-      rec = await db(`study4_users/${uname}`);
-    } catch (e) {
-      if (await loginFromActiveSession(uname, phV2, phV1)) return { ok: true };
-      return { ok: false, msg: "Không kết nối được máy chủ. Hãy bật mạng để đăng nhập (lần đầu trên thiết bị này cần có mạng)." };
-    }
-    if (uname === "admin" && (!rec || (!rec.passwordHash && !rec.username && !rec.role))) return { ok: false, needSetup: true };
-    if (!rec || rec.deleted) return { ok: false, msg: "Tên đăng nhập hoặc mật khẩu không đúng." };
-
-    let matchedPh = "";
-    try {
-      if (await verifyAuthSecret(uname, phV2, rec)) {
-        matchedPh = phV2;
-      } else if (phV1 !== phV2 && await verifyAuthSecret(uname, phV1, rec)) {
-        matchedPh = phV1;
-        // Tự động nâng cấp mật khẩu cũ (SHA-256 v1) sang PBKDF2-SHA256 (v2) không gián đoạn
-        const prevRemote = await readRemoteProgress(uname, phV1).catch(() => null);
-        const upgraded = await syncAuthSecret(uname, phV2, phV1);
-        if (upgraded) {
-          matchedPh = phV2;
-          if (prevRemote && prevRemote.data) {
-            await writeRemoteProgress(uname, {
-              data: prevRemote.data,
-              tombstones: prevRemote.tombstones || emptyTombs(),
-              updatedAt: prevRemote.updatedAt || Date.now()
-            }, phV2, { scrubLegacy: Boolean(prevRemote._fromLegacy) }).catch(() => {});
-          }
-        }
-      }
-    } catch (e) {
-      if (await loginFromActiveSession(uname, phV2, phV1)) return { ok: true };
-      return { ok: false, msg: "Không kết nối được máy chủ xác thực. Vui lòng thử lại." };
-    }
-    if (!matchedPh) return { ok: false, msg: "Tên đăng nhập hoặc mật khẩu không đúng." };
-    if (rec.status === "blocked") return { ok: false, msg: "Tài khoản này đã bị quản trị viên khóa." };
-    await startSession(rec, matchedPh);
-    if (uname === "admin" && rec.role === "admin") {
-      const st = loadFbAdminAuth();
-      const savedMail = st.email || FB_ADMIN_EMAIL;
-      if (savedMail) {
-        await fbAdminSignIn(st.apiKey || FB_WEB_API_KEY, savedMail, pass).catch(() => {});
-      }
-    }
-    return { ok: true };
-  }
-
-  async function setupAdmin(pass) {
-    const rec = await db("study4_users/admin");
-    if (rec && (rec.passwordHash || rec.role === "admin")) return { ok: false, msg: "Tài khoản admin đã được thiết lập trước đó." };
-    const ph = await hashPw("admin", pass);
-    const migrated = await syncAuthSecret("admin", ph, ph);
-    const full = Object.assign({}, stripSensitiveFields(rec || {}), {
-      username: "admin", displayName: "Quản trị viên", avatar: "av_shield", targetBand: "8.0+", role: "admin", status: "active",
-      expiresAt: "PERM", createdAt: new Date().toISOString().slice(0, 10)
-    });
-    if (!migrated) return { ok: false, msg: "Không thể lưu khóa xác thực Admin vào nhánh bảo mật study4_auth." };
-    await dbSecureWrite("admin", "study4_users/admin", full, ph, { replace: true });
-    await startSession(full, ph);
-    return { ok: true };
   }
 
   /* ---------- Giao diện & CSS ---------- */
@@ -2426,49 +1645,29 @@
       ? `<span style="display:inline-block;width:7px;height:7px;border-radius:999px;background:#22c55e;margin-left:2px;"></span>`
       : "";
 
-    if (!u) {
-      bar.innerHTML = `
-        <div class="s4-user-left">
-          ${logoImg}
-          <span style="font-weight:800;font-size:13px;letter-spacing:-0.01em;">LinguaPath</span>
-        </div>
-        <div class="s4-user-right">
-          <button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>
-          <button class="s4-top-btn" onclick="window.S4Auth.openLoginModal(false)">${uiIcon("user", 14)} Đăng nhập</button>
-          <button class="s4-top-btn" type="button" title="${inApk ? "Ứng dụng" : "Cài App"}" onclick="window.S4Auth.openInstallModal()">${uiIcon(inApk ? "smartphone" : "download", 14)} ${inApk ? "Ứng dụng" : "Cài App"}${apkDot}</button>
-        </div>`;
-      return;
-    }
-
-    const badge = u.role === "admin"
-      ? `<span class="s4-role-badge s4-role-admin" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("shield", 12)} Admin</span>`
-      : `<span class="s4-role-badge s4-role-free" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("leaf", 12)} Học viên</span>`;
+    const badge = `<span class="s4-role-badge s4-role-free" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("shield", 12)} <span class="s4-free-full">Cục bộ · Miễn phí</span><span class="s4-free-compact">Cục bộ</span></span>`;
 
     bar.innerHTML = `
       <div class="s4-user-left">
-        <button class="s4-profile-trigger" onclick="window.S4Auth.openProfileModal()" title="Bấm để mở Hồ sơ cá nhân & Theo dõi tiến độ">
-          ${renderAvatarHtml(u.avatar, 24, u.displayName || u.username)}
-          <span class="s4-profile-name">${esc(u.displayName)}</span>
+        <button class="s4-profile-trigger" onclick="window.S4Auth.openProfileModal()" title="Bấm để mở Hồ sơ cục bộ &amp; Tiến độ học tập">
+          ${renderAvatarHtml(u.avatar, 24, u.displayName || "Học viên")}
+          <span class="s4-profile-name">${esc(u.displayName || "Học viên")}</span>
           ${u.targetBand ? `<span class="s4-hide-sm" style="display:inline-flex;align-items:center;gap:3px;font-size:11px;opacity:.85;background:rgba(37,99,235,0.12);color:#2563eb;padding:1px 6px;border-radius:6px;font-weight:700;flex-shrink:0;">${uiIcon("target", 11)} ${esc(u.targetBand)}</span>` : ""}
         </button>
         ${badge}
       </div>
       <div class="s4-user-right">
-        <button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>
-        ${u.role === "admin" ? `<button class="s4-top-btn gold" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 14)} Quản trị</button>` : ""}
+        <button class="s4-top-btn" onclick="window.S4Auth.openDonateModal()" title="Sứ mệnh phi lợi nhuận &amp; Quyền riêng tư">${uiIcon("shield", 14)} <span class="s4-hide-sm">Quyền riêng tư</span></button>
         <div class="s4-menu-wrap">
           <button class="s4-top-btn" id="s4MenuToggle" onclick="event.stopPropagation();document.getElementById('s4TopDropdown').classList.toggle('open');window.S4UI?.notifyBackState?.()">${uiIcon("menu", 14)} Mục ${uiIcon("chevronDown", 12)}${apkDot}</button>
           <div class="s4-dropdown" id="s4TopDropdown">
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('overview')">${uiIcon("chart", 15)} Hồ sơ &amp; Tiến độ</button>
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('edit')">${uiIcon("edit", 15)} Đổi Tên &amp; Avatar</button>
-            <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('pw')">${uiIcon("lock", 15)} Đổi mật khẩu</button>
+            <a class="s4-dd-item" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="text-decoration:none;">${uiIcon("backup", 15)} Sao lưu / Khôi phục JSON</a>
             <a class="s4-dd-item" href="${esc(resolveFromRoot("settings/index.html"))}" style="text-decoration:none;">${uiIcon("settings", 15)} Trung tâm Cài đặt</a>
             <div class="s4-dd-sep"></div>
-            ${u.role === "admin" ? `<button class="s4-dd-item" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 15)} Trung tâm Quản trị</button>` : ""}
-            <button class="s4-dd-item" style="color:#e11d48;font-weight:700;" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 15)} Ủng hộ dự án</button>
+            <button class="s4-dd-item" style="color:#059669;font-weight:700;" onclick="window.S4Auth.openDonateModal()">${uiIcon("shield", 15)} Sứ mệnh &amp; Quyền riêng tư</button>
             <button class="s4-dd-item" onclick="window.S4Auth.openInstallModal()">${uiIcon(inApk ? "smartphone" : "download", 15)} ${inApk ? "Cập nhật &amp; Bộ nhớ App" : "Tải / Cài App"}${apkHasUpdate ? ` <span style="margin-left:auto;font-size:10.5px;background:#16a34a;color:#fff;padding:1px 6px;border-radius:999px;font-weight:700;">Mới</span>` : ""}</button>
-            <div class="s4-dd-sep"></div>
-            <button class="s4-dd-item" style="color:#dc2626;" onclick="window.S4Auth.logout()">${uiIcon("logout", 15)} Đăng xuất</button>
           </div>
         </div>
       </div>`;
@@ -2560,9 +1759,8 @@
 
   function openProfileModal(startTab) {
     const u = getCurrentUser();
-    if (!u) return openLoginModal(false);
     const { box } = newModal();
-    let tab = startTab || "overview";
+    let tab = startTab === "edit" ? "edit" : "overview";
     let selAvatar = isAllowedAvatarDataUrl(u.avatar) ? u.avatar : normalizeAvatarId(u.avatar);
     let msg = "", err = "";
 
@@ -2679,26 +1877,13 @@
             </div>
             <div style="display:flex;gap:6px;align-items:flex-end;padding-top:4px;">${chartBars}</div>
           </div>
-          ${(() => {
-            const sy = getSync(curU.username) || {};
-            const syncErrMsg = sy.lastCloudSyncErr || "";
-            let statusHtml = "";
-            if (syncErrMsg) {
-              statusHtml = `<span style="color:#dc2626;font-weight:700;">${uiIcon("alert", 13)} Lỗi đồng bộ Cloud: ${esc(syncErrMsg)}</span>`;
-            } else if (sy.dirty) {
-              statusHtml = `<span style="color:#d97706;font-weight:700;">${uiIcon("clock", 13)} Có dữ liệu mới trên máy chưa đẩy lên Cloud</span>`;
-            } else if (sy.lastCloudSyncAt) {
-              statusHtml = `<span style="color:#15803d;font-weight:700;">${uiIcon("check", 13)} Đã đồng bộ Cloud (${esc(fmtRelativeTime(new Date(sy.lastCloudSyncAt).toISOString()))})</span>`;
-            } else {
-              statusHtml = `<span style="color:#64748b;font-weight:600;">${uiIcon("refresh", 13)} Chưa đồng bộ thủ công trong phiên này</span>`;
-            }
-            return `
-              <div class="s4-stat-box" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;font-size:12px;">
-                <div>${statusHtml}</div>
-                <button type="button" class="s4-mini" id="btnSyncCloudNow" style="background:#2563eb;padding:6px 11px;font-size:12px;">${uiIcon("refresh", 12)} Đồng bộ lên Cloud ngay</button>
-              </div>`;
-          })()}`;
-      } else if (tab === "edit") {
+          <div class="s4-stat-box" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;font-size:12px;">
+            <div style="color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+              ${uiIcon("shield", 14)} Lưu cục bộ 100% trên thiết bị (Zero-PII · Luật 91/2025/QH15)
+            </div>
+            <a class="s4-mini" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="background:#2563eb;padding:6px 11px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;">${uiIcon("backup", 12)} Sao lưu / Khôi phục JSON</a>
+          </div>`;
+      } else {
         const normSelAvt = normalizeAvatarId(selAvatar);
         const avtGrid = AVATAR_PRESETS.map(id => `<div class="s4-avt-opt ${normSelAvt === id ? "active" : ""}" data-em="${esc(id)}">${renderAvatarHtml(id, 30)}</div>`).join("");
         const bands = ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5+"].map(b => `<option value="${b}" ${curU.targetBand === b ? "selected" : ""}>Mục tiêu IELTS Band ${b}</option>`).join("");
@@ -2706,7 +1891,7 @@
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
             <div id="avtPreview">${renderAvatarHtml(selAvatar, 56, curU.displayName || curU.username)}</div>
             <div style="flex:1;">
-              <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Ảnh đại diện (Avatar)</div>
+              <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Ảnh đại diện (Lưu trên thiết bị)</div>
               <label class="s4-top-btn" style="background:#2563eb;color:#fff;display:inline-flex;cursor:pointer;">
                 ${uiIcon("upload", 14)} Tải ảnh từ máy lên
                 <input type="file" id="inpAvtFile" accept="image/*" style="display:none;">
@@ -2715,43 +1900,25 @@
           </div>
           <div style="font-size:12px;color:#64748b;margin-bottom:6px;">Hoặc chọn biểu tượng nhanh:</div>
           <div class="s4-avt-grid">${avtGrid}</div>
-          <label style="font-size:12.5px;font-weight:700;">Họ tên hiển thị:</label>
+          <label style="font-size:12.5px;font-weight:700;">Tên hiển thị (chỉ lưu trên máy bạn):</label>
           <input class="s4-input" id="profName" value="${esc(curU.displayName)}" maxlength="40" placeholder="Nhập tên hiển thị...">
           <label style="font-size:12.5px;font-weight:700;">Mục tiêu điểm IELTS:</label>
           <select class="s4-input" id="profBand">${bands}</select>
           <label style="font-size:12.5px;font-weight:700;">Châm ngôn / Ghi chú học tập cá nhân:</label>
           <input class="s4-input" id="profBio" value="${esc(curU.bio || "")}" maxlength="100" placeholder="VD: Quyết tâm đạt IELTS 7.5 trước tháng 12!">
-          <button class="s4-btn" id="btnSaveProfile">${uiIcon("backup", 15)} Lưu Thông Tin Cá Nhân</button>`;
-      } else {
-        bodyHtml = `
-          <label style="font-size:12.5px;font-weight:700;">Mật khẩu hiện tại:</label>
-          <div class="s4-pass-wrap">
-            <input class="s4-input" id="pwOld" type="password" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-          </div>
-          <label style="font-size:12.5px;font-weight:700;">Mật khẩu mới (tối thiểu 6 ký tự):</label>
-          <div class="s4-pass-wrap">
-            <input class="s4-input" id="pwNew" type="password" placeholder="Nhập mật khẩu mới" autocomplete="new-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-          </div>
-          <label style="font-size:12.5px;font-weight:700;">Xác nhận mật khẩu mới:</label>
-          <div class="s4-pass-wrap">
-            <input class="s4-input" id="pwNew2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-          </div>
-          <button class="s4-btn" id="btnChangePw">${uiIcon("lock", 15)} Cập Nhật Mật Khẩu Mới</button>`;
+          <button class="s4-btn" id="btnSaveProfile">${uiIcon("backup", 15)} Lưu Hồ Sơ Trên Thiết Bị</button>`;
       }
 
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div style="display:flex;align-items:center;gap:12px;">
-            ${renderAvatarHtml(curU.avatar, 50, curU.displayName || curU.username)}
+            ${renderAvatarHtml(curU.avatar, 50, curU.displayName || "Học viên")}
             <div>
               <h3 style="margin:0;display:flex;align-items:center;gap:6px;">
                 ${esc(curU.displayName)}
                 <span style="display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:999px;">${uiIcon("target", 12)} Band ${esc(curU.targetBand || "7.0")}</span>
               </h3>
-              <div style="font-size:12.5px;color:#64748b;">@${esc(curU.username)} ${curU.createdAt ? "• Tham gia: " + esc(curU.createdAt) : ""}</div>
+              <div style="font-size:12.5px;color:#64748b;">Hồ sơ cục bộ trên thiết bị · Không gửi lên máy chủ</div>
               ${curU.bio ? `<div style="font-size:12px;color:#0d9488;margin-top:2px;font-style:italic;">“${esc(curU.bio)}”</div>` : ""}
             </div>
           </div>
@@ -2760,7 +1927,6 @@
         <div class="s4-tabs">
           <button class="s4-tab ${tab === "overview" ? "active" : ""}" data-t="overview">${uiIcon("chart", 14)} Tiến độ học tập</button>
           <button class="s4-tab ${tab === "edit" ? "active" : ""}" data-t="edit">${uiIcon("edit", 14)} Đổi tên &amp; Avatar</button>
-          <button class="s4-tab ${tab === "pw" ? "active" : ""}" data-t="pw">${uiIcon("lock", 14)} Đổi mật khẩu</button>
         </div>
         ${msg ? `<div class="s4-ok" style="display:flex;align-items:center;gap:6px;">${uiIcon("check", 15)} <span>${esc(msg)}</span></div>` : ""}
         ${err ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(err)}</span></div>` : ""}
@@ -2770,33 +1936,11 @@
       if (cTop) cTop.onclick = closeModals;
       const cBottom = box.querySelector("#s4CloseBottom");
       if (cBottom) cBottom.onclick = closeModals;
-      if (typeof setupPassToggles === "function") setupPassToggles(box);
       box.querySelectorAll("[data-t]").forEach(b => {
         b.onclick = () => { tab = b.dataset.t; msg = ""; err = ""; render(); };
       });
 
-      if (tab === "overview") {
-        const syncBtn = box.querySelector("#btnSyncCloudNow");
-        if (syncBtn) {
-          syncBtn.onclick = async () => {
-            syncBtn.disabled = true;
-            syncBtn.textContent = "Đang đồng bộ...";
-            msg = ""; err = "";
-            try {
-              await syncProgress(true);
-              const sy = getSync(curU.username) || {};
-              if (sy.lastCloudSyncErr) {
-                err = "Đồng bộ chưa hoàn tất: " + sy.lastCloudSyncErr;
-              } else {
-                msg = "Đã đồng bộ gộp 2 chiều (Cloud & Thiết bị) và cập nhật chuỗi học thành công!";
-              }
-            } catch (e) {
-              err = "Đồng bộ lên Cloud thất bại: " + ((e && e.message) ? e.message : "lỗi kết nối mạng");
-            }
-            render();
-          };
-        }
-      } else if (tab === "edit") {
+      if (tab === "edit") {
         box.querySelectorAll("[data-em]").forEach(el => {
           el.onclick = () => { selAvatar = el.dataset.em; render(); };
         });
@@ -2811,55 +1955,21 @@
             } catch (e) { err = e.message || "Lỗi xử lý ảnh"; render(); }
           };
         }
-        box.querySelector("#btnSaveProfile").onclick = async () => {
-          const btn = box.querySelector("#btnSaveProfile");
-          const newName = (box.querySelector("#profName").value.trim() || curU.username).slice(0, 40);
+        box.querySelector("#btnSaveProfile").onclick = () => {
+          const newName = (box.querySelector("#profName").value.trim() || "Học viên").slice(0, 40);
           const newBand = box.querySelector("#profBand").value;
           const newBio = box.querySelector("#profBio").value.trim().slice(0, 100);
-          btn.disabled = true; btn.textContent = "Đang lưu...";
-          try {
-            const nextAvatar = isAllowedAvatarDataUrl(selAvatar) ? selAvatar : normalizeAvatarId(selAvatar);
-            const patch = { displayName: newName, avatar: nextAvatar, targetBand: newBand, bio: newBio };
-            await dbSecureWrite(curU.username, `study4_users/${curU.username}`, patch, (session && session.ph) || "");
-            Object.assign(cache[curU.username], { displayName: newName, avatar: nextAvatar, targetBand: newBand, bio: newBio });
-            saveCache();
-            renderTopBar();
-            msg = "Đã cập nhật hồ sơ cá nhân thành công!";
-            err = "";
-          } catch (e) {
-            err = "Không lưu được lên máy chủ. Vui lòng kiểm tra kết nối mạng.";
-          }
-          render();
-        };
-      } else if (tab === "pw") {
-        box.querySelector("#btnChangePw").onclick = async () => {
-          const oldP = box.querySelector("#pwOld").value;
-          const newP = box.querySelector("#pwNew").value;
-          const newP2 = box.querySelector("#pwNew2").value;
-          msg = ""; err = "";
-          if (!oldP || !newP) { err = "Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới."; return render(); }
-          if (newP.length < 6) { err = "Mật khẩu mới phải từ 6 ký tự trở lên."; return render(); }
-          if (newP !== newP2) { err = "Mật khẩu mới nhập lại chưa khớp."; return render(); }
-          const oldHashV2 = await hashPwV2(curU.username, oldP);
-          const oldHashV1 = await hashPwLegacy(curU.username, oldP);
-          if (oldHashV2 !== session.ph && oldHashV1 !== session.ph) { err = "Mật khẩu hiện tại không đúng."; return render(); }
-          const activeOldHash = session.ph;
-          const btn = box.querySelector("#btnChangePw");
-          btn.disabled = true; btn.textContent = "Đang cập nhật...";
-          try {
-            const newHash = await hashPw(curU.username, newP);
-            const prevRemote = (activeOldHash && activeOldHash !== newHash)
-              ? await readRemoteProgress(curU.username, activeOldHash).catch(() => null)
-              : null;
-            const migrated = await syncAuthSecret(curU.username, newHash, activeOldHash);
-            if (!migrated) throw new Error("Không thể cập nhật mật khẩu trên nhánh bảo mật.");
-            session.ph = newHash;
-            saveSession();
-            await migrateProgressOnPwChange(curU.username, activeOldHash, newHash, prevRemote);
-            msg = "Đã đổi mật khẩu và chuyển nguyên vẹn tiến độ học thành công!";
-          } catch (e) {
-            err = "Lỗi kết nối mạng khi đổi mật khẩu, vui lòng thử lại.";
-          }
+          const nextAvatar = isAllowedAvatarDataUrl(selAvatar) ? selAvatar : normalizeAvatarId(selAvatar);
+          saveLocalProfile(Object.assign({}, curU, {
+            displayName: newName,
+            avatar: nextAvatar,
+            targetBand: newBand,
+            bio: newBio
+          }));
+          try { localStorage.setItem("lp_target_ielts_band", newBand); } catch (e) {}
+          renderTopBar();
+          msg = "Đã lưu hồ sơ cục bộ trên thiết bị thành công!";
+          err = "";
           render();
         };
       }
@@ -2868,845 +1978,60 @@
     render();
   }
 
-  /* ---------- ĐĂNG NHẬP / ĐĂNG KÝ ---------- */
-  function setupPassToggles(container) {
-    (container || document).querySelectorAll(".s4-pass-toggle").forEach(btn => {
-      btn.onclick = (e) => {
-        e.preventDefault();
-        const wrap = btn.closest(".s4-pass-wrap");
-        const inp = wrap ? wrap.querySelector("input") : null;
-        if (!inp) return;
-        const isPass = inp.type === "password";
-        inp.type = isPass ? "text" : "password";
-        btn.innerHTML = isPass ? uiIcon("eyeOff", 15) : uiIcon("eye", 15);
-        btn.title = isPass ? "Ẩn mật khẩu" : "Hiện mật khẩu";
-      };
-    });
-  }
-
-  function openLoginModal(forceLock) {
+  /* ---------- Chế độ Zero-PII & Sứ mệnh Cộng đồng ---------- */
+  function openLoginModal() {
     const { box } = newModal();
-    let mode = "login"; // "login" | "register" | "forgot"
-    let flash = sessionStorage.getItem("s4_logout_msg") || "";
-    sessionStorage.removeItem("s4_logout_msg");
-    let busy = false;
-    let forgotBusy = false;
-    let setupMode = false;
-
-    function render(errMsg, infoMsg) {
-      const canClose = !forceLock || !config.authEnforced || !!getCurrentUser();
-
-      let bodyHtml = "";
-      if (mode === "forgot") {
-        bodyHtml = `
-          <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;color:#2563eb;">Yêu cầu hỗ trợ đặt lại mật khẩu</div>
-          <div style="font-size:12.5px;color:#64748b;margin-bottom:12px;">Để bảo mật tài khoản, việc đặt lại mật khẩu khi quên mật khẩu cũ sẽ do Quản trị viên xác minh và cấp lại.</div>
-          <form id="s4ForgotForm">
-            <input class="s4-input" id="inpForgotUser" placeholder="Tên đăng nhập (@username)" autocomplete="username" autocapitalize="off" required>
-            <input class="s4-input" id="inpForgotName" placeholder="Họ tên hiển thị đã đăng ký (để xác minh)" required>
-            <button type="submit" class="s4-btn" id="btnDoForgot" ${forgotBusy ? "disabled" : ""}>Gửi Yêu Cầu Tới Quản Trị Viên</button>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-              <a href="#" id="linkBackLogin" style="font-size:12.5px;color:#2563eb;text-decoration:none;font-weight:700;">← Quay lại Đăng nhập</a>
-            </div>
-          </form>
-        `;
-      } else {
-        bodyHtml = `
-          <p style="font-size:13px;color:var(--lg-ink-muted,#64748b);margin:8px 0 12px 0;">
-            Đăng nhập để lưu trữ và đồng bộ tiến độ học tập trên mọi thiết bị.
-          </p>
-          ${setupMode ? "" : `<div class="s4-tabs">
-            <button class="s4-tab ${mode === "login" ? "active" : ""}" id="tabLogin" type="button">Đăng nhập</button>
-            <button class="s4-tab ${mode === "register" ? "active" : ""}" id="tabReg" type="button">Tạo tài khoản mới</button>
-          </div>`}
-          <form id="s4AuthForm">
-            ${mode === "register" && !setupMode ? `<input class="s4-input" id="inpDisplay" placeholder="Họ tên hiển thị (VD: Minh Anh)" maxlength="40" required>` : ""}
-            <input class="s4-input" id="inpUser" placeholder="Tên đăng nhập (chữ thường, số, _ ; 3-20 ký tự)" autocomplete="username" autocapitalize="off" required value="${setupMode ? "admin" : ""}" ${setupMode ? "readonly" : ""}>
-            <div class="s4-pass-wrap">
-              <input class="s4-input" id="inpPass" type="password" placeholder="${setupMode ? "Đặt mật khẩu Admin mới (từ 6 ký tự)" : "Mật khẩu"}" autocomplete="${mode === "login" && !setupMode ? "current-password" : "new-password"}" required>
-              <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-            </div>
-            ${setupMode ? `<div class="s4-pass-wrap"><input class="s4-input" id="inpPass2" type="password" placeholder="Nhập lại mật khẩu Admin" autocomplete="new-password" required><button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button></div>` : ""}
-            ${setupMode ? `
-              <input class="s4-input" id="inpSetupFbEmail" type="email" placeholder="Email Firebase Admin" value="${esc(loadFbAdminAuth().email || FB_ADMIN_EMAIL)}">
-              <input class="s4-input" id="inpSetupFbPass" type="password" placeholder="Mật khẩu Firebase Admin" autocomplete="current-password">
-              <input class="s4-input" id="inpSetupFbKey" placeholder="Firebase Web API Key" value="${esc(loadFbAdminAuth().apiKey || FB_WEB_API_KEY)}">
-            ` : ""}
-            ${mode === "login" && !setupMode ? `<div style="display:flex;justify-content:flex-end;margin-top:-4px;margin-bottom:10px;"><a href="#" id="linkForgot" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600;">Quên mật khẩu?</a></div>` : ""}
-            <button type="submit" class="s4-btn" id="s4Submit">${setupMode ? "Thiết lập mật khẩu Admin" : mode === "login" ? "Đăng nhập vào học" : "Đăng ký & Vào học"}</button>
-          </form>
-        `;
-      }
-
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <img src="${getLogoPath()}" alt="Logo" style="width:34px;height:34px;border-radius:9px;">
-            <h3 style="margin:0;font-size:18px;font-weight:800;">LinguaPath</h3>
-          </div>
-          ${canClose ? `<button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>` : ""}
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="${getLogoPath()}" alt="Logo" style="width:34px;height:34px;border-radius:9px;">
+          <h3 style="margin:0;font-size:18px;font-weight:800;">LinguaPath — Không cần tài khoản</h3>
         </div>
-        ${flash ? `<div class="s4-info" style="display:flex;align-items:center;gap:6px;">${uiIcon("info", 15)} <span>${esc(flash)}</span></div>` : ""}
-        ${infoMsg ? `<div class="s4-info" style="display:flex;align-items:center;gap:6px;">${uiIcon("info", 15)} <span>${esc(infoMsg)}</span></div>` : ""}
-        ${errMsg ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(errMsg)}</span></div>` : ""}
-        ${bodyHtml}
-      `;
-
-      flash = "";
-      const c = box.querySelector("#s4Close"); if (c) c.onclick = closeModals;
-      const tl = box.querySelector("#tabLogin"); if (tl) tl.onclick = () => { mode = "login"; render(); };
-      const tr = box.querySelector("#tabReg"); if (tr) tr.onclick = () => { mode = "register"; render(); };
-      const lf = box.querySelector("#linkForgot"); if (lf) lf.onclick = (e) => { e.preventDefault(); mode = "forgot"; render(); };
-      const bl = box.querySelector("#linkBackLogin"); if (bl) bl.onclick = (e) => { e.preventDefault(); mode = "login"; render(); };
-
-      setupPassToggles(box);
-
-      const forgotForm = box.querySelector("#s4ForgotForm");
-      if (forgotForm) {
-        forgotForm.onsubmit = async (e) => {
-          e.preventDefault();
-          if (forgotBusy) return;
-          const uInp = (box.querySelector("#inpForgotUser").value || "").trim().toLowerCase();
-          const nInp = (box.querySelector("#inpForgotName").value || "").trim().slice(0, 60);
-          if (!USER_RE.test(uInp) || uInp === "admin") {
-            return render("Tên đăng nhập không hợp lệ hoặc không hỗ trợ tự đặt lại.");
-          }
-          if (nInp.length < 2) {
-            return render("Vui lòng nhập họ tên hiển thị đã đăng ký để Quản trị viên xác minh.");
-          }
-          forgotBusy = true;
-          forgotForm.querySelector("#btnDoForgot").disabled = true;
-          try {
-            // Không đọc hồ sơ study4_users ở phía client để tránh dò tên tài khoản / hiển thị công khai
-            await db("study4_reset_requests/" + uInp, "PUT", {
-              username: uInp,
-              claimedDisplayName: nInp,
-              displayName: nInp,
-              requestedAt: new Date().toISOString()
-            });
-          } catch (e) {
-            if (!isAuthDeniedErr(e)) {
-              forgotBusy = false;
-              return render("Lỗi kết nối máy chủ khi gửi yêu cầu đặt lại mật khẩu.");
-            }
-          }
-          forgotBusy = false;
-          mode = "login";
-          render("", "Đã tiếp nhận yêu cầu (hoặc yêu cầu trước đó đang chờ Quản trị viên xử lý). Nếu thông tin xác minh khớp, Quản trị viên sẽ hỗ trợ cấp lại mật khẩu.");
-        };
-      }
-
-      const authForm = box.querySelector("#s4AuthForm");
-      if (authForm) authForm.onsubmit = onSubmit;
-    }
-
-    async function onSubmit(ev) {
-      ev.preventDefault();
-      if (busy) return;
-      const btn = box.querySelector("#s4Submit");
-      const raw = box.querySelector("#inpUser").value.trim().toLowerCase();
-      const pass = box.querySelector("#inpPass").value;
-      busy = true; btn.disabled = true; btn.textContent = "Đang xử lý...";
-      try {
-        if (setupMode) {
-          if (pass.length < 6) throw new Error("Mật khẩu phải từ 6 ký tự trở lên.");
-          if (pass !== box.querySelector("#inpPass2").value) throw new Error("Hai mật khẩu nhập chưa khớp.");
-          const fbPass = box.querySelector("#inpSetupFbPass").value;
-          if (fbPass || !await getFbAdminIdToken()) {
-            await fbAdminSignIn(box.querySelector("#inpSetupFbKey").value, box.querySelector("#inpSetupFbEmail").value, fbPass);
-          }
-          const r = await setupAdmin(pass);
-          if (!r.ok) throw new Error(r.msg);
-          closeModals(); location.reload(); return;
-        }
-        if (!USER_RE.test(raw)) throw new Error("Tên đăng nhập chỉ gồm chữ không dấu, số, dấu gạch dưới (3-20 ký tự).");
-
-        if (mode === "login") {
-          const r = await doLogin(raw, pass);
-          if (r.needSetup) { setupMode = true; busy = false; return render("", "Tài khoản Admin chưa có mật khẩu. Hãy đặt mật khẩu Admin ngay bây giờ."); }
-          if (!r.ok) throw new Error(r.msg);
-          closeModals(); location.reload();
-        } else {
-          if (raw === "admin") throw new Error("Tên \"admin\" được dành riêng, vui lòng chọn tên khác.");
-          if (pass.length < 6) throw new Error("Mật khẩu phải từ 6 ký tự trở lên.");
-          const disp = (box.querySelector("#inpDisplay").value.trim() || raw).slice(0, 40);
-          let existing;
-          try { existing = await db("study4_users/" + raw); }
-          catch (e) { throw new Error("Cần có mạng để tạo tài khoản. Vui lòng kết nối internet và thử lại."); }
-          if (existing && (existing.username || existing.passwordHash || existing.role || existing.deleted)) throw new Error("Tên đăng nhập này đã có người dùng, vui lòng chọn tên khác.");
-          const ph = await hashPw(raw, pass);
-          const migrated = await syncAuthSecret(raw, ph, ph);
-          const rec = {
-            username: raw, displayName: disp, avatar: "av_cap", targetBand: "7.0", bio: "",
-            role: "basic", status: "active", expiresAt: "PERM",
-            createdAt: new Date().toISOString().slice(0, 10)
-          };
-          if (!migrated) throw new Error("Không thể khởi tạo khóa xác thực tài khoản trên máy chủ. Vui lòng thử lại.");
-          await dbSecureWrite(raw, "study4_users/" + raw, rec, ph, { replace: true });
-          await startSession(rec, ph);
-          closeModals(); location.reload();
-        }
-      } catch (e) {
-        busy = false;
-        render(e && e.message ? e.message : "Có lỗi xảy ra, vui lòng thử lại.");
-      }
-    }
-
-    render();
+        <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>
+      </div>
+      <div class="s4-info" style="margin-top:12px;line-height:1.55;">
+        Để tuân thủ <strong>Luật Bảo vệ Dữ liệu Cá nhân 91/2025/QH15 (Zero-PII)</strong>, LinguaPath mở khóa miễn phí 100% bài học ngay lập tức mà <strong>không thu thập email hay tài khoản</strong> trên máy chủ.
+      </div>
+      <p style="font-size:13px;line-height:1.55;margin:0 0 14px 0;color:var(--lg-ink-sub,#475569);">
+        Tiến độ học và tủ sách của bạn được lưu an toàn ngay trên thiết bị này. Khi cần chuyển sang máy khác, hãy dùng tính năng <strong>Xuất / Nhập tệp sao lưu JSON</strong>.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="s4-btn" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="text-decoration:none;flex:1;">${uiIcon("backup", 15)} Mở Sao lưu / Khôi phục JSON</a>
+        <button type="button" class="s4-top-btn" id="s4CloseBtn" style="padding:10px 16px;">Đóng</button>
+      </div>`;
+    box.querySelector("#s4Close").onclick = closeModals;
+    box.querySelector("#s4CloseBtn").onclick = closeModals;
   }
 
   function openDonateModal() {
-    const u = getCurrentUser();
-    const { box } = newModal("wide");
-
-    function renderContent() {
-      const bank = config.bankCode || "MB";
-      const acc = config.bankAccount || "0988888888";
-      const owner = config.bankOwner || "HOANG NGUYEN";
-      const noteText = config.contactNote || "20% số tiền ủng hộ (Donate) sẽ được trích chuyển trực tiếp tới Mặt trận Tổ quốc Việt Nam để ủng hộ đồng bào & các hoạt động thiện nguyện.";
-      const memo = config.transferMemo || ("UNG HO LINGUAPATH" + (u && u.username ? " " + u.username.toUpperCase() : ""));
-      const qrUrl = "https://img.vietqr.io/image/" + encodeURIComponent(bank) + "-" + encodeURIComponent(acc) + "-compact2.svg?addInfo=" + encodeURIComponent(memo) + "&accountName=" + encodeURIComponent(owner);
-
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 style="margin:0;font-size:17.5px;display:flex;align-items:center;gap:8px;color:#e11d48;">
-            ${uiIcon("heart", 18)} <span>Ủng hộ dự án</span>
-          </h3>
-          <button type="button" class="s4-top-btn" style="color:inherit;padding:6px 8px;cursor:pointer;" id="s4Close" onclick="window.S4Auth.closeModals()">${uiIcon("close", 15)}</button>
-        </div>
-
-        <div style="background:linear-gradient(135deg,#fff1f2,#fef3c7);border:1px solid #fda4af;color:#881337;padding:9px 12px;border-radius:12px;margin-bottom:12px;font-size:12.5px;font-weight:600;line-height:1.45;">
-          Miễn phí 100% cho cộng đồng — ${esc(noteText)}
-        </div>
-
-        <div class="s4-donate-grid">
-          <div style="text-align:center;">
-            <div id="qrBox" style="background:#fff;padding:8px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.08);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:192px;min-height:224px;max-width:100%;color:#0f172a;">
-              <div id="qrLoading" style="font-size:12px;font-weight:600;color:#475569;padding:8px 4px;">Đang tải mã VietQR...</div>
-              <img src="${qrUrl}" alt="VietQR Donate" referrerpolicy="no-referrer" decoding="async" style="width:176px;height:208px;object-fit:contain;display:block;margin:0 auto;border-radius:6px;" id="qrImg">
-              <div id="qrFallback" style="display:none;width:176px;min-height:196px;padding:12px 8px;border:1.5px dashed #cbd5e1;border-radius:8px;background:#f8fafc;color:#0f172a;flex-direction:column;align-items:center;justify-content:center;gap:6px;line-height:1.45;">
-                <div style="font-size:13px;font-weight:800;color:#be123c;">${esc(bank)}</div>
-                <div style="font-size:13px;font-weight:800;color:#1d4ed8;word-break:break-all;">STK: ${esc(acc)}</div>
-                <div style="font-size:11px;color:#475569;">Chưa tải được QR. Dùng nút Sao chép bên cạnh để chuyển khoản nhanh.</div>
-                <button type="button" id="btnRetryQr" class="s4-top-btn" style="margin-top:4px;font-size:11.5px;padding:5px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;cursor:pointer;">${uiIcon("refresh", 13)} Thử lại</button>
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;min-width:0;">
-            <div class="s4-donate-row">
-              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><span style="color:var(--muted,#64748b);font-size:11px;">Ngân hàng:</span><br><b style="font-size:13.5px;">${esc(bank)}</b></div>
-              <button class="s4-top-btn" data-copy="${esc(bank)}" style="font-size:11px;padding:4px 9px;">Sao chép</button>
-            </div>
-
-            <div class="s4-donate-row">
-              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><span style="color:var(--muted,#64748b);font-size:11px;">Số tài khoản:</span><br><b style="font-size:14px;letter-spacing:0.5px;color:#2563eb;">${esc(acc)}</b></div>
-              <button class="s4-top-btn" data-copy="${esc(acc)}" style="font-size:11px;padding:4px 9px;">Sao chép</button>
-            </div>
-
-            <div class="s4-donate-row">
-              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><span style="color:var(--muted,#64748b);font-size:11px;">Chủ tài khoản:</span><br><b>${esc(owner)}</b></div>
-              <button class="s4-top-btn" data-copy="${esc(owner)}" style="font-size:11px;padding:4px 9px;">Sao chép</button>
-            </div>
-
-            <div class="s4-donate-row-memo">
-              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
-                <span style="color:#9f1239;font-size:11px;font-weight:700;">Nội dung CK:</span><br>
-                <b style="font-size:13px;color:#e11d48;font-family:monospace;word-break:break-all;">${esc(memo)}</b>
-              </div>
-              <button class="s4-top-btn donate" data-copy="${esc(memo)}" style="font-size:11px;padding:4px 9px;">Sao chép</button>
-            </div>
-          </div>
-        </div>
-
-        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-          <button type="button" class="s4-top-btn" id="s4CloseBottom" onclick="window.S4Auth.closeModals()" style="padding:7px 16px;font-size:13px;cursor:pointer;">Đóng</button>
-        </div>
-      `;
-
-      const qrImg = box.querySelector("#qrImg");
-      const qrLoading = box.querySelector("#qrLoading");
-      const qrFallback = box.querySelector("#qrFallback");
-      const btnRetryQr = box.querySelector("#btnRetryQr");
-      const showQrSuccess = () => {
-        if (qrLoading) qrLoading.style.display = "none";
-        if (qrFallback) qrFallback.style.display = "none";
-        if (qrImg) qrImg.style.display = "block";
-      };
-      const showQrFallback = () => {
-        if (qrLoading) qrLoading.style.display = "none";
-        if (qrImg) qrImg.style.display = "none";
-        if (qrFallback) qrFallback.style.display = "flex";
-      };
-      if (qrImg) {
-        qrImg.onload = () => {
-          if (qrImg.naturalWidth > 0) showQrSuccess();
-          else showQrFallback();
-        };
-        qrImg.onerror = showQrFallback;
-        if (qrImg.complete) {
-          if (qrImg.naturalWidth > 0) showQrSuccess();
-          else showQrFallback();
-        }
-      }
-      if (btnRetryQr && qrImg) {
-        btnRetryQr.onclick = () => {
-          if (qrFallback) qrFallback.style.display = "none";
-          if (qrLoading) qrLoading.style.display = "block";
-          qrImg.style.display = "block";
-          qrImg.src = qrUrl + "&_t=" + Date.now();
-        };
-      }
-
-      box.querySelector("#s4Close").onclick = closeModals;
-      box.querySelectorAll("[data-copy]").forEach(btn => {
-        btn.onclick = async () => {
-          const val = btn.dataset.copy;
-          try {
-            await navigator.clipboard.writeText(val);
-            const orig = btn.textContent;
-            btn.textContent = "Đã chép";
-            setTimeout(() => { btn.textContent = orig; }, 1500);
-          } catch (e) {
-            if (window.S4UI && typeof window.S4UI.prompt === "function") {
-              await window.S4UI.prompt("Sao chép nội dung bên dưới:", val, { title: "Sao chép thủ công", readOnly: true, confirmText: "Đóng" });
-            } else {
-              prompt("Sao chép:", val);
-            }
-          }
-        };
-      });
-    }
-
-    renderContent();
+    const { box } = newModal();
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:17.5px;display:flex;align-items:center;gap:8px;color:#059669;">
+          ${uiIcon("shield", 18)} <span>Sứ mệnh Phi lợi nhuận &amp; Quyền riêng tư</span>
+        </h3>
+        <button type="button" class="s4-top-btn" style="color:inherit;padding:6px 8px;cursor:pointer;" id="s4Close">${uiIcon("close", 15)}</button>
+      </div>
+      <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.28);padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.6;">
+        <strong>100% Miễn phí cho cộng đồng — Zero-PII (Luật 91/2025/QH15):</strong>
+        <ul style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+          <li><strong>Không thu thập dữ liệu cá nhân:</strong> Không yêu cầu đăng nhập, không lưu email, tên thật, số điện thoại hay lịch sử học lên máy chủ bên ngoài.</li>
+          <li><strong>Lưu trữ 100% cục bộ:</strong> Tiến độ học, từ vựng SRS và tệp sách Tủ Sách nằm hoàn toàn trên trình duyệt của bạn (<code>localStorage</code> / <code>IndexedDB</code>).</li>
+          <li><strong>AI Minh bạch (On-Device &amp; BYOK):</strong> Chấm điểm định lượng và Whisper chạy trên thiết bị; chỉ gửi dữ liệu ra ngoài khi bạn chủ động nhập API Key riêng (BYOK) trong Trung tâm Cài đặt.</li>
+        </ul>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <a href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" class="s4-top-btn" style="text-decoration:none;">${uiIcon("backup", 14)} Sao lưu / Xuất JSON</a>
+        <button type="button" class="s4-btn" id="s4CloseBottom" style="width:auto;padding:9px 18px;background:#059669;">Đã rõ</button>
+      </div>`;
+    box.querySelector("#s4Close").onclick = closeModals;
+    box.querySelector("#s4CloseBottom").onclick = closeModals;
   }
-  /* ---------- BẢNG QUẢN TRỊ ADMIN NÂNG CAO ---------- */
 
-  function openAdminModal(startTab) {
-    if (!isAdmin()) return;
-    const { box } = newModal("wide");
-    let tab = startTab || "users"; // "users" | "settings"
-    let users = null, resetRequests = null, loading = false, msg = "";
-    let userSearch = "", userFilter = "all", searchTimer = null;
-    let authRequired = false, authDeniedUid = "", authErr = "", authBusy = false;
-    let fbVerified = false, loadVersion = 0;
-
-    async function load(forceRefreshToken) {
-      const version = ++loadVersion;
-      const activeTab = tab;
-      loading = true;
-      fbVerified = false;
-      authRequired = false;
-      authDeniedUid = "";
-      render();
-      try {
-        if (activeTab === "users" || activeTab === "settings") {
-          let token = await getFbAdminIdToken(!!forceRefreshToken);
-          if (version !== loadVersion) return;
-          if (!token) {
-            authRequired = true;
-            users = null;
-            resetRequests = null;
-            msg = "";
-            loading = false;
-            return render();
-          }
-          const adminPath = activeTab === "users" ? "study4_users" : "study4_reset_requests/admin";
-          let result;
-          try {
-            result = await db(adminPath, "GET", undefined, { authToken: token });
-          } catch (e) {
-            if (isAuthDeniedErr(e) && !forceRefreshToken) {
-              const refreshed = await getFbAdminIdToken(true);
-              if (refreshed) {
-                token = refreshed;
-                result = await db(adminPath, "GET", undefined, { authToken: token });
-              } else {
-                throw e;
-              }
-            } else {
-              throw e;
-            }
-          }
-          if (version !== loadVersion) return;
-          fbVerified = true;
-          if (activeTab === "settings") {
-            msg = ""; authErr = ""; loading = false;
-            return render();
-          }
-          const pendingResets = (await db("study4_reset_requests", "GET", undefined, { authToken: token }).catch(() => ({}))) || {};
-          if (version !== loadVersion) return;
-          users = result || {};
-          resetRequests = pendingResets;
-          // Tự động di trú tuần tự (chống xung đột) các mã băm mật khẩu/authProof còn sót sang study4_auth
-          const currentUsers = users;
-          const legacyTargets = Object.keys(currentUsers).filter(k =>
-            currentUsers[k] && typeof currentUsers[k] === "object" && ["passwordHash", "authProof", "readKey", "check"].some(key =>
-              Object.prototype.hasOwnProperty.call(currentUsers[k], key)
-            )
-          );
-          if (legacyTargets.length) {
-            (async () => {
-              for (const k of legacyTargets) {
-                if (version !== loadVersion) break;
-                const rec = currentUsers[k];
-                const legacyPh = typeof rec.passwordHash === "string" ? rec.passwordHash : "";
-                try {
-                  if (legacyPh) {
-                    try {
-                      await db(`study4_auth/${k}/check/${legacyPh}`);
-                    } catch (eCheck) {
-                      if (!isAuthDeniedErr(eCheck)) throw eCheck;
-                      // Chỉ tạo mới trên study4_auth nếu chưa tồn tại (tránh ghi đè hash mới hơn)
-                      const rk = await deriveReadKey(k, legacyPh);
-                      await db(`study4_auth/${k}`, "PUT", {
-                        passwordHash: legacyPh,
-                        readKey: rk,
-                        prevPh: "__MIGRATE_NEW_ONLY__",
-                        updatedAt: Date.now()
-                      }, { authToken: token, ifMatch: "null_etag" });
-                    }
-                  }
-                  await dbSecureWrite("admin", `study4_users/${k}`, {}, "", { requireAdminAuth: true, authToken: token });
-                  delete rec.passwordHash;
-                  delete rec.authProof;
-                  delete rec.readKey;
-                  delete rec.check;
-                } catch (eMig) {}
-              }
-            })();
-          }
-        }
-        msg = "";
-        authErr = "";
-      } catch (e) {
-        if (version !== loadVersion) return;
-        if (isAuthDeniedErr(e)) {
-          const st = loadFbAdminAuth();
-          authRequired = true;
-          authDeniedUid = st.uid || "";
-          users = null;
-          resetRequests = null;
-          msg = "";
-          authErr = authDeniedUid
-            ? `Tài khoản Firebase đã đăng nhập nhưng UID chưa có quyền Admin trong nhánh study4_admins.`
-            : "Phiên Firebase Auth Admin chưa hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.";
-        } else {
-          msg = "Không tải được dữ liệu từ máy chủ. Kiểm tra kết nối mạng.";
-        }
-      }
-      loading = false; render();
+  function openAdminModal() {
+    if (window.S4UI && typeof window.S4UI.toast === "function") {
+      window.S4UI.toast("info", "Chế độ Zero-PII lưu cục bộ không sử dụng quản trị đám mây.");
     }
-
-    function fbAuthGateHtml() {
-      const st = loadFbAdminAuth();
-      const activeKey = st.apiKey || FB_WEB_API_KEY;
-      const activeEmail = st.email || FB_ADMIN_EMAIL;
-      return `
-        <div class="s4-stat-box" style="padding:14px 16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <div style="font-weight:800;font-size:14.5px;color:#2563eb;display:flex;align-items:center;gap:6px;">
-              ${uiIcon("shield", 16)} <span>Xác thực Firebase Auth cho Quản trị viên</span>
-            </div>
-            ${st.uid ? `<button type="button" class="s4-mini" style="background:#dc2626;" data-act="fb-logout">Đăng xuất phiên Firebase</button>` : ""}
-          </div>
-          <p style="margin:0 0 10px 0;font-size:12.5px;color:var(--lg-ink-muted,#64748b);line-height:1.5;">
-            ${activeEmail
-              ? `Email Admin đã lưu trên thiết bị này: <b>${esc(activeEmail)}</b>. Nhập mật khẩu Firebase Auth để mở quyền quản trị (nếu mật khẩu <code>@admin</code> trùng mật khẩu Firebase Auth, hệ thống sẽ tự kết nối luôn ở lần đăng nhập sau).`
-              : `Nhập Email và Mật khẩu tài khoản Firebase Authentication đã cấp quyền Admin trong nhánh <code>study4_admins</code> (email sẽ chỉ lưu cục bộ trên trình duyệt này, không ghi cứng trong mã nguồn).`}
-          </p>
-          ${authErr ? `<div class="s4-err" style="display:flex;align-items:flex-start;gap:6px;line-height:1.45;">${uiIcon("alert", 15)} <span>${esc(authErr)}</span></div>` : ""}
-          ${authDeniedUid ? `
-            <div class="s4-info" style="line-height:1.5;">
-              <b>User UID hiện tại của bạn:</b><br>
-              <code style="display:inline-block;margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(15,23,42,0.08);user-select:all;word-break:break-all;">${esc(authDeniedUid)}</code>
-              <div style="margin-top:6px;font-size:12px;">
-                Vào <b>Firebase Console → Realtime Database → Data</b>, tạo node <code>study4_admins</code> với giá trị <code>"${esc(authDeniedUid)}": true</code> rồi bấm <b>Kiểm tra lại</b>.
-              </div>
-              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-                <button type="button" class="s4-mini" style="background:#2563eb;" data-act="copy-uid" data-v="${esc(authDeniedUid)}">Sao chép UID</button>
-                <button type="button" class="s4-mini" style="background:#16a34a;" data-act="retry-load">Kiểm tra lại quyền</button>
-              </div>
-            </div>` : ""}
-          <form id="s4FbAdminForm">
-            ${!activeEmail ? `
-              <label style="font-size:12px;font-weight:700;">Email Admin (Firebase Authentication):</label>
-              <input class="s4-input" id="fbAdmEmail" type="email" value="" placeholder="admin@example.com" autocomplete="username" required>
-            ` : ""}
-            <label style="font-size:12px;font-weight:700;">Mật khẩu Firebase Auth${activeEmail ? ` (<code>${esc(activeEmail)}</code>)` : ""}:</label>
-            <div class="s4-pass-wrap">
-              <input class="s4-input" id="fbAdmPass" type="password" placeholder="Nhập mật khẩu tài khoản Firebase Admin" autocomplete="current-password" required>
-              <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-            </div>
-            <details style="margin:2px 0 10px 0;font-size:12px;color:var(--lg-ink-muted,#64748b);">
-              <summary style="cursor:pointer;font-weight:700;color:#2563eb;">${activeEmail ? "Đổi Email hoặc Web API Key khác" : "Tùy chỉnh Web API Key khác"}</summary>
-              <div style="margin-top:8px;">
-                ${activeEmail ? `
-                  <label style="font-size:12px;font-weight:700;">Email Admin (Firebase Authentication):</label>
-                  <input class="s4-input" id="fbAdmEmail" type="email" value="${esc(activeEmail)}" placeholder="admin@example.com" autocomplete="username" required>
-                ` : ""}
-                <label style="font-size:12px;font-weight:700;">Firebase Web API Key:</label>
-                <input class="s4-input" id="fbAdmKey" value="${esc(activeKey)}" placeholder="VD: AIzaSy..." autocomplete="off" required>
-              </div>
-            </details>
-            <button type="submit" class="s4-btn" id="btnFbAdminLogin" ${authBusy ? "disabled" : ""}>${authBusy ? "Đang xác thực..." : "Kết nối & Tải danh sách học viên"}</button>
-          </form>
-        </div>`;
-    }
-
-    function usersHtml() {
-      const allUsers = Object.keys(users || {}).filter(k => users[k] && !users[k].deleted && (users[k].username || users[k].passwordHash || users[k].role)).map(k => users[k]);
-      const totalCount = allUsers.length;
-      const activeCount = allUsers.filter(u => u.status !== "blocked").length;
-      const blockedCount = allUsers.filter(u => u.status === "blocked").length;
-      const resetCount = Object.keys(resetRequests || {}).length;
-
-      const q = userSearch.trim().toLowerCase();
-      const filtered = allUsers.filter(u => {
-        if (q && !(u.username.toLowerCase().includes(q) || String(u.displayName || "").toLowerCase().includes(q))) return false;
-        if (userFilter === "active") return u.status !== "blocked";
-        if (userFilter === "blocked") return u.status === "blocked";
-        if (userFilter === "reset") return resetRequests && resetRequests[u.username];
-        return true;
-      }).sort((a, b) => {
-        const ra = resetRequests && resetRequests[a.username] ? 1 : 0;
-        const rb = resetRequests && resetRequests[b.username] ? 1 : 0;
-        if (ra !== rb) return rb - ra;
-        const ca = String(a.createdAt || "");
-        const cb = String(b.createdAt || "");
-        if (ca !== cb) return cb.localeCompare(ca);
-        return String(a.username || "").localeCompare(String(b.username || ""));
-      });
-
-      const rows = filtered.map(it => {
-        const isAdm = it.username === "admin";
-        const hasReset = resetRequests && resetRequests[it.username];
-
-        return `<tr>
-          <td>
-            <div style="display:flex;align-items:center;gap:8px;">
-              ${renderAvatarHtml(it.avatar, 30, it.displayName || it.username)}
-              <div>
-                <b>${esc(it.displayName || it.username)}</b> <span style="color:#64748b;font-size:11.5px;">(@${esc(it.username)})</span>
-                <div style="font-size:11px;color:#64748b;">Đăng ký: ${esc(it.createdAt || "—")}${it.targetBand ? " • Band " + esc(it.targetBand) : ""}</div>
-              </div>
-            </div>
-          </td>
-          <td>
-            ${isAdm ? '<span class="s4-badge s4-badge-admin">Quản trị viên</span>' :
-              it.status === "blocked" ? '<span class="s4-badge s4-badge-blocked">Đã khóa</span>' :
-              hasReset ? `<span class="s4-badge s4-badge-warn" title="Tên khai báo xác minh: ${esc(hasReset.claimedDisplayName || hasReset.displayName || '')}">Yêu cầu đặt lại MK${hasReset.claimedDisplayName ? ` (${esc(hasReset.claimedDisplayName)})` : ""}</span>` :
-              '<span class="s4-badge s4-badge-active">Hoạt động</span>'}
-          </td>
-          <td>
-            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-              <button class="s4-mini" style="background:#0284c7;" data-act="resetpw" data-v="${esc(it.username)}" title="Đặt mật khẩu mới cho học viên">Đổi MK</button>
-              ${isAdm ? "" : `
-                <button class="s4-mini" style="background:${it.status === "blocked" ? "#16a34a" : "#dc2626"};" data-act="block" data-v="${esc(it.username)}">${it.status === "blocked" ? "Mở khóa" : "Khóa"}</button>
-                <button class="s4-mini" style="background:#64748b;" data-act="deluser" data-v="${esc(it.username)}">Xóa</button>
-              `}
-            </div>
-          </td>
-        </tr>`;
-      }).join("");
-
-      return `
-        <div class="s4-kpi-grid">
-          <div class="s4-stat-box" style="text-align:center;padding:9px;">
-            <div style="font-size:18px;font-weight:800;color:#2563eb;">${totalCount}</div>
-            <div style="font-size:11px;color:#64748b;">Tổng tài khoản</div>
-          </div>
-          <div class="s4-stat-box" style="text-align:center;padding:9px;">
-            <div style="font-size:18px;font-weight:800;color:#16a34a;">${activeCount}</div>
-            <div style="font-size:11px;color:#64748b;">Đang hoạt động</div>
-          </div>
-          <div class="s4-stat-box" style="text-align:center;padding:9px;">
-            <div style="font-size:18px;font-weight:800;color:#dc2626;">${blockedCount}</div>
-            <div style="font-size:11px;color:#64748b;">Đã bị khóa</div>
-          </div>
-          <div class="s4-stat-box" style="text-align:center;padding:9px;">
-            <div style="font-size:18px;font-weight:800;color:#d97706;">${resetCount}</div>
-            <div style="font-size:11px;color:#64748b;">Yêu cầu đặt lại MK</div>
-          </div>
-        </div>
-
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <input class="s4-input" id="admSearchUser" placeholder="Tìm kiếm theo tên hoặc @username..." value="${esc(userSearch)}" style="flex:1;min-width:180px;margin:0;padding:8px 11px;">
-          <select class="s4-input" id="admFilterUser" style="width:auto;margin:0;padding:8px 11px;">
-            <option value="all" ${userFilter === "all" ? "selected" : ""}>Tất cả (${totalCount})</option>
-            <option value="active" ${userFilter === "active" ? "selected" : ""}>Hoạt động</option>
-            <option value="blocked" ${userFilter === "blocked" ? "selected" : ""}>Đã khóa (${blockedCount})</option>
-            <option value="reset" ${userFilter === "reset" ? "selected" : ""}>Có yêu cầu đặt lại MK (${resetCount})</option>
-          </select>
-        </div>
-
-        <div class="s4-table-wrap">
-          <table class="s4-table">
-            <thead><tr><th>Tài khoản</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-            <tbody>${rows || `<tr><td colspan="3" style="color:#64748b;text-align:center;padding:16px;">Không tìm thấy tài khoản phù hợp.</td></tr>`}</tbody>
-          </table>
-        </div>`;
-    }
-
-    function settingsHtml() {
-      return `
-        <div class="s4-info" style="line-height:1.5;">Chế độ ghi nguyên tử chống lộ <code>authProof</code> đã bật bắt buộc (không gửi mã băm vào nhánh công khai). Nhớ dán tệp <code>firebase-database.rules.json</code> mới nhất lên Firebase Console để bảo vệ tối đa tài khoản &amp; QR Donate.</div>
-        <div style="font-weight:800;font-size:14.5px;color:#2563eb;margin-bottom:8px;">Cấu hình Thông tin QR Ủng hộ (Donate):</div>
-        <div style="margin-bottom:8px;">
-          <label style="font-size:12px;font-weight:700;">Thông điệp thiện nguyện (Hiển thị nổi bật trong popup Donate):</label>
-          <textarea class="s4-input" id="admNote" rows="2" style="font-family:inherit;resize:vertical;">${esc(config.contactNote || "")}</textarea>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <div>
-            <label style="font-size:12px;font-weight:700;">Mã Ngân hàng (MB, VCB, TCB, ACB...):</label>
-            <input class="s4-input" id="admBankCode" value="${esc(config.bankCode || 'MB')}" placeholder="VD: MB, VCB, TCB...">
-          </div>
-          <div>
-            <label style="font-size:12px;font-weight:700;">Số Tài Khoản nhận tiền:</label>
-            <input class="s4-input" id="admBankAcc" value="${esc(config.bankAccount || '')}" placeholder="VD: 0988888888">
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-          <div>
-            <label style="font-size:12px;font-weight:700;">Tên Chủ Tài Khoản (viết hoa không dấu):</label>
-            <input class="s4-input" id="admBankOwner" value="${esc(config.bankOwner || '')}" placeholder="VD: HOANG NGUYEN">
-          </div>
-          <div>
-            <label style="font-size:12px;font-weight:700;">Nội dung chuyển khoản gợi ý:</label>
-            <input class="s4-input" id="admTransferMemo" value="${esc(config.transferMemo || 'UNG HO LINGUAPATH')}" placeholder="VD: UNG HO LINGUAPATH">
-          </div>
-        </div>
-
-        <div style="height:1px;background:#e2e8f0;margin:14px 0;"></div>
-        <div style="font-weight:800;font-size:14px;color:#0f172a;margin-bottom:8px;">Đổi mật khẩu Quản trị viên (Admin):</div>
-        <div style="margin-bottom:12px;">
-          <div class="s4-pass-wrap">
-            <input class="s4-input" id="admNewPass" type="password" placeholder="Nhập mật khẩu Admin mới (tối thiểu 6 ký tự, để trống nếu không đổi)" autocomplete="new-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-          </div>
-        </div>
-
-        <button class="s4-btn" data-act="savecfg">Lưu Toàn Bộ Cài Đặt</button>`;
-    }
-
-    function render() {
-      const fbSt = loadFbAdminAuth();
-      const fbBanner = fbVerified ? `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(22,163,74,0.09);border:1px solid rgba(22,163,74,0.25);padding:7px 10px;border-radius:10px;margin-bottom:10px;font-size:12px;">
-          <span style="color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
-            ${uiIcon("check", 14)} Firebase Admin: ${esc(fbSt.email || fbSt.uid || "Đã xác thực")}
-          </span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="s4-mini" style="background:#2563eb;" data-act="retry-load">Làm mới</button>
-            <button type="button" class="s4-mini" style="background:#64748b;" data-act="fb-logout">Ngắt kết nối</button>
-          </div>
-        </div>` : "";
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <img src="${getLogoPath()}" alt="Logo" style="width:30px;height:30px;border-radius:8px;">
-            <h3 style="margin:0;font-size:17.5px;">Quản Trị Hệ Thống</h3>
-          </div>
-          <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" data-act="close">${uiIcon("close", 15)}</button>
-        </div>
-        <div class="s4-tabs">
-          <button class="s4-tab ${tab === "users" ? "active" : ""}" data-act="tab" data-v="users">${uiIcon("user", 14)} Quản lý học viên</button>
-          <button class="s4-tab ${tab === "settings" ? "active" : ""}" data-act="tab" data-v="settings">${uiIcon("settings", 14)} Cài đặt &amp; QR Donate</button>
-        </div>
-        ${msg ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(msg)}</span></span><button type="button" class="s4-mini" style="background:#dc2626;" data-act="retry-load">Thử lại</button></div>` : ""}
-        ${loading ? `<div style="padding:20px;text-align:center;color:#64748b;">Đang tải dữ liệu từ máy chủ...</div>`
-          : authRequired ? fbAuthGateHtml() : fbVerified ? fbBanner + (tab === "users" ? usersHtml() : settingsHtml()) : ""}
-      `;
-
-      setupPassToggles(box);
-
-      const fbForm = box.querySelector("#s4FbAdminForm");
-      if (fbForm) {
-        fbForm.onsubmit = async (ev) => {
-          ev.preventDefault();
-          if (authBusy) return;
-          const kEl = box.querySelector("#fbAdmKey");
-          const eEl = box.querySelector("#fbAdmEmail");
-          const kInp = kEl ? kEl.value : FB_WEB_API_KEY;
-          const eInp = eEl ? eEl.value : FB_ADMIN_EMAIL;
-          const pInp = box.querySelector("#fbAdmPass").value;
-          authBusy = true;
-          authErr = "";
-          render();
-          try {
-            await fbAdminSignIn(kInp, eInp, pInp);
-            authBusy = false;
-            await load(false);
-          } catch (err) {
-            authBusy = false;
-            authErr = (err && err.message) ? err.message : "Đăng nhập Firebase Auth thất bại.";
-            render();
-          }
-        };
-      }
-
-      const sInp = box.querySelector("#admSearchUser");
-      if (sInp) {
-        sInp.oninput = () => {
-          userSearch = sInp.value;
-          const pos = sInp.selectionStart;
-          clearTimeout(searchTimer);
-          searchTimer = setTimeout(() => {
-            const curInp = box.querySelector("#admSearchUser");
-            const curPos = curInp ? curInp.selectionStart : pos;
-            render();
-            const nextInp = box.querySelector("#admSearchUser");
-            if (nextInp) {
-              try { nextInp.focus({ preventScroll: true }); nextInp.setSelectionRange(curPos, curPos); } catch (e) {}
-            }
-          }, 150);
-        };
-      }
-      const fSel = box.querySelector("#admFilterUser");
-      if (fSel) {
-        fSel.onchange = () => { userFilter = fSel.value; render(); };
-      }
-    }
-
-    async function guard(fn) {
-      try { await fn(); msg = ""; } catch (e) { msg = "Thao tác thất bại: " + (e && e.message ? e.message : "lỗi mạng"); render(); return false; }
-      return true;
-    }
-
-    box.addEventListener("click", async ev => {
-      const el = ev.target.closest("[data-act]");
-      if (!el) return;
-      const act = el.dataset.act, v = el.dataset.v;
-      if (act === "close") return closeModals();
-      if (act === "tab") { tab = v; return load(); }
-      if (act === "retry-load") return load(false);
-      if (act === "fb-logout") {
-        clearFbAdminTokens(true);
-        loadVersion++; loading = false; fbVerified = false;
-        users = null; resetRequests = null; authErr = ""; authDeniedUid = ""; authRequired = true;
-        return render();
-      }
-      if (act === "copy-uid" && v) {
-        try {
-          await navigator.clipboard.writeText(v);
-          el.textContent = "Đã sao chép";
-          setTimeout(() => { el.textContent = "Sao chép UID"; }, 1500);
-        } catch (e) {}
-        return;
-      }
-
-      if (act === "block") {
-        const nx = users[v].status === "blocked" ? "active" : "blocked";
-        if (await guard(async () => {
-          await dbSecureWrite("admin", "study4_users/" + v, { status: nx }, (session && session.ph) || "");
-          users[v].status = nx;
-        })) render();
-        return;
-      }
-
-      if (act === "resetpw") {
-        const np = (window.S4UI && typeof window.S4UI.prompt === "function")
-          ? await window.S4UI.prompt("Nhập mật khẩu MỚI cho tài khoản \"" + v + "\" (từ 6 ký tự):", "", {
-              title: "Đặt lại mật khẩu",
-              placeholder: "Ít nhất 6 ký tự...",
-              confirmText: "Đặt lại"
-            })
-          : prompt("Nhập mật khẩu MỚI cho tài khoản \"" + v + "\" (từ 6 ký tự):");
-        if (!np) return;
-        if (np.length < 6) { msg = "Mật khẩu phải từ 6 ký tự."; return render(); }
-        if (await guard(async () => {
-          const ph = await hashPw(v, np);
-          const adminProof = (session && session.ph) || ph;
-          const prevMerged = await collectAllUserProgressForAdmin(v).catch(() => null);
-          const migrated = await syncAuthSecret(v, ph, adminProof);
-          if (!migrated) throw new Error("Không thể cập nhật mật khẩu trên nhánh bảo mật study4_auth.");
-          if (prevMerged && prevMerged.data) {
-            await writeMergedProgressToReadKeyForAdmin(v, prevMerged, ph).catch(() => {});
-          }
-          await dbSecureWrite("admin", "study4_reset_requests/" + v, null, adminProof, { delete: true }).catch(() => {});
-          if (resetRequests) delete resetRequests[v];
-          if (session && session.username === v) { session.ph = ph; saveSession(); }
-        })) {
-          msg = "";
-          if (window.S4UI) {
-            await window.S4UI.alert("Đã đặt lại mật khẩu cho @" + v + " thành công!", { title: "Thành công", tone: "success" });
-          } else {
-            alert("Đã đặt lại mật khẩu cho @" + v + " thành công!");
-          }
-          render();
-        }
-        return;
-      }
-
-      if (act === "deluser") {
-        const okDel = (window.S4UI && typeof window.S4UI.confirm === "function")
-          ? await window.S4UI.confirm("Xóa tài khoản " + v + " và toàn bộ tiến độ học của họ?", {
-              title: "Xóa tài khoản",
-              tone: "danger",
-              confirmText: "Xóa tài khoản"
-            })
-          : confirm("Xóa tài khoản " + v + " và toàn bộ tiến độ học của họ?");
-        if (!okDel) return;
-        if (await guard(async () => {
-          const adminProof = (session && session.ph) || "";
-          await runWithAdminToken(token => db("study4_auth/" + v, "DELETE", undefined, { authToken: token }));
-          try {
-            await dbSecureWrite("admin", "study4_users/" + v, null, adminProof, { delete: true });
-          } catch (e) {
-            await dbSecureWrite("admin", "study4_users/" + v, { username: v, deleted: true, status: "blocked", role: "basic" }, adminProof, { replace: true });
-          }
-          await dbSecureWrite("admin", "study4_progress/" + v, null, adminProof, { delete: true }).catch(() => {});
-          await dbSecureWrite("admin", "study4_progress_priv/" + v, null, adminProof, { delete: true }).catch(() => {});
-          await dbSecureWrite("admin", "study4_reset_requests/" + v, null, adminProof, { delete: true }).catch(() => {});
-          delete users[v];
-          if (resetRequests) delete resetRequests[v];
-        })) render();
-        return;
-      }
-
-      if (act === "savecfg") {
-        const note = box.querySelector("#admNote").value.trim() || DEFAULT_CONFIG.contactNote;
-        const bCode = (box.querySelector("#admBankCode") ? box.querySelector("#admBankCode").value.trim() : config.bankCode) || "MB";
-        const bAcc = (box.querySelector("#admBankAcc") ? box.querySelector("#admBankAcc").value.trim() : config.bankAccount) || "0988888888";
-        const bOwner = (box.querySelector("#admBankOwner") ? box.querySelector("#admBankOwner").value.trim().toUpperCase() : config.bankOwner) || "HOANG NGUYEN";
-        const memo = (box.querySelector("#admTransferMemo") ? box.querySelector("#admTransferMemo").value.trim() : config.transferMemo) || "UNG HO LINGUAPATH";
-        const np = box.querySelector("#admNewPass").value;
-
-        if (np && np.length < 6) { msg = "Mật khẩu Admin mới phải từ 6 ký tự."; return render(); }
-
-        if (await guard(async () => {
-          await pushConfig({ contactNote: note, bankCode: bCode, bankAccount: bAcc, bankOwner: bOwner, transferMemo: memo });
-
-          if (np) {
-            const oldAdminProof = (session && session.ph) || "";
-            const ph = await hashPw("admin", np);
-            const prevMerged = await collectAllUserProgressForAdmin("admin").catch(() => null);
-            const prevRemoteFallback = (!prevMerged && oldAdminProof && oldAdminProof !== ph)
-              ? await readRemoteProgress("admin", oldAdminProof).catch(() => null)
-              : null;
-            const migrated = await syncAuthSecret("admin", ph, oldAdminProof || ph);
-            if (!migrated) throw new Error("Không thể cập nhật mật khẩu Admin trên nhánh bảo mật study4_auth.");
-            session.ph = ph;
-            saveSession();
-            if (prevMerged && prevMerged.data) {
-              await writeMergedProgressToReadKeyForAdmin("admin", prevMerged, ph).catch(() => {});
-            } else {
-              await migrateProgressOnPwChange("admin", oldAdminProof, ph, prevRemoteFallback);
-            }
-          }
-        })) {
-          if (window.S4UI) {
-            await window.S4UI.alert("Đã lưu cấu hình hệ thống & thông tin QR Donate thành công!", { title: "Đã lưu cấu hình", tone: "success" });
-          } else {
-            alert("Đã lưu cấu hình hệ thống & thông tin QR Donate thành công!");
-          }
-          render();
-        }
-        return;
-      }
-    });
-
-    load();
   }
 /* ---------- Cài app ---------- */
   let deferredPrompt = null;
@@ -4057,32 +2382,11 @@
   function canAccessGrammarSection() { return true; }
 
   async function logout() {
-    const cur = session;
-    if (cur) {
-      let pushed = false;
-      clearTimeout(pushTimer);
-      try { pushed = await pushProgress(); } catch (e) {}
-      if (!pushed) { try { rawSet("s4_auth_profile_" + cur.username, JSON.stringify(readProgress())); } catch (e) {} }
-      else {
-        rawRemove("s4_auth_sync_" + cur.username);
-        rawRemove("s4_auth_tombs_" + cur.username);
-      }
-      hookSuspended = true;
-      clearLocalProgressKeys();
-      hookSuspended = false;
-    }
-    HTML_CACHE_KEYS.forEach(k => rawRemove(k));
-    cache = {};
-    rawRemove(K.cache);
-    clearFbAdminTokens(true);
-    pendingOverwriteMem = null;
-    session = null;
-    saveSession();
-    location.reload();
+    // Chế độ Zero-PII lưu cục bộ: không xóa tiến độ học của người dùng.
+    closeModals();
   }
 
-  async function replaceLocalProgress(itemsMap, opts) {
-    opts = opts || {};
+  async function replaceLocalProgress(itemsMap) {
     const nextMap = {};
     Object.keys(itemsMap || {}).forEach(k => {
       if ((PROGRESS_KEYS.indexOf(k) >= 0 || isTrackedDraftKey(k)) && itemsMap[k] !== undefined && itemsMap[k] !== null) {
@@ -4090,25 +2394,12 @@
       }
     });
     writeProgress(nextMap);
-    if (session && session.username) {
-      if (opts.resetTombstones) setTombstones(session.username, emptyTombs());
-      allowOverwriteOnce("all");
-      if (opts.syncNow) {
-        try {
-          await pushProgress();
-          const sy = getSync(session.username) || {};
-          if (sy.lastCloudSyncErr) return { ok: false, error: sy.lastCloudSyncErr };
-          return { ok: true };
-        } catch (e) {
-          return { ok: false, error: (e && e.message) ? e.message : "Lỗi kết nối Cloud" };
-        }
-      }
-    }
+    refreshAfterDataChange("progress");
     return { ok: true };
   }
 
-  window.S4Auth = {
-    getCurrentUser, isFullAccess, isAdmin, daysRemaining,
+  const AUTH_API = {
+    getCurrentUser, getUser: getCurrentUser, isFullAccess, isAdmin, daysRemaining,
     canAccessVocabTopic, canAccessGrammarSection,
     openLoginModal, openProfileModal, openDonateModal, openAdminModal, openInstallModal, closeModals,
     shouldShowApkPromo,
@@ -4116,13 +2407,10 @@
     dismissApkPromo: () => setApkPromoState("dismissed", false),
     apkDownloadUrl: APK_DOWNLOAD_URL,
     logout,
-    syncNow: async (opts) => {
-      if (opts && opts.push) return pushProgress();
-      return syncProgress(Boolean(opts && opts.forceMerge));
-    },
-    pushNow: () => pushProgress(),
+    syncNow: async () => true,
+    pushNow: async () => true,
     replaceLocalProgress: replaceLocalProgress,
-    scheduleCloudSync: onProgressChanged,
+    scheduleCloudSync: () => {},
     mergeProgress: mergeProgress,
     progressStats: progressStats,
     getProgressStats: () => progressStats(readProgress()),
@@ -4132,33 +2420,37 @@
     renderAvatarHtml: renderAvatarHtml,
     updateQuickProfile: async (opts) => {
       const curU = getCurrentUser();
-      if (!curU) throw new Error("not_logged_in");
       const o = opts || {};
       const nextName = o.displayName !== undefined
-        ? (String(o.displayName).trim() || curU.username).slice(0, 40)
+        ? (String(o.displayName).trim() || "Học viên").slice(0, 40)
         : curU.displayName;
       const nextBand = o.targetBand !== undefined
         ? String(o.targetBand).trim()
         : (curU.targetBand || "7.0");
-      const patch = { displayName: nextName, targetBand: nextBand };
-      await dbSecureWrite(curU.username, `study4_users/${curU.username}`, patch, (session && session.ph) || "");
-      Object.assign(cache[curU.username], patch);
-      saveCache();
+      const nextBio = o.bio !== undefined
+        ? String(o.bio).trim().slice(0, 100)
+        : (curU.bio || "");
+      const saved = saveLocalProfile(Object.assign({}, curU, {
+        displayName: nextName,
+        targetBand: nextBand,
+        bio: nextBio
+      }));
       renderTopBar();
-      return Object.assign({}, cache[curU.username]);
+      return saved;
     }
   };
+  window.S4Auth = AUTH_API;
+  window.LPAuth = AUTH_API;
 
-  /* ---------- Khởi động (Không chặn hiển thị bởi mạng) ---------- */
+  /* ---------- Khởi động (100% Local-First, Không chặn hiển thị) ---------- */
   async function boot() {
-    loadFbAdminAuth();
     try {
       if (!document.documentElement.lang) {
         document.documentElement.lang = 'vi';
       }
     } catch (e) {}
 
-    // Vẽ thanh tài khoản & kiểm tra thông báo bản quyền NGAY LẬP TỨC (0ms chờ mạng)
+    migrateLegacyAuthState();
     renderTopBar();
     setTimeout(checkFirstTimeCommunityDisclaimer, 250);
 
@@ -4181,49 +2473,18 @@
         }
       } catch (e) {}
     }
-
-    // Tải cấu hình QR Donate ngầm ở nền, không làm đứng trang 4 giây hay reload bất ngờ
-    fetchConfig().then(changed => {
-      if (changed) renderTopBar();
-    }).catch(() => {});
-
-    if (session) {
-      refreshSession().catch(() => {});
-      syncProgress(false).catch(() => {});
-    }
   }
 
-  document.addEventListener("visibilitychange", () => {
-    if (!session) return;
-    if (document.visibilityState === "hidden") {
-      const s = getSync(session.username);
-      if (s && s.dirty) pushProgress({ keepalive: true }).catch(() => {});
-    } else {
-      syncProgress(false).catch(() => {});
-    }
-  });
-  window.addEventListener("pagehide", () => {
-    if (!session) return;
-    const s = getSync(session.username);
-    if (s && s.dirty) pushProgress({ keepalive: true }).catch(() => {});
-  });
-  window.addEventListener("online", () => {
-    if (!session) return;
-    const s = getSync(session.username);
-    if (s && s.dirty) pushProgress().catch(() => {});
-  });
-
-  
-    
   /* =========================================================================
-   * THÔNG BÁO TÔN TRỌNG BẢN QUYỀN & SỨ MỆNH CHIA SẺ PHI LỢI NHUẬN
-   * Hiển thị 1 lần duy nhất khi người học vào web lần đầu tiên
+   * THÔNG BÁO BẢN QUYỀN, SỨ MỆNH PHI LỢI NHUẬN & QUYỀN RIÊNG TƯ ZERO-PII
+   * Hiển thị 1 lần khi người học vào web lần đầu tiên
    * ========================================================================= */
-  const K_DISCLAIMER_ACK = "linguapath_disclaimer_v2";
+  const K_DISCLAIMER_ACK = "linguapath_disclaimer_v3";
 
   function checkFirstTimeCommunityDisclaimer() {
     try {
       if (localStorage.getItem(K_DISCLAIMER_ACK) === "1") return;
+      rawRemove("linguapath_disclaimer_v2");
     } catch (e) {
       return;
     }
@@ -4235,7 +2496,7 @@
     modal.id = "lpDisclaimerModal";
     modal.style.cssText = "display:flex;align-items:center;justify-content:center;z-index:2147483647;position:fixed;inset:0;background:rgba(15,23,42,0.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:16px;box-sizing:border-box;";
     modal.innerHTML = `
-      <div class="s4-disc-dialog" role="dialog" aria-modal="true" style="max-width:500px;width:100%;max-height:90vh;overflow-y:auto;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);animation:s4ModalIn 0.24s cubic-bezier(0.16,1,0.3,1);font-family:inherit;box-sizing:border-box;">
+      <div class="s4-disc-dialog" role="dialog" aria-modal="true" style="max-width:520px;width:100%;max-height:90vh;overflow-y:auto;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);animation:s4ModalIn 0.24s cubic-bezier(0.16,1,0.3,1);font-family:inherit;box-sizing:border-box;">
         <div style="padding:18px 20px 12px;background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(245,158,11,0.1));border-bottom:1px solid var(--border, rgba(148,163,184,0.22));display:flex;align-items:center;gap:12px;">
           <div style="width:40px;height:40px;border-radius:12px;background:var(--primary, #10b981);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(16,185,129,0.35);">
             ${uiIcon("leaf", 20)}
@@ -4243,18 +2504,19 @@
           <div style="flex:1;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <h2 style="margin:0;font-size:17px;font-weight:800;letter-spacing:-0.01em;">LinguaPath</h2>
-              <span class="s4-disc-badge" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">Free for Community</span>
+              <span class="s4-disc-badge" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">Free · Zero-PII</span>
             </div>
-            <p style="margin:2px 0 0;font-size:12px;color:var(--muted, #64748b);font-weight:600;">Thông báo Bản quyền &amp; Sứ mệnh Phi lợi nhuận</p>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--muted, #64748b);font-weight:600;">Sứ mệnh Phi lợi nhuận, Quyền riêng tư &amp; Bản quyền</p>
           </div>
         </div>
         
         <div class="s4-disc-body" style="padding:16px 20px;font-size:13.5px;line-height:1.58;">
           <div style="padding:13px 15px;border-radius:14px;background:var(--lg-wash, rgba(16,185,129,0.08));border:1px solid var(--lg-hairline, rgba(16,185,129,0.25));">
             <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;">
-              <li><strong>Sứ mệnh phi lợi nhuận:</strong> Hỗ trợ cộng đồng luyện thi máy tính miễn phí mọi lúc, mọi nơi.</li>
-              <li><strong>Nguồn gốc tài liệu:</strong> Tham khảo và biên soạn dựa trên các khóa <strong>IELTS Fundamentals</strong> &amp; <strong>IELTS 4 Kỹ Năng</strong> của <strong>STUDY4</strong>.</li>
-              <li><strong>Tôn trọng tác giả:</strong> Khuyến khích đăng ký khóa học chính thức tại <a href="https://study4.com" target="_blank" rel="noopener" class="s4-disc-link">study4.com</a> để trải nghiệm trọn vẹn dữ liệu gốc và giảng viên chấm bài.</li>
+              <li><strong>Phi lợi nhuận 100%:</strong> Hỗ trợ cộng đồng luyện thi máy tính miễn phí mọi lúc, mọi nơi.</li>
+              <li><strong>Bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15):</strong> Không thu thập email, tài khoản hay dữ liệu riêng tư; toàn bộ tiến độ &amp; sách cá nhân lưu 100% cục bộ trên máy bạn (hỗ trợ xuất/nhập tệp <code>.json</code>).</li>
+              <li><strong>AI Offline-First &amp; BYOK:</strong> Chấm điểm định lượng và Whisper chạy trên thiết bị; chỉ gửi dữ liệu ra ngoài khi bạn tự nhập API Key riêng (BYOK).</li>
+              <li><strong>Tôn trọng bản quyền:</strong> Tài liệu tham khảo biên soạn từ nguồn mở &amp; khóa học <strong>STUDY4</strong>; khuyến khích ủng hộ tác giả gốc tại <a href="https://study4.com" target="_blank" rel="noopener" class="s4-disc-link">study4.com</a>.</li>
             </ul>
           </div>
         </div>

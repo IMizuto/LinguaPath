@@ -1023,20 +1023,24 @@
 
   async function callDictProxy(payload) {
     if (!canFetch()) return null;
-    let proxyUrl = "https://linguapath-ai-proxy.hoangtheanh398.workers.dev";
+    const DEFAULT_DICT_PROXY_URL = "https://linguapath-ai-proxy.hoangtheanh398.workers.dev";
+    let proxyUrl = DEFAULT_DICT_PROXY_URL;
     let judgePasskey = "";
     try {
       proxyUrl = (localStorage.getItem("lp_ai_proxy_url_v1") || proxyUrl).replace(/\/+$/, "");
-      judgePasskey = localStorage.getItem("lp_ai_judge_passkey_v1") || "";
+      judgePasskey = (localStorage.getItem("lp_ai_judge_passkey_v1") || "").trim();
     } catch (e) {}
-    try {
-      const headers = { "Content-Type": "application/json" };
-      if (judgePasskey) headers["X-LP-Judge-Passkey"] = judgePasskey;
-      const response = await fetchJson(proxyUrl + "/", {
-        method: "POST", headers, body: JSON.stringify({ action: "dict", ...payload })
-      }, 12000);
-      if (response.ok && usableDictResult(response.data, payload.mode)) return response.data;
-    } catch (e) {}
+    const allowProxy = Boolean(judgePasskey) || (proxyUrl && proxyUrl !== DEFAULT_DICT_PROXY_URL);
+    if (allowProxy) {
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (judgePasskey) headers["X-LP-Judge-Passkey"] = judgePasskey;
+        const response = await fetchJson(proxyUrl + "/", {
+          method: "POST", headers, body: JSON.stringify({ action: "dict", ...payload })
+        }, 12000);
+        if (response.ok && usableDictResult(response.data, payload.mode)) return response.data;
+      } catch (e) {}
+    }
 
     const key = getGeminiKey();
     if (!key) return null;

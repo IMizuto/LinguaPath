@@ -30,6 +30,17 @@
   var GEMINI_FALLBACK_CHAIN = ['gemini-3.5-flash-lite'];
   var DEFAULT_PROXY_URL = 'https://linguapath-ai-proxy.hoangtheanh398.workers.dev';
 
+  function normalizeProxyUrl(url) {
+    return String(url || '').trim().replace(/\/+$/, '');
+  }
+
+  function canUseProxy(proxyUrl, judgePasskey) {
+    var cleanUrl = normalizeProxyUrl(proxyUrl);
+    if (!cleanUrl) return false;
+    if (String(judgePasskey || '').trim()) return true;
+    return cleanUrl !== normalizeProxyUrl(DEFAULT_PROXY_URL);
+  }
+
   // IELTS Writing Public Band Descriptors (2023+ revised) — Band 4 to 9
   var OFFICIAL_WRITING_DESCRIPTORS = {
     ta: {
@@ -2375,8 +2386,8 @@
     var cfg = getConfig();
     var proxyUrl = String(o.proxyUrl !== undefined ? o.proxyUrl : (cfg.proxyUrl || '')).trim();
     var judgePasskey = String(o.judgePasskey !== undefined ? o.judgePasskey : (cfg.judgePasskey || '')).trim();
-    if (!proxyUrl || typeof fetch !== 'function') {
-      return getCachedQuotaStatus();
+    if (!canUseProxy(proxyUrl, judgePasskey) || typeof fetch !== 'function') {
+      return null;
     }
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, Number(o.timeoutMs) || 6000) : null;
@@ -2507,6 +2518,7 @@
     var cfg = getConfig();
     var proxyUrl = String(p.proxyUrl !== undefined ? p.proxyUrl : (cfg.proxyUrl || '')).trim();
     var judgePasskey = String(p.judgePasskey || cfg.judgePasskey || '').trim();
+    if (!canUseProxy(proxyUrl, judgePasskey)) proxyUrl = '';
     var apiKey = String(p.apiKey !== undefined ? p.apiKey : (cfg.apiKey || '')).trim();
     var model = normalizeGeminiModel(p.model || cfg.model || DEFAULT_GEMINI_MODEL);
     var defaultTimeout = p.action === 'writing_grade' ? (p.pipeline === 'v2' ? 120000 : 48000) : 28000;
@@ -2848,10 +2860,11 @@
     var effectiveJudge = String(o.judgePasskey !== undefined ? o.judgePasskey : (cfg.judgePasskey || '')).trim();
     var effectiveModel = o.model || cfg.model;
 
-    var hasRemote = Boolean(effectiveApiKey || effectiveProxyUrl);
+    var proxyAllowed = canUseProxy(effectiveProxyUrl, effectiveJudge);
+    var hasRemote = Boolean(effectiveApiKey || proxyAllowed);
     if (!hasRemote) {
       return Object.assign({}, localReport, {
-        fallbackReason: 'Chưa cấu hình Proxy hoặc API Key cá nhân — đang dùng kết quả Kiểm định Định lượng Tầng 1 (0ms).'
+        fallbackReason: 'Đang dùng Chấm Định lượng Offline 100% trên thiết bị (Zero-PII). Bạn có thể dán API Key riêng (BYOK) trong Trung tâm Cài đặt để bật nhận xét AI chuyên sâu.'
       });
     }
 
@@ -2956,7 +2969,7 @@
     };
 
     async function runProxyPipelineV2() {
-      if (!effectiveProxyUrl) throw new Error('NO_PROXY_CONFIGURED');
+      if (!proxyAllowed) throw new Error('NO_PROXY_CONFIGURED');
       if (!onProgress) {
         emitProg({
           type: 'progress',

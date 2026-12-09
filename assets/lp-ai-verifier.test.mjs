@@ -594,3 +594,30 @@ test('stripThinkingTags, summaryVi cleanup, and Chặng 2A calibrated prompts en
   assert.match(t1ScoreSys, /VISUAL TOLERANCE/);
   assert.match(t1ScoreSys, /TIMEFRAME & TENSE/);
 });
+
+test('Zero-PII guard skips default Cloudflare proxy when neither BYOK apiKey nor judgePasskey is set', async () => {
+  const fetchSpy = mock.method(globalThis, 'fetch', async () => {
+    throw new Error('Default proxy must not be called without Passkey or BYOK');
+  });
+
+  const essay = [
+    'In recent years, urban green spaces have become increasingly vital for public health and climate adaptation.',
+    '',
+    'Overall, expanding city parks reduces heat islands while encouraging daily physical activity among residents.'
+  ].join('\n');
+
+  const res = await LPAIVerifier.evaluateWritingHybrid({
+    essayText: essay,
+    prompt: 'Discuss urban green spaces',
+    taskType: 'task2',
+    minWords: 250
+  }, { apiKey: '', judgePasskey: '' });
+
+  assert.equal(fetchSpy.mock.callCount(), 0);
+  assert.equal(res.source, 'deterministic');
+  assert.match(res.fallbackReason || '', /Zero-PII/i);
+
+  const quotaRes = await LPAIVerifier.fetchProxyQuotaStatus({ judgePasskey: '' });
+  assert.equal(quotaRes, null);
+  assert.equal(fetchSpy.mock.callCount(), 0);
+});
