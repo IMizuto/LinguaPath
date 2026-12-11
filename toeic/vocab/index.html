@@ -216,18 +216,8 @@
     .skip-known-btn:hover { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
 
     .fc-front { text-align: center; }
-    .fc-media-wrap { margin: 0 auto 10px auto; max-width: 100%; }
-    .fc-front-img { max-width: 100%; max-height: 160px; border-radius: 12px; object-fit: contain; background: var(--lg-wash, var(--bg)); margin: 0 auto; display: block; border: 1px solid var(--lg-hairline, var(--border)); }
-
-    /* Visual Business Scene Card (Tier 3 Media) */
-    .fc-scene-card { max-width: 440px; margin: 0 auto; padding: 10px 14px; border-radius: 14px; background: var(--lg-wash, rgba(180,83,9,0.06)); border: 1px solid var(--lg-hairline, var(--border)); display: flex; align-items: center; gap: 12px; text-align: left; }
-    .fc-scene-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .fc-scene-body { min-width: 0; flex: 1; }
-    .fc-scene-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 3px; }
     .fc-scene-stage { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
     .fc-scene-book { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--info-soft); color: var(--info); }
-    .fc-scene-cue { font-size: 13px; font-weight: 800; color: var(--lg-ink, var(--text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fc-scene-sub { font-size: 11.2px; color: var(--lg-ink-muted, var(--muted)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 
     .fc-word { font-size: 28px; font-weight: 800; color: var(--primary); letter-spacing: -0.3px; }
     .fc-pos { font-size: 15.5px; color: var(--lg-ink-muted, var(--muted)); font-weight: 600; }
@@ -321,7 +311,6 @@
 
     .center { text-align: center; }
     .word-card { background: var(--lg-surface, var(--card)) !important; backdrop-filter: var(--lg-blur, blur(10px)); -webkit-backdrop-filter: var(--lg-blur, blur(10px)); border: 1px solid var(--lg-hairline, var(--border)) !important; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-    .word-card-img { width: 128px; height: 94px; object-fit: cover; border-radius: 12px; border: 1px solid var(--lg-hairline, var(--border)); flex-shrink: 0; background: var(--lg-wash, var(--bg)); }
     .badge-status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--success-soft); color: var(--success); }
     .badge-status.ign { background: var(--warn-soft); color: var(--warn); }
     .list-search-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -465,9 +454,6 @@
       .sess-bar { margin-bottom: 5px; height: 4px; }
       .flashcard-wrap { padding: 10px 12px; border-radius: 18px; }
       .fc-top-bar { margin-bottom: 5px; font-size: 11px; }
-      .fc-front-img { max-height: 104px; }
-      .fc-scene-card { padding: 8px 10px; gap: 9px; }
-      .fc-scene-icon { width: 38px; height: 38px; border-radius: 10px; }
       .fc-word { font-size: 22px; }
       .fc-pos { font-size: 13.5px; }
       .fc-ipa { font-size: 13.5px; margin: 2px 0 5px 0; }
@@ -486,7 +472,6 @@
       .quiz-box { padding: 12px; border-radius: 18px; }
       .opt-btn { padding: 10px 12px; font-size: 13.5px; }
       .word-card { padding: 12px; }
-      .word-card-img { width: 96px; height: 72px; }
     }
     @media (max-width: 640px) {
       .lp-vocab-topbar .lp-confusable-btn { width: 34px; min-width: 34px; height: 32px; padding: 0; }
@@ -836,7 +821,6 @@
         col: Array.isArray(raw.col) ? raw.col.map(String).filter(Boolean) : [],
         syn: Array.isArray(raw.syn) ? raw.syn.map(String).filter(Boolean) : [],
         trap: String(raw.trap || "").trim(),
-        localImg: String(raw.localImg || "").trim(),
         localUkAudio: String(raw.localUkAudio || "").trim(),
         localUsAudio: String(raw.localUsAudio || "").trim()
       };
@@ -1102,6 +1086,7 @@
       return escHtml(str);
     }
     function bumpCard() {
+      stopVocabAudio();
       cardSerial++;
       cardCache = {};
       tapLockAt = Date.now();
@@ -1157,19 +1142,6 @@
       const sz = Number(size) > 0 ? Number(size) : 15;
       const cls = extraClass ? ` class="${extraClass}"` : "";
       return `<svg${cls} width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${V_SVG[name] || V_SVG.sparkle}</svg>`;
-    }
-
-    function pickSceneIconName(v) {
-      const s = ((v.topic || "") + " " + (v.books || []).join(" ")).toLowerCase();
-      if (/tài chính|kế toán|thuế|ngân hàng|bctc|ngân sách|finance|bank|tax|audit/.test(s)) return "finance";
-      if (/vận chuyển|logistics|giao thông|chuỗi cung ứng|xuất nhập|shipping|transport/.test(s)) return "truck";
-      if (/hợp đồng|pháp lý|đàm phán|bảo hành|bảo hiểm|contract|legal|warranty/.test(s)) return "contract";
-      if (/nhân sự|tuyển dụng|lương|đào tạo|hội thảo|hđqt|hr|recruit|meeting/.test(s)) return "users";
-      if (/du lịch|khách sạn|nhà hàng|sân bay|travel|hotel|dining/.test(s)) return "plane";
-      if (/part 1|tả tranh|hành động|vị trí|xây dựng/.test(s)) return "camera";
-      if (/công nghệ|máy tính|điện tử|r&d|kỹ thuật|it|tech/.test(s)) return "cpu";
-      if (/văn phòng|bất động sản|cơ sở|office|building/.test(s)) return "building";
-      return "briefcase";
     }
 
     /* ---------- 6. Lưu & Khôi phục phiên học ---------- */
@@ -1616,6 +1588,55 @@
 
     /* ---------- 10. Vũ khí 1: Âm thanh 3 giọng UK • US • AU ---------- */
     let audioPlayToken = 0;
+    let autoPlayTimer = null;
+    let audioStopperRegistered = false;
+    function cancelAutoPlay() {
+      if (autoPlayTimer) {
+        clearTimeout(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+    }
+    function resetVocabAudioEl() {
+      const p = $("audioPlayer");
+      if (p) {
+        p.onplaying = null;
+        p.onerror = null;
+        p.onended = null;
+        try {
+          p.pause();
+          p.removeAttribute("src");
+          p.load();
+        } catch (e) {}
+      }
+      return p;
+    }
+    function stopLocalAudioOnly() {
+      cancelAutoPlay();
+      audioPlayToken++;
+      resetVocabAudioEl();
+    }
+    function ensureAudioStopperRegistered() {
+      if (!audioStopperRegistered && window.S4UI && typeof window.S4UI.registerAudioStopper === "function") {
+        audioStopperRegistered = true;
+        window.S4UI.registerAudioStopper(stopLocalAudioOnly);
+      }
+    }
+    function stopVocabAudio(fromGlobal) {
+      stopLocalAudioOnly();
+      if (!fromGlobal) {
+        ensureAudioStopperRegistered();
+        if (window.S4UI && typeof window.S4UI.stopAllAudio === "function") {
+          window.S4UI.stopAllAudio(stopLocalAudioOnly);
+        } else if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
+          window.S4UI.stopEnglish();
+        } else if ("speechSynthesis" in window) {
+          try { speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+    }
+    ensureAudioStopperRegistered();
+    window.addEventListener("pagehide", () => stopVocabAudio());
+
     function speakWithLang(text, lang, token) {
       if (token !== audioPlayToken || !text) return;
       if (window.S4UI && typeof window.S4UI.speakEnglish === "function") {
@@ -1641,15 +1662,30 @@
           settled = true;
           p.onplaying = null;
           p.onerror = null;
+          p.onended = null;
           resolve(ok);
         };
-        p.onplaying = () => done(true);
+        p.onplaying = () => {
+          if (token !== audioPlayToken) {
+            try { p.pause(); } catch (e) {}
+            return done(false);
+          }
+          done(true);
+        };
         p.onerror = () => done(false);
         try {
+          p.pause();
+          p.currentTime = 0;
           p.src = url;
           const pr = p.play();
           if (pr && typeof pr.then === "function") {
-            pr.then(() => done(true), () => done(false));
+            pr.then(() => {
+              if (token !== audioPlayToken) {
+                try { p.pause(); } catch (e) {}
+                return done(false);
+              }
+              done(true);
+            }, () => done(false));
           }
         } catch (e) {
           done(false);
@@ -1657,17 +1693,16 @@
       });
     }
     async function playAudio(src, word, lang, fallbackSrc) {
+      cancelAutoPlay();
       const token = ++audioPlayToken;
-      const p = $("audioPlayer");
-      if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
+      const p = resetVocabAudioEl();
+      ensureAudioStopperRegistered();
+      if (window.S4UI && typeof window.S4UI.stopAllAudio === "function") {
+        window.S4UI.stopAllAudio(stopLocalAudioOnly);
+      } else if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
         window.S4UI.stopEnglish();
       } else if ("speechSynthesis" in window) {
         try { speechSynthesis.cancel(); } catch (e) {}
-      }
-      if (p) {
-        p.onplaying = null;
-        p.onerror = null;
-        try { p.pause(); } catch (e) {}
       }
       const candidates = [];
       if (src) candidates.push(src);
@@ -1721,7 +1756,16 @@
       else if (currentMode === "smart") should = ["listen_choice", "dictation"].includes(v._task) || (userSettings.autoAudio && ["intro", "mcq_en2vi"].includes(v._task));
       else if (currentMode === "flashcard") should = userSettings.autoAudio;
       else if (currentMode === "quiz") should = userSettings.autoAudio && !!(cardCache.quiz && cardCache.quiz.enToVi);
-      if (should) setTimeout(() => playVocab(v.id, userSettings.defaultAccent || "us"), 120);
+      cancelAutoPlay();
+      if (should) {
+        const serial = cardSerial;
+        const wordId = v.id;
+        autoPlayTimer = setTimeout(() => {
+          autoPlayTimer = null;
+          if (serial !== cardSerial || !studyQueue.length || studyQueue[0].id !== wordId) return;
+          playVocab(wordId, userSettings.defaultAccent || "us");
+        }, 120);
+      }
     }
 
     /* ---------- 11. Thống kê toàn cục không cần tải hết 4 gói ---------- */
@@ -2023,6 +2067,7 @@
 
     function setMode(m) {
       if (!MODE_META[m]) return;
+      stopVocabAudio();
       if (m === "confusables" && currentMode !== "confusables" && currentMode !== "list") {
         prevModeBeforeConfusables = currentMode;
       }
@@ -2207,48 +2252,13 @@
       }
     }
 
-    /* ---------- 14. Vũ khí 2 & 3: Minh họa 3 tầng + Khung phân tích TOEIC ---------- */
-    window._lpFallbackScene = function (imgEl) {
-      if (!imgEl) return;
-      imgEl.style.display = "none";
-      const sib = imgEl.nextElementSibling;
-      if (sib && sib.classList.contains("fc-scene-card")) sib.style.display = "flex";
-    };
-
+    /* ---------- 14. Vũ khí 2 & 3: Khung phân tích TOEIC ---------- */
     function bookBadgeClass(b) {
       const safe = String(b || "").replace(/[^a-z0-9_-]/gi, "");
       return safe ? (" is-" + safe) : "";
     }
     function bookBadgeHtml(b, cls) {
       return `<span class="${cls || "fc-book-badge"}${bookBadgeClass(b)}">${escHtml(BOOK_LABELS[b] || b)}</span>`;
-    }
-    function visualSceneCardHtml(v, hiddenByDefault) {
-      const lvObj = MANIFEST.levels[(v.level || 1) - 1] || MANIFEST.levels[0];
-      const iconName = pickSceneIconName(v);
-      const bookTags = (v.books || []).slice(0, 2).map(b => bookBadgeHtml(b, "fc-scene-book")).join("");
-      const cue = (v.col && v.col.length) ? v.col[0] : (v.topic || "Từ vựng Thương mại TOEIC");
-      const sub = (v.col && v.col.length) ? v.topic : ("Ngữ cảnh Chặng " + (v.level || 1) + " • " + (lvObj ? lvObj.short : ""));
-      return `<div class="fc-scene-card" style="${hiddenByDefault ? "display:none;" : ""}">
-        <div class="fc-scene-icon" aria-hidden="true">${vIcon(iconName, 22)}</div>
-        <div class="fc-scene-body">
-          <div class="fc-scene-meta">
-            <span class="fc-scene-stage">${escHtml(lvObj ? lvObj.short : "TOEIC")}</span>
-            ${bookTags}
-          </div>
-          <div class="fc-scene-cue">${escHtml(cue)}</div>
-          <div class="fc-scene-sub">${escHtml(sub)}</div>
-        </div>
-      </div>`;
-    }
-
-    function mediaTierHtml(v) {
-      if (v.localImg) {
-        return `<div class="fc-media-wrap">
-          <img class="fc-front-img" loading="lazy" decoding="async" src="${escHtml(v.localImg)}" alt="${escHtml(v.word)}" onerror="window._lpFallbackScene(this)">
-          ${visualSceneCardHtml(v, true)}
-        </div>`;
-      }
-      return `<div class="fc-media-wrap">${visualSceneCardHtml(v, false)}</div>`;
     }
 
     function audioRowHtml(v, large, showDictBtn) {
@@ -2346,7 +2356,6 @@
         ${headerHtml(v)}
         <div class="fc-scroll-body">
           <div class="fc-front">
-            ${mediaTierHtml(v)}
             <div><span class="fc-word lp-headword-tap" role="button" tabindex="0" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="toeic" title="Chạm để mở Từ điển &amp; Gốc từ">${escHtml(v.word)}</span> <span class="fc-pos">${escHtml(v.pos)}</span></div>
             <div class="fc-ipa">${escHtml(v.ipa)}</div>
             ${audioRowHtml(v, false, true)}
@@ -2405,7 +2414,7 @@
         choices: shuffle([v, ...pickDistractors(v)])
       }));
       const prompt = q.enToVi
-        ? `<div class="center">${mediaTierHtml(v, 130)}<div class="fc-word">${escHtml(v.word)} <span class="fc-pos">${escHtml(v.pos)}</span></div>
+        ? `<div class="center"><div class="fc-word">${escHtml(v.word)} <span class="fc-pos">${escHtml(v.pos)}</span></div>
              <div class="fc-ipa">${escHtml(v.ipa)}</div>${audioRowHtml(v, false)}</div>`
         : `<div class="prompt-box"><b>Định nghĩa:</b><br><span class="def-vi-main">${escHtml(v.defVi)}</span>${v.defEn ? `<div class="def-en-sub">${escHtml(v.defEn)}</div>` : ""}</div>`;
       const opts = q.choices.map(c => {
@@ -2551,7 +2560,6 @@
       cardCache.answers = c ? c.answers : [normalizeAns(v.word)];
       const hint = `Gợi ý: <b>${escHtml((v.word || "")[0] || "")}… (${(v.word || "").length} ký tự)</b>`;
       return `<div class="quiz-box center">${headerHtml(v, `<span style="font-size:12px;color:var(--lg-ink-muted,var(--muted));">${hint}</span>`)}
-        ${mediaTierHtml(v, 118)}
         <div class="prompt-box" style="font-size:16.5px;margin:10px 0;text-align:left;">${c ? c.html : escHtml(v.defEn || v.defVi)}</div>
         <div style="color:var(--lg-ink-muted,var(--muted));">Nghĩa: <b style="color:var(--lg-ink,var(--text))">${escHtml(v.defVi)}</b> ${escHtml(v.pos)}</div>
         ${textInputHtml("Nhập từ điền vào chỗ trống...")}</div>`;
@@ -2661,7 +2669,7 @@
           ${v.examples && v.examples.length ? `<div style="margin-top:6px;font-size:13.2px;color:var(--success);line-height:1.5;">${exampleHtml(v.examples.slice(0, 1), v.word)}</div>` : ""}
           ${metaChips}
           ${v.trap ? `<div class="fc-trap-box" style="margin-top:7px;padding:6px 9px;font-size:12px;"><span class="fc-trap-ico">${vIcon("alert", 14)}</span><div><b>Bẫy TOEIC:</b> ${escHtml(v.trap)}</div></div>` : ""}
-        </div>${v.localImg ? `<img class="word-card-img" loading="lazy" decoding="async" src="${escHtml(v.localImg)}" alt="" onerror="this.style.display='none'">` : ""}</div>`;
+        </div></div>`;
       }).join("");
 
       const more = f.length > listLimit ? `<button type="button" class="btn-action" style="background:var(--primary-solid);color:#fff;width:100%;" onclick="loadMoreVocabList()">Hiện thêm (${f.length - listLimit} từ)</button>` : "";

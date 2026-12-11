@@ -25,6 +25,7 @@
     getSrsMap: () => ({}),
     onSaveSrs: () => {},
     playWordAudio: () => {},
+    stopWordAudio: () => {},
     getExtraModeButtonsHtml: () => ""
   };
 
@@ -395,7 +396,27 @@
     }
     return a;
   }
-  function bumpCard() { cardSerial++; cardCache = {}; }
+  let autoPlayTimer = null;
+  function cancelAutoPlay() {
+    if (autoPlayTimer) {
+      clearTimeout(autoPlayTimer);
+      autoPlayTimer = null;
+    }
+  }
+  function stopAudio() {
+    cancelAutoPlay();
+    if (typeof cfg.stopWordAudio === "function") {
+      try { cfg.stopWordAudio(); } catch (e) {}
+    }
+    if (window.S4UI && typeof window.S4UI.stopAllAudio === "function") {
+      window.S4UI.stopAllAudio();
+    } else if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
+      window.S4UI.stopEnglish();
+    } else if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+  function bumpCard() { stopAudio(); cardSerial++; cardCache = {}; }
   function cacheGet(key, fn) { return cardCache[key] || (cardCache[key] = fn()); }
   function tapTooSoon() {
     const now = Date.now();
@@ -892,6 +913,7 @@
   function playVocab(id, accent) {
     const v = wordsById.get(id);
     if (!v) return;
+    cancelAutoPlay();
     const langMap = { uk: "en-GB", au: "en-AU", us: "en-US" };
     cfg.playWordAudio(v._raw || v, langMap[accent] || "en-US");
   }
@@ -905,7 +927,16 @@
     else if (currentMode === "smart") should = ["listen_choice", "dictation"].includes(v._task) || (userSettings.autoAudio && ["intro", "mcq_en2vi"].includes(v._task));
     else if (currentMode === "flashcard") should = userSettings.autoAudio;
     else if (currentMode === "quiz") should = userSettings.autoAudio && !!(cardCache.quiz && cardCache.quiz.enToVi);
-    if (should) setTimeout(() => playVocab(v.id, "uk"), 120);
+    cancelAutoPlay();
+    if (should) {
+      const serial = cardSerial;
+      const wordId = v.id;
+      autoPlayTimer = setTimeout(() => {
+        autoPlayTimer = null;
+        if (serial !== cardSerial || !studyQueue.length || studyQueue[0].id !== wordId) return;
+        playVocab(wordId, "uk");
+      }, 120);
+    }
   }
 
   function computeStats() {
@@ -1492,6 +1523,7 @@
     getMode() { return currentMode; },
 
     setMode(m) {
+      stopAudio();
       currentMode = m;
       isFlipped = false;
       if (m === "smart" && studyQueue.length && !studyQueue[0]._task) { pickNextSmartItem(true); }

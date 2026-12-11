@@ -923,6 +923,33 @@
   let enAudioEl = null;
   let enLastDebug = { tier: "", url: "", lang: "", text: "", error: "" };
   let enOfflineHintShown = false;
+  const audioStoppers = new Set();
+  let isStoppingAudio = false;
+
+  function registerAudioStopper(fn) {
+    if (typeof fn !== "function") return () => {};
+    audioStoppers.add(fn);
+    return () => { audioStoppers.delete(fn); };
+  }
+
+  function stopAllAudio(exceptFn) {
+    if (isStoppingAudio) return;
+    isStoppingAudio = true;
+    try {
+      if (exceptFn !== stopEnglish) {
+        stopEnglish(true);
+      }
+      audioStoppers.forEach((fn) => {
+        if (fn === exceptFn) return;
+        try { fn(); } catch (e) {}
+      });
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    } finally {
+      isStoppingAudio = false;
+    }
+  }
 
   function hideEnOfflineAudioHint() {
     if (typeof document === "undefined") return;
@@ -1094,9 +1121,13 @@
     });
   }
 
-  function stopEnglish() {
+  function stopEnglish(skipStoppers) {
     enPlayToken++;
     if (enAudioEl) {
+      enAudioEl.onloadedmetadata = null;
+      enAudioEl.onplaying = null;
+      enAudioEl.onended = null;
+      enAudioEl.onerror = null;
       try {
         enAudioEl.pause();
         enAudioEl.removeAttribute("src");
@@ -1105,6 +1136,9 @@
     }
     if ("speechSynthesis" in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    if (!skipStoppers) {
+      stopAllAudio(stopEnglish);
     }
   }
 
@@ -1139,6 +1173,15 @@
       };
       audio.onplaying = () => {
         clearTimeout(timer);
+        if (token !== enPlayToken) {
+          try { audio.pause(); } catch (e) {}
+          if (!settled) {
+            settled = true;
+            cleanup();
+            resolve(false);
+          }
+          return;
+        }
         try { audio.playbackRate = safeRate; } catch (e) {}
         enLastDebug = { tier: tierName, url, lang, text: cleanText, error: "" };
       };
@@ -1162,8 +1205,17 @@
         audio.src = url;
         audio.playbackRate = safeRate;
         const p = audio.play();
-        if (p && typeof p.catch === "function") {
-          p.catch((err) => {
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (token !== enPlayToken) {
+              try { audio.pause(); } catch (e) {}
+              if (!settled) {
+                settled = true;
+                cleanup();
+                resolve(false);
+              }
+            }
+          }, (err) => {
             if (settled) return;
             settled = true;
             cleanup();
@@ -1928,6 +1980,8 @@
     pickEnglishVoice: pickEnglishVoice,
     speakEnglish: speakEnglish,
     stopEnglish: stopEnglish,
+    registerAudioStopper: registerAudioStopper,
+    stopAllAudio: stopAllAudio,
     hideOfflineAudioHint: hideEnOfflineAudioHint,
     getLastEnglishDebug: () => Object.assign({}, enLastDebug)
   };

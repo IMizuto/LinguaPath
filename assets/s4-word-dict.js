@@ -490,9 +490,16 @@
       global.S4UI.playEnglishAudio({ text: clean, lang: lang });
       return;
     }
+    if (global.S4UI && typeof global.S4UI.speakEnglish === "function") {
+      global.S4UI.speakEnglish(clean, { lang: lang, rate: 0.95 });
+      return;
+    }
     if (global.S4UI && typeof global.S4UI.speak === "function") {
       global.S4UI.speak(clean, lang);
       return;
+    }
+    if (global.S4UI && typeof global.S4UI.stopAllAudio === "function") {
+      global.S4UI.stopAllAudio();
     }
     if ("speechSynthesis" in global) {
       try {
@@ -514,6 +521,9 @@
     if (global.HskTTS && typeof global.HskTTS.speak === "function") {
       global.HskTTS.speak(clean, opts || {});
       return;
+    }
+    if (global.S4UI && typeof global.S4UI.stopAllAudio === "function") {
+      global.S4UI.stopAllAudio();
     }
     if ("speechSynthesis" in global) {
       try {

@@ -184,7 +184,6 @@
     .skip-known-btn { display: inline-flex; align-items: center; gap: 4px; background: var(--lg-wash, var(--bg)); border: 1px solid var(--lg-hairline, var(--border)); color: var(--muted); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .skip-known-btn:hover { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
     .fc-front { text-align: center; }
-    .fc-front-img { max-width: 100%; max-height: 160px; border-radius: 12px; object-fit: contain; background: var(--lg-wash, var(--bg)); margin: 0 auto 10px auto; display: block; border: 1px solid var(--lg-hairline, var(--border)); }
     .fc-word { font-size: 28px; font-weight: 800; color: var(--primary); }
     .fc-pos { font-size: 16px; color: var(--muted); font-weight: 500; }
     .fc-ipa { font-size: 16.5px; color: var(--danger); font-family: monospace; margin: 4px 0 8px 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -263,7 +262,6 @@
     .s4-ans-toast.wrong { background: #dc2626; }
     .center { text-align: center; }
     .word-card { background: var(--lg-surface, var(--card)) !important; border: 1px solid var(--lg-hairline, var(--border)) !important; border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-    .word-card-img { width: 128px; height: 94px; object-fit: cover; border-radius: 12px; border: 1px solid var(--lg-hairline, var(--border)); background: var(--lg-wash, var(--bg)); flex-shrink: 0; }
     .badge-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: var(--success-soft); color: var(--success); }
     .badge-status.ign { background: var(--warn-soft); color: var(--warn); }
     .list-search-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -308,8 +306,6 @@
       .sess-bar { margin-bottom: 5px; height: 4px; }
       .flashcard-wrap { padding: 10px 12px; border-radius: 16px; }
       .fc-top-bar { margin-bottom: 4px; font-size: 11px; }
-      .fc-front-img { max-height: 104px; margin-bottom: 4px; }
-      .word-card-img { width: 96px; height: 72px; }
       .fc-word { font-size: 22px; }
       .fc-pos { font-size: 13.5px; }
       .fc-ipa { font-size: 14px; margin: 2px 0 4px 0; }
@@ -577,6 +573,7 @@
     function getTodayStr() { return localDateStr(new Date()); }
     function shortTopic(t) { return t.split(" (")[0]; }
     function bumpCard() {
+      stopVocabAudio();
       cardSerial++;
       cardCache = {};
       tapLockAt = Date.now();
@@ -1132,6 +1129,55 @@
 
     /* ---------- Âm thanh ---------- */
     let audioPlayToken = 0;
+    let autoPlayTimer = null;
+    let audioStopperRegistered = false;
+    function cancelAutoPlay() {
+      if (autoPlayTimer) {
+        clearTimeout(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+    }
+    function resetVocabAudioEl() {
+      const p = $("audioPlayer");
+      if (p) {
+        p.onplaying = null;
+        p.onerror = null;
+        p.onended = null;
+        try {
+          p.pause();
+          p.removeAttribute("src");
+          p.load();
+        } catch (e) {}
+      }
+      return p;
+    }
+    function stopLocalAudioOnly() {
+      cancelAutoPlay();
+      audioPlayToken++;
+      resetVocabAudioEl();
+    }
+    function ensureAudioStopperRegistered() {
+      if (!audioStopperRegistered && window.S4UI && typeof window.S4UI.registerAudioStopper === "function") {
+        audioStopperRegistered = true;
+        window.S4UI.registerAudioStopper(stopLocalAudioOnly);
+      }
+    }
+    function stopVocabAudio(fromGlobal) {
+      stopLocalAudioOnly();
+      if (!fromGlobal) {
+        ensureAudioStopperRegistered();
+        if (window.S4UI && typeof window.S4UI.stopAllAudio === "function") {
+          window.S4UI.stopAllAudio(stopLocalAudioOnly);
+        } else if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
+          window.S4UI.stopEnglish();
+        } else if ("speechSynthesis" in window) {
+          try { speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+    }
+    ensureAudioStopperRegistered();
+    window.addEventListener("pagehide", () => stopVocabAudio());
+
     function tryPlayAudioEl(p, url, token) {
       return new Promise((resolve) => {
         if (!p || !url || token !== audioPlayToken) return resolve(false);
@@ -1141,15 +1187,30 @@
           settled = true;
           p.onplaying = null;
           p.onerror = null;
+          p.onended = null;
           resolve(ok);
         };
-        p.onplaying = () => done(true);
+        p.onplaying = () => {
+          if (token !== audioPlayToken) {
+            try { p.pause(); } catch (e) {}
+            return done(false);
+          }
+          done(true);
+        };
         p.onerror = () => done(false);
         try {
+          p.pause();
+          p.currentTime = 0;
           p.src = url;
           const pr = p.play();
           if (pr && typeof pr.then === "function") {
-            pr.then(() => done(true), () => done(false));
+            pr.then(() => {
+              if (token !== audioPlayToken) {
+                try { p.pause(); } catch (e) {}
+                return done(false);
+              }
+              done(true);
+            }, () => done(false));
           }
         } catch (e) {
           done(false);
@@ -1157,17 +1218,16 @@
       });
     }
     async function playAudio(src, word, lang, fallbackSrc) {
+      cancelAutoPlay();
       const token = ++audioPlayToken;
-      const p = $("audioPlayer");
-      if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
+      const p = resetVocabAudioEl();
+      ensureAudioStopperRegistered();
+      if (window.S4UI && typeof window.S4UI.stopAllAudio === "function") {
+        window.S4UI.stopAllAudio(stopLocalAudioOnly);
+      } else if (window.S4UI && typeof window.S4UI.stopEnglish === "function") {
         window.S4UI.stopEnglish();
       } else if ("speechSynthesis" in window) {
         try { speechSynthesis.cancel(); } catch (e) {}
-      }
-      if (p) {
-        p.onplaying = null;
-        p.onerror = null;
-        try { p.pause(); } catch (e) {}
       }
       const candidates = [];
       if (src) candidates.push(src);
@@ -1214,7 +1274,16 @@
       else if (currentMode === "smart") should = ["listen_choice", "dictation"].includes(v._task) || (userSettings.autoAudio && ["intro", "mcq_en2vi"].includes(v._task));
       else if (currentMode === "flashcard") should = userSettings.autoAudio;
       else if (currentMode === "quiz") should = userSettings.autoAudio && !!(cardCache.quiz && cardCache.quiz.enToVi);
-      if (should) setTimeout(() => playVocab(v.id, "us"), 120);
+      cancelAutoPlay();
+      if (should) {
+        const serial = cardSerial;
+        const wordId = v.id;
+        autoPlayTimer = setTimeout(() => {
+          autoPlayTimer = null;
+          if (serial !== cardSerial || !studyQueue.length || studyQueue[0].id !== wordId) return;
+          playVocab(wordId, "us");
+        }, 120);
+      }
     }
 
     /* ---------- Thống kê ---------- */
@@ -1481,6 +1550,7 @@
     };
 
     function setMode(m) {
+      stopVocabAudio();
       if (m !== "list") modeBeforeSearch = "";
       currentMode = m;
       syncModeUi(m);
@@ -1717,7 +1787,7 @@
       return `<div class="flashcard-wrap">
         ${headerHtml(v)}
         <div class="fc-scroll-body">
-          <div class="fc-front">${v.localImg ? `<img class="fc-front-img" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : ""}
+          <div class="fc-front">
             <div><span class="fc-word lp-headword-tap" role="button" tabindex="0" data-dict-term="${escHtml(v.word)}" data-dict-kind="headword" data-dict-course="ielts" title="Chạm để mở Từ điển &amp; Gốc từ">${escHtml(v.word)}</span> <span class="fc-pos">${escHtml(v.pos)}</span></div>
             <div class="fc-ipa">${v.ipa}</div>${audioRowHtml(v)}
           </div>
@@ -1749,9 +1819,8 @@
         enToVi: dir === "en2vi" || (dir === "mix" && Math.random() < 0.5),
         choices: shuffle([v, ...pickDistractors(v)])
       }));
-      const img = v.localImg ? `<img class="fc-front-img" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : "";
       const prompt = q.enToVi
-        ? `<div class="center">${img}<div class="fc-word">${v.word} <span class="fc-pos">${v.pos}</span></div>
+        ? `<div class="center"><div class="fc-word">${v.word} <span class="fc-pos">${v.pos}</span></div>
              <div class="fc-ipa">${v.ipa} <button class="audio-pill" onclick="playVocab('${escJsAttr(v.id)}','us')" aria-label="Phát âm">${vIcon("volume", 14)}</button></div></div>`
         : `<div class="prompt-box"><b>Định nghĩa:</b><br>${(v.defRaw || "").replace(/\n/g, "<br>")}</div>`;
       const opts = q.choices.map(c => {
@@ -1933,11 +2002,9 @@
     function clozeHtml(v) {
       const c = makeCloze(v);
       cardCache.answers = c ? c.answers : [normalizeAns(v.word)];
-      const img = v.localImg ? `<img class="fc-front-img" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : "";
       const hint = `Gợi ý: <b>${v.word[0]}… (${v.word.length} ký tự)</b>`;
       const postColloc = collocationHtml(v, true);
       return `<div class="quiz-box center">${headerHtml(v, `<span style="font-size:12.5px;color:var(--muted);">${hint}</span>`)}
-        ${img}
         <div class="prompt-box" style="font-size:18px;margin:12px 0;text-align:left;">${c ? c.html : (v.defRaw || "").replace(/\n/g, "<br>")}</div>
         <div style="color:var(--muted);">Nghĩa: <b>${v.defVi || v.defRaw}</b> ${v.pos}</div>
         ${textInputHtml("Nhập từ vựng...")}${postColloc ? `<div id="postAnsColloc" style="display:none;margin-top:12px;text-align:left;">${postColloc}</div>` : ""}</div>`;
@@ -2024,7 +2091,7 @@
         <div style="margin-top:8px;line-height:1.5;">${highlightVocabMultiline(v.defRaw || "", q)}</div>
         ${v.examples && v.examples.length ? `<div style="margin-top:8px;font-size:14.5px;color:var(--success);line-height:1.55;">${exampleHtml(v.examples, v.word)}</div>` : ""}
         ${collocationHtml(v, true)}
-      </div>${v.localImg ? `<img class="word-card-img" loading="lazy" src="${v.localImg}" alt="" onerror="this.style.display='none'">` : ""}</div>`;
+      </div></div>`;
     }
 
     function renderVocabListBodyHtml(words) {

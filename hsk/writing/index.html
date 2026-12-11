@@ -711,6 +711,8 @@
   <script src="./writing_essays_data.js?v=2"></script>
   <script src="./writing_data.js?v=3"></script>
   <script src="../../assets/s4-ui.js?v=70"></script>
+  <script src="../../assets/lp-vocab-collector.js"></script>
+  <script src="../../assets/lp-ai-verifier.js?v=10"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
   <script>
     (function () {
@@ -742,11 +744,13 @@
         image: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
         compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
         circle: '<circle cx="12" cy="12" r="9"/>',
-        arrowRight: '<polyline points="9 18 15 12 9 6"/>'
+        arrowRight: '<polyline points="9 18 15 12 9 6"/>',
+        copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+        sparkles: '<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/>'
       };
       function wIcon(name, size) {
         const sz = size || 13;
-        if (window.S4UI && typeof window.S4UI.icon === "function" && !["repeat", "step", "gauge", "undo", "trash", "image", "circle", "arrowRight"].includes(name)) {
+        if (window.S4UI && typeof window.S4UI.icon === "function" && !["repeat", "step", "gauge", "undo", "trash", "image", "circle", "arrowRight", "copy", "sparkles"].includes(name)) {
           const s = window.S4UI.icon(name, sz);
           if (s && s.indexOf("<svg") !== -1) return s;
         }
@@ -2201,6 +2205,8 @@
       let showOutline = false;
       let showSample = false;
       let showSourceText = true;
+      const hskWritingAiReports = {};
+      let hskWritingAiBusy = false;
 
       // Timer state
       let timerTotalSec = 15 * 60;
@@ -2336,8 +2342,70 @@
         if (!ok) return;
         const area = document.getElementById("essayInput");
         if (area) area.value = "";
+        delete hskWritingAiReports[activeEssayId];
         saveDraft(activeEssayId, "", true);
         updateEssayStats("");
+        renderEssayTab();
+      };
+
+      function buildHskWritingAiPayload() {
+        const p = DATA.essayPrompts.find(function (x) { return x.id === activeEssayId; });
+        if (!p) return null;
+        const area = document.getElementById("essayInput");
+        const essayText = area ? area.value : (drafts[p.id] || "");
+        const wordBadges = (Array.isArray(p.keywords) && p.keywords.length)
+          ? p.keywords
+          : (Array.isArray(p.suggestedWords) ? p.suggestedWords : []);
+        return {
+          level: p.level || 5,
+          taskType: p.type || (p.sourceText ? "summary" : "keywords"),
+          title: p.title || "",
+          instruction: p.instruction || "",
+          keywords: wordBadges,
+          sceneDesc: p.sceneDesc || "",
+          sourceText: p.sourceText || "",
+          essayText: essayText,
+          targetChars: p.targetChars || (p.level === 6 ? 400 : 80),
+          sampleZh: p.sampleZh || ""
+        };
+      }
+
+      window.copyHskWritingPrompt = function () {
+        if (!window.LPAIVerifier || typeof window.LPAIVerifier.buildHskWritingCopyPrompt !== "function") return;
+        const payload = buildHskWritingAiPayload();
+        if (!payload) return;
+        const promptTxt = window.LPAIVerifier.buildHskWritingCopyPrompt(payload);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(promptTxt).then(function () {
+            if (window.S4UI && window.S4UI.toast) window.S4UI.toast("success", "Đã sao chép Prompt chấm HSK vào bộ nhớ tạm!");
+          }).catch(function () {
+            if (window.S4UI && window.S4UI.toast) window.S4UI.toast("warn", "Không thể truy cập clipboard tự động.");
+          });
+        }
+      };
+
+      window.runHskWritingGrade = async function (mode) {
+        if (!window.LPAIVerifier || typeof window.LPAIVerifier.evaluateHskWritingHybrid !== "function" || hskWritingAiBusy) return;
+        const payload = buildHskWritingAiPayload();
+        if (!payload) return;
+        const targetId = activeEssayId;
+        hskWritingAiBusy = true;
+        renderEssayTab();
+        try {
+          const rep = await window.LPAIVerifier.evaluateHskWritingHybrid(payload, { mode: mode === "local" ? "local" : "hybrid" });
+          hskWritingAiReports[targetId] = rep;
+          if (window.S4UI && window.S4UI.toast) {
+            if (rep.notRated) window.S4UI.toast("warn", rep.summaryVi);
+            else if (rep.source !== "deterministic" && rep.source !== "deterministic_fallback") {
+              window.S4UI.toast("success", `Đã chấm sâu AI HSK: ${rep.scoreDisplay} (${rep.verification.groundingRatePct}% khớp trích dẫn).`);
+            } else {
+              window.S4UI.toast("info", `Đã chấm nhanh 0ms: ${rep.scoreDisplay}.`);
+            }
+          }
+        } finally {
+          hskWritingAiBusy = false;
+          renderEssayTab();
+        }
       };
 
       function updateEssayStats(val) {
@@ -2474,7 +2542,21 @@
           </div>
         ` : "";
 
-        container.innerHTML = filterHtml + pillsHtml + `
+          const connInfo = (window.LPAIVerifier && typeof window.LPAIVerifier.getAiConnectionMode === "function")
+            ? window.LPAIVerifier.getAiConnectionMode()
+            : { labelVi: "Offline 0ms · Zero-PII" };
+          const curAiRep = hskWritingAiReports[p.id] || null;
+          const aiReportHtml = (curAiRep && window.LPAIVerifier && typeof window.LPAIVerifier.renderUnifiedExamReportHtml === "function")
+            ? window.LPAIVerifier.renderUnifiedExamReportHtml(curAiRep, {
+                panelId: "hsk_w_" + p.id,
+                settingsHref: "../../settings/index.html#sec-account",
+                onCopyPromptFn: "window.copyHskWritingPrompt && window.copyHskWritingPrompt()",
+                canSpeak: true,
+                onSpeak: function (txt) { speak(txt, 0.92); }
+              })
+            : "";
+
+          container.innerHTML = filterHtml + pillsHtml + `
           <h2 style="margin:4px 0 6px;font-size:18px;">${esc(p.title)}</h2>
           <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.55;">${esc(p.instruction)}</p>
           ${kwOrSourceHtml}
@@ -2484,13 +2566,18 @@
             <span id="hanziCountLabel"></span>
             <div class="prog-track"><div class="prog-fill" id="hanziProgFill" style="width:0%"></div></div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="tool-btn on" onclick="runHskWritingGrade('local')" ${hskWritingAiBusy ? "disabled" : ""}>${wIcon("gauge", 13)} Chấm nhanh 0ms</button>
+            <button class="tool-btn" onclick="runHskWritingGrade('hybrid')" ${hskWritingAiBusy ? "disabled" : ""}>${wIcon("sparkles", 13)} ${hskWritingAiBusy ? "Đang chấm AI..." : `Chấm sâu AI (HSK ${p.level})`}</button>
+            <button class="tool-btn" onclick="copyHskWritingPrompt()">${wIcon("copy", 13)} Copy Prompt AI</button>
             <button class="tool-btn ${showOutline ? "on" : ""}" onclick="toggleEssayOutline()">${wIcon("lightbulb", 13)} Gợi ý dàn ý</button>
             <button class="tool-btn ${showSample ? "on" : ""}" onclick="toggleEssaySample()">${wIcon("file", 13)} Bài mẫu tham khảo</button>
             <button class="tool-btn danger" onclick="clearEssayDraft()">${wIcon("trash", 13)} Xóa nháp</button>
+            <a href="../../settings/index.html#sec-account" class="tool-btn" style="text-decoration:none;margin-left:auto;" title="Cấu hình API Key / Passkey AI">${esc(connInfo.labelVi)}</a>
           </div>
           ${outlineHtml}
           ${sampleHtml}
+          <div id="hskWritingAiReport">${aiReportHtml}</div>
         `;
 
         const btnSrc = document.getElementById("btnSpeakSource");

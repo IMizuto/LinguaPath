@@ -3319,6 +3319,44 @@ html.dark .sp-quota-pill.is-low { color: #fbbf24; }
 html.dark .sp-quota-pill.is-empty { color: #f87171; }
 .sp-quota-pill.is-byok { border-color: rgba(37, 99, 235, 0.36); background: rgba(37, 99, 235, 0.14); color: #2563eb; }
 html.dark .sp-quota-pill.is-byok { color: #60a5fa; }
+.sp-quota-pill.is-offline { border-color: rgba(148, 163, 184, 0.36); background: rgba(148, 163, 184, 0.14); color: var(--lg-ink); }
+
+.sp-v2-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 768px) {
+  .sp-v2-compare-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sp-v2-compare-col {
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--lg-hairline);
+  background: var(--lg-wash);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.sp-v2-compare-col.is-upgraded {
+  border-color: rgba(124, 58, 237, 0.36);
+  background: rgba(124, 58, 237, 0.08);
+}
+.sp-v2-compare-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--lg-ink-muted);
+  margin-bottom: 4px;
+}
+.sp-v2-compare-col.is-upgraded .sp-v2-compare-lbl {
+  color: #7c3aed;
+}
+html.dark .sp-v2-compare-col.is-upgraded .sp-v2-compare-lbl {
+  color: #a78bfa;
+}
 
 .sp-v2-shell {
   display: flex;

@@ -14,9 +14,11 @@ const DEV_ORIGINS = new Set([
 ]);
 
 const ALLOWED_GEMINI_MODELS = new Set([
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-pro',
   'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-2.5-flash'
+  'gemini-3.1-flash-lite'
 ]);
 
 const WORKERS_AI_MODELS_GRADE = [
@@ -44,6 +46,7 @@ const WORKERS_AI_STT_NOVA = '@cf/deepgram/nova-3';
 const WORKERS_AI_STT_WHISPER_TURBO = '@cf/openai/whisper-large-v3-turbo';
 const WORKERS_AI_STT_WHISPER_BASE = '@cf/openai/whisper';
 const MAX_BODY_BYTES = 24 * 1024;
+const MAX_EXAM_BODY_BYTES = 128 * 1024;
 const MAX_WRITING_BODY_BYTES = 600 * 1024;
 const MAX_STT_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_CHART_IMAGE_BYTES = 450 * 1024;
@@ -280,7 +283,11 @@ async function consumeWsTicket(env, ticket, rawIp, requestId = '') {
   return true;
 }
 
-async function readLimitedBody(request, llmMaxBytes, writingMaxBytes, sttMaxBytes) {
+function isRichGradeAction(action) {
+  return action === 'writing_grade' || action === 'speaking_grade' || action === 'exam_grade';
+}
+
+async function readLimitedBody(request, llmMaxBytes, writingMaxBytes, sttMaxBytes, examMaxBytes = MAX_EXAM_BODY_BYTES) {
   if (!request.body) return { ok: true, text: '', byteLength: 0 };
 
   const actionHint = request.headers.get('X-LP-Action');
@@ -290,7 +297,9 @@ async function readLimitedBody(request, llmMaxBytes, writingMaxBytes, sttMaxByte
   let total = 0;
   let effectiveLimit = actionHint === 'stt'
     ? sttMaxBytes
-    : (actionHint === 'writing_grade' ? writingMaxBytes : llmMaxBytes);
+    : (actionHint === 'writing_grade'
+      ? writingMaxBytes
+      : ((actionHint === 'speaking_grade' || actionHint === 'exam_grade') ? examMaxBytes : llmMaxBytes));
   let headProbed = actionHint !== null;
   let headPreview = '';
   try {
@@ -305,12 +314,17 @@ async function readLimitedBody(request, llmMaxBytes, writingMaxBytes, sttMaxByte
         } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"writing_grade"/.test(headPreview)) {
           effectiveLimit = writingMaxBytes;
           headProbed = true;
+        } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"(?:speaking_grade|exam_grade)"/.test(headPreview)) {
+          effectiveLimit = examMaxBytes;
+          headProbed = true;
         } else if (total + value.byteLength >= 256) {
           headPreview += headDecoder.decode();
           if (/^\s*\{[^}]{0,240}"action"\s*:\s*"stt"/.test(headPreview)) {
             effectiveLimit = sttMaxBytes;
           } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"writing_grade"/.test(headPreview)) {
             effectiveLimit = writingMaxBytes;
+          } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"(?:speaking_grade|exam_grade)"/.test(headPreview)) {
+            effectiveLimit = examMaxBytes;
           }
           headProbed = true;
         }
@@ -586,14 +600,17 @@ class BadRequestError extends Error {
 }
 
 async function runGemini(env, payload) {
-  const isWritingGrade = payload.action === 'writing_grade';
-  const model = ALLOWED_GEMINI_MODELS.has(payload.model) ? payload.model : 'gemini-3.5-flash-lite';
-  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const sysLimit = isWritingGrade ? 6000 : 2500;
-  const usrLimit = isWritingGrade ? 14000 : 10000;
-  const maxTokensCap = isWritingGrade ? 4200 : 2400;
-  const defaultTokens = isWritingGrade ? 3600 : 1800;
-  const timeoutMs = isWritingGrade ? 45000 : 25000;
+  const isRichGrade = isRichGradeAction(payload.action);
+  const primaryModel = ALLOWED_GEMINI_MODELS.has(payload.model) ? payload.model : 'gemini-2.5-flash';
+  const candidates = [primaryModel];
+  if (!candidates.includes('gemini-2.5-flash')) candidates.push('gemini-2.5-flash');
+  if (!candidates.includes('gemini-2.5-flash-lite')) candidates.push('gemini-2.5-flash-lite');
+
+  const sysLimit = isRichGrade ? 6000 : 2500;
+  const usrLimit = isRichGrade ? 14000 : 10000;
+  const maxTokensCap = isRichGrade ? 4200 : 2400;
+  const defaultTokens = isRichGrade ? 3400 : 1800;
+  const timeoutMs = isRichGrade ? 45000 : 25000;
 
   const userParts = [{ text: String(payload.userPrompt || '').slice(0, usrLimit) }];
   if (payload._chartImage) {
@@ -605,33 +622,42 @@ async function runGemini(env, payload) {
     });
   }
 
-  const upstreamRes = await fetch(geminiUrl, {
-    method: 'POST',
-    signal: AbortSignal.timeout(timeoutMs),
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': String(env.GEMINI_API_KEY)
-    },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: String(payload.systemPrompt || '').slice(0, sysLimit) }] },
-      contents: [{ role: 'user', parts: userParts }],
-      generationConfig: {
-        temperature: Math.min(0.5, Math.max(0, Number(payload.temperature) || 0.25)),
-        maxOutputTokens: Math.min(maxTokensCap, Math.max(256, Number(payload.maxOutputTokens) || defaultTokens)),
-        responseMimeType: 'application/json'
-      }
-    })
-  });
+  let lastErr = null;
+  for (let i = 0; i < candidates.length; i++) {
+    const model = candidates[i];
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const upstreamRes = await fetch(geminiUrl, {
+      method: 'POST',
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': String(env.GEMINI_API_KEY)
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: String(payload.systemPrompt || '').slice(0, sysLimit) }] },
+        contents: [{ role: 'user', parts: userParts }],
+        generationConfig: {
+          temperature: Math.min(0.5, Math.max(0, Number(payload.temperature) || 0.25)),
+          maxOutputTokens: Math.min(maxTokensCap, Math.max(256, Number(payload.maxOutputTokens) || defaultTokens)),
+          responseMimeType: 'application/json'
+        }
+      })
+    });
 
-  const upstreamJson = await upstreamRes.json().catch(() => ({}));
-  if (!upstreamRes.ok) {
-    throw new Error(upstreamJson?.error?.message || `Gemini HTTP ${upstreamRes.status}`);
+    const upstreamJson = await upstreamRes.json().catch(() => ({}));
+    if (upstreamRes.ok) {
+      const text = (upstreamJson?.candidates?.[0]?.content?.parts || [])
+        .filter((pt) => pt && !pt.thought)
+        .map((pt) => pt.text || '')
+        .join('\n');
+      return { text, model, provider: 'gemini', visionUsed: Boolean(payload._chartImage) };
+    }
+    lastErr = new Error(upstreamJson?.error?.message || `Gemini HTTP ${upstreamRes.status}`);
+    if (upstreamRes.status !== 404) {
+      throw lastErr;
+    }
   }
-  const text = (upstreamJson?.candidates?.[0]?.content?.parts || [])
-    .filter((pt) => pt && !pt.thought)
-    .map((pt) => pt.text || '')
-    .join('\n');
-  return { text, model, provider: 'gemini', visionUsed: Boolean(payload._chartImage) };
+  throw lastErr || new Error('Gemini inference failed');
 }
 
 function extractWorkersAiText(result) {
@@ -658,10 +684,11 @@ function describeWorkersAiShape(result, text) {
 
 async function runWorkersAi(env, payload, requestId) {
   const isWritingGrade = payload.action === 'writing_grade';
-  const sysLimit = isWritingGrade ? 5500 : 2200;
-  const usrLimit = isWritingGrade ? 12000 : 9000;
-  const maxTokensCap = isWritingGrade ? 4000 : 1800;
-  const defaultTokens = isWritingGrade ? 3200 : 1400;
+  const isRichGrade = isRichGradeAction(payload.action);
+  const sysLimit = isRichGrade ? 5500 : 2200;
+  const usrLimit = isRichGrade ? 12000 : 9000;
+  const maxTokensCap = isRichGrade ? 4000 : 1800;
+  const defaultTokens = isRichGrade ? 3200 : 1400;
   const sys = String(payload.systemPrompt || '').slice(0, sysLimit)
     + ' Return ONLY raw valid JSON matching the exact schema requested, with no markdown fences and no extra prose.';
   const usr = String(payload.userPrompt || '').slice(0, usrLimit);
@@ -719,7 +746,7 @@ async function runWorkersAi(env, payload, requestId) {
       }
       const result = await env.AI.run(model, textOpts);
       const text = extractWorkersAiText(result);
-      if (!text.trim() || (isWritingGrade && !extractJsonObjectFromText(text))) {
+      if (!text.trim() || (isRichGrade && !extractJsonObjectFromText(text))) {
         const invalidErr = new Error(`${model}: empty or non-JSON response (${describeWorkersAiShape(result, text)})`);
         logError('workers_ai_model_failed', requestId, invalidErr, env);
         lastErr = invalidErr;
@@ -752,6 +779,39 @@ function stripThinkingTags(rawText) {
     .trim();
 }
 
+function repairJsonString(str) {
+  let out = '';
+  let inStr = false;
+  let esc = false;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charAt(i);
+    if (esc) {
+      out += ch;
+      esc = false;
+      continue;
+    }
+    if (ch === '\\') {
+      out += ch;
+      esc = true;
+      continue;
+    }
+    if (ch === '"') {
+      inStr = !inStr;
+      out += ch;
+      continue;
+    }
+    if (inStr) {
+      if (ch === '\n') out += '\\n';
+      else if (ch === '\r') out += '\\r';
+      else if (ch === '\t') out += '\\t';
+      else out += ch;
+    } else {
+      out += ch;
+    }
+  }
+  return out.replace(/,\s*([}\]])/g, '$1');
+}
+
 function extractJsonObjectFromText(rawText) {
   const text = stripThinkingTags(rawText).replace(/^```(?:json)?\s*|\s*```$/gi, '').trim();
   const tryParse = (candidate) => {
@@ -768,7 +828,7 @@ function extractJsonObjectFromText(rawText) {
   const end = text.lastIndexOf('}');
   if (start < 0 || end <= start) return null;
   const sliced = text.slice(start, end + 1);
-  return tryParse(sliced) || tryParse(sliced.replace(/,\s*([}\]])/g, '$1'));
+  return tryParse(sliced) || tryParse(sliced.replace(/,\s*([}\]])/g, '$1')) || tryParse(repairJsonString(sliced));
 }
 
 function uint8ArrayToBase64(bytes) {
@@ -1380,7 +1440,9 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
       ? MAX_STT_BODY_BYTES
       : (actionHint === 'writing_grade'
         ? MAX_WRITING_BODY_BYTES
-        : (actionHint !== null ? MAX_BODY_BYTES : MAX_STT_BODY_BYTES));
+        : ((actionHint === 'speaking_grade' || actionHint === 'exam_grade')
+          ? MAX_EXAM_BODY_BYTES
+          : (actionHint !== null ? MAX_BODY_BYTES : MAX_STT_BODY_BYTES)));
     if (clNum > maxCl) {
       return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
     }
@@ -1420,7 +1482,7 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
     if (!sttRate.ok) return rateResponse(sttRate, headers, requestId);
   }
 
-  const body = await readLimitedBody(request, MAX_BODY_BYTES, MAX_WRITING_BODY_BYTES, MAX_STT_BODY_BYTES);
+  const body = await readLimitedBody(request, MAX_BODY_BYTES, MAX_WRITING_BODY_BYTES, MAX_STT_BODY_BYTES, MAX_EXAM_BODY_BYTES);
   if (!body.ok) return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
   let payload;
   try {
@@ -1434,6 +1496,7 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
 
   const isStt = payload.action === 'stt';
   const isWritingGrade = payload.action === 'writing_grade';
+  const isGenericRichGrade = payload.action === 'speaking_grade' || payload.action === 'exam_grade';
   const isTicketRequest = payload.action === 'ws_ticket';
   const ticketRate = isTicketRequest ? checkRateLimit('ws_ticket:' + rateIp, WS_TICKET_LIMIT_PER_HOUR) : null;
   if (!judgeChecked && passkey !== null) {
@@ -1443,7 +1506,10 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
   if (!isJudge && (passkey !== null || isTicketRequest)) return rejectAuth(rateIp, headers, requestId, ticketRate);
   if (ticketRate && !ticketRate.ok) return rateResponse(ticketRate, headers, requestId);
 
-  if (!isStt && !isWritingGrade && body.byteLength > MAX_BODY_BYTES) {
+  if (!isStt && !isWritingGrade && !isGenericRichGrade && body.byteLength > MAX_BODY_BYTES) {
+    return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
+  }
+  if (isGenericRichGrade && body.byteLength > MAX_EXAM_BODY_BYTES) {
     return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
   }
   if (isWritingGrade && body.byteLength > MAX_WRITING_BODY_BYTES) {
@@ -1580,6 +1646,9 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
   try {
     const out = await runLlm(env, payload, requestId);
     if (!out) return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
+    if (isGenericRichGrade && !extractJsonObjectFromText(out.text)) {
+      throw new Error('Invalid exam grade JSON');
+    }
     const hitNow = Date.now();
     const hourAfter = recordRateLimitHit(llmHourKey, llmHourLimit, WINDOW_MS, hitNow);
     const dayAfter = recordRateLimitHit(llmDayKey, llmDayLimit, DAY_WINDOW_MS, hitNow);

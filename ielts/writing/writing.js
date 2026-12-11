@@ -54,7 +54,7 @@
   let pzHintTier1Loading = false;
   const pzHintAiCache = {};
   const PZ_GEMINI_KEY_STORAGE = 'lp_speaking_gemini_key_v1';
-  const PZ_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+  const PZ_GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'];
 
   // Practice Zone Candidate Lobby State
   let lobbySelectedMode = 'both'; // 'both' | 'task1' | 'task2'
@@ -180,7 +180,7 @@
       ? taskData.prompt.trim()
       : '';
     if (raw) return formatPlainTextToHtml(raw);
-    const hasImgs = !!(taskData && Array.isArray(taskData.images) && taskData.images.length > 0);
+    const hasImgs = !!(taskData && taskData.taskId !== 'task2' && Array.isArray(taskData.images) && taskData.images.length > 0);
     if (hasImgs) {
       return '<em>(Quan sát câu hỏi và dữ liệu biểu đồ trực tiếp trong hình đề thi bên dưới. Viết tối thiểu 150 từ.)</em>';
     }
@@ -660,8 +660,6 @@
       if ((!finalImages || !finalImages.length) && sub && sub.type === 'free_custom' && sub.freeChartId && freeChartDataUrlMap[sub.freeChartId]) {
         finalImages = [freeChartDataUrlMap[sub.freeChartId]];
       }
-    } else if (taskObj && Array.isArray(taskObj.images) && taskObj.images.length) {
-      finalImages = taskObj.images;
     }
     const chartImageUrl = finalImages[0] || '';
     const domSample = document.getElementById('reviewSampleEssay')?.textContent || '';
@@ -686,6 +684,7 @@
   let activeV2SampleText = '';
   let activeV2Tab = 'tr';
   let activeV2RightPane = 'essay';
+  let activeV2CompareMode = false;
 
   function ensureIssueOffset(item, essayText) {
     if (!item || typeof item !== 'object') return item;
@@ -845,8 +844,19 @@
       ? (report.visionUsed ? 'Chấm bằng AI · Vision biểu đồ' : 'Chấm bằng AI')
       : 'Kiểm định định lượng 0ms';
 
-    const fallbackHtml = report.fallbackReason
-      ? `<div class="lp-v-fallback-note">${wIcon('info', 13)}<span>${escHtml(report.fallbackReason)}</span></div>`
+    const rawFallback = report.fallbackReason
+      ? (window.LPAIVerifier && typeof window.LPAIVerifier.formatFriendlyErrorVi === 'function'
+        ? window.LPAIVerifier.formatFriendlyErrorVi(report.fallbackReason)
+        : report.fallbackReason)
+      : '';
+    const fallbackHtml = rawFallback
+      ? `<div class="lp-v-fallback-note" style="flex-wrap:wrap;justify-content:space-between;gap:8px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;flex:1;min-width:200px;">${wIcon('info', 13)}<span>${escHtml(rawFallback)}</span></span>
+          <span class="lp-v-fallback-actions" style="display:inline-flex;gap:6px;flex-wrap:wrap;">
+            <a class="btn mini-btn" href="../../settings/index.html#sec-account">Cấu hình AI</a>
+            <button type="button" class="btn mini-btn" onclick="window.copyWritingPromptForAI && window.copyWritingPromptForAI()">Copy Prompt</button>
+          </span>
+        </div>`
       : '';
 
     const chartHtml = report.chartReadingVi
@@ -964,13 +974,38 @@
         : '';
 
       const rewriteHtml = rewriteText
-        ? `<div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-              <h4 class="w-v2-sec-title" style="margin:0;">3. Bài viết lại Band 8.0+ (giữ nguyên ý của bạn)</h4>
-              <button type="button" class="btn mini-btn" onclick="window.copyWritingUpgradedEssay()">Sao chép bài viết lại</button>
-            </div>
-            <div class="w-v2-rewrite-box w-v2-tone-upgrade">${escHtml(rewriteText)}</div>
-          </div>`
+        ? (() => {
+            const origParas = String(activeV2EssayText || '').split(/\r?\n\s*\r?\n+/).map(x => x.trim()).filter(Boolean);
+            const upParas = rewriteText.split(/\r?\n\s*\r?\n+/).map(x => x.trim()).filter(Boolean);
+            const maxP = Math.max(origParas.length, upParas.length);
+            const compareRows = [];
+            for (let pi = 0; pi < maxP; pi++) {
+              compareRows.push(`
+                <div class="w-v2-compare-row">
+                  <div class="w-v2-compare-col">
+                    <div class="w-v2-compare-lbl">Bài của bạn · Đoạn ${pi + 1}</div>
+                    <div>${escHtml(origParas[pi] || '(Không có đoạn tương ứng)')}</div>
+                  </div>
+                  <div class="w-v2-compare-col is-upgraded">
+                    <div class="w-v2-compare-lbl">Nâng cấp Band 8.0+ · Đoạn ${pi + 1}</div>
+                    <div>${escHtml(upParas[pi] || '')}</div>
+                  </div>
+                </div>
+              `);
+            }
+            return `<div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <h4 class="w-v2-sec-title" style="margin:0;">3. Bài viết lại Band 8.0+ (giữ nguyên ý của bạn)</h4>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn mini-btn ${activeV2CompareMode ? 'btn-primary' : ''}" onclick="window.toggleWritingV2Compare && window.toggleWritingV2Compare()">${activeV2CompareMode ? 'Xem dạng văn bản' : 'So sánh Gốc ↔ Band 8.0+'}</button>
+                  <button type="button" class="btn mini-btn" onclick="window.copyWritingUpgradedEssay()">Sao chép bài viết lại</button>
+                </div>
+              </div>
+              ${activeV2CompareMode
+                ? `<div class="w-v2-compare-grid">${compareRows.join('')}</div>`
+                : `<div class="w-v2-rewrite-box w-v2-tone-upgrade">${escHtml(rewriteText)}</div>`}
+            </div>`;
+          })()
         : '';
 
       return `<div class="w-v2-crit-panel w-v2-tone-upgrade">
@@ -1103,6 +1138,11 @@
     refreshWritingV2Split();
   };
 
+  global.toggleWritingV2Compare = function () {
+    activeV2CompareMode = !activeV2CompareMode;
+    refreshWritingV2Split();
+  };
+
   function pulseElement(el) {
     if (!el) return;
     el.classList.remove('is-pulse');
@@ -1144,7 +1184,7 @@
       });
       if (btnEl) {
         btnEl.classList.add('is-saved');
-        btnEl.textContent = 'Đã lưu SRS ✓';
+        btnEl.textContent = 'Đã lưu SRS';
       }
       if (window.S4UI) window.S4UI.toast('success', `Đã lưu “${item.word}” vào kho ôn SRS IELTS.`);
     } else if (window.S4UI) {
@@ -1324,12 +1364,23 @@
     const pill = document.getElementById('writingQuotaPill');
     if (!pill) return;
     const cfg = cfgOverride || (window.LPAIVerifier && typeof window.LPAIVerifier.getConfig === 'function' ? window.LPAIVerifier.getConfig() : {});
-    pill.classList.remove('is-ok', 'is-low', 'is-empty', 'is-byok');
+    pill.classList.remove('is-ok', 'is-low', 'is-empty', 'is-byok', 'is-offline');
 
-    if (cfg && cfg.apiKey) {
+    const connMode = (window.LPAIVerifier && typeof window.LPAIVerifier.getAiConnectionMode === 'function')
+      ? window.LPAIVerifier.getAiConnectionMode(cfg)
+      : { mode: (cfg && cfg.apiKey) ? 'byok' : ((cfg && cfg.judgePasskey) ? 'proxy' : 'offline') };
+
+    if (connMode.mode === 'byok') {
       pill.classList.add('is-byok');
       pill.textContent = 'BYOK · Không giới hạn';
       pill.title = 'Đang dùng API Key cá nhân lưu trên trình duyệt — không bị giới hạn lượt miễn phí của máy chủ.';
+      return;
+    }
+
+    if (connMode.mode === 'offline') {
+      pill.classList.add('is-offline');
+      pill.textContent = 'Offline 0ms · Zero-PII';
+      pill.title = 'Đang chạy kiểm định định lượng 0ms trên thiết bị (Zero-PII). Chạm để dán API Key cá nhân (BYOK) hoặc Passkey.';
       return;
     }
 
@@ -1346,26 +1397,26 @@
       if (rem === 0) {
         pill.classList.add('is-empty');
         pill.textContent = `Hết 0/${limit} lượt hôm nay`;
-        pill.title = `Đã hết ${limit} lượt Chấm sâu AI miễn phí hôm nay${waitMin ? ` (có lượt mới sau ~${waitMin} phút)` : ''}. Vẫn dùng được Chấm nhanh 0ms, API Key cá nhân hoặc Copy Prompt.`;
+        pill.title = `Đã hết ${limit} lượt Chấm sâu AI hôm nay${waitMin ? ` (có lượt mới sau ~${waitMin} phút)` : ''}. Vẫn dùng được Chấm nhanh 0ms, API Key cá nhân hoặc Copy Prompt.`;
       } else if (typeof q.burstRemaining === 'number' && q.burstRemaining === 0) {
         pill.classList.add('is-low');
         pill.textContent = `Tạm nghỉ nhịp (${rem}/${limit} hôm nay)`;
         pill.title = `Đạt giới hạn nhịp ${q.burstLimit || 3} lượt/giờ${waitMin ? ` (thử lại sau ~${waitMin} phút)` : ''}. Còn ${rem}/${limit} lượt trong ngày.`;
       } else if (rem <= 1) {
         pill.classList.add('is-low');
-        pill.textContent = `Còn ${rem}/${limit} lượt AI hôm nay`;
-        pill.title = `Còn ${rem}/${limit} lượt Chấm sâu AI Writing miễn phí trong 24h (chỉ trừ khi chấm thành công).`;
+        pill.textContent = `Còn ${rem}/${limit} lượt Proxy`;
+        pill.title = `Còn ${rem}/${limit} lượt Chấm sâu AI Writing qua Proxy Cá nhân trong 24h.`;
       } else {
         pill.classList.add('is-ok');
-        pill.textContent = `Còn ${rem}/${limit} lượt AI hôm nay`;
-        pill.title = `Còn ${rem}/${limit} lượt Chấm sâu AI Writing miễn phí trong 24h (chỉ trừ khi chấm thành công, xem lại Lịch sử không tốn lượt).`;
+        pill.textContent = `Còn ${rem}/${limit} lượt Proxy`;
+        pill.title = `Còn ${rem}/${limit} lượt Chấm sâu AI Writing qua Proxy Cá nhân trong 24h.`;
       }
       return;
     }
 
     pill.classList.add('is-ok');
-    pill.textContent = 'Miễn phí 5 lượt/ngày';
-    pill.title = 'Mỗi ngày có 5 lượt Chấm sâu AI Writing miễn phí (chỉ trừ khi chấm thành công, xem lại Lịch sử không tốn lượt).';
+    pill.textContent = 'Proxy Cá nhân sẵn sàng';
+    pill.title = 'Proxy AI đã xác thực Passkey cá nhân — sẵn sàng chấm sâu 3 pha.';
   }
 
   let quotaFetchInFlight = false;
@@ -1373,7 +1424,10 @@
     renderWritingQuotaPill(null);
     if (!window.LPAIVerifier || typeof window.LPAIVerifier.fetchProxyQuotaStatus !== 'function') return;
     const cfg = window.LPAIVerifier.getConfig ? window.LPAIVerifier.getConfig() : {};
-    if (cfg.apiKey || !cfg.proxyUrl || quotaFetchInFlight) return;
+    const canProxy = typeof window.LPAIVerifier.canUseProxy === 'function'
+      ? window.LPAIVerifier.canUseProxy(cfg.proxyUrl, cfg.judgePasskey)
+      : Boolean(cfg.proxyUrl && cfg.judgePasskey);
+    if (cfg.apiKey || !canProxy || quotaFetchInFlight) return;
     const isLocalOrigin = typeof location !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(location.hostname || '');
     const isRemoteProdWorker = /linguapath-ai-proxy\.[^/]+\.workers\.dev/i.test(cfg.proxyUrl);
     if (!forceRemote && isLocalOrigin && isRemoteProdWorker) return;
@@ -1398,7 +1452,10 @@
       hydrateWritingAiConfigInputs();
     }
     if (window.S4UI) {
-      window.S4UI.toast('info', 'Mỗi ngày có 5 lượt Chấm sâu AI miễn phí (chỉ trừ khi chấm thành công, xem lại Lịch sử không tốn lượt). Nhập API Key cá nhân bên dưới để dùng không giới hạn.', { duration: 4800 });
+      const modeInfo = (window.LPAIVerifier && typeof window.LPAIVerifier.getAiConnectionMode === 'function')
+        ? window.LPAIVerifier.getAiConnectionMode()
+        : { detailVi: 'Dán API Key cá nhân (BYOK) hoặc Passkey bên dưới để bật chấm sâu AI.' };
+      window.S4UI.toast('info', modeInfo.detailVi, { duration: 4800 });
     }
   };
 
@@ -3934,7 +3991,7 @@
             suggestedTime: '40 minutes',
             prompt: (sub.task2 && sub.task2.prompt && sub.task2.prompt !== 'undefined') ? sub.task2.prompt : 'Đang cập nhật đề bài Task 2...',
             promptHtml: (sub.task2 && sub.task2.promptHtml) ? sub.task2.promptHtml : '',
-            images: (sub.task2 && sub.task2.images) ? sub.task2.images : [],
+            images: [],
             sampleText: (sub.task2 && sub.task2.sampleText) ? sub.task2.sampleText : ''
           }
         }
@@ -4747,7 +4804,9 @@
       minWEl.textContent = `(Mục tiêu: ${taskData.minWords} từ)`;
     }
 
-    const taskImages = (taskData.images && taskData.images.length > 0) ? taskData.images : (lesson.images || []);
+    const taskImages = (taskKey === 'task1')
+      ? ((taskData.images && taskData.images.length > 0) ? taskData.images : (lesson.images || []))
+      : [];
     let chartHtml = '';
     if (taskImages.length > 0) {
       chartHtml = `
@@ -4957,7 +5016,7 @@
         topic: activeLesson.fullTestSpec ? (activeLesson.fullTestSpec.task2.topic || 'General') : (activeLesson.topic || 'General'),
         prompt: activeLesson.fullTestSpec ? activeLesson.fullTestSpec.task2.prompt : (activeLesson.prompt || ''),
         promptHtml: activeLesson.fullTestSpec ? (activeLesson.fullTestSpec.task2.promptHtml || '') : '',
-        images: activeLesson.fullTestSpec ? (activeLesson.fullTestSpec.task2.images || []) : [],
+        images: [],
         userText: t2Text,
         wordCount: t2Words,
         minWords: 250,
@@ -5136,6 +5195,7 @@
       if (window.S4UI) window.S4UI.prompt('Không thể sao chép tự động, hãy chọn và chép Prompt bên dưới:', aiPrompt, { title: 'Sao chép Prompt AI', multiline: true, readOnly: true, confirmText: 'Đóng' });
     });
   }
+  global.copyWritingPromptForAI = copyPromptForAI;
 
   // =========================================================================
   // 10. LIGHTBOX & SIDEBAR
@@ -6001,7 +6061,7 @@
 
     let resultHtml = '';
     if (pzHintAiBusy) {
-      resultHtml = `<div class="w-pz-hint-section">Đang tạo dàn ý riêng cho đề này bằng Gemini (<code>gemini-3.5-flash-lite</code>)...</div>`;
+      resultHtml = `<div class="w-pz-hint-section">Đang tạo dàn ý riêng cho đề này bằng Gemini (<code>${escHtml(PZ_GEMINI_MODELS[0])}</code>)...</div>`;
     } else if (cached && cached.error) {
       resultHtml = `<div class="w-pz-hint-section" style="border-color:rgba(244,63,94,0.4);"><strong>Không gọi được AI:</strong> ${escHtml(cached.error)}</div>`;
     } else if (cached && cached.data) {
@@ -6037,7 +6097,7 @@
         <div class="w-pz-hint-section">
           <h4>${wIcon('sparkles', 13)}<span>Tầng 3 · Gợi ý Dàn ý Cá nhân hóa bằng AI (Tùy chọn BYOK)</span></h4>
           <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">
-            Tận dụng Gemini API Key cá nhân (dùng chung khóa <code>lp_speaking_gemini_key_v1</code> với phòng thi Speaking, model mặc định <code>gemini-3.5-flash-lite</code>).
+            Tận dụng Gemini API Key cá nhân (dùng chung khóa <code>lp_speaking_gemini_key_v1</code> với phòng thi Speaking, model mặc định <code>${escHtml(PZ_GEMINI_MODELS[0])}</code>).
           </p>
           <div class="w-pz-ai-actions">
             <button type="button" class="btn btn-primary" onclick="window.requestPzAiOutline && window.requestPzAiOutline()" ${pzHintAiBusy ? 'disabled' : ''}>

@@ -396,6 +396,8 @@
   <script src="../hsk-tts.js?v=3"></script>
   <script src="../../assets/s4-whisper.js?v=8"></script>
   <script src="./speaking_data.js?v=3"></script>
+  <script src="../../assets/lp-vocab-collector.js"></script>
+  <script src="../../assets/lp-ai-verifier.js?v=10"></script>
   <script>
     const DONE_KEY = "lp_hsk_speaking_done_v1";
     const RAW_DATA = window.LP_HSK_SPEAKING_DATA || {};
@@ -677,7 +679,8 @@
       music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
       zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
       compass: '<circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
-      fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
+      fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
     };
 
     function spkSvg(name, size) {
@@ -1299,6 +1302,9 @@
         evalRes.targetTone = curMeta.targetTone || 0;
         evalRes.targetTones = Array.isArray(curMeta.targetTones) ? curMeta.targetTones.slice() : [];
         recResults[key] = evalRes;
+        if (doneIdToMark && evalRes.transcript) {
+          hskkTranscripts[doneIdToMark] = evalRes.transcript;
+        }
         if (doneIdToMark && (evalRes.spokenChars >= Math.min(15, evalRes.minChars) || evalRes.pct >= 55)) {
           doneMap[doneIdToMark] = true;
           try { localStorage.setItem(DONE_KEY, JSON.stringify(doneMap)); } catch (e) {}
@@ -2202,6 +2208,26 @@
             </button>
           </div>
           ${renderSrBox(key)}
+          <div class="line-card" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:800;color:var(--primary);display:inline-flex;align-items:center;gap:5px;">${spkSvg("edit", 14)} TRANSCRIPT BÀI NÓI (ZH) — CÓ THỂ SỬA HOẶC GÕ TRỰC TIẾP</span>
+              <a href="../../settings/index.html#sec-account" class="spk-btn" style="text-decoration:none;">${esc((window.LPAIVerifier && window.LPAIVerifier.getAiConnectionMode) ? window.LPAIVerifier.getAiConnectionMode().labelVi : "Offline 0ms · Zero-PII")}</a>
+            </div>
+            <textarea id="hskkTranscriptInput" class="draft-area" placeholder="Kết quả thu âm sẽ tự điền tại đây (hoặc gõ/dán bài nói tiếng Trung của bạn để chấm HSKK)..."
+              oninput="hskkTranscripts['${escJsAttr(cur.id)}']=this.value;">${esc(hskkTranscripts[cur.id] || (recResults[key] && recResults[key].transcript) || "")}</textarea>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="spk-btn" onclick="runHskkAiGrade('${escJsAttr(cur.id)}','local')" ${hskSpeakingAiBusy ? "disabled" : ""}>${spkSvg("zap", 14)} Chấm nhanh 0ms</button>
+              <button class="spk-btn" onclick="runHskkAiGrade('${escJsAttr(cur.id)}','hybrid')" ${hskSpeakingAiBusy ? "disabled" : ""}>${spkSvg("sparkle", 14)} ${hskSpeakingAiBusy ? "Đang chấm AI..." : "Chấm sâu AI (HSKK)"}</button>
+              <button class="spk-btn" onclick="copyHskkAiPrompt('${escJsAttr(cur.id)}')">${spkSvg("copy", 14)} Copy Prompt AI</button>
+            </div>
+            <div id="hskSpeakingAiReport">${(hskSpeakingAiReports[cur.id] && window.LPAIVerifier && window.LPAIVerifier.renderUnifiedExamReportHtml) ? window.LPAIVerifier.renderUnifiedExamReportHtml(hskSpeakingAiReports[cur.id], {
+              panelId: "hsk_sp_" + cur.id,
+              settingsHref: "../../settings/index.html#sec-account",
+              onCopyPromptFn: "window.copyHskkAiPrompt && window.copyHskkAiPrompt('" + escJsAttr(cur.id) + "')",
+              canSpeak: true,
+              onSpeak: function (txt) { speakZh(txt); }
+            }) : ""}</div>
+          </div>
 
           ${sampleOpen ? `
             <div class="line-card" style="margin-top:12px;">
@@ -2398,6 +2424,66 @@
         stepSpkItem(1);
       }
     });
+
+    const hskkTranscripts = {};
+    const hskSpeakingAiReports = {};
+    let hskSpeakingAiBusy = false;
+
+    function buildHskkAiPayload(promptId) {
+      const cur = (DATA.hskkPrompts || []).find((x) => x.id === promptId);
+      if (!cur) return null;
+      const key = `hskk_${cur.id}`;
+      const inp = document.getElementById("hskkTranscriptInput");
+      const tx = inp ? inp.value : (hskkTranscripts[cur.id] || (recResults[key] && recResults[key].transcript) || "");
+      hskkTranscripts[cur.id] = tx;
+      return {
+        level: cur.level || "Trung cấp",
+        part: cur.part || "p3_talk",
+        title: cur.title || "",
+        promptZh: cur.promptZh || "",
+        promptVi: cur.promptVi || "",
+        listenPassageZh: cur.listenPassageZh || "",
+        keyVocab: Array.isArray(cur.keyVocab) ? cur.keyVocab : [],
+        transcriptZh: tx,
+        sampleZh: cur.sampleZh || ""
+      };
+    }
+
+    window.copyHskkAiPrompt = function (promptId) {
+      if (!window.LPAIVerifier || typeof window.LPAIVerifier.buildHskSpeakingCopyPrompt !== "function") return;
+      const payload = buildHskkAiPayload(promptId || activeHskkId);
+      if (!payload) return;
+      const txt = window.LPAIVerifier.buildHskSpeakingCopyPrompt(payload);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          if (window.S4UI && window.S4UI.toast) window.S4UI.toast("success", "Đã sao chép Prompt chấm HSKK vào bộ nhớ tạm!");
+        }).catch(() => {});
+      }
+    };
+
+    window.runHskkAiGrade = async function (promptId, mode) {
+      if (!window.LPAIVerifier || typeof window.LPAIVerifier.evaluateHskSpeakingHybrid !== "function" || hskSpeakingAiBusy) return;
+      const id = promptId || activeHskkId;
+      const payload = buildHskkAiPayload(id);
+      if (!payload) return;
+      hskSpeakingAiBusy = true;
+      updateHskkBodyOnly();
+      try {
+        const rep = await window.LPAIVerifier.evaluateHskSpeakingHybrid(payload, { mode: mode === "local" ? "local" : "hybrid" });
+        hskSpeakingAiReports[id] = rep;
+        if (window.S4UI && window.S4UI.toast) {
+          if (rep.notRated) window.S4UI.toast("warn", rep.summaryVi);
+          else if (rep.source !== "deterministic" && rep.source !== "deterministic_fallback") {
+            window.S4UI.toast("success", `Đã chấm sâu AI HSKK: ${rep.scoreDisplay} (${rep.verification.groundingRatePct}% khớp trích dẫn).`);
+          } else {
+            window.S4UI.toast("info", `Đã chấm nhanh 0ms: ${rep.scoreDisplay}.`);
+          }
+        }
+      } finally {
+        hskSpeakingAiBusy = false;
+        updateHskkBodyOnly();
+      }
+    };
 
     function startHskkSpeechCheck(key, promptId) {
       const cur = (DATA.hskkPrompts || []).find((x) => x.id === promptId);

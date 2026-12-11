@@ -1944,6 +1944,8 @@
   <script src="data/sw_manifest.js?v=2"></script>
   <script src="data/sw_lectures.js?v=1"></script>
   <script src="../../assets/s4-ui.js?v=70"></script>
+  <script src="../../assets/lp-vocab-collector.js"></script>
+  <script src="../../assets/lp-ai-verifier.js?v=10"></script>
   <script src="../../assets/lp-ipa-audio.js?v=3"></script>
   <script src="../toeic-lectures-modal.js?v=2"></script>
   <script src="../../assets/s4-whisper.js?v=8"></script>
@@ -4002,13 +4004,22 @@
             + '</div>';
         }
 
+        var connInfo = (window.LPAIVerifier && typeof window.LPAIVerifier.getAiConnectionMode === "function")
+          ? window.LPAIVerifier.getAiConnectionMode()
+          : { labelVi: "Offline 0ms · Zero-PII" };
+        var aiBusy = Boolean(lastGradeResult && lastGradeResult.aiBusy);
         var actionHtml = '<div class="sw-action-bar">'
           + '<div class="sw-action-btns">'
-          +   '<button type="button" class="btn btn-primary" id="btnGradeSet">' + svgIcon("award", 15) + '<span>Chấm điểm &amp; Lưu tiến độ</span></button>'
+          +   '<button type="button" class="btn btn-primary" id="btnGradeSet">' + svgIcon("award", 15) + '<span>Chấm nhanh 0ms &amp; Lưu</span></button>'
+          +   '<button type="button" class="btn" id="btnToeicAiGrade"' + (aiBusy ? ' disabled' : '') + '>' + svgIcon("sparkles", 14) + '<span>' + (aiBusy ? "Đang chấm AI..." : "Chấm sâu AI (ETS 0–200)") + '</span></button>'
+          +   '<button type="button" class="btn" id="btnToeicCopyPrompt">' + svgIcon("copy", 14) + '<span>Copy Prompt AI</span></button>'
           +   '<button type="button" class="btn btn-teal" id="btnToggleSample">' + svgIcon(showSample ? "eyeOff" : "eye", 14) + '<span>' + (showSample ? "Ẩn bài mẫu" : "Xem bài mẫu Band 180–200") + '</span></button>'
           +   '<button type="button" class="btn" id="btnResetItem">' + svgIcon("refresh", 14) + '<span>Xóa nháp mục này</span></button>'
           + '</div>'
-          + '<span class="meta-pill is-muted" id="swDraftStatus">Đã tự lưu nháp</span>'
+          + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
+          +   '<a href="../../settings/index.html#sec-account" class="meta-pill is-muted" style="text-decoration:none;" title="Cấu hình API Key / Passkey AI trong Trung tâm Cài đặt">' + esc(connInfo.labelVi) + '</a>'
+          +   '<span class="meta-pill is-muted" id="swDraftStatus">Đã tự lưu nháp</span>'
+          + '</div>'
           + '</div>';
 
         return rubricHtml + actionHtml;
@@ -4036,7 +4047,126 @@
           + '<ul class="sw-feedback-list">'
           + lastGradeResult.feedbacks.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join("")
           + '</ul>'
+          + (lastGradeResult.aiReport && window.LPAIVerifier && typeof window.LPAIVerifier.renderUnifiedExamReportHtml === "function"
+            ? '<div id="swAiReportMount">' + window.LPAIVerifier.renderUnifiedExamReportHtml(lastGradeResult.aiReport, {
+                panelId: "toeic_" + (activeSetMeta ? activeSetMeta.id : "sw"),
+                settingsHref: "../../settings/index.html#sec-account",
+                onCopyPromptFn: "window._toeicCopyPromptFallback && window._toeicCopyPromptFallback()",
+                canSpeak: true,
+                onSpeak: function (txt) { speakText(txt); }
+              }) + '</div>'
+            : '<div id="swAiReportMount"></div>')
           + '</div>';
+      }
+
+      function buildToeicAiPayload() {
+        if (!activeSetData || !activeSetMeta) return null;
+        persistDraftsNow();
+        var setId = activeSetMeta.id;
+        var items = Array.isArray(activeSetData.items) ? activeSetData.items : [];
+        var collected = [];
+        items.forEach(function (it, idx) {
+          if (it.itemType === "sp_q57" || it.itemType === "sp_q810") {
+            var sqs = Array.isArray(it.subQuestions) ? it.subQuestions : [];
+            sqs.forEach(function (sq, si) {
+              var dk = String(it.itemId || "") + "__q" + (sq.qNum != null ? sq.qNum : (si + 1));
+              var tx = getDraftText(setId, dk);
+              if (countWords(tx) > 0) {
+                collected.push({
+                  code: "Q" + (sq.qNum != null ? sq.qNum : (si + 1)),
+                  prompt: sq.question || it.prompt || it.title || "",
+                  keywords: Array.isArray(sq.keywords) ? sq.keywords : [],
+                  userText: tx
+                });
+              }
+            });
+          } else {
+            var tx2 = getDraftText(setId, getDraftKey(it, 0));
+            if (countWords(tx2) > 0) {
+              collected.push({
+                code: it.shortCode || it.label || ("Mục " + (idx + 1)),
+                prompt: it.prompt || it.text || it.emailPrompt || it.title || "",
+                keywords: Array.isArray(it.targetKeywords) ? it.targetKeywords : (Array.isArray(it.keywords) ? it.keywords : []),
+                userText: tx2
+              });
+            }
+          }
+        });
+        return {
+          skill: activeSetData.skill === "speaking" ? "speaking" : "writing",
+          taskType: activeSetData.taskType || "",
+          title: activeSetMeta.title || activeSetData.title || "",
+          items: collected,
+          localScore200: lastGradeResult ? lastGradeResult.score200 : 0,
+          localSummary: lastGradeResult && Array.isArray(lastGradeResult.feedbacks) ? lastGradeResult.feedbacks[0] : ""
+        };
+      }
+
+      function copyToeicAiPrompt() {
+        if (!window.LPAIVerifier || typeof window.LPAIVerifier.buildToeicSwCopyPrompt !== "function") return;
+        var payload = buildToeicAiPayload();
+        if (!payload) return;
+        var promptTxt = window.LPAIVerifier.buildToeicSwCopyPrompt(payload);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(promptTxt).then(function () {
+            showToast("success", "Đã sao chép Prompt chấm TOEIC chuẩn ETS vào bộ nhớ tạm!", 2800);
+          }).catch(function () {
+            showToast("warn", "Không thể sao chép tự động vào clipboard.");
+          });
+        }
+      }
+      window._toeicCopyPromptFallback = copyToeicAiPrompt;
+
+      async function runToeicAiGrade() {
+        if (!window.LPAIVerifier || typeof window.LPAIVerifier.evaluateToeicSwHybrid !== "function") return;
+        if (!activeSetData || !activeSetMeta) return;
+        var setId = activeSetMeta.id;
+        var payload = buildToeicAiPayload();
+        if (!payload || !payload.items || !payload.items.length) {
+          showToast("warn", "Hãy nhập hoặc ghi âm ít nhất 1 câu trả lời trước khi chấm AI!", 2800);
+          return;
+        }
+        if (!lastGradeResult) {
+          gradeActiveSet();
+          payload.localScore200 = lastGradeResult ? lastGradeResult.score200 : 0;
+          payload.localSummary = lastGradeResult && Array.isArray(lastGradeResult.feedbacks) ? lastGradeResult.feedbacks[0] : "";
+        }
+        if (lastGradeResult) lastGradeResult.aiBusy = true;
+        renderActiveWorkspace();
+        try {
+          var aiRep = await window.LPAIVerifier.evaluateToeicSwHybrid(payload, {});
+          if (!activeSetMeta || activeSetMeta.id !== setId) return;
+          if (lastGradeResult) {
+            lastGradeResult.aiBusy = false;
+            lastGradeResult.aiReport = aiRep;
+            if (aiRep && !aiRep.notRated && aiRep.source !== "deterministic" && aiRep.source !== "deterministic_fallback" && aiRep.scoreNumeric) {
+              lastGradeResult.score200 = aiRep.scoreNumeric;
+              lastGradeResult.levelLabel = aiRep.levelLabel || lastGradeResult.levelLabel;
+              saveSubmission({
+                id: setId,
+                skill: activeSetData.skill,
+                taskType: activeSetData.taskType,
+                score200: aiRep.scoreNumeric,
+                levelLabel: lastGradeResult.levelLabel,
+                ts: Date.now()
+              });
+            }
+          }
+          renderActiveWorkspace();
+          var resEl = document.getElementById("swAiReportMount") || document.getElementById("swResultPanel");
+          if (resEl && typeof resEl.scrollIntoView === "function") {
+            try { resEl.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+          }
+          if (aiRep && aiRep.source && aiRep.source !== "deterministic" && aiRep.source !== "deterministic_fallback") {
+            showToast("success", "Đã chấm sâu AI TOEIC: " + aiRep.scoreDisplay + " (" + aiRep.verification.groundingRatePct + "% khớp trích dẫn)!", 3000);
+          } else {
+            showToast("info", "Đã hoàn tất phân tích định lượng 0ms (" + (aiRep ? aiRep.scoreDisplay : "") + ").", 2800);
+          }
+        } catch (err) {
+          if (lastGradeResult) lastGradeResult.aiBusy = false;
+          renderActiveWorkspace();
+          showToast("warn", "Không thể hoàn tất chấm AI, giữ nguyên kết quả định lượng 0ms.");
+        }
       }
 
       function renderSamplePanelHtml(item) {
@@ -5091,6 +5221,14 @@
           // 10. Grade / Toggle Sample / Reset / Done / Nav Set
           if (e.target.closest("#btnGradeSet")) {
             gradeActiveSet();
+            return;
+          }
+          if (e.target.closest("#btnToeicAiGrade")) {
+            runToeicAiGrade();
+            return;
+          }
+          if (e.target.closest("#btnToeicCopyPrompt")) {
+            copyToeicAiPrompt();
             return;
           }
           if (e.target.closest("#btnToggleSample")) {

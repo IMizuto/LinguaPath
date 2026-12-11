@@ -869,7 +869,7 @@
               <p class="st-card-desc">API Key riêng (BYOK), Passkey chấm AI, cài App và đặt lại dữ liệu</p>
             </div>
           </div>
-          <span class="st-saved-badge" id="badge-account" role="status" aria-live="polite">✓ Đã xong</span>
+          <span class="st-saved-badge" id="badge-account" role="status" aria-live="polite">Đã xong</span>
         </div>
 
         <div id="stAccountActions"></div>
@@ -889,6 +889,7 @@
 
   <script src="../assets/s4-ui.js?v=71"></script>
   <script src="../assets/s4-offline.js"></script>
+  <script src="../assets/lp-ai-verifier.js?v=10"></script>
   <script src="../auth.js?v=45"></script>
   <script src="../assets/ghibli/ghibli-theme.js?v=30"></script>
   <script>
@@ -917,7 +918,7 @@
       "s4_read_last_rendered_html", "s4_read_last_sidebar_html", "s4_read_last_lesson_cache"
     ];
     const SENSITIVE_KEYS = [
-      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "lp_ai_judge_passkey_v1", "lp_local_profile_v1", "s4_fb_admin_auth_v1"
+      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "lp_ai_proxy_url_v1", "lp_ai_judge_passkey_v1", "lp_ai_verifier_model_v1", "lp_local_profile_v1", "s4_fb_admin_auth_v1"
     ];
 
     function isProgressKey(k) {
@@ -1053,54 +1054,163 @@
       }
 
       if (accountMount) {
-        let savedByok = "";
-        let savedPasskey = "";
-        try {
-          savedByok = localStorage.getItem("lp_speaking_gemini_key_v1") || "";
-          savedPasskey = localStorage.getItem("lp_ai_judge_passkey_v1") || "";
-        } catch (e) {}
+        const verifier = window.LPAIVerifier || null;
+        const cfg = (verifier && typeof verifier.getConfig === "function")
+          ? verifier.getConfig()
+          : { apiKey: "", proxyUrl: "", judgePasskey: "", model: "gemini-2.5-flash", baseUrl: "" };
+        const connInfo = (verifier && typeof verifier.getAiConnectionMode === "function")
+          ? verifier.getAiConnectionMode(cfg)
+          : { mode: cfg.apiKey ? "byok" : "offline", labelVi: cfg.apiKey ? "BYOK" : "Offline 0ms · Zero-PII", detailVi: "" };
+        const presets = (verifier && Array.isArray(verifier.MODEL_PRESETS))
+          ? verifier.MODEL_PRESETS
+          : [
+              { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash (Mặc định)" },
+              { id: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash-Lite (Nhanh)" },
+              { id: "gemini-2.5-pro", label: "Gemini 2.5 Pro (Chuyên sâu)" },
+              { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite" },
+              { id: "gpt-4o-mini", label: "GPT-4o Mini (OpenAI / OpenRouter)" },
+              { id: "gpt-4.1-mini", label: "GPT-4.1 Mini (OpenAI / OpenRouter)" }
+            ];
+        const esc = (s) => window.S4UI?.escapeHtml ? window.S4UI.escapeHtml(String(s || "")) : String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+        const curModel = cfg.model || "gemini-2.5-flash";
+        const isPreset = presets.some(p => p.id === curModel);
+        const modelOptionsHtml = presets.map(p => `<option value="${esc(p.id)}" ${curModel === p.id ? "selected" : ""}>${esc(p.label)}</option>`).join("")
+          + `<option value="__custom__" ${!isPreset ? "selected" : ""}>Tùy chỉnh tên model khác...</option>`;
+        const statusTone = connInfo.mode === "byok" ? "rgba(16,185,129,0.16);color:#10b981;border:1px solid rgba(16,185,129,0.32)" : (connInfo.mode === "proxy" ? "rgba(37,99,235,0.16);color:#3b82f6;border:1px solid rgba(37,99,235,0.32)" : "rgba(148,163,184,0.14);color:var(--lg-ink-sub);border:1px solid var(--lg-hairline)");
+
         accountMount.innerHTML = `
-          <p style="margin:0 0 10px;font-size:13px;color:var(--lg-ink-sub);">Chế độ <strong>Zero-PII (Luật 91/2025/QH15)</strong>: không đăng nhập máy chủ. Chấm Writing/Nói mặc định chạy <strong>On-Device 100%</strong>; dán khóa bên dưới (chỉ lưu trên máy bạn) để bật AI chuyên sâu:</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--lg-hairline);background:var(--lg-wash);">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12.5px;font-weight:800;color:var(--lg-ink);">Trạng thái chấm AI hiện tại</div>
+              <div style="font-size:12px;color:var(--lg-ink-sub);margin-top:2px;">${esc(connInfo.detailVi || "Chế độ Zero-PII (Luật 91/2025/QH15): khóa chỉ lưu cục bộ trên trình duyệt, không xuất ra file backup.")}</div>
+            </div>
+            <span id="stAiModePill" style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;background:${statusTone};">${esc(connInfo.labelVi)}</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:13px;color:var(--lg-ink-sub);">Chế độ <strong>Zero-PII (Luật 91/2025/QH15)</strong>: mặc định chạy <strong>On-Device 0ms</strong>. Dán API Key cá nhân (BYOK — lưu 100% trên thiết bị, không xuất ra file JSON sao lưu) để chấm sâu cho IELTS, TOEIC SW và HSK:</p>
           <div class="st-form-grid" style="margin-bottom:10px;">
             <div>
-              <label class="st-field-label" for="inpByokKey" style="margin-top:0;">API Key AI cá nhân (BYOK — Gemini / Groq / OpenRouter)</label>
-              <input class="st-input" id="inpByokKey" type="password" autocomplete="off" placeholder="AIza... / gsk_... / sk-or-..." value="${window.S4UI?.escapeHtml?.(savedByok) || ""}">
+              <label class="st-field-label" for="inpByokKey" style="margin-top:0;">API Key AI cá nhân (Gemini / OpenAI / Groq / OpenRouter)</label>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input class="st-input" id="inpByokKey" type="password" autocomplete="off" placeholder="AIza... / sk-... / gsk_... / sk-or-..." value="${esc(cfg.apiKey)}" style="flex:1;min-width:0;">
+                <button type="button" class="st-btn" id="btnToggleByokVis" aria-label="Hiện hoặc ẩn API Key" style="padding:0 11px;flex-shrink:0;" title="Hiện/Ẩn khóa">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="st-field-label" for="selAiModel" style="margin-top:0;">Model AI mặc định</label>
+              <select class="st-select" id="selAiModel">${modelOptionsHtml}</select>
+              <input class="st-input" id="inpCustomAiModel" type="text" autocomplete="off" placeholder="Nhập ID model (vd: deepseek/deepseek-chat)" value="${!isPreset ? esc(curModel) : ""}" style="margin-top:6px;display:${!isPreset ? "block" : "none"};">
             </div>
             <div>
               <label class="st-field-label" for="inpJudgePasskey" style="margin-top:0;">Passkey AI riêng (chủ dự án / giám khảo)</label>
-              <input class="st-input" id="inpJudgePasskey" type="password" autocomplete="off" placeholder="Chỉ nhập nếu được cấp Passkey" value="${window.S4UI?.escapeHtml?.(savedPasskey) || ""}">
+              <input class="st-input" id="inpJudgePasskey" type="password" autocomplete="off" placeholder="Chỉ nhập nếu được cấp Passkey" value="${esc(cfg.judgePasskey)}">
+            </div>
+            <div>
+              <label class="st-field-label" for="inpAiBaseUrl" style="margin-top:0;">Base URL OpenAI-compatible (tùy chọn)</label>
+              <input class="st-input" id="inpAiBaseUrl" type="url" autocomplete="off" placeholder="Mặc định tự nhận theo Key (vd: https://api.openai.com/v1)" value="${esc(cfg.baseUrl)}">
             </div>
           </div>
+          <details style="margin-bottom:10px;font-size:12.5px;color:var(--lg-ink-sub);">
+            <summary style="cursor:pointer;font-weight:700;padding:4px 0;">Tùy chọn Proxy nâng cao</summary>
+            <div style="margin-top:6px;">
+              <label class="st-field-label" for="inpAiProxyUrl" style="margin-top:0;">Cloudflare Proxy URL</label>
+              <input class="st-input" id="inpAiProxyUrl" type="url" autocomplete="off" placeholder="https://linguapath-ai-proxy.hoangtheanh398.workers.dev" value="${esc(cfg.proxyUrl)}">
+            </div>
+          </details>
           <div class="st-btn-row">
-            <button type="button" class="st-btn primary" id="btnSaveAiKeys">Lưu khóa AI</button>
+            <button type="button" class="st-btn primary" id="btnSaveAiKeys">Lưu cấu hình AI</button>
+            <button type="button" class="st-btn" id="btnTestAiConn">Kiểm tra kết nối AI</button>
             <button type="button" class="st-btn" id="btnClearAiKeys">Xóa khóa AI</button>
             <button type="button" class="st-btn" id="btnAccInstall">Cài đặt / Cập nhật App</button>
           </div>
+          <div id="stAiConnResult" role="status" aria-live="polite" style="margin-top:8px;font-size:12.5px;color:var(--lg-ink-sub);"></div>
         `;
-        accountMount.querySelector("#btnSaveAiKeys")?.addEventListener("click", () => {
+
+        const collectAiForm = () => {
           const byokVal = (accountMount.querySelector("#inpByokKey")?.value || "").trim();
           const pkVal = (accountMount.querySelector("#inpJudgePasskey")?.value || "").trim();
+          const selVal = accountMount.querySelector("#selAiModel")?.value || "gemini-2.5-flash";
+          const customVal = (accountMount.querySelector("#inpCustomAiModel")?.value || "").trim();
+          const modelVal = selVal === "__custom__" ? (customVal || "gemini-2.5-flash") : selVal;
+          const baseVal = (accountMount.querySelector("#inpAiBaseUrl")?.value || "").trim();
+          const proxyVal = (accountMount.querySelector("#inpAiProxyUrl")?.value || "").trim();
+          return { apiKey: byokVal, judgePasskey: pkVal, model: modelVal, baseUrl: baseVal, proxyUrl: proxyVal };
+        };
+
+        accountMount.querySelector("#selAiModel")?.addEventListener("change", (ev) => {
+          const customInp = accountMount.querySelector("#inpCustomAiModel");
+          if (customInp) customInp.style.display = ev.target.value === "__custom__" ? "block" : "none";
+        });
+
+        accountMount.querySelector("#btnToggleByokVis")?.addEventListener("click", () => {
+          const kInp = accountMount.querySelector("#inpByokKey");
+          if (kInp) kInp.type = kInp.type === "password" ? "text" : "password";
+        });
+
+        accountMount.querySelector("#btnSaveAiKeys")?.addEventListener("click", () => {
+          const form = collectAiForm();
+          if (form.baseUrl && verifier?.isSafeAiBaseUrl && !verifier.isSafeAiBaseUrl(form.baseUrl)) {
+            window.S4UI?.toast?.("warn", "Base URL chỉ chấp nhận https:// hoặc http://localhost.");
+            return;
+          }
+          if (form.proxyUrl && verifier?.isSafeAiBaseUrl && !verifier.isSafeAiBaseUrl(form.proxyUrl)) {
+            window.S4UI?.toast?.("warn", "Proxy URL chỉ chấp nhận https:// hoặc http://localhost.");
+            return;
+          }
           try {
-            if (byokVal) localStorage.setItem("lp_speaking_gemini_key_v1", byokVal);
-            else localStorage.removeItem("lp_speaking_gemini_key_v1");
-            if (pkVal) localStorage.setItem("lp_ai_judge_passkey_v1", pkVal);
-            else localStorage.removeItem("lp_ai_judge_passkey_v1");
+            if (verifier?.saveConfig) {
+              verifier.saveConfig(form);
+            } else {
+              if (form.apiKey) localStorage.setItem("lp_speaking_gemini_key_v1", form.apiKey);
+              else localStorage.removeItem("lp_speaking_gemini_key_v1");
+              if (form.judgePasskey) localStorage.setItem("lp_ai_judge_passkey_v1", form.judgePasskey);
+              else localStorage.removeItem("lp_ai_judge_passkey_v1");
+              if (form.model) localStorage.setItem("lp_ai_verifier_model_v1", form.model);
+              if (form.baseUrl) localStorage.setItem("lp_ai_base_url_v1", form.baseUrl);
+              else localStorage.removeItem("lp_ai_base_url_v1");
+            }
             flashSaved("account");
+            renderProfileAndAccount();
             window.S4UI?.toast?.("success", "Đã lưu cấu hình AI cá nhân trên thiết bị.");
           } catch (e) {
             window.S4UI?.toast?.("warn", "Không thể lưu vào bộ nhớ trình duyệt.");
           }
         });
+
+        accountMount.querySelector("#btnTestAiConn")?.addEventListener("click", async (ev) => {
+          const btn = ev.currentTarget;
+          const resEl = accountMount.querySelector("#stAiConnResult");
+          const form = collectAiForm();
+          if (!verifier?.testAiConnection) {
+            if (resEl) resEl.textContent = "Chưa nạp bộ kiểm tra AI.";
+            return;
+          }
+          btn.disabled = true;
+          if (resEl) {
+            resEl.style.color = "var(--lg-ink-sub)";
+            resEl.textContent = "Đang kiểm tra kết nối AI...";
+          }
+          try {
+            const out = await verifier.testAiConnection(form);
+            if (resEl) {
+              resEl.style.color = out.ok ? "#10b981" : "#f59e0b";
+              resEl.textContent = out.messageVi || (out.ok ? "Kết nối thành công." : "Không thể kết nối.");
+            }
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
         accountMount.querySelector("#btnClearAiKeys")?.addEventListener("click", () => {
           try {
             localStorage.removeItem("lp_speaking_gemini_key_v1");
             localStorage.removeItem("lp_ai_judge_passkey_v1");
+            localStorage.removeItem("lp_ai_base_url_v1");
+            localStorage.removeItem("lp_ai_verifier_model_v1");
           } catch (e) {}
-          const kInp = accountMount.querySelector("#inpByokKey");
-          const pInp = accountMount.querySelector("#inpJudgePasskey");
-          if (kInp) kInp.value = "";
-          if (pInp) pInp.value = "";
           flashSaved("account");
+          renderProfileAndAccount();
           window.S4UI?.toast?.("success", "Đã xóa API Key & Passkey AI khỏi thiết bị.");
         });
         accountMount.querySelector("#btnAccInstall")?.addEventListener("click", () => window.S4Auth?.openInstallModal?.());

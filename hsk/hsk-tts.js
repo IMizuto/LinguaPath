@@ -480,9 +480,13 @@
     return sharedAudio;
   }
 
-  function stop() {
+  function stopLocalOnly() {
     playToken++;
     if (sharedAudio) {
+      sharedAudio.onloadedmetadata = null;
+      sharedAudio.onended = null;
+      sharedAudio.onerror = null;
+      sharedAudio.onplaying = null;
       try {
         sharedAudio.pause();
         sharedAudio.removeAttribute("src");
@@ -491,6 +495,23 @@
     }
     if ("speechSynthesis" in global) {
       try { global.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  let stopperRegistered = false;
+  function ensureStopperRegistered() {
+    if (!stopperRegistered && global.S4UI && typeof global.S4UI.registerAudioStopper === "function") {
+      stopperRegistered = true;
+      global.S4UI.registerAudioStopper(stopLocalOnly);
+    }
+  }
+  ensureStopperRegistered();
+
+  function stop() {
+    stopLocalOnly();
+    ensureStopperRegistered();
+    if (global.S4UI && typeof global.S4UI.stopAllAudio === "function") {
+      global.S4UI.stopAllAudio(stopLocalOnly);
     }
   }
 
@@ -621,6 +642,15 @@
 
       audio.onplaying = () => {
         clearTimeout(loadTimer);
+        if (token !== playToken) {
+          try { audio.pause(); } catch (e) {}
+          if (!settled) {
+            settled = true;
+            cleanup();
+            resolve(false);
+          }
+          return;
+        }
         try { audio.playbackRate = safeRate; } catch (e) {}
         const estMs = Math.max(25000, Math.ceil(((isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 20) / safeRate) * 1000) + 5000);
         if (playbackGuard) clearTimeout(playbackGuard);
@@ -667,8 +697,17 @@
         audio.src = url;
         audio.playbackRate = safeRate;
         const p = audio.play();
-        if (p && typeof p.catch === "function") {
-          p.catch((err) => {
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (token !== playToken) {
+              try { audio.pause(); } catch (e) {}
+              if (!settled) {
+                settled = true;
+                cleanup();
+                resolve(false);
+              }
+            }
+          }, (err) => {
             if (settled) return;
             settled = true;
             cleanup();

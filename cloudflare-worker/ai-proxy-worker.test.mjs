@@ -1003,3 +1003,52 @@ test('LP_QUOTA KV keys hash client IP instead of storing raw IP addresses', asyn
     assert.match(key, /^quota:writing_day:judge:[a-f0-9]{24}$/);
   }
 });
+
+test('speaking_grade and exam_grade support rich system prompts (>2500 chars), >24KB bodies, repair JSON, and do not consume quota on invalid JSON', async () => {
+  const longSys = 'SYSPROMPT_START ' + 'r'.repeat(3200) + ' SYSPROMPT_END';
+  const longUsr = 'u'.repeat(25 * 1024);
+  let seenSys = '';
+  let seenMaxTokens = 0;
+
+  const env = {
+    REQUIRE_JUDGE_PASSKEY: 'true',
+    JUDGE_PASSKEY: judge,
+    AI: {
+      run: async (_model, input) => {
+        seenSys = input.messages[0].content;
+        seenMaxTokens = input.max_tokens;
+        return { response: '{"scores":{"fc":7,"lr":7,"gra":7,"pr":7,},"summaryVi":"Line1\nLine2"}' };
+      }
+    }
+  };
+
+  const spRes = await post({
+    action: 'speaking_grade',
+    systemPrompt: longSys,
+    userPrompt: longUsr,
+    maxOutputTokens: 3400
+  }, { env, headers: { ...judgeHeaders, 'X-LP-Action': 'speaking_grade' } });
+  assert.equal(spRes.status, 200);
+  assert.ok(seenSys.includes('SYSPROMPT_END'), 'speaking_grade must not truncate 3200-char systemPrompt');
+  assert.equal(seenMaxTokens, 3400);
+
+  const repaired = __internals.extractJsonObjectFromText('```json\n{"summaryVi":"Line 1\nLine 2","arr":[1,2,],}\n```');
+  assert.deepEqual(repaired, { summaryVi: 'Line 1\nLine 2', arr: [1, 2] });
+  assert.equal(__internals.extractJsonObjectFromText('not json at all'), null);
+
+  const badEnv = {
+    REQUIRE_JUDGE_PASSKEY: 'true',
+    JUDGE_PASSKEY: judge,
+    AI: { run: async () => ({ response: 'not valid json output' }) }
+  };
+  const badExam = await post({
+    action: 'exam_grade',
+    systemPrompt: 'Grade HSK',
+    userPrompt: 'My Chinese essay'
+  }, { env: badEnv, headers: judgeHeaders, clientIp: '203.0.113.91' });
+  assert.equal(badExam.status, 502);
+
+  const qRes = await post({ action: 'quota_status' }, { env: badEnv, headers: judgeHeaders, clientIp: '203.0.113.91' });
+  const qData = await qRes.json();
+  assert.equal(qData.quotas.llm.used, 0);
+});

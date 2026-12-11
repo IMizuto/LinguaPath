@@ -22,16 +22,31 @@
     proxyUrl: 'lp_ai_proxy_url_v1',
     judgePasskey: 'lp_ai_judge_passkey_v1',
     model: 'lp_ai_verifier_model_v1',
+    baseUrl: 'lp_ai_base_url_v1',
     quotaCache: 'lp_ai_quota_cache_v1'
   };
 
-  var DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-  var DEFAULT_OPENAI_MODEL = 'gpt-6-luna';
-  var GEMINI_FALLBACK_CHAIN = ['gemini-3.5-flash-lite'];
+  var DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+  var DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
+  var GEMINI_FALLBACK_CHAIN = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'];
+  var MODEL_PRESETS = [
+    { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Mặc định)', provider: 'gemini' },
+    { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (Nhanh)', provider: 'gemini' },
+    { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Chuyên sâu)', provider: 'gemini' },
+    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite', provider: 'gemini' },
+    { id: 'gpt-4o-mini', label: 'GPT-4o Mini (OpenAI / OpenRouter)', provider: 'openai' },
+    { id: 'gpt-4.1-mini', label: 'GPT-4.1 Mini (OpenAI / OpenRouter)', provider: 'openai' }
+  ];
   var DEFAULT_PROXY_URL = 'https://linguapath-ai-proxy.hoangtheanh398.workers.dev';
 
   function normalizeProxyUrl(url) {
     return String(url || '').trim().replace(/\/+$/, '');
+  }
+
+  function isSafeAiBaseUrl(url) {
+    var s = String(url || '').trim();
+    if (!s) return false;
+    return /^https:\/\//i.test(s) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/i.test(s);
   }
 
   function canUseProxy(proxyUrl, judgePasskey) {
@@ -698,9 +713,7 @@
     }
 
     var srcStr = String(sourceText || '');
-    var normSrc = normalizeForMatch(srcStr);
-    var normQ = normalizeForMatch(rawQuote);
-    if (!normSrc || !normQ) {
+    if (!srcStr.trim() || !rawQuote) {
       return {
         quote: rawQuote,
         verified: false,
@@ -737,9 +750,78 @@
       }
     }
 
+    // 1b. CJK (Hanzi) punctuation-insensitive match & fuzzy window
+    if (/[\u4e00-\u9fff\u3400-\u4dbf]/.test(rawQuote)) {
+      var cjkMap = [];
+      var srcCompact = '';
+      for (var ci = 0; ci < srcStr.length; ci++) {
+        var ch = srcStr.charAt(ci);
+        if (/[\u4e00-\u9fff\u3400-\u4dbfA-Za-z0-9]/.test(ch)) {
+          cjkMap.push(ci);
+          srcCompact += ch.toLowerCase();
+        }
+      }
+      var qCompact = rawQuote.replace(/[^\u4e00-\u9fff\u3400-\u4dbfA-Za-z0-9]/g, '').toLowerCase();
+      if (qCompact.length >= 2 && srcCompact.length >= qCompact.length) {
+        var cjkIdx = srcCompact.indexOf(qCompact);
+        if (cjkIdx !== -1) {
+          var sOffCjk = cjkMap[cjkIdx];
+          var eOffCjk = cjkMap[cjkIdx + qCompact.length - 1] + 1;
+          return {
+            quote: rawQuote,
+            verified: true,
+            isAdvisory: false,
+            matchType: 'exact',
+            similarity: 1.0,
+            matchedSpan: srcStr.slice(sOffCjk, eOffCjk),
+            start: sOffCjk,
+            end: eOffCjk
+          };
+        }
+        if (qCompact.length >= 4) {
+          var bestCjkSim = 0;
+          var bestCjkStart = -1;
+          var bestCjkEnd = -1;
+          for (var cs = 0; cs <= srcCompact.length - qCompact.length; cs++) {
+            var win = srcCompact.slice(cs, cs + qCompact.length);
+            var cjkSim = 1 - (levenshtein(qCompact, win) / qCompact.length);
+            if (cjkSim > bestCjkSim) {
+              bestCjkSim = cjkSim;
+              bestCjkStart = cjkMap[cs];
+              bestCjkEnd = cjkMap[cs + qCompact.length - 1] + 1;
+            }
+          }
+          if (bestCjkSim >= 0.85 && bestCjkStart !== -1) {
+            return {
+              quote: rawQuote,
+              verified: true,
+              isAdvisory: false,
+              matchType: 'fuzzy',
+              similarity: Math.round(bestCjkSim * 100) / 100,
+              matchedSpan: srcStr.slice(bestCjkStart, bestCjkEnd),
+              start: bestCjkStart,
+              end: bestCjkEnd
+            };
+          }
+        }
+      }
+      return {
+        quote: rawQuote,
+        verified: false,
+        isAdvisory: false,
+        matchType: 'unverified_hallucination',
+        similarity: 0,
+        matchedSpan: '',
+        start: -1,
+        end: -1
+      };
+    }
+
+    var normSrc = normalizeForMatch(srcStr);
+    var normQ = normalizeForMatch(rawQuote);
     var qTokens = tokenizeNorm(rawQuote);
     var srcTokens = extractTokensWithOffsets(srcStr);
-    if (!qTokens.length || !srcTokens.length) {
+    if (!normSrc || !normQ || !qTokens.length || !srcTokens.length) {
       return {
         quote: rawQuote,
         verified: false,
@@ -1017,8 +1099,29 @@
 
     // Task 1 data signals (numbers/percentages/years/trends)
     var hasTask1Numbers = /\b(\d+(?:\.\d+)?%|\d{4}|\d+(?:,\d{3})+|\bpercent\b|\bmillion\b|\bthousand\b|\btripled\b|\bdoubled\b|\bhalved\b)/i.test(raw);
-    var hasOverviewSignal = /\b(overall|in\s+general|generally\s+speaking|it\s+is\s+clear\s+that|it\s+can\s+be\s+seen\s+that|broadly\s+speaking)\b/i.test(raw);
+    var hasOverviewSignal = /\b(overall|in\s+general|generally\s+speaking|broadly\s+speaking|as\s+a\s+whole|at\s+first\s+glance|most\s+notably|the\s+most\s+notable|it\s+is\s+(?:clear|evident|apparent|noticeable)\s+that|it\s+can\s+be\s+seen\s+that|in\s+summary|to\s+summari[sz]e|clearly\s+shows\s+that)\b/i.test(raw);
     var hasConclusionSignal = /\b(in\s+conclusion|to\s+conclude|to\s+sum\s+up|in\s+summary|all\s+things\s+considered)\b/i.test(raw);
+
+    // Prompt copy ratio (4-gram overlap with prompt when prompt >= 15 words and essay >= 40 words)
+    var promptCopyRatioPct = 0;
+    var promptRaw = String(o.prompt || '').trim();
+    if (promptRaw && wordCount >= 40) {
+      var promptTokens = normalizeForMatch(promptRaw).split(/\s+/).filter(Boolean);
+      if (promptTokens.length >= 15 && wordsLower.length >= 12) {
+        var promptGrams = new Set();
+        for (var pi = 0; pi <= promptTokens.length - 4; pi++) {
+          promptGrams.add(promptTokens[pi] + ' ' + promptTokens[pi + 1] + ' ' + promptTokens[pi + 2] + ' ' + promptTokens[pi + 3]);
+        }
+        var essayNormTokens = normalizeForMatch(raw).split(/\s+/).filter(Boolean);
+        var totalEssayGrams = Math.max(1, essayNormTokens.length - 3);
+        var copiedGrams = 0;
+        for (var ei = 0; ei <= essayNormTokens.length - 4; ei++) {
+          var g4 = essayNormTokens[ei] + ' ' + essayNormTokens[ei + 1] + ' ' + essayNormTokens[ei + 2] + ' ' + essayNormTokens[ei + 3];
+          if (promptGrams.has(g4)) copiedGrams++;
+        }
+        promptCopyRatioPct = Math.min(100, Math.round((copiedGrams / totalEssayGrams) * 100));
+      }
+    }
 
     return {
       wordCount: wordCount,
@@ -1045,6 +1148,7 @@
       hasTask1Numbers: hasTask1Numbers,
       hasOverviewSignal: hasOverviewSignal,
       hasConclusionSignal: hasConclusionSignal,
+      promptCopyRatioPct: promptCopyRatioPct,
       grammarFindings: grammarFindings,
       lexicalUpgrades: lexicalUpgrades,
       wpm: typeof o.wpm === 'number' ? o.wpm : null,
@@ -1133,9 +1237,16 @@
       capCriterion('gra', capGraHigh, 'Phát hiện ' + majorErrCount + ' lỗi ngữ pháp có trích dẫn (' + majorPer100 + ' lỗi/100 từ) → giới hạn GRA tối đa ' + capGraHigh + '.');
     }
 
-    // Task 1 missing overview check
-    if (isTask1 && wc >= 100 && !metrics.hasOverviewSignal && metrics.paragraphCount < 3) {
+    // Task 1 missing overview check (applies regardless of paragraph count when >= 100 words)
+    if (isTask1 && wc >= 100 && !metrics.hasOverviewSignal) {
       capCriterion('tr', 6, 'Task 1 chưa thấy đoạn Overview rõ ràng (vd: "Overall, ...") → theo chuẩn IELTS 2023+, TA tối đa 6.');
+    }
+
+    // Heavy prompt-copying check (4-gram overlap with prompt)
+    if (Number(metrics.promptCopyRatioPct) >= 60) {
+      capCriterion('tr', 5, 'Phát hiện ~' + metrics.promptCopyRatioPct + '% cụm từ chép nguyên văn đề bài (cần paraphrase) → theo chuẩn IELTS, TA/TR tối đa 5.');
+    } else if (Number(metrics.promptCopyRatioPct) >= 40) {
+      capCriterion('tr', 6, 'Tỷ lệ trùng nguyên văn đề bài cao (~' + metrics.promptCopyRatioPct + '%) → cần tự diễn đạt lại để đạt TA/TR Band 7+.');
     }
 
     var overall = computeWritingTaskBand(scores, { wholeCriteria: wholeCriteria });
@@ -1205,7 +1316,7 @@
     var isTask1 = o.taskType === 'task1' || Number(o.minWords) === 150;
     var taskType = isTask1 ? 'task1' : 'task2';
     var minWords = Number(o.minWords) || (isTask1 ? 150 : 250);
-    var m = analyzeDeterministicMetrics(text, { skill: 'writing' });
+    var m = analyzeDeterministicMetrics(text, { skill: 'writing', prompt: o.prompt });
 
     if (m.wordCount < 5) {
       return {
@@ -1462,6 +1573,14 @@
         criterion: isTask1 ? 'TA' : 'TR',
         titleVi: 'Thiếu độ dài tối thiểu (' + m.wordCount + '/' + minWords + ' từ)',
         detailVi: 'Thiếu số từ sẽ kéo trần điểm ' + (isTask1 ? 'Task Achievement' : 'Task Response') + ' xuống theo thang IELTS.'
+      });
+    }
+    if (Number(m.promptCopyRatioPct) >= 40) {
+      priorityAlerts.push({
+        severity: m.promptCopyRatioPct >= 60 ? 'critical' : 'major',
+        criterion: isTask1 ? 'TA' : 'TR',
+        titleVi: 'Chép nguyên văn nhiều từ đề bài (~' + m.promptCopyRatioPct + '%)',
+        detailVi: 'Giám khảo IELTS sẽ trừ các đoạn chép nguyên đề khi tính dung lượng và vốn từ. Hãy paraphrase phần mở bài.'
       });
     }
     if (isTask1 && !m.hasOverviewSignal && m.wordCount >= 80) {
@@ -1766,17 +1885,13 @@
     var skill = o.skill === 'speaking' ? 'speaking' : 'writing';
     var parsed = rawJson;
     if (typeof rawJson === 'string') {
-      var cleaned = stripThinkingTags(rawJson).replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-      var startIdx = cleaned.indexOf('{');
-      var endIdx = cleaned.lastIndexOf('}');
-      if (startIdx !== -1 && endIdx > startIdx) cleaned = cleaned.slice(startIdx, endIdx + 1);
-      parsed = JSON.parse(cleaned);
+      parsed = parseJsonLenient(rawJson);
     }
     if (!parsed || typeof parsed !== 'object') {
       throw new Error('LLM payload không phải đối tượng JSON hợp lệ.');
     }
 
-    var metrics = o.metrics || analyzeDeterministicMetrics(sourceText, { skill: skill });
+    var metrics = o.metrics || analyzeDeterministicMetrics(sourceText, { skill: skill, prompt: o.prompt });
     var verifiedCount = 0;
     var unverifiedCount = 0;
     var advisoryCount = 0;
@@ -2162,11 +2277,16 @@
       });
     }
 
+    var spFilteredVocabCount = 0;
     var spVocabTable = Array.isArray(parsed.vocabTable)
-      ? parsed.vocabTable.slice(0, 10).map(function (v) {
+      ? parsed.vocabTable.slice(0, 12).map(function (v) {
         if (!v || typeof v !== 'object') return null;
         var word = String(v.word || v.term || '').trim();
         if (!word) return null;
+        if (isPhraseAlreadyInEssay(word, sourceText)) {
+          spFilteredVocabCount++;
+          return null;
+        }
         return {
           word: word,
           pos: String(v.pos || '(phrase)').trim(),
@@ -2175,8 +2295,37 @@
           replaceFrom: String(v.replaceFrom || v.from || '').trim(),
           exampleEn: String(v.exampleEn || v.example || '').trim()
         };
-      }).filter(Boolean)
+      }).filter(Boolean).slice(0, 10)
       : [];
+
+    var spMissingEvidenceCriteria = [];
+    var spCf = parsed.criteriaFeedback || {};
+    var spNbt = parsed.nextBandTips || {};
+    var spRawScoresCheck = parsed.scores || {};
+    ['fc', 'lr', 'gra', 'pr'].forEach(function (ck) {
+      var sVal = Number(spRawScoresCheck[ck]);
+      if (isFinite(sVal) && sVal > 0 && sVal <= 7 && spIssues[ck].length === 0) {
+        spMissingEvidenceCriteria.push(ck.toUpperCase());
+        var fbStr = String(spCf[ck] || '').trim();
+        if (fbStr.length >= 15) {
+          spIssues[ck].push({
+            evidenceQuote: '(Tổng thể tiêu chí)',
+            fix: '',
+            reasonVi: fbStr,
+            howToFixVi: String(spNbt[ck] || '').trim(),
+            severity: sVal <= 6 ? 'major' : 'minor',
+            verified: true,
+            isAdvisory: true,
+            matchType: 'advisory',
+            similarity: 1.0,
+            matchedSpan: '',
+            start: -1,
+            end: -1
+          });
+          advisoryCount++;
+        }
+      }
+    });
 
     var totalChecked = verifiedCount + unverifiedCount;
     var groundingRatePct = totalChecked > 0 ? Math.round((verifiedCount / totalChecked) * 100) : 100;
@@ -2204,6 +2353,7 @@
 
     return {
       schemaVersion: 2,
+      summaryVi: cleanSummaryVi(parsed.summaryVi || ''),
       grammarFixes: grammarFixes,
       vocabUpgrades: lexicalUpgrades,
       criteriaIssues: spIssues,
@@ -2220,7 +2370,9 @@
         groundingRatePct: groundingRatePct,
         status: status,
         sanityAdjustments: sanityAdjustments,
-        sanityPassed: sanityAdjustments.length === 0
+        sanityPassed: sanityAdjustments.length === 0,
+        filteredDuplicateVocabCount: spFilteredVocabCount,
+        missingEvidenceCriteria: spMissingEvidenceCriteria
       }
     };
   }
@@ -2304,15 +2456,14 @@
 
   function normalizeGeminiModel(rawModel) {
     var m = String(rawModel || '').trim().replace(/^models\//i, '');
-    if (m === DEFAULT_OPENAI_MODEL) return DEFAULT_OPENAI_MODEL;
-    if (m === DEFAULT_GEMINI_MODEL) return DEFAULT_GEMINI_MODEL;
-    if (/^gpt-/i.test(m)) return DEFAULT_OPENAI_MODEL;
+    if (!m) return DEFAULT_GEMINI_MODEL;
+    if (/^[a-zA-Z0-9._:/-]{2,80}$/.test(m)) return m;
     return DEFAULT_GEMINI_MODEL;
   }
 
   // Config helpers (safe in both Browser & Node)
   function getConfig() {
-    var cfg = { apiKey: '', proxyUrl: DEFAULT_PROXY_URL, judgePasskey: '', model: DEFAULT_GEMINI_MODEL };
+    var cfg = { apiKey: '', proxyUrl: DEFAULT_PROXY_URL, judgePasskey: '', model: DEFAULT_GEMINI_MODEL, baseUrl: '' };
     try {
       if (typeof localStorage !== 'undefined') {
         cfg.apiKey = String(localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
@@ -2321,9 +2472,8 @@
         cfg.judgePasskey = String(localStorage.getItem(STORAGE_KEYS.judgePasskey) || '').trim();
         var rawM = String(localStorage.getItem(STORAGE_KEYS.model) || '').trim();
         cfg.model = normalizeGeminiModel(rawM);
-        if (rawM && cfg.model !== rawM) {
-          localStorage.setItem(STORAGE_KEYS.model, cfg.model);
-        }
+        var rawBase = String(localStorage.getItem(STORAGE_KEYS.baseUrl) || '').trim();
+        cfg.baseUrl = isSafeAiBaseUrl(rawBase) ? normalizeProxyUrl(rawBase) : '';
       }
     } catch (e) {}
     return cfg;
@@ -2344,10 +2494,77 @@
         if (partial.judgePasskey) localStorage.setItem(STORAGE_KEYS.judgePasskey, String(partial.judgePasskey).trim());
         else localStorage.removeItem(STORAGE_KEYS.judgePasskey);
       }
-      if (partial.model !== undefined && partial.model) {
-        localStorage.setItem(STORAGE_KEYS.model, String(partial.model).trim());
+      if (partial.model !== undefined) {
+        var cleanModel = String(partial.model || '').trim();
+        if (cleanModel) localStorage.setItem(STORAGE_KEYS.model, normalizeGeminiModel(cleanModel));
+        else localStorage.removeItem(STORAGE_KEYS.model);
+      }
+      if (partial.baseUrl !== undefined) {
+        var cleanBase = String(partial.baseUrl || '').trim();
+        if (cleanBase && isSafeAiBaseUrl(cleanBase)) localStorage.setItem(STORAGE_KEYS.baseUrl, normalizeProxyUrl(cleanBase));
+        else localStorage.removeItem(STORAGE_KEYS.baseUrl);
       }
     } catch (e) {}
+  }
+
+  function getAiConnectionMode(cfgOverride) {
+    var cfg = cfgOverride || getConfig();
+    var hasKey = Boolean(String(cfg.apiKey || '').trim());
+    var hasProxy = canUseProxy(cfg.proxyUrl, cfg.judgePasskey);
+    if (hasKey) {
+      return {
+        mode: 'byok',
+        labelVi: 'BYOK · Không giới hạn',
+        detailVi: 'Đang dùng API Key cá nhân lưu trên thiết bị (' + (cfg.model || DEFAULT_GEMINI_MODEL) + ').',
+        canCallAi: true
+      };
+    }
+    if (hasProxy) {
+      return {
+        mode: 'proxy',
+        labelVi: 'Proxy Cá nhân',
+        detailVi: 'Kết nối qua Proxy AI riêng đã xác thực Passkey.',
+        canCallAi: true
+      };
+    }
+    return {
+      mode: 'offline',
+      labelVi: 'Offline 0ms · Zero-PII',
+      detailVi: 'Đang chấm định lượng 0ms trên thiết bị. Dán API Key cá nhân (BYOK) hoặc Passkey trong Cài đặt để bật chấm sâu AI.',
+      canCallAi: false
+    };
+  }
+
+  function formatFriendlyErrorVi(err) {
+    if (!err) return 'Không thể kết nối AI lúc này, đang dùng kết quả chấm định lượng 0ms trên thiết bị.';
+    var raw = typeof err === 'string' ? err : String(err.message || err.code || '');
+    var status = typeof err === 'object' && err.status ? Number(err.status) : 0;
+    var code = typeof err === 'object' && err.code ? String(err.code) : '';
+    if (code === 'PASSKEY_REQUIRED' || status === 403 || /PASSKEY_REQUIRED|Personal AI Passkey/i.test(raw)) {
+      return 'Proxy AI riêng đang bật khóa Passkey (Zero-PII). Hãy nhập API Key cá nhân (BYOK) hoặc Passkey trong Cài đặt AI để bật chấm sâu AI.';
+    }
+    if (raw === 'NO_KEY_OR_PROXY' || raw === 'NO_PROXY_CONFIGURED') {
+      return 'Chưa cấu hình API Key cá nhân (BYOK) hoặc Passkey. Đang dùng kết quả chấm định lượng 0ms trên thiết bị (Zero-PII).';
+    }
+    if (status === 401 || /API_KEY_INVALID|API key not valid|incorrect api key|invalid_api_key/i.test(raw)) {
+      return 'API Key không hợp lệ hoặc đã hết hạn. Vui lòng kiểm tra lại khóa trong Cài đặt AI.';
+    }
+    if (status === 429 || /rate limit|quota|resource_exhausted/i.test(raw)) {
+      return 'AI tạm chạm giới hạn tần suất (429). Vui lòng đợi ít phút, đổi model dự phòng hoặc dùng nút Copy Prompt.';
+    }
+    if (status === 502 || status === 503 || /LLM_FAILED|AI_UNAVAILABLE/i.test(raw)) {
+      return 'Máy chủ AI tạm bận hoặc phản hồi không ổn định. Hệ thống đã tự giữ kết quả chấm 0ms để bạn không mất bài.';
+    }
+    if (/timeout|aborted|Hết thời gian/i.test(raw)) {
+      return 'Kết nối AI quá thời gian chờ. Hãy kiểm tra mạng hoặc thử lại với model nhanh hơn (vd: gemini-2.5-flash-lite).';
+    }
+    if (/Invalid JSON/i.test(raw)) {
+      return 'AI trả về định dạng chưa chuẩn JSON. Hãy thử chấm lại hoặc đổi model trong Cài đặt AI.';
+    }
+    if (/Failed to fetch|NetworkError|Load failed/i.test(raw)) {
+      return 'Không thể kết nối mạng tới nhà cung cấp AI (kiểm tra kết nối Internet hoặc Base URL).';
+    }
+    return raw;
   }
 
   function getCachedQuotaStatus() {
@@ -2520,8 +2737,11 @@
     var judgePasskey = String(p.judgePasskey || cfg.judgePasskey || '').trim();
     if (!canUseProxy(proxyUrl, judgePasskey)) proxyUrl = '';
     var apiKey = String(p.apiKey !== undefined ? p.apiKey : (cfg.apiKey || '')).trim();
+    var customBaseUrl = String(p.baseUrl !== undefined ? p.baseUrl : (cfg.baseUrl || '')).trim();
     var model = normalizeGeminiModel(p.model || cfg.model || DEFAULT_GEMINI_MODEL);
-    var defaultTimeout = p.action === 'writing_grade' ? (p.pipeline === 'v2' ? 120000 : 48000) : 28000;
+    var defaultTimeout = (p.action === 'writing_grade' || p.action === 'speaking_grade' || p.action === 'exam_grade')
+      ? (p.pipeline === 'v2' ? 120000 : 48000)
+      : 28000;
     var timeoutMs = Number(p.timeoutMs) || defaultTimeout;
     var validChartImage = (p.chartImage && p.chartImage.base64 && p.chartImage.mimeType)
       ? { mimeType: String(p.chartImage.mimeType), base64: String(p.chartImage.base64) }
@@ -2680,55 +2900,41 @@
             ]
           : (p.userPrompt || '');
 
-        // Tier 3A: OpenRouter BYOK
-        if (/^sk-or-/i.test(apiKey)) {
-          var orModel = /gpt-/i.test(model) ? ('openai/' + model.replace(/^openai\//i, '')) : ('google/' + DEFAULT_GEMINI_MODEL);
-          var orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + apiKey,
-              'HTTP-Referer': (typeof location !== 'undefined' && location.origin && location.origin !== 'null') ? location.origin : 'https://imizuto.github.io',
-              'X-Title': 'LinguaPath AI Verifier'
-            },
-            body: JSON.stringify({
-              model: orModel,
-              temperature: p.temperature != null ? p.temperature : 0.25,
-              max_tokens: p.maxOutputTokens || 2048,
-              response_format: { type: 'json_object' },
-              messages: [
-                { role: 'system', content: p.systemPrompt || '' },
-                { role: 'user', content: multiModalUserContent }
-              ]
-            }),
-            signal: controller ? controller.signal : undefined
-          });
-          var orJson = await orRes.json().catch(function () { return {}; });
-          if (!orRes.ok) {
-            throw new Error((orJson.error && orJson.error.message) || ('OpenRouter HTTP ' + orRes.status));
-          }
-          var orText = orJson.choices && orJson.choices[0] && orJson.choices[0].message ? orJson.choices[0].message.content : '';
-          return {
-            rawText: String(orText || ''),
-            tier: 'byok_openrouter',
-            tierLabel: 'AI Examiner (OpenRouter) + Kiểm chứng trích dẫn',
-            model: orModel,
-            visionUsed: Boolean(validChartImage),
-            quota: null
-          };
-        }
+        var hasCustomBase = isSafeAiBaseUrl(customBaseUrl);
+        var isOpenAiKey = /^(sk-|gsk_)/i.test(apiKey) || (!/^(AIza|AQ\.)/i.test(apiKey) && hasCustomBase);
 
-        // Tier 3B: OpenAI Direct BYOK (gpt-6-luna)
-        if (/^sk-/i.test(apiKey)) {
-          var oaModel = /^gpt-/i.test(model) ? model : DEFAULT_OPENAI_MODEL;
-          var oaRes = await fetch('https://api.openai.com/v1/chat/completions', {
+        // Tier 3A/3B: OpenAI-compatible BYOK (OpenRouter, Groq, OpenAI, Custom Base URL)
+        if (isOpenAiKey) {
+          var endpointBase = hasCustomBase
+            ? normalizeProxyUrl(customBaseUrl).replace(/\/chat\/completions$/i, '')
+            : (/^gsk_/i.test(apiKey)
+              ? 'https://api.groq.com/openai/v1'
+              : (/^sk-or-/i.test(apiKey) ? 'https://openrouter.ai/api/v1' : 'https://api.openai.com/v1'));
+          var isOpenRouter = /openrouter\.ai/i.test(endpointBase) || /^sk-or-/i.test(apiKey);
+          var isGroq = /api\.groq\.com/i.test(endpointBase) || /^gsk_/i.test(apiKey);
+          var compatModel = model;
+          if (isOpenRouter) {
+            if (compatModel.indexOf('/') === -1) {
+              compatModel = /^gpt-/i.test(compatModel) ? ('openai/' + compatModel) : ('google/' + compatModel);
+            }
+          } else if (isGroq) {
+            if (/^(gemini-|gpt-)/i.test(compatModel)) compatModel = 'llama-3.3-70b-versatile';
+          } else if (!hasCustomBase && /^gemini-/i.test(compatModel)) {
+            compatModel = DEFAULT_OPENAI_MODEL;
+          }
+          var compatHeaders = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          };
+          if (isOpenRouter) {
+            compatHeaders['HTTP-Referer'] = (typeof location !== 'undefined' && location.origin && location.origin !== 'null') ? location.origin : 'https://imizuto.github.io';
+            compatHeaders['X-Title'] = 'LinguaPath AI Verifier';
+          }
+          var oaRes = await fetch(endpointBase + '/chat/completions', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + apiKey
-            },
+            headers: compatHeaders,
             body: JSON.stringify({
-              model: oaModel,
+              model: compatModel,
               temperature: p.temperature != null ? p.temperature : 0.25,
               max_tokens: p.maxOutputTokens || 2048,
               response_format: { type: 'json_object' },
@@ -2741,14 +2947,20 @@
           });
           var oaJson = await oaRes.json().catch(function () { return {}; });
           if (!oaRes.ok) {
-            throw new Error((oaJson.error && oaJson.error.message) || ('OpenAI HTTP ' + oaRes.status));
+            var oaErr = new Error((oaJson.error && oaJson.error.message) || ('OpenAI/Compatible HTTP ' + oaRes.status));
+            oaErr.status = oaRes.status;
+            throw oaErr;
           }
           var oaText = oaJson.choices && oaJson.choices[0] && oaJson.choices[0].message ? oaJson.choices[0].message.content : '';
+          var tierTag = isOpenRouter ? 'byok_openrouter' : (isGroq ? 'byok_groq' : 'byok_openai');
+          var tierTitle = isOpenRouter
+            ? 'AI Examiner (OpenRouter) + Kiểm chứng trích dẫn'
+            : (isGroq ? 'AI Examiner (Groq) + Kiểm chứng trích dẫn' : 'AI Examiner (BYOK) + Kiểm chứng trích dẫn');
           return {
             rawText: String(oaText || ''),
-            tier: 'byok_openai',
-            tierLabel: 'AI Examiner (OpenAI) + Kiểm chứng trích dẫn',
-            model: oaModel,
+            tier: tierTag,
+            tierLabel: tierTitle,
+            model: compatModel,
             visionUsed: Boolean(validChartImage),
             quota: null
           };
@@ -2802,13 +3014,14 @@
             }
           }
           lastGeminiErr = new Error((gJson.error && gJson.error.message) || ('Gemini HTTP ' + gRes.status));
+          lastGeminiErr.status = gRes.status;
           // Stop trying other models if key itself is invalid
-          if (gRes.status === 400 && /API_KEY_INVALID|API key not valid/i.test(lastGeminiErr.message)) break;
+          if ((gRes.status === 400 || gRes.status === 401 || gRes.status === 403) && /API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(lastGeminiErr.message)) break;
         }
         throw lastGeminiErr || new Error('Gemini BYOK failed');
       } catch (byokErr) {
-        // Automatic seamless failover to Tier 2 Cloudflare Workers AI Proxy!
-        if (proxyUrl && !(controller && controller.signal && controller.signal.aborted)) {
+        // Automatic seamless failover to Tier 2 Cloudflare Workers AI Proxy only when allowed!
+        if (proxyUrl && canUseProxy(proxyUrl, judgePasskey) && !(controller && controller.signal && controller.signal.aborted)) {
           return await invokeProxy(controller ? controller.signal : undefined, true);
         }
         throw byokErr;
@@ -2818,6 +3031,41 @@
     }
   }
 
+  function repairJsonString(str) {
+    var s = String(str || '');
+    // Fix unescaped newlines/tabs inside JSON string literals and strip trailing commas before } or ]
+    var out = '';
+    var inStr = false;
+    var esc = false;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (esc) {
+        out += ch;
+        esc = false;
+        continue;
+      }
+      if (ch === '\\') {
+        out += ch;
+        esc = true;
+        continue;
+      }
+      if (ch === '"') {
+        inStr = !inStr;
+        out += ch;
+        continue;
+      }
+      if (inStr) {
+        if (ch === '\n') out += '\\n';
+        else if (ch === '\r') out += '\\r';
+        else if (ch === '\t') out += '\\t';
+        else out += ch;
+      } else {
+        out += ch;
+      }
+    }
+    return out.replace(/,\s*([}\]])/g, '$1');
+  }
+
   function parseJsonLenient(rawText) {
     var cleaned = stripThinkingTags(rawText).replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
     try {
@@ -2825,10 +3073,83 @@
     } catch (_) {
       var s = cleaned.indexOf('{');
       var e = cleaned.lastIndexOf('}');
-      if (s !== -1 && e > s) {
-        return JSON.parse(cleaned.slice(s, e + 1));
+      var slice = (s !== -1 && e > s) ? cleaned.slice(s, e + 1) : cleaned;
+      try {
+        return JSON.parse(slice);
+      } catch (_2) {
+        try {
+          return JSON.parse(repairJsonString(slice));
+        } catch (_3) {
+          throw new Error('Invalid JSON response');
+        }
       }
-      throw new Error('Invalid JSON response');
+    }
+  }
+
+  async function testAiConnection(cfgOverride) {
+    var cfg = Object.assign({}, getConfig(), cfgOverride || {});
+    var started = Date.now();
+    var hasKey = Boolean(String(cfg.apiKey || '').trim());
+    var hasProxy = canUseProxy(cfg.proxyUrl, cfg.judgePasskey);
+    if (!hasKey && !hasProxy) {
+      return {
+        ok: false,
+        mode: 'offline',
+        messageVi: 'Chưa có API Key cá nhân (BYOK) hoặc Passkey. Hệ thống đang chạy chế độ Offline 0ms (Zero-PII).'
+      };
+    }
+    try {
+      if (hasKey) {
+        var res = await callLlmJson({
+          apiKey: cfg.apiKey,
+          proxyUrl: '',
+          judgePasskey: '',
+          model: cfg.model,
+          baseUrl: cfg.baseUrl,
+          systemPrompt: 'Respond ONLY with valid JSON: {"ok":true}',
+          userPrompt: 'Ping',
+          temperature: 0,
+          maxOutputTokens: 48,
+          timeoutMs: 14000
+        });
+        parseJsonLenient(res.rawText);
+        return {
+          ok: true,
+          mode: 'byok',
+          model: res.model || cfg.model,
+          latencyMs: Date.now() - started,
+          messageVi: 'Kết nối BYOK thành công (' + (res.model || cfg.model) + ', ' + (Date.now() - started) + 'ms).'
+        };
+      }
+      var headers = { 'Content-Type': 'application/json', 'X-LP-Action': 'quota_status' };
+      if (cfg.judgePasskey) headers['X-LP-Judge-Passkey'] = cfg.judgePasskey;
+      var qRes = await fetch(normalizeProxyUrl(cfg.proxyUrl), {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({ action: 'quota_status' })
+      });
+      var qJson = await qRes.json().catch(function () { return {}; });
+      if (!qRes.ok) {
+        var err = new Error(qJson.error || ('Proxy HTTP ' + qRes.status));
+        err.status = qRes.status;
+        err.code = qJson.code || '';
+        throw err;
+      }
+      return {
+        ok: true,
+        mode: 'proxy',
+        judgeMode: Boolean(qJson.judgeMode),
+        quota: qJson.quotas || null,
+        latencyMs: Date.now() - started,
+        messageVi: 'Kết nối Proxy AI thành công (' + (Date.now() - started) + 'ms).'
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        mode: hasKey ? 'byok' : 'proxy',
+        latencyMs: Date.now() - started,
+        messageVi: formatFriendlyErrorVi(err)
+      };
     }
   }
 
@@ -2843,7 +3164,7 @@
     var taskType = isTask1 ? 'task1' : 'task2';
     var minWords = Number(p.minWords) || (isTask1 ? 150 : 250);
     var isMicroDrill = minWords <= 100;
-    var localReport = buildDeterministicWritingReport(essayText, { taskType: taskType, minWords: minWords });
+    var localReport = buildDeterministicWritingReport(essayText, { taskType: taskType, minWords: minWords, prompt: p.prompt });
     var onProgress = typeof o.onProgress === 'function' ? o.onProgress : null;
     var emitProg = function (evt) {
       if (!onProgress || !evt) return;
@@ -3136,7 +3457,7 @@
             quota: null
           };
         } catch (byokErr) {
-          if (effectiveProxyUrl) {
+          if (proxyAllowed) {
             net = await runProxyPipelineV2();
           } else {
             throw byokErr;
@@ -3149,6 +3470,7 @@
         skill: 'writing',
         taskType: taskType,
         minWords: minWords,
+        prompt: p.prompt,
         metrics: localReport.metrics,
         source: net.tier,
         tierLabel: net.tierLabel,
@@ -3158,13 +3480,15 @@
       });
     } catch (err) {
       var is429 = Boolean(err && err.status === 429);
-      var msg = (err && err.message) ? err.message : 'Lỗi kết nối AI';
+      var msg = formatFriendlyErrorVi(err);
       if (is429) {
         var q = err.quota || {};
         var waitMin = err.retryAfterSec ? Math.max(1, Math.ceil(err.retryAfterSec / 60)) : 0;
-        msg = (q.remaining === 0)
-          ? 'Bạn đã dùng hết 5 lượt Chấm sâu AI Writing miễn phí trong 24h' + (waitMin ? ' (còn khoảng ' + waitMin + ' phút nữa có lượt mới)' : '') + '. Vẫn có thể dùng Chấm nhanh 0ms, nhập API Key cá nhân (BYOK) hoặc Copy Prompt gửi ChatGPT/Gemini.'
-          : 'Tạm chạm ngưỡng nhịp chấm nhanh (tối đa 3 lượt/giờ' + (waitMin ? ', thử lại sau ~' + waitMin + ' phút' : '') + '). Đang dùng kết quả Kiểm định Định lượng 0ms.';
+        if (q.remaining === 0) {
+          msg = 'Bạn đã dùng hết 5 lượt Chấm sâu AI Writing miễn phí trong 24h' + (waitMin ? ' (còn khoảng ' + waitMin + ' phút nữa có lượt mới)' : '') + '. Vẫn có thể dùng Chấm nhanh 0ms, nhập API Key cá nhân (BYOK) hoặc Copy Prompt gửi ChatGPT/Gemini.';
+        } else if (q.burstRemaining === 0) {
+          msg = 'Tạm chạm ngưỡng nhịp chấm nhanh (tối đa 3 lượt/giờ' + (waitMin ? ', thử lại sau ~' + waitMin + ' phút' : '') + '). Đang dùng kết quả Kiểm định Định lượng 0ms.';
+        }
       }
       return Object.assign({}, localReport, {
         source: 'deterministic_fallback',
@@ -3186,6 +3510,8 @@
     if (name === 'shield-check') return '<svg ' + base + '><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>';
     if (name === 'alert') return '<svg ' + base + '><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
     if (name === 'check') return '<svg ' + base + '><polyline points="20 6 9 17 4 12"/></svg>';
+    if (name === 'copy') return '<svg ' + base + '><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    if (name === 'volume') return '<svg ' + base + '><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
     if (name === 'sliders') return '<svg ' + base + '><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
     return '<svg ' + base + '><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
   }
@@ -3374,9 +3700,1094 @@
       '.lp-v-warn{background:rgba(239,68,68,0.16);color:#dc2626;border:1px solid rgba(239,68,68,0.34);}',
       'html.dark .lp-v-warn{color:#f87171;}',
       '.lp-v-advisory{background:rgba(59,130,246,0.14);color:#2563eb;border:1px solid rgba(59,130,246,0.26);}',
-      'html.dark .lp-v-advisory{color:#60a5fa;}'
+      'html.dark .lp-v-advisory{color:#60a5fa;}',
+      '.lp-u-shell{margin-top:12px;display:flex;flex-direction:column;gap:10px;}',
+      '.lp-u-hero{display:grid;grid-template-columns:165px minmax(0,1fr);gap:12px;padding:13px 15px;border-radius:14px;border:1px solid var(--border,var(--lg-hairline,rgba(148,163,184,0.24)));background:var(--bg-soft,var(--lg-wash,rgba(148,163,184,0.08)));}',
+      '.lp-u-score-col{display:flex;flex-direction:column;justify-content:center;padding-right:12px;border-right:1px solid var(--border,var(--lg-hairline,rgba(148,163,184,0.2)));}',
+      '.lp-u-kicker{font-size:10.5px;font-weight:800;letter-spacing:0.45px;text-transform:uppercase;color:var(--muted,var(--lg-ink-muted,#64748b));}',
+      '.lp-u-score{font-size:28px;font-weight:900;line-height:1.15;color:var(--primary,var(--lg-accent,#10b981));margin:3px 0;}',
+      '.lp-u-level{font-size:12px;font-weight:700;color:var(--text,var(--lg-ink,#1e293b));}',
+      '.lp-u-meta-col{display:flex;flex-direction:column;gap:8px;min-width:0;}',
+      '.lp-u-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}',
+      '.lp-u-tabs{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;scroll-snap-type:x proximity;}',
+      '.lp-u-tab{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 12px;border-radius:11px;border:1px solid var(--border,var(--lg-hairline,rgba(148,163,184,0.22)));background:var(--bg-soft,var(--lg-wash,rgba(148,163,184,0.06)));color:var(--text,var(--lg-ink,#1e293b));font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;scroll-snap-align:start;transition:border-color 0.15s ease,background 0.15s ease;}',
+      '.lp-u-tab.active{border-color:var(--primary,var(--lg-accent,#10b981));background:rgba(16,185,129,0.13);}',
+      '.lp-u-tab-sc{padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(148,163,184,0.18);}',
+      '.lp-u-tab.active .lp-u-tab-sc{background:var(--primary,var(--lg-accent,#10b981));color:#ffffff;}',
+      '.lp-u-panel{padding:13px 14px;border-radius:13px;border:1px solid var(--border,var(--lg-hairline,rgba(148,163,184,0.22)));background:var(--bg-soft,var(--lg-wash,rgba(148,163,184,0.06)));display:flex;flex-direction:column;gap:10px;}',
+      '.lp-u-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+      '.lp-u-panel-head h4{margin:0;font-size:14.5px;font-weight:800;color:var(--text,var(--lg-ink,#1e293b));}',
+      '.lp-u-tip{padding:9px 11px;border-radius:10px;border-left:3px solid var(--primary,var(--lg-accent,#10b981));background:rgba(16,185,129,0.08);font-size:12.5px;line-height:1.5;color:var(--text,var(--lg-ink,#1e293b));}',
+      '.lp-u-vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;}',
+      '.lp-u-vocab-card{padding:9px 11px;border-radius:10px;border:1px solid var(--border,var(--lg-hairline,rgba(148,163,184,0.2)));background:var(--card,rgba(255,255,255,0.04));display:flex;flex-direction:column;gap:4px;font-size:12px;}',
+      '.lp-u-btn{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:5px 10px;border-radius:9px;border:1px solid var(--border,var(--lg-hairline,rgba(148,163,184,0.26)));background:var(--card,rgba(255,255,255,0.06));color:var(--text,var(--lg-ink,#1e293b));font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;}',
+      '.lp-u-btn.is-active,.lp-u-btn.is-saved{border-color:var(--primary,var(--lg-accent,#10b981));background:rgba(16,185,129,0.15);color:#059669;}',
+      'html.dark .lp-u-btn.is-active,html.dark .lp-u-btn.is-saved{color:#34d399;}',
+      '.lp-u-sample-box{padding:11px 13px;border-radius:11px;border:1px solid var(--border,var(--lg-hairline,rgba(148,163,184,0.22)));background:var(--card,rgba(255,255,255,0.04));font-size:13.5px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere;}',
+      '.lp-u-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}',
+      '.lp-u-compare-col{padding:10px 12px;border-radius:10px;border:1px solid var(--border,var(--lg-hairline,rgba(148,163,184,0.2)));background:var(--card,rgba(255,255,255,0.04));font-size:12.8px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;}',
+      '.lp-u-compare-col.is-up{border-color:rgba(16,185,129,0.38);background:rgba(16,185,129,0.07);}',
+      '@media (max-width:768px){.lp-u-hero{grid-template-columns:minmax(0,1fr);}.lp-u-score-col{border-right:none;border-bottom:1px solid var(--border,var(--lg-hairline,rgba(148,163,184,0.2)));padding-right:0;padding-bottom:8px;}.lp-u-compare{grid-template-columns:minmax(0,1fr);}.lp-u-btn{min-height:44px;}}'
     ].join('');
     document.head.appendChild(style);
+  }
+
+  // =========================================================================
+  // TOEIC Speaking & Writing + HSK Writing (5-6) + HSKK Unified AI Graders
+  // =========================================================================
+  function countHanziChars(text) {
+    var m = String(text || '').match(/[\u4e00-\u9fff\u3400-\u4dbf]/g);
+    return m ? m.length : 0;
+  }
+
+  function countEnWords(text) {
+    var m = String(text || '').trim().match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g);
+    return m ? m.length : 0;
+  }
+
+  function clampNum(v, minV, maxV) {
+    var n = Number(v);
+    if (!isFinite(n)) return minV;
+    return Math.max(minV, Math.min(maxV, n));
+  }
+
+  function roundEtsScore200(pctOrVal, isAlready200) {
+    var raw = isAlready200 ? Number(pctOrVal) : (Number(pctOrVal) * 2);
+    if (!isFinite(raw)) return 20;
+    var rounded = Math.round(raw / 10) * 10;
+    return Math.max(20, Math.min(200, rounded));
+  }
+
+  function toeicProficiencyLabel(score200, skill) {
+    var s = Number(score200) || 0;
+    if (skill === 'speaking') {
+      if (s >= 190) return 'Level 8 · Rất xuất sắc';
+      if (s >= 160) return 'Level 7 · Lưu loát, chuyên nghiệp';
+      if (s >= 130) return 'Level 6 · Giao tiếp tốt nơi công sở';
+      if (s >= 110) return 'Level 5 · Cơ bản, đôi lúc ngắt quãng';
+      return 'Level 1–4 · Cần củng cố phản xạ';
+    }
+    if (s >= 190) return 'Level 9 · Viết học thuật/công sở xuất sắc';
+    if (s >= 170) return 'Level 8 · Rõ ràng, chuẩn xác';
+    if (s >= 140) return 'Level 7 · Mạch lạc, đạt chuẩn văn phòng';
+    if (s >= 110) return 'Level 6 · Đủ ý nhưng còn lỗi diễn đạt';
+    return 'Level 1–5 · Cần rèn câu & cấu trúc';
+  }
+
+  function hskScoreLabel(score100) {
+    var s = Number(score100) || 0;
+    if (s >= 90) return 'Xuất sắc (优)';
+    if (s >= 75) return 'Khá giỏi (良)';
+    if (s >= 60) return 'Đạt chuẩn HSK (合格)';
+    return 'Cần luyện thêm (待提高)';
+  }
+
+  function verifyUnifiedExamOutput(rawText, sourceText, cfgSpec) {
+    var parsed = typeof rawText === 'string' ? parseJsonLenient(rawText) : rawText;
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('Invalid JSON response');
+    }
+    var src = String(sourceText || '');
+    var verifiedCount = 0;
+    var unverifiedCount = 0;
+    var advisoryCount = 0;
+
+    function verifyList(list, keys, maxLen) {
+      if (!Array.isArray(list)) return [];
+      return list.slice(0, maxLen).map(function (it) {
+        if (!it || typeof it !== 'object') return null;
+        var quote = '';
+        for (var i = 0; i < keys.length; i++) {
+          if (it[keys[i]] && String(it[keys[i]]).trim()) {
+            quote = String(it[keys[i]]).trim();
+            break;
+          }
+        }
+        var chk = locateQuoteInSource(quote, src);
+        if (chk.isAdvisory) advisoryCount++;
+        else if (chk.verified) verifiedCount++;
+        else unverifiedCount++;
+        return Object.assign({}, it, {
+          evidenceQuote: quote,
+          fix: String(it.fix || it.corrected || it.upgrade || '').trim(),
+          reasonVi: String(it.reasonVi || it.noteVi || '').trim(),
+          howToFixVi: String(it.howToFixVi || '').trim(),
+          verified: chk.verified,
+          isAdvisory: chk.isAdvisory,
+          matchType: chk.matchType,
+          similarity: chk.similarity,
+          matchedSpan: chk.matchedSpan,
+          start: chk.start,
+          end: chk.end
+        });
+      }).filter(Boolean);
+    }
+
+    var rawCritScores = (parsed.criteriaScores && typeof parsed.criteriaScores === 'object') ? parsed.criteriaScores : (parsed.scores || {});
+    var rawCritFb = (parsed.criteriaFeedback && typeof parsed.criteriaFeedback === 'object') ? parsed.criteriaFeedback : {};
+    var rawCritTips = (parsed.nextBandTips && typeof parsed.nextBandTips === 'object') ? parsed.nextBandTips : {};
+    var rawCritIssues = (parsed.criteriaIssues && typeof parsed.criteriaIssues === 'object') ? parsed.criteriaIssues : {};
+
+    var criteria = cfgSpec.criteriaDefs.map(function (def) {
+      var rawSc = rawCritScores[def.key] != null ? Number(rawCritScores[def.key]) : def.fallbackScore;
+      var sc = Math.round(clampNum(rawSc, 0, def.max) * 10) / 10;
+      var iss = verifyList(rawCritIssues[def.key] || [], ['evidenceQuote', 'original', 'quote', 'from'], 5);
+      return {
+        key: def.key,
+        label: def.label,
+        score: sc,
+        max: def.max,
+        feedbackVi: String(rawCritFb[def.key] || def.fallbackFb || '').trim(),
+        nextTipVi: String(rawCritTips[def.key] || def.fallbackTip || '').trim(),
+        issues: iss
+      };
+    });
+
+    var sentenceUpgrades = verifyList(parsed.sentenceUpgrades || [], ['evidenceQuote', 'original', 'from'], 5).map(function (su) {
+      return {
+        evidenceQuote: su.evidenceQuote,
+        upgradedSentence: String(su.upgradedSentence || su.upgraded || su.fix || '').trim(),
+        techniqueVi: String(su.techniqueVi || su.noteVi || '').trim(),
+        verified: su.verified,
+        isAdvisory: su.isAdvisory,
+        matchType: su.matchType,
+        similarity: su.similarity,
+        matchedSpan: su.matchedSpan,
+        start: su.start,
+        end: su.end
+      };
+    });
+
+    var filteredDuplicateVocabCount = 0;
+    var vocabTable = Array.isArray(parsed.vocabTable)
+      ? parsed.vocabTable.slice(0, 10).map(function (v) {
+        if (!v || typeof v !== 'object') return null;
+        var word = String(v.word || v.term || '').trim();
+        if (!word) return null;
+        var alreadyUsed = /[\u4e00-\u9fff]/.test(word)
+          ? (src.indexOf(word) !== -1)
+          : isPhraseAlreadyInEssay(word, src);
+        if (alreadyUsed) {
+          filteredDuplicateVocabCount++;
+          return null;
+        }
+        return {
+          word: word,
+          pinyin: String(v.pinyin || v.py || '').trim(),
+          pos: String(v.pos || '').trim(),
+          band: String(v.band || v.level || cfgSpec.targetBandLabel || '').trim(),
+          meaningVi: String(v.meaningVi || v.meaning || '').trim(),
+          replaceFrom: String(v.replaceFrom || v.from || '').trim(),
+          exampleEn: String(v.exampleEn || v.exampleZh || v.example || '').trim()
+        };
+      }).filter(Boolean).slice(0, 8)
+      : [];
+
+    var totalChecked = verifiedCount + unverifiedCount;
+    var groundingRatePct = totalChecked > 0 ? Math.round((verifiedCount / totalChecked) * 100) : 100;
+    var status = unverifiedCount === 0 ? 'verified' : (groundingRatePct >= 60 ? 'partial_warning' : 'flagged');
+
+    var scoreNumeric = cfgSpec.computeFinalScore(parsed, criteria);
+    var sanityAdjustments = [];
+    if (typeof cfgSpec.applySanity === 'function') {
+      scoreNumeric = cfgSpec.applySanity(scoreNumeric, criteria, sanityAdjustments);
+    }
+
+    return {
+      schemaVersion: 2,
+      exam: cfgSpec.exam,
+      skill: cfgSpec.skill,
+      notRated: false,
+      sourceText: src,
+      scoreNumeric: scoreNumeric,
+      maxScore: cfgSpec.maxScore,
+      scoreDisplay: String(scoreNumeric) + '/' + String(cfgSpec.maxScore),
+      levelLabel: cfgSpec.labelForScore(scoreNumeric),
+      summaryVi: cleanSummaryVi(parsed.summaryVi || cfgSpec.defaultSummaryVi),
+      criteria: criteria,
+      sentenceUpgrades: sentenceUpgrades,
+      vocabTable: vocabTable,
+      upgradedSample: String(parsed.upgradedSample || parsed.improvedSample || parsed.upgradedEssay || '').trim(),
+      upgradedSamplePy: String(parsed.upgradedSamplePy || parsed.pinyin || '').trim(),
+      upgradedSampleVi: String(parsed.upgradedSampleVi || parsed.translationVi || '').trim(),
+      strengths: Array.isArray(parsed.strengths) ? parsed.strengths.slice(0, 4) : [],
+      improvements: Array.isArray(parsed.improvements) ? parsed.improvements.slice(0, 4) : [],
+      verification: {
+        totalChecked: totalChecked,
+        verifiedCount: verifiedCount,
+        unverifiedCount: unverifiedCount,
+        advisoryCount: advisoryCount,
+        groundingRatePct: groundingRatePct,
+        status: status,
+        sanityAdjustments: sanityAdjustments,
+        sanityPassed: sanityAdjustments.length === 0,
+        filteredDuplicateVocabCount: filteredDuplicateVocabCount
+      },
+      source: cfgSpec.source || 'llm_verified',
+      tierLabel: cfgSpec.tierLabel || 'AI Examiner + Kiểm chứng trích dẫn',
+      model: cfgSpec.model || DEFAULT_GEMINI_MODEL,
+      quota: cfgSpec.quota || null,
+      fallbackReason: '',
+      gradedAt: Date.now()
+    };
+  }
+
+  function buildToeicSwCombinedText(payload) {
+    var p = payload || {};
+    if (Array.isArray(p.items) && p.items.length) {
+      return p.items.map(function (it, idx) {
+        var txt = String(it.userText || it.transcript || '').trim();
+        if (!txt) return '';
+        var tag = it.code || ('Q' + (idx + 1));
+        return '[' + tag + '] ' + txt;
+      }).filter(Boolean).join('\n\n');
+    }
+    return String(p.userText || p.essayText || '').trim();
+  }
+
+  function buildDeterministicToeicSwReport(payload) {
+    var p = payload || {};
+    var skill = p.skill === 'speaking' ? 'speaking' : 'writing';
+    var combined = buildToeicSwCombinedText(p);
+    var wc = countEnWords(combined);
+    if (wc === 0) {
+      return {
+        schemaVersion: 2,
+        exam: 'toeic_sw',
+        skill: skill,
+        notRated: true,
+        sourceText: '',
+        scoreNumeric: 0,
+        maxScore: 200,
+        scoreDisplay: '--/200',
+        levelLabel: 'Chưa có bài làm',
+        summaryVi: skill === 'speaking'
+          ? 'Chưa có transcript/bài nói TOEIC Speaking để chấm điểm.'
+          : 'Chưa có nội dung TOEIC Writing để chấm điểm.',
+        criteria: [],
+        sentenceUpgrades: [],
+        vocabTable: [],
+        upgradedSample: '',
+        strengths: [],
+        improvements: ['Nhập hoặc ghi âm câu trả lời trước khi chấm điểm.'],
+        verification: { totalChecked: 0, verifiedCount: 0, unverifiedCount: 0, advisoryCount: 0, groundingRatePct: 100, status: 'verified', sanityAdjustments: [], sanityPassed: true },
+        source: 'deterministic',
+        tierLabel: 'Tầng 1 · Định lượng ETS 0ms (Zero-PII)',
+        model: 'lp-ets-deterministic-v1',
+        fallbackReason: '',
+        gradedAt: Date.now()
+      };
+    }
+    var base200 = p.localScore200 ? roundEtsScore200(p.localScore200, true) : roundEtsScore200(Math.min(85, 30 + wc * 0.7), false);
+    var sanityAdjustments = [];
+    var isShortComplex = wc < 12 && p.taskType !== 'wr_q15' && p.taskType !== 'sp_q12';
+    if (isShortComplex && base200 > 80) {
+      sanityAdjustments.push({
+        criterion: 'ETS 0–200',
+        original: base200,
+        adjusted: 80,
+        reasonVi: 'Bài làm mới có ' + wc + ' từ (< 12 từ) — giới hạn trần điểm ETS tối đa 80/200.'
+      });
+      base200 = 80;
+    }
+    var critScale = Math.round(((base200 / 200) * 5) * 10) / 10;
+    var defs = skill === 'speaking'
+      ? [
+          { key: 'task', label: 'Đáp ứng yêu cầu & Ý chính', score: critScale, max: 5, feedbackVi: 'Đánh giá mức độ trả lời đúng trọng tâm câu hỏi/tranh/bảng biểu ETS.', nextTipVi: 'Nêu trực tiếp ý chính trong 1–2 câu đầu, tránh vòng vo.', issues: [] },
+          { key: 'fluency', label: 'Độ lưu loát & Mạch lạc', score: critScale, max: 5, feedbackVi: 'Ghi nhận ' + wc + ' từ trong phần trả lời.', nextTipVi: 'Giữ nhịp nói đều và thêm từ nối chuyển ý (In addition, Therefore).', issues: [] },
+          { key: 'vocab', label: 'Từ vựng & Diễn đạt công sở', score: critScale, max: 5, feedbackVi: 'Cần từ khóa đúng ngữ cảnh doanh nghiệp TOEIC.', nextTipVi: 'Ưu tiên collocations công sở (schedule a meeting, address the issue).', issues: [] },
+          { key: 'grammar', label: 'Ngữ pháp & Phát âm (transcript)', score: critScale, max: 5, feedbackVi: 'Kiểm tra thì động từ, giới từ và độ rõ ràng của câu.', nextTipVi: 'Dùng câu phức gọn và đọc rõ âm cuối (-s/-ed) khi thu âm.', issues: [] }
+        ]
+      : [
+          { key: 'task', label: 'Hoàn thành nhiệm vụ & Từ khóa', score: critScale, max: 5, feedbackVi: 'Kiểm tra đủ nhiệm vụ đề bài và từ khóa yêu cầu.', nextTipVi: 'Đối chiếu từng gạch đầu dòng của đề email/luận để không sót ý.', issues: [] },
+          { key: 'grammar', label: 'Ngữ pháp & Chính tả', score: critScale, max: 5, feedbackVi: 'Kiểm tra cấu trúc câu, dấu câu và chia động từ.', nextTipVi: 'Kiểm tra kỹ hòa hợp chủ-vị và viết hoa/dấu kết câu.', issues: [] },
+          { key: 'vocab', label: 'Từ vựng & Văn phong công sở', score: critScale, max: 5, feedbackVi: 'Cần văn phong lịch sự, chuyên nghiệp chuẩn ETS.', nextTipVi: 'Thay từ thông tục bằng cụm trang trọng (assist, clarify, appreciate).', issues: [] },
+          { key: 'org', label: 'Tổ chức ý & Liên kết đoạn', score: critScale, max: 5, feedbackVi: 'Phân đoạn rõ Mở – Thân – Kết giúp dễ theo dõi.', nextTipVi: 'Mỗi đoạn triển khai 1 ý chính kèm 1 ví dụ công sở cụ thể.', issues: [] }
+        ];
+    return {
+      schemaVersion: 2,
+      exam: 'toeic_sw',
+      skill: skill,
+      notRated: false,
+      sourceText: combined,
+      scoreNumeric: base200,
+      maxScore: 200,
+      scoreDisplay: base200 + '/200',
+      levelLabel: toeicProficiencyLabel(base200, skill),
+      summaryVi: p.localSummary || ('Ước lượng định lượng TOEIC ' + (skill === 'speaking' ? 'Speaking' : 'Writing') + ': ' + base200 + '/200 (' + wc + ' từ).'),
+      criteria: defs,
+      sentenceUpgrades: [],
+      vocabTable: [],
+      upgradedSample: '',
+      strengths: ['Đã hoàn thành ' + wc + ' từ nội dung tiếng Anh.'],
+      improvements: ['Bấm Chấm sâu AI hoặc dùng Copy Prompt để nhận sửa lỗi trích dẫn chi tiết theo từng câu.'],
+      verification: { totalChecked: 0, verifiedCount: 0, unverifiedCount: 0, advisoryCount: 0, groundingRatePct: 100, status: 'verified', sanityAdjustments: sanityAdjustments, sanityPassed: sanityAdjustments.length === 0 },
+      source: 'deterministic',
+      tierLabel: 'Tầng 1 · Định lượng ETS 0ms (Zero-PII)',
+      model: 'lp-ets-deterministic-v1',
+      fallbackReason: '',
+      gradedAt: Date.now()
+    };
+  }
+
+  function buildToeicSwCopyPrompt(payload) {
+    var p = payload || {};
+    var skill = p.skill === 'speaking' ? 'TOEIC Speaking' : 'TOEIC Writing';
+    var combined = buildToeicSwCombinedText(p);
+    var itemsBlock = Array.isArray(p.items) && p.items.length
+      ? p.items.map(function (it, i) {
+          return '--- Mục ' + (it.code || ('#' + (i + 1))) + ' ---\nĐề: ' + (it.prompt || '') + '\nBài làm: ' + (it.userText || it.transcript || '(Chưa làm)');
+        }).join('\n\n')
+      : ('Đề: ' + (p.prompt || p.title || '') + '\nBài làm:\n' + (combined || '(Chưa làm)'));
+    return [
+      'Hãy đóng vai Giám khảo ETS chính thức chấm bài ' + skill + ' theo thang điểm 0–200 (bội số 10).',
+      'Bộ đề: ' + (p.title || skill),
+      '',
+      itemsBlock,
+      '',
+      '=== YÊU CẦU CHẤM ĐIỂM ===',
+      '1. Điểm tổng quy đổi 0–200 (bội số 10) + mức Proficiency Level ETS.',
+      '2. Điểm 4 tiêu chí (thang 0–5): Hoàn thành yêu cầu, Ngữ pháp & Chính tả, Từ vựng công sở, Tổ chức ý / Độ lưu loát.',
+      "3. Trích dẫn NGUYÊN VĂN cụm cần sửa theo mẫu 'trích dẫn gốc' -> 'bản sửa' + giải thích ngắn bằng tiếng Việt.",
+      '4. Đề xuất 4–6 collocations công sở (kèm nghĩa Việt) và 1 bài sửa mẫu hoàn chỉnh đạt mức 180–200/200.'
+    ].join('\n');
+  }
+
+  async function evaluateToeicSwHybrid(payload, opts) {
+    var p = payload || {};
+    var o = opts || {};
+    var skill = p.skill === 'speaking' ? 'speaking' : 'writing';
+    var localRep = buildDeterministicToeicSwReport(p);
+    if (o.mode === 'local' || localRep.notRated) return localRep;
+
+    var cfg = getConfig();
+    var apiKey = String(o.apiKey !== undefined ? o.apiKey : (cfg.apiKey || '')).trim();
+    var proxyUrl = String(o.proxyUrl !== undefined ? o.proxyUrl : (cfg.proxyUrl || '')).trim();
+    var judgePasskey = String(o.judgePasskey !== undefined ? o.judgePasskey : (cfg.judgePasskey || '')).trim();
+    var model = o.model || cfg.model;
+    if (!apiKey && !canUseProxy(proxyUrl, judgePasskey)) {
+      return Object.assign({}, localRep, {
+        fallbackReason: 'Chưa cấu hình API Key cá nhân (BYOK) hoặc Passkey. Đang hiển thị kết quả chấm định lượng 0ms (Zero-PII).'
+      });
+    }
+
+    var critKeys = skill === 'speaking' ? ['task', 'fluency', 'vocab', 'grammar'] : ['task', 'grammar', 'vocab', 'org'];
+    var sysPrompt = [
+      'You are an Official ETS Certified ' + (skill === 'speaking' ? 'TOEIC Speaking' : 'TOEIC Writing') + ' Rater.',
+      'Score on ETS 0-200 scale (integer multiple of 10, 20 to 200) and score the 4 criteria (' + critKeys.join(', ') + ') on 0.0-5.0 scale.',
+      'ANTI-HALLUCINATION: Every evidenceQuote in criteriaIssues and sentenceUpgrades MUST be copied VERBATIM from the candidate response text.',
+      'Do NOT include words already used in the candidate response inside vocabTable.',
+      'Respond ONLY in valid JSON with exact keys:',
+      '{"score200":150,"criteriaScores":{"' + critKeys[0] + '":4.0,"' + critKeys[1] + '":3.5,"' + critKeys[2] + '":4.0,"' + critKeys[3] + '":3.5},"summaryVi":"2 concise Vietnamese sentences","criteriaFeedback":{"' + critKeys[0] + '":"Vietnamese","' + critKeys[1] + '":"Vietnamese","' + critKeys[2] + '":"Vietnamese","' + critKeys[3] + '":"Vietnamese"},"nextBandTips":{"' + critKeys[0] + '":"1 Vietnamese tip","' + critKeys[1] + '":"...","' + critKeys[2] + '":"...","' + critKeys[3] + '":"..."},"criteriaIssues":{"' + critKeys[0] + '":[{"evidenceQuote":"exact phrase","fix":"better phrase","reasonVi":"Vietnamese","howToFixVi":"Vietnamese"}],"' + critKeys[1] + '":[],"' + critKeys[2] + '":[],"' + critKeys[3] + '":[]},"sentenceUpgrades":[{"evidenceQuote":"exact sentence","upgradedSentence":"Band 180-200 version","techniqueVi":"Vietnamese"}],"vocabTable":[{"word":"office collocation","pos":"(phrase)","band":"180+","meaningVi":"Vietnamese","replaceFrom":"simpler word","exampleEn":"concise business sentence"}],"upgradedSample":"Complete Band 180-200 sample response","strengths":["Vietnamese"],"improvements":["Vietnamese"]}'
+    ].join(' ');
+
+    var userPrompt = JSON.stringify({
+      exam: 'TOEIC_' + skill.toUpperCase(),
+      title: String(p.title || '').slice(0, 240),
+      taskType: p.taskType || '',
+      items: Array.isArray(p.items)
+        ? p.items.slice(0, 12).map(function (it) {
+            return {
+              code: it.code || '',
+              prompt: String(it.prompt || '').slice(0, 500),
+              keywords: Array.isArray(it.keywords) ? it.keywords.slice(0, 6) : [],
+              candidateResponse: String(it.userText || it.transcript || '').slice(0, 1800)
+            };
+          })
+        : [{ prompt: String(p.prompt || '').slice(0, 800), candidateResponse: localRep.sourceText.slice(0, 4500) }]
+    });
+
+    try {
+      var net = await callLlmJson({
+        action: 'exam_grade',
+        apiKey: apiKey,
+        proxyUrl: proxyUrl,
+        judgePasskey: judgePasskey,
+        model: model,
+        systemPrompt: sysPrompt,
+        userPrompt: userPrompt,
+        temperature: 0.25,
+        maxOutputTokens: 3000,
+        timeoutMs: 42000
+      });
+      var wc = countEnWords(localRep.sourceText);
+      var defs = localRep.criteria.map(function (c) {
+        return { key: c.key, label: c.label, max: 5, fallbackScore: c.score, fallbackFb: c.feedbackVi, fallbackTip: c.nextTipVi };
+      });
+      return verifyUnifiedExamOutput(net.rawText, localRep.sourceText, {
+        exam: 'toeic_sw',
+        skill: skill,
+        maxScore: 200,
+        targetBandLabel: '180+',
+        defaultSummaryVi: localRep.summaryVi,
+        criteriaDefs: defs,
+        computeFinalScore: function (parsed, criteria) {
+          if (parsed.score200 != null && isFinite(Number(parsed.score200))) {
+            return roundEtsScore200(parsed.score200, true);
+          }
+          var avg5 = criteria.reduce(function (a, c) { return a + c.score; }, 0) / Math.max(1, criteria.length);
+          return roundEtsScore200((avg5 / 5) * 100, false);
+        },
+        applySanity: function (score200, _criteria, adjs) {
+          if (wc < 12 && p.taskType !== 'wr_q15' && p.taskType !== 'sp_q12' && score200 > 80) {
+            adjs.push({
+              criterion: 'ETS 0–200',
+              original: score200,
+              adjusted: 80,
+              reasonVi: 'Bài làm quá ngắn (' + wc + ' từ < 12 từ) → áp trần ETS tối đa 80/200.'
+            });
+            return 80;
+          }
+          return score200;
+        },
+        labelForScore: function (sc) { return toeicProficiencyLabel(sc, skill); },
+        source: net.tier,
+        tierLabel: net.tierLabel,
+        model: net.model,
+        quota: net.quota
+      });
+    } catch (err) {
+      return Object.assign({}, localRep, {
+        source: 'deterministic_fallback',
+        tierLabel: 'Tầng 1 · Dự phòng Định lượng 0ms',
+        fallbackReason: formatFriendlyErrorVi(err)
+      });
+    }
+  }
+
+  function buildDeterministicHskWritingReport(payload) {
+    var p = payload || {};
+    var essay = String(p.essayText || '').trim();
+    var hanziCount = countHanziChars(essay);
+    var target = Number(p.targetChars) || (Number(p.level) === 6 ? 400 : 80);
+    if (hanziCount < 5) {
+      return {
+        schemaVersion: 2,
+        exam: 'hsk_writing',
+        skill: 'writing',
+        notRated: true,
+        sourceText: essay,
+        scoreNumeric: 0,
+        maxScore: 100,
+        scoreDisplay: '--/100',
+        levelLabel: 'Chưa đủ dữ liệu',
+        summaryVi: 'Bài viết mới có ' + hanziCount + ' chữ Hán — hãy viết ít nhất 5 chữ Hán để chấm điểm.',
+        criteria: [],
+        sentenceUpgrades: [],
+        vocabTable: [],
+        upgradedSample: '',
+        upgradedSamplePy: '',
+        upgradedSampleVi: '',
+        strengths: [],
+        improvements: ['Viết khoảng ~' + target + ' chữ Hán đúng trọng tâm đề HSK ' + (p.level || 5) + '.'],
+        verification: { totalChecked: 0, verifiedCount: 0, unverifiedCount: 0, advisoryCount: 0, groundingRatePct: 100, status: 'verified', sanityAdjustments: [], sanityPassed: true },
+        source: 'deterministic',
+        tierLabel: 'Tầng 1 · Định lượng HSK 0ms (Zero-PII)',
+        model: 'lp-hsk-deterministic-v1',
+        fallbackReason: '',
+        gradedAt: Date.now()
+      };
+    }
+
+    var kws = Array.isArray(p.keywords) ? p.keywords : [];
+    var kwHits = kws.filter(function (k) {
+      var zh = typeof k === 'string' ? k : (k && k.zh);
+      return zh && essay.indexOf(zh) !== -1;
+    }).length;
+    var lenRatio = Math.min(1.05, hanziCount / Math.max(20, target));
+    var hasCjkPunc = /[，。！？、；：]/.test(essay);
+    var paras = essay.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean).length;
+
+    var cContent = Math.round(clampNum(10 + lenRatio * 11 + (paras >= 2 ? 2 : 0), 5, 23));
+    var cVocab = Math.round(clampNum(11 + (kws.length ? (kwHits / kws.length) * 11 : lenRatio * 10), 5, 23));
+    var cGrammar = Math.round(clampNum(12 + lenRatio * 9 + (hasCjkPunc ? 2 : 0), 5, 23));
+    var cHanzi = Math.round(clampNum(11 + (hasCjkPunc ? 4 : 0) + Math.min(7, lenRatio * 7), 5, 23));
+    var total = cContent + cVocab + cGrammar + cHanzi;
+    var sanityAdjustments = [];
+    if (hanziCount < 15 && total > 30) {
+      sanityAdjustments.push({ criterion: 'HSK 0–100', original: total, adjusted: 30, reasonVi: 'Bài mới có ' + hanziCount + ' chữ Hán (< 15 chữ) → áp trần tối đa 30/100.' });
+      total = 30;
+    } else if (hanziCount < Math.round(target * 0.35) && total > 55) {
+      sanityAdjustments.push({ criterion: 'HSK 0–100', original: total, adjusted: 55, reasonVi: 'Số chữ Hán (' + hanziCount + '/' + target + ') dưới 35% yêu cầu → áp trần tối đa 55/100.' });
+      total = 55;
+    }
+
+    return {
+      schemaVersion: 2,
+      exam: 'hsk_writing',
+      skill: 'writing',
+      notRated: false,
+      sourceText: essay,
+      scoreNumeric: total,
+      maxScore: 100,
+      scoreDisplay: total + '/100',
+      levelLabel: hskScoreLabel(total),
+      summaryVi: 'Ước lượng định lượng HSK ' + (p.level || 5) + ': ' + total + '/100 (' + hanziCount + '/' + target + ' chữ Hán' + (kws.length ? ', dùng ' + kwHits + '/' + kws.length + ' từ khóa' : '') + ').',
+      criteria: [
+        { key: 'content', label: 'Nội dung & Đáp ứng đề', score: cContent, max: 25, feedbackVi: 'Dung lượng ' + hanziCount + '/' + target + ' chữ Hán, ' + paras + ' đoạn.', nextTipVi: Number(p.level) === 6 ? 'Tóm tắt đủ mở đầu – diễn biến – kết quả từ bài gốc, không thêm bình luận cá nhân.' : 'Triển khai đủ nguyên nhân, chi tiết minh họa và kết đoạn gọn.', issues: [] },
+        { key: 'vocab', label: 'Từ vựng & Từ khóa HSK', score: cVocab, max: 25, feedbackVi: kws.length ? ('Đã lồng ghép ' + kwHits + '/' + kws.length + ' từ khóa gợi ý.') : 'Đo lường độ phủ từ vựng theo ngữ cảnh.', nextTipVi: 'Kết hợp thêm kết cấu liên từ HSK 5–6 (不仅…而且…, 尽管…但是…).', issues: [] },
+        { key: 'grammar', label: 'Ngữ pháp & Bệnh cú (病句)', score: cGrammar, max: 25, feedbackVi: 'Kiểm tra trật tự câu chữ 把/被, bổ ngữ kết quả và định ngữ.', nextTipVi: 'Bấm Chấm sâu AI để phát hiện và sửa chi tiết các lỗi bệnh cú (病句).', issues: [] },
+        { key: 'hanzi', label: 'Chữ Hán, Dấu câu & Bố cục', score: cHanzi, max: 25, feedbackVi: hasCjkPunc ? 'Có sử dụng dấu câu tiếng Trung chuẩn.' : 'Nên dùng dấu câu tiếng Trung đầy đủ (，。！？).', nextTipVi: 'Tách đoạn rõ ràng và tránh lặp một liên từ đầu câu nhiều lần.', issues: [] }
+      ],
+      sentenceUpgrades: [],
+      vocabTable: [],
+      upgradedSample: '',
+      upgradedSamplePy: '',
+      upgradedSampleVi: '',
+      strengths: ['Đã viết ' + hanziCount + ' chữ Hán (' + paras + ' đoạn).'],
+      improvements: ['Dùng Chấm sâu AI hoặc Copy Prompt để AI rà lỗi bệnh cú (病句) và viết lại mẫu kèm Pinyin.'],
+      verification: { totalChecked: 0, verifiedCount: 0, unverifiedCount: 0, advisoryCount: 0, groundingRatePct: 100, status: 'verified', sanityAdjustments: sanityAdjustments, sanityPassed: sanityAdjustments.length === 0 },
+      source: 'deterministic',
+      tierLabel: 'Tầng 1 · Định lượng HSK 0ms (Zero-PII)',
+      model: 'lp-hsk-deterministic-v1',
+      fallbackReason: '',
+      gradedAt: Date.now()
+    };
+  }
+
+  function buildHskWritingCopyPrompt(payload) {
+    var p = payload || {};
+    var level = Number(p.level) || 5;
+    var kws = Array.isArray(p.keywords) ? p.keywords.map(function (k) { return typeof k === 'string' ? k : (k && k.zh); }).filter(Boolean) : [];
+    return [
+      'Hãy đóng vai Giám khảo HSK ' + level + ' chính thức, chấm bài viết tiếng Trung theo thang 0–100 (4 tiêu chí mỗi mục 25 điểm).',
+      'Đề bài: ' + (p.title || ''),
+      p.instruction ? ('Yêu cầu: ' + p.instruction) : '',
+      kws.length ? ('Từ khóa bắt buộc: ' + kws.join('、')) : '',
+      p.sceneDesc ? ('Mô tả tranh: ' + p.sceneDesc) : '',
+      p.sourceText ? ('Bài văn gốc cần tóm tắt (HSK 6):\n' + p.sourceText) : '',
+      '',
+      '=== BÀI VIẾT CỦA TÔI ===',
+      String(p.essayText || '').trim() || '(Chưa nhập bài làm)',
+      '',
+      '=== YÊU CẦU CHẤM CHI TIẾT ===',
+      '1. Chấm 4 tiêu chí (mỗi tiêu chí /25): Nội dung & Đáp ứng đề, Từ vựng & Từ khóa, Ngữ pháp & Sửa bệnh cú (病句), Chữ Hán & Dấu câu.',
+      "2. Trích dẫn NGUYÊN VĂN câu/cụm tiếng Trung mắc bệnh cú theo mẫu 'cụm gốc' -> 'câu sửa tự nhiên' + giải thích bằng tiếng Việt.",
+      '3. Gợi ý 4–6 từ vựng/cấu trúc HSK ' + level + ' nâng cao (kèm Pinyin + nghĩa Việt) và 1 bài viết lại chuẩn HSK ' + level + ' kèm Pinyin + dịch tiếng Việt.'
+    ].filter(Boolean).join('\n');
+  }
+
+  async function evaluateHskWritingHybrid(payload, opts) {
+    var p = payload || {};
+    var o = opts || {};
+    var localRep = buildDeterministicHskWritingReport(p);
+    if (o.mode === 'local' || localRep.notRated) return localRep;
+
+    var cfg = getConfig();
+    var apiKey = String(o.apiKey !== undefined ? o.apiKey : (cfg.apiKey || '')).trim();
+    var proxyUrl = String(o.proxyUrl !== undefined ? o.proxyUrl : (cfg.proxyUrl || '')).trim();
+    var judgePasskey = String(o.judgePasskey !== undefined ? o.judgePasskey : (cfg.judgePasskey || '')).trim();
+    var model = o.model || cfg.model;
+    if (!apiKey && !canUseProxy(proxyUrl, judgePasskey)) {
+      return Object.assign({}, localRep, {
+        fallbackReason: 'Chưa cấu hình API Key cá nhân (BYOK) hoặc Passkey. Đang hiển thị kết quả chấm định lượng 0ms (Zero-PII).'
+      });
+    }
+
+    var level = Number(p.level) || 5;
+    var target = Number(p.targetChars) || (level === 6 ? 400 : 80);
+    var hanziCount = countHanziChars(p.essayText);
+    var sysPrompt = [
+      'You are an Official HSK ' + level + ' Writing Examiner grading on a 0-100 scale (4 criteria, 25 points each: content, vocab, grammar, hanzi).',
+      level === 6 ? 'For HSK 6 summary (缩写), verify factual faithfulness to sourceText and penalize personal opinions or missed key plot points.' : 'For HSK 5 writing, check required keywords/picture accuracy and idiomatic phrasing.',
+      'ANTI-HALLUCINATION: Every evidenceQuote in criteriaIssues and sentenceUpgrades MUST be copied VERBATIM in Chinese characters from studentEssay.',
+      'Explain flaws clearly in Vietnamese, diagnose 病句 (grammar/collocation errors), and provide upgradedSample (Chinese), upgradedSamplePy (Pinyin with tone marks), and upgradedSampleVi (Vietnamese translation).',
+      'Respond ONLY in valid JSON with exact keys:',
+      '{"totalScore":78,"criteriaScores":{"content":20,"vocab":19,"grammar":19,"hanzi":20},"summaryVi":"2 concise Vietnamese sentences","criteriaFeedback":{"content":"Vietnamese","vocab":"Vietnamese","grammar":"Vietnamese","hanzi":"Vietnamese"},"nextBandTips":{"content":"1 Vietnamese tip","vocab":"...","grammar":"...","hanzi":"..."},"criteriaIssues":{"content":[{"evidenceQuote":"原文句子","fix":"修改后句子","reasonVi":"Vietnamese","howToFixVi":"Vietnamese"}],"vocab":[],"grammar":[],"hanzi":[]},"sentenceUpgrades":[{"evidenceQuote":"原文句子","upgradedSentence":"地道高分句","techniqueVi":"Vietnamese"}],"vocabTable":[{"word":"高级词汇","pinyin":"gāojí cíhuì","pos":"(n/v/adj)","band":"HSK ' + level + '","meaningVi":"Vietnamese","replaceFrom":"简单词","exampleEn":"中文例句"}],"upgradedSample":"Complete HSK ' + level + ' model essay in Chinese","upgradedSamplePy":"Full Pinyin with tone marks","upgradedSampleVi":"Full Vietnamese translation","strengths":["Vietnamese"],"improvements":["Vietnamese"]}'
+    ].join(' ');
+
+    var userPrompt = JSON.stringify({
+      exam: 'HSK_' + level + '_WRITING',
+      title: String(p.title || '').slice(0, 200),
+      instruction: String(p.instruction || '').slice(0, 400),
+      targetHanzi: target,
+      actualHanzi: hanziCount,
+      keywords: Array.isArray(p.keywords) ? p.keywords.slice(0, 8).map(function (k) { return typeof k === 'string' ? k : (k && k.zh); }).filter(Boolean) : [],
+      sceneDesc: String(p.sceneDesc || '').slice(0, 600),
+      sourceText: String(p.sourceText || '').slice(0, 2200),
+      studentEssay: String(p.essayText || '').slice(0, 3500)
+    });
+
+    try {
+      var net = await callLlmJson({
+        action: 'exam_grade',
+        apiKey: apiKey,
+        proxyUrl: proxyUrl,
+        judgePasskey: judgePasskey,
+        model: model,
+        systemPrompt: sysPrompt,
+        userPrompt: userPrompt,
+        temperature: 0.25,
+        maxOutputTokens: 3200,
+        timeoutMs: 42000
+      });
+      var defs = localRep.criteria.map(function (c) {
+        return { key: c.key, label: c.label, max: 25, fallbackScore: c.score, fallbackFb: c.feedbackVi, fallbackTip: c.nextTipVi };
+      });
+      return verifyUnifiedExamOutput(net.rawText, localRep.sourceText, {
+        exam: 'hsk_writing',
+        skill: 'writing',
+        maxScore: 100,
+        targetBandLabel: 'HSK ' + level,
+        defaultSummaryVi: localRep.summaryVi,
+        criteriaDefs: defs,
+        computeFinalScore: function (_parsed, criteria) {
+          var sum = Math.round(criteria.reduce(function (a, c) { return a + c.score; }, 0));
+          return Math.max(0, Math.min(100, sum));
+        },
+        applySanity: function (score, _criteria, adjs) {
+          if (hanziCount < 15 && score > 30) {
+            adjs.push({ criterion: 'HSK 0–100', original: score, adjusted: 30, reasonVi: 'Bài mới có ' + hanziCount + ' chữ Hán (< 15 chữ) → áp trần tối đa 30/100.' });
+            return 30;
+          }
+          if (hanziCount < Math.round(target * 0.35) && score > 55) {
+            adjs.push({ criterion: 'HSK 0–100', original: score, adjusted: 55, reasonVi: 'Số chữ Hán (' + hanziCount + '/' + target + ') dưới 35% chuẩn → áp trần tối đa 55/100.' });
+            return 55;
+          }
+          return score;
+        },
+        labelForScore: hskScoreLabel,
+        source: net.tier,
+        tierLabel: net.tierLabel,
+        model: net.model,
+        quota: net.quota
+      });
+    } catch (err) {
+      return Object.assign({}, localRep, {
+        source: 'deterministic_fallback',
+        tierLabel: 'Tầng 1 · Dự phòng Định lượng 0ms',
+        fallbackReason: formatFriendlyErrorVi(err)
+      });
+    }
+  }
+
+  function buildDeterministicHskSpeakingReport(payload) {
+    var p = payload || {};
+    var transcript = String(p.transcriptZh || p.transcript || '').trim();
+    var hanziCount = countHanziChars(transcript);
+    if (hanziCount < 3) {
+      return {
+        schemaVersion: 2,
+        exam: 'hsk_speaking',
+        skill: 'speaking',
+        notRated: true,
+        sourceText: transcript,
+        scoreNumeric: 0,
+        maxScore: 100,
+        scoreDisplay: '--/100',
+        levelLabel: 'Chưa có transcript',
+        summaryVi: 'Chưa có transcript tiếng Trung đủ dài để chấm HSKK — hãy thu âm (zh-CN) hoặc gõ trực tiếp bài nói của bạn.',
+        criteria: [],
+        sentenceUpgrades: [],
+        vocabTable: [],
+        upgradedSample: '',
+        upgradedSamplePy: '',
+        upgradedSampleVi: '',
+        strengths: [],
+        improvements: ['Thu âm hoặc gõ câu trả lời tiếng Trung vào ô transcript trước khi chấm điểm.'],
+        verification: { totalChecked: 0, verifiedCount: 0, unverifiedCount: 0, advisoryCount: 0, groundingRatePct: 100, status: 'verified', sanityAdjustments: [], sanityPassed: true },
+        source: 'deterministic',
+        tierLabel: 'Tầng 1 · Định lượng HSKK 0ms (Zero-PII)',
+        model: 'lp-hskk-deterministic-v1',
+        fallbackReason: '',
+        gradedAt: Date.now()
+      };
+    }
+
+    var kws = Array.isArray(p.keyVocab) ? p.keyVocab : [];
+    var kwHits = kws.filter(function (w) { return w && transcript.indexOf(String(w).trim()) !== -1; }).length;
+    var targetMin = p.level === 'Cao cấp' ? 90 : (p.level === 'Trung cấp' ? 50 : 25);
+    var lenRatio = Math.min(1.05, hanziCount / targetMin);
+    var cContent = Math.round(clampNum(11 + lenRatio * 11, 6, 23));
+    var cFluency = Math.round(clampNum(12 + lenRatio * 10, 6, 23));
+    var cVocab = Math.round(clampNum(11 + (kws.length ? (kwHits / kws.length) * 11 : lenRatio * 10), 6, 23));
+    var cGrammar = Math.round(clampNum(12 + lenRatio * 9, 6, 23));
+    var total = cContent + cFluency + cVocab + cGrammar;
+    var sanityAdjustments = [];
+    if (hanziCount < 8 && total > 40) {
+      sanityAdjustments.push({ criterion: 'HSKK 0–100', original: total, adjusted: 40, reasonVi: 'Transcript mới có ' + hanziCount + ' chữ Hán (< 8 chữ) → áp trần tối đa 40/100.' });
+      total = 40;
+    }
+
+    return {
+      schemaVersion: 2,
+      exam: 'hsk_speaking',
+      skill: 'speaking',
+      notRated: false,
+      sourceText: transcript,
+      scoreNumeric: total,
+      maxScore: 100,
+      scoreDisplay: total + '/100',
+      levelLabel: hskScoreLabel(total),
+      summaryVi: 'Ước lượng HSKK ' + (p.level || '') + ' từ transcript: ' + total + '/100 (' + hanziCount + ' chữ Hán' + (kws.length ? ', dùng ' + kwHits + '/' + kws.length + ' từ gợi ý' : '') + '). Lưu ý: thanh điệu thực tế cần kiểm tra bằng tai nghe hoặc bài mẫu.',
+      criteria: [
+        { key: 'content', label: 'Nội dung & Độ đầy đủ ý', score: cContent, max: 25, feedbackVi: 'Ghi nhận ' + hanziCount + ' chữ Hán trả lời đúng chủ đề.', nextTipVi: 'Mở rộng thêm nguyên nhân, ví dụ hoặc cảm nghĩ cá nhân ở cuối câu trả lời.', issues: [] },
+        { key: 'fluency', label: 'Độ trôi chảy & Mạch lạc', score: cFluency, max: 25, feedbackVi: 'Dựa trên độ liền mạch và liên kết câu trong transcript.', nextTipVi: 'Sử dụng liên từ khẩu ngữ tự nhiên (首先…其次…最后…, 其实…).', issues: [] },
+        { key: 'vocab', label: 'Từ vựng khẩu ngữ HSKK', score: cVocab, max: 25, feedbackVi: kws.length ? ('Đã dùng ' + kwHits + '/' + kws.length + ' từ khóa gợi ý.') : 'Đánh giá độ phong phú từ vựng.', nextTipVi: 'Thay từ lặp đơn giản bằng cụm diễn đạt tự nhiên hơn.', issues: [] },
+        { key: 'grammar', label: 'Ngữ pháp & Diễn đạt tự nhiên', score: cGrammar, max: 25, feedbackVi: 'Kiểm tra trật tự ngữ pháp khẩu ngữ (chưa đánh giá thanh điệu âm thanh từ văn bản thuần).', nextTipVi: 'Bấm Chấm sâu AI để rà lỗi khẩu ngữ và lấy câu nói mẫu kèm Pinyin.', issues: [] }
+      ],
+      sentenceUpgrades: [],
+      vocabTable: [],
+      upgradedSample: '',
+      upgradedSamplePy: '',
+      upgradedSampleVi: '',
+      strengths: ['Đã ghi nhận ' + hanziCount + ' chữ Hán cho phần thi HSKK.'],
+      improvements: ['Dùng Chấm sâu AI hoặc Copy Prompt để nhận sửa lỗi khẩu ngữ & mẫu câu kèm Pinyin.'],
+      verification: { totalChecked: 0, verifiedCount: 0, unverifiedCount: 0, advisoryCount: 0, groundingRatePct: 100, status: 'verified', sanityAdjustments: sanityAdjustments, sanityPassed: sanityAdjustments.length === 0 },
+      source: 'deterministic',
+      tierLabel: 'Tầng 1 · Định lượng HSKK 0ms (Zero-PII)',
+      model: 'lp-hskk-deterministic-v1',
+      fallbackReason: '',
+      gradedAt: Date.now()
+    };
+  }
+
+  function buildHskSpeakingCopyPrompt(payload) {
+    var p = payload || {};
+    var kws = Array.isArray(p.keyVocab) ? p.keyVocab.filter(Boolean) : [];
+    return [
+      'Hãy đóng vai Giám khảo HSKK (' + (p.level || 'Trung cấp') + ') chấm phần thi khẩu ngữ tiếng Trung theo thang 0–100 (4 tiêu chí mỗi mục 25 điểm).',
+      'Đề bài: ' + (p.title || ''),
+      p.promptZh ? ('Câu hỏi tiếng Trung: ' + p.promptZh) : '',
+      p.promptVi ? ('Nghĩa tiếng Việt: ' + p.promptVi) : '',
+      p.listenPassageZh ? ('Đoạn văn gốc (听后复述): ' + p.listenPassageZh) : '',
+      kws.length ? ('Từ khóa gợi ý: ' + kws.join('、')) : '',
+      '',
+      '=== TRANSCRIPT BÀI NÓI CỦA TÔI ===',
+      String(p.transcriptZh || p.transcript || '').trim() || '(Chưa nhập transcript)',
+      '',
+      '=== YÊU CẦU CHẤM CHI TIẾT ===',
+      '1. Điểm 4 tiêu chí (/25 mỗi mục): Nội dung & Đầy đủ ý, Trôi chảy & Mạch lạc, Từ vựng HSKK, Ngữ pháp khẩu ngữ (lưu ý thanh điệu chưa chấm qua audio).',
+      "2. Trích dẫn NGUYÊN VĂN cụm tiếng Trung cần sửa theo mẫu 'cụm gốc' -> 'cách nói tự nhiên' + giải thích bằng tiếng Việt.",
+      '3. Đề xuất 4–6 cụm từ khẩu ngữ hay (kèm Pinyin + nghĩa Việt) và 1 câu trả lời mẫu HSKK hoàn chỉnh kèm Pinyin + dịch Việt.'
+    ].filter(Boolean).join('\n');
+  }
+
+  async function evaluateHskSpeakingHybrid(payload, opts) {
+    var p = payload || {};
+    var o = opts || {};
+    var localRep = buildDeterministicHskSpeakingReport(p);
+    if (o.mode === 'local' || localRep.notRated) return localRep;
+
+    var cfg = getConfig();
+    var apiKey = String(o.apiKey !== undefined ? o.apiKey : (cfg.apiKey || '')).trim();
+    var proxyUrl = String(o.proxyUrl !== undefined ? o.proxyUrl : (cfg.proxyUrl || '')).trim();
+    var judgePasskey = String(o.judgePasskey !== undefined ? o.judgePasskey : (cfg.judgePasskey || '')).trim();
+    var model = o.model || cfg.model;
+    if (!apiKey && !canUseProxy(proxyUrl, judgePasskey)) {
+      return Object.assign({}, localRep, {
+        fallbackReason: 'Chưa cấu hình API Key cá nhân (BYOK) hoặc Passkey. Đang hiển thị kết quả chấm định lượng 0ms (Zero-PII).'
+      });
+    }
+
+    var hanziCount = countHanziChars(localRep.sourceText);
+    var sysPrompt = [
+      'You are an Official HSKK (' + (p.level || 'Trung cấp') + ') Speaking Examiner grading a candidate Chinese transcript on a 0-100 scale (4 criteria, 25 points each: content, fluency, vocab, grammar).',
+      'Note: Since only text transcript is provided (no audio), state clearly in grammar/summary that tones/pronunciation cannot be acoustically graded.',
+      'ANTI-HALLUCINATION: Every evidenceQuote MUST be copied VERBATIM in Chinese characters from studentTranscript.',
+      'Respond ONLY in valid JSON with exact keys:',
+      '{"totalScore":80,"criteriaScores":{"content":20,"fluency":20,"vocab":20,"grammar":20},"summaryVi":"2 concise Vietnamese sentences","criteriaFeedback":{"content":"Vietnamese","fluency":"Vietnamese","vocab":"Vietnamese","grammar":"Vietnamese"},"nextBandTips":{"content":"1 Vietnamese tip","fluency":"...","vocab":"...","grammar":"..."},"criteriaIssues":{"content":[{"evidenceQuote":"原文句子","fix":"自然口语表达","reasonVi":"Vietnamese","howToFixVi":"Vietnamese"}],"fluency":[],"vocab":[],"grammar":[]},"sentenceUpgrades":[{"evidenceQuote":"原文句子","upgradedSentence":"地道口语句子","techniqueVi":"Vietnamese"}],"vocabTable":[{"word":"口语表达","pinyin":"kǒuyǔ biǎodá","pos":"(phrase)","band":"HSKK","meaningVi":"Vietnamese","replaceFrom":"简单词","exampleEn":"中文口语例句"}],"upgradedSample":"Natural HSKK sample answer in Chinese","upgradedSamplePy":"Full Pinyin with tone marks","upgradedSampleVi":"Full Vietnamese translation","strengths":["Vietnamese"],"improvements":["Vietnamese"]}'
+    ].join(' ');
+
+    var userPrompt = JSON.stringify({
+      exam: 'HSKK_' + String(p.level || 'Trung cấp'),
+      part: p.part || '',
+      title: String(p.title || '').slice(0, 200),
+      promptZh: String(p.promptZh || '').slice(0, 400),
+      listenPassageZh: String(p.listenPassageZh || '').slice(0, 1200),
+      keyVocab: Array.isArray(p.keyVocab) ? p.keyVocab.slice(0, 8) : [],
+      studentTranscript: localRep.sourceText.slice(0, 3000)
+    });
+
+    try {
+      var net = await callLlmJson({
+        action: 'exam_grade',
+        apiKey: apiKey,
+        proxyUrl: proxyUrl,
+        judgePasskey: judgePasskey,
+        model: model,
+        systemPrompt: sysPrompt,
+        userPrompt: userPrompt,
+        temperature: 0.25,
+        maxOutputTokens: 3200,
+        timeoutMs: 42000
+      });
+      var defs = localRep.criteria.map(function (c) {
+        return { key: c.key, label: c.label, max: 25, fallbackScore: c.score, fallbackFb: c.feedbackVi, fallbackTip: c.nextTipVi };
+      });
+      return verifyUnifiedExamOutput(net.rawText, localRep.sourceText, {
+        exam: 'hsk_speaking',
+        skill: 'speaking',
+        maxScore: 100,
+        targetBandLabel: 'HSKK',
+        defaultSummaryVi: localRep.summaryVi,
+        criteriaDefs: defs,
+        computeFinalScore: function (_parsed, criteria) {
+          var sum = Math.round(criteria.reduce(function (a, c) { return a + c.score; }, 0));
+          return Math.max(0, Math.min(100, sum));
+        },
+        applySanity: function (score, _criteria, adjs) {
+          if (hanziCount < 8 && score > 40) {
+            adjs.push({ criterion: 'HSKK 0–100', original: score, adjusted: 40, reasonVi: 'Transcript quá ngắn (' + hanziCount + ' chữ Hán < 8 chữ) → áp trần tối đa 40/100.' });
+            return 40;
+          }
+          return score;
+        },
+        labelForScore: hskScoreLabel,
+        source: net.tier,
+        tierLabel: net.tierLabel,
+        model: net.model,
+        quota: net.quota
+      });
+    } catch (err) {
+      return Object.assign({}, localRep, {
+        source: 'deterministic_fallback',
+        tierLabel: 'Tầng 1 · Dự phòng Định lượng 0ms',
+        fallbackReason: formatFriendlyErrorVi(err)
+      });
+    }
+  }
+
+  var UNIFIED_PANELS = Object.create(null);
+  var UNIFIED_UI_STATE = Object.create(null);
+
+  function renderUnifiedPanelInner(panelId) {
+    var entry = UNIFIED_PANELS[panelId];
+    if (!entry || !entry.report) return '';
+    var rep = entry.report;
+    var opts = entry.opts || {};
+    var ui = UNIFIED_UI_STATE[panelId] || { tab: (rep.criteria && rep.criteria[0] ? rep.criteria[0].key : 'upgrade'), compareMode: false };
+    var activeTab = ui.tab || 'upgrade';
+    var v = rep.verification || { totalChecked: 0, verifiedCount: 0, unverifiedCount: 0, groundingRatePct: 100, status: 'verified', sanityAdjustments: [] };
+    var isOk = v.status === 'verified';
+    var pillCls = isOk ? 'lp-v-pill-ok' : (v.status === 'partial_warning' ? 'lp-v-pill-warn' : 'lp-v-pill-danger');
+    var groundText = v.totalChecked > 0
+      ? ('Xác thực trích dẫn: ' + v.verifiedCount + '/' + v.totalChecked + ' (' + v.groundingRatePct + '%)')
+      : 'Khớp nguyên văn 100%';
+    var settingsHref = opts.settingsHref || '../../settings/index.html#sec-account';
+
+    var fallbackBanner = rep.fallbackReason
+      ? '<div class="lp-v-fallback-note" style="flex-wrap:wrap;justify-content:space-between;gap:8px;">'
+        + '  <span style="display:inline-flex;align-items:center;gap:6px;flex:1;min-width:190px;">' + svgIcon('info', 13) + '<span>' + escHtml(rep.fallbackReason) + '</span></span>'
+        + '  <span style="display:inline-flex;gap:6px;flex-wrap:wrap;">'
+        + '    <a class="lp-u-btn" href="' + escHtml(settingsHref) + '">Cấu hình AI</a>'
+        + (opts.onCopyPromptFn ? ('<button type="button" class="lp-u-btn" onclick="' + escHtml(opts.onCopyPromptFn) + '">Copy Prompt</button>') : '')
+        + '  </span>'
+        + '</div>'
+      : '';
+
+    var sanityBox = (Array.isArray(v.sanityAdjustments) && v.sanityAdjustments.length)
+      ? '<div class="lp-v-sanity-box lp-v-sanity-capped"><div class="lp-v-sanity-title">' + svgIcon('sliders', 13) + '<span>Band Sanity Guard:</span></div><ul>'
+        + v.sanityAdjustments.map(function (a) { return '<li><b>' + escHtml(a.criterion) + ':</b> ' + escHtml(a.original) + ' → <b>' + escHtml(a.adjusted) + '</b> — ' + escHtml(a.reasonVi) + '</li>'; }).join('')
+        + '</ul></div>'
+      : '';
+
+    var heroHtml = ''
+      + '<div class="lp-u-hero">'
+      + '  <div class="lp-u-score-col">'
+      + '    <div class="lp-u-kicker">ĐIỂM ƯỚC LƯỢNG</div>'
+      + '    <div class="lp-u-score">' + escHtml(rep.scoreDisplay || '--') + '</div>'
+      + '    <div class="lp-u-level">' + escHtml(rep.levelLabel || '') + '</div>'
+      + '  </div>'
+      + '  <div class="lp-u-meta-col">'
+      + '    <div class="lp-u-badges">'
+      + '      <span class="lp-v-tier-tag">' + svgIcon('shield-check', 12) + '<span>' + escHtml(rep.tierLabel || 'Kiểm định AI') + '</span></span>'
+      + '      <span class="lp-v-pill ' + pillCls + '">' + escHtml(groundText) + '</span>'
+      + '      <span class="lp-v-model-tag">' + escHtml(rep.model || '') + '</span>'
+      + '    </div>'
+      + '    <div class="lp-v-summary">' + escHtml(rep.summaryVi || '') + '</div>'
+      + '    ' + sanityBox
+      + '  </div>'
+      + '</div>';
+
+    if (rep.notRated) {
+      return '<div class="lp-u-shell" id="lpUBox_' + escHtml(panelId) + '">' + fallbackBanner + heroHtml + '</div>';
+    }
+
+    var tabs = (rep.criteria || []).map(function (c) {
+      return { key: c.key, label: c.label, badge: c.score + '/' + c.max };
+    });
+    tabs.push({ key: 'upgrade', label: 'Nâng cấp & Bài mẫu', badge: String((rep.vocabTable || []).length || 'Mẫu') });
+
+    var tabsHtml = '<div class="lp-u-tabs" role="tablist">'
+      + tabs.map(function (t) {
+        var act = activeTab === t.key;
+        return '<button type="button" role="tab" aria-selected="' + (act ? 'true' : 'false') + '" class="lp-u-tab' + (act ? ' active' : '') + '" onclick="window.LPAIVerifier._switchUnifiedTab(\'' + escHtml(panelId) + '\',\'' + escHtml(t.key) + '\')">'
+          + '<span>' + escHtml(t.label) + '</span>'
+          + '<span class="lp-u-tab-sc">' + escHtml(t.badge) + '</span>'
+          + '</button>';
+      }).join('')
+      + '</div>';
+
+    var bodyHtml = '';
+    if (activeTab === 'upgrade') {
+      var sentsHtml = (rep.sentenceUpgrades || []).length
+        ? '<div><b style="font-size:12.5px;">1. Nâng cấp câu yếu</b><div class="lp-v-items" style="margin-top:6px;">'
+          + rep.sentenceUpgrades.map(function (su) {
+            return '<div class="lp-v-item ' + (su.verified === false ? 'is-flagged' : '') + '">'
+              + '<div class="lp-v-item-top"><div class="lp-v-diff"><span class="lp-v-orig">' + escHtml(su.evidenceQuote || '') + '</span><span class="lp-v-arrow">→</span><b class="lp-v-fix">' + escHtml(su.upgradedSentence || '') + '</b></div>' + renderQuoteBadgeHtml(su) + '</div>'
+              + (su.techniqueVi ? '<div class="lp-v-note">' + escHtml(su.techniqueVi) + '</div>' : '')
+              + '</div>';
+          }).join('') + '</div></div>'
+        : '';
+
+      var vocabHtml = (rep.vocabTable || []).length
+        ? '<div><b style="font-size:12.5px;">2. Từ vựng &amp; Cấu trúc gợi ý (Lưu SRS)</b><div class="lp-u-vocab-grid" style="margin-top:6px;">'
+          + rep.vocabTable.map(function (vb, idx) {
+            return '<div class="lp-u-vocab-card">'
+              + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">'
+              + '  <div><b style="font-size:13.5px;">' + escHtml(vb.word) + '</b>' + (vb.pinyin ? ' <span style="color:var(--primary,#10b981);">(' + escHtml(vb.pinyin) + ')</span>' : '') + (vb.pos ? ' <span style="opacity:0.75;">' + escHtml(vb.pos) + '</span>' : '') + '</div>'
+              + '  <button type="button" class="lp-u-btn" onclick="window.LPAIVerifier._saveUnifiedVocab(\'' + escHtml(panelId) + '\',' + idx + ',this)">+ Lưu SRS</button>'
+              + '</div>'
+              + (vb.meaningVi ? '<div>' + escHtml(vb.meaningVi) + '</div>' : '')
+              + (vb.replaceFrom ? '<div style="opacity:0.75;">Thay cho: “' + escHtml(vb.replaceFrom) + '”</div>' : '')
+              + (vb.exampleEn ? '<div style="font-style:italic;opacity:0.85;">“' + escHtml(vb.exampleEn) + '”</div>' : '')
+              + '</div>';
+          }).join('') + '</div></div>'
+        : '';
+
+      var sampleHtml = rep.upgradedSample
+        ? '<div>'
+          + '<div class="lp-u-panel-head" style="margin-bottom:6px;">'
+          + '  <b style="font-size:12.5px;">3. Bài mẫu nâng cấp chuẩn mực</b>'
+          + '  <div style="display:flex;gap:6px;flex-wrap:wrap;">'
+          + '    <button type="button" class="lp-u-btn' + (ui.compareMode ? ' is-active' : '') + '" onclick="window.LPAIVerifier._toggleUnifiedCompare(\'' + escHtml(panelId) + '\')">' + (ui.compareMode ? 'Xem bài mẫu' : 'So sánh Gốc ↔ Nâng cấp') + '</button>'
+          + '    <button type="button" class="lp-u-btn" onclick="window.LPAIVerifier._copyUnifiedSample(\'' + escHtml(panelId) + '\')">' + svgIcon('copy', 13) + '<span>Sao chép</span></button>'
+          + (opts.canSpeak !== false ? ('<button type="button" class="lp-u-btn" onclick="window.LPAIVerifier._speakUnifiedText(\'' + escHtml(panelId) + '\')">' + svgIcon('volume', 13) + '<span>Nghe mẫu</span></button>') : '')
+          + '  </div>'
+          + '</div>'
+          + (ui.compareMode
+            ? '<div class="lp-u-compare">'
+              + '<div class="lp-u-compare-col"><b style="display:block;font-size:11px;margin-bottom:4px;opacity:0.75;">BÀI CỦA BẠN</b>' + escHtml(rep.sourceText || '') + '</div>'
+              + '<div class="lp-u-compare-col is-up"><b style="display:block;font-size:11px;margin-bottom:4px;color:var(--primary,#10b981);">BÀI MẪU NÂNG CẤP</b>' + escHtml(rep.upgradedSample) + (rep.upgradedSamplePy ? ('\n\nPinyin: ' + escHtml(rep.upgradedSamplePy)) : '') + (rep.upgradedSampleVi ? ('\n\nDịch Việt: ' + escHtml(rep.upgradedSampleVi)) : '') + '</div>'
+              + '</div>'
+            : '<div class="lp-u-sample-box">' + escHtml(rep.upgradedSample)
+              + (rep.upgradedSamplePy ? ('<div style="margin-top:8px;font-size:12.5px;color:var(--primary,#10b981);"><b>Pinyin:</b> ' + escHtml(rep.upgradedSamplePy) + '</div>') : '')
+              + (rep.upgradedSampleVi ? ('<div style="margin-top:6px;font-size:12.5px;opacity:0.82;"><b>Dịch nghĩa:</b> ' + escHtml(rep.upgradedSampleVi) + '</div>') : '')
+              + '</div>')
+          + '</div>'
+        : '';
+
+      bodyHtml = '<div class="lp-u-panel">'
+        + ((sentsHtml || vocabHtml || sampleHtml) ? (sentsHtml + vocabHtml + sampleHtml) : '<div class="lp-v-summary">Bấm <b>Chấm sâu AI</b> để nhận phân tích nâng cấp từng câu yếu, từ vựng chuyên sâu và bài mẫu hoàn chỉnh.</div>')
+        + '</div>';
+    } else {
+      var curCrit = (rep.criteria || []).filter(function (c) { return c.key === activeTab; })[0] || (rep.criteria || [])[0];
+      if (curCrit) {
+        var issHtml = (curCrit.issues && curCrit.issues.length)
+          ? '<div class="lp-v-items">' + curCrit.issues.map(function (it) {
+              return '<div class="lp-v-item ' + (it.verified === false ? 'is-flagged' : '') + '">'
+                + '<div class="lp-v-item-top"><div class="lp-v-diff"><span class="lp-v-orig">' + escHtml(it.evidenceQuote || '') + '</span>' + (it.fix ? '<span class="lp-v-arrow">→</span><b class="lp-v-fix">' + escHtml(it.fix) + '</b>' : '') + '</div>' + renderQuoteBadgeHtml(it) + '</div>'
+                + (it.reasonVi ? '<div class="lp-v-note">' + escHtml(it.reasonVi) + '</div>' : '')
+                + (it.howToFixVi ? '<div class="lp-v-note"><b>Cách sửa:</b> ' + escHtml(it.howToFixVi) + '</div>' : '')
+                + '</div>';
+            }).join('') + '</div>'
+          : '<div class="lp-v-note">Chưa phát hiện lỗi trích xuất ở tiêu chí này — giữ vững cấu trúc hiện tại.</div>';
+
+        bodyHtml = '<div class="lp-u-panel">'
+          + '<div class="lp-u-panel-head"><h4>' + escHtml(curCrit.label) + '</h4><span class="lp-v-pill lp-v-pill-ok">' + escHtml(curCrit.score + '/' + curCrit.max) + '</span></div>'
+          + (curCrit.feedbackVi ? '<div style="font-size:13px;line-height:1.55;">' + escHtml(curCrit.feedbackVi) + '</div>' : '')
+          + issHtml
+          + (curCrit.nextTipVi ? '<div class="lp-u-tip"><b>Mẹo tăng điểm:</b> ' + escHtml(curCrit.nextTipVi) + '</div>' : '')
+          + '</div>';
+      }
+    }
+
+    return '<div class="lp-u-shell" id="lpUBox_' + escHtml(panelId) + '">' + fallbackBanner + heroHtml + tabsHtml + bodyHtml + '</div>';
+  }
+
+  function renderUnifiedExamReportHtml(report, opts) {
+    if (!report) return '';
+    var o = opts || {};
+    var panelId = String(o.panelId || ('u_' + (report.exam || 'exam')));
+    UNIFIED_PANELS[panelId] = { report: report, opts: o };
+    if (!UNIFIED_UI_STATE[panelId] || o.defaultTab) {
+      var firstWithIssues = (report.criteria || []).find(function (c) { return c.issues && c.issues.length; });
+      UNIFIED_UI_STATE[panelId] = {
+        tab: o.defaultTab || (firstWithIssues ? firstWithIssues.key : ((report.criteria && report.criteria[0]) ? report.criteria[0].key : 'upgrade')),
+        compareMode: Boolean(UNIFIED_UI_STATE[panelId] && UNIFIED_UI_STATE[panelId].compareMode)
+      };
+    } else if (o.resetTab) {
+      var firstIss = (report.criteria || []).find(function (c) { return c.issues && c.issues.length; });
+      UNIFIED_UI_STATE[panelId].tab = firstIss ? firstIss.key : ((report.criteria && report.criteria[0]) ? report.criteria[0].key : 'upgrade');
+    }
+    return renderUnifiedPanelInner(panelId);
+  }
+
+  function _switchUnifiedTab(panelId, tabKey) {
+    if (!UNIFIED_UI_STATE[panelId]) UNIFIED_UI_STATE[panelId] = { tab: tabKey, compareMode: false };
+    UNIFIED_UI_STATE[panelId].tab = tabKey;
+    var el = typeof document !== 'undefined' ? document.getElementById('lpUBox_' + panelId) : null;
+    if (el && el.parentNode) el.outerHTML = renderUnifiedPanelInner(panelId);
+  }
+
+  function _toggleUnifiedCompare(panelId) {
+    if (!UNIFIED_UI_STATE[panelId]) UNIFIED_UI_STATE[panelId] = { tab: 'upgrade', compareMode: false };
+    UNIFIED_UI_STATE[panelId].compareMode = !UNIFIED_UI_STATE[panelId].compareMode;
+    var el = typeof document !== 'undefined' ? document.getElementById('lpUBox_' + panelId) : null;
+    if (el && el.parentNode) el.outerHTML = renderUnifiedPanelInner(panelId);
+  }
+
+  function _copyUnifiedSample(panelId) {
+    var entry = UNIFIED_PANELS[panelId];
+    var txt = entry && entry.report && entry.report.upgradedSample ? String(entry.report.upgradedSample).trim() : '';
+    if (!txt || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    navigator.clipboard.writeText(txt).then(function () {
+      if (typeof window !== 'undefined' && window.S4UI && window.S4UI.toast) {
+        window.S4UI.toast('success', 'Đã sao chép bài mẫu nâng cấp vào bộ nhớ tạm.');
+      }
+    }).catch(function () {});
+  }
+
+  function _speakUnifiedText(panelId) {
+    var entry = UNIFIED_PANELS[panelId];
+    var txt = entry && entry.report && entry.report.upgradedSample ? String(entry.report.upgradedSample).trim() : '';
+    if (!txt) return;
+    if (entry.opts && typeof entry.opts.onSpeak === 'function') {
+      entry.opts.onSpeak(txt);
+      return;
+    }
+    if (typeof window !== 'undefined' && window.S4UI && window.S4UI.speakEnglish && entry.report.exam === 'toeic_sw') {
+      window.S4UI.speakEnglish(txt);
+      return;
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(txt);
+        u.lang = entry.report.exam === 'toeic_sw' ? 'en-US' : 'zh-CN';
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  }
+
+  function _saveUnifiedVocab(panelId, idx, btnEl) {
+    var entry = UNIFIED_PANELS[panelId];
+    var item = entry && entry.report && Array.isArray(entry.report.vocabTable) ? entry.report.vocabTable[idx] : null;
+    if (!item || !item.word) return;
+    var isHsk = entry.report.exam === 'hsk_writing' || entry.report.exam === 'hsk_speaking';
+    var collector = typeof window !== 'undefined' ? window.LPVocabCollector : null;
+    if (collector && typeof collector.saveWord === 'function') {
+      var saved = collector.saveWord({
+        term: item.word,
+        pinyin: item.pinyin || '',
+        lang: isHsk ? 'zh' : 'en',
+        targetCourse: isHsk ? 'hsk' : 'toeic',
+        pos: item.pos || '',
+        meaningVi: item.meaningVi || '',
+        contextSentence: item.exampleEn || '',
+        source: isHsk ? 'HSK AI Grader' : 'TOEIC SW AI Grader'
+      });
+      if (saved && btnEl) {
+        btnEl.classList.add('is-saved');
+        btnEl.textContent = 'Đã lưu SRS';
+      }
+      if (typeof window !== 'undefined' && window.S4UI && window.S4UI.toast) {
+        window.S4UI.toast(saved ? 'success' : 'warn', saved ? ('Đã lưu “' + item.word + '” vào kho SRS.') : 'Không thể lưu từ này.');
+      }
+    } else if (typeof window !== 'undefined' && window.S4UI && window.S4UI.toast) {
+      window.S4UI.toast('warn', 'Kho từ vựng SRS chưa sẵn sàng trên trang này.');
+    }
   }
 
   if (typeof document !== 'undefined') {
@@ -3388,10 +4799,20 @@
   }
 
   return {
-    version: '2.2.0',
+    version: '2.3.0',
     STORAGE_KEYS: STORAGE_KEYS,
+    DEFAULT_GEMINI_MODEL: DEFAULT_GEMINI_MODEL,
+    DEFAULT_OPENAI_MODEL: DEFAULT_OPENAI_MODEL,
+    MODEL_PRESETS: MODEL_PRESETS,
     OFFICIAL_WRITING_DESCRIPTORS: OFFICIAL_WRITING_DESCRIPTORS,
     OFFICIAL_SPEAKING_DESCRIPTORS: OFFICIAL_SPEAKING_DESCRIPTORS,
+    normalizeGeminiModel: normalizeGeminiModel,
+    canUseProxy: canUseProxy,
+    isSafeAiBaseUrl: isSafeAiBaseUrl,
+    getAiConnectionMode: getAiConnectionMode,
+    formatFriendlyErrorVi: formatFriendlyErrorVi,
+    testAiConnection: testAiConnection,
+    parseJsonLenient: parseJsonLenient,
     getOfficialBandDescriptor: getOfficialBandDescriptor,
     getOfficialSpeakingBandDescriptor: getOfficialSpeakingBandDescriptor,
     roundIeltsBand: roundIeltsBand,
@@ -3425,6 +4846,21 @@
     renderQuoteBadgeHtml: renderQuoteBadgeHtml,
     renderVerificationStripHtml: renderVerificationStripHtml,
     renderWritingReportHtml: renderWritingReportHtml,
+    buildDeterministicToeicSwReport: buildDeterministicToeicSwReport,
+    buildToeicSwCopyPrompt: buildToeicSwCopyPrompt,
+    evaluateToeicSwHybrid: evaluateToeicSwHybrid,
+    buildDeterministicHskWritingReport: buildDeterministicHskWritingReport,
+    buildHskWritingCopyPrompt: buildHskWritingCopyPrompt,
+    evaluateHskWritingHybrid: evaluateHskWritingHybrid,
+    buildDeterministicHskSpeakingReport: buildDeterministicHskSpeakingReport,
+    buildHskSpeakingCopyPrompt: buildHskSpeakingCopyPrompt,
+    evaluateHskSpeakingHybrid: evaluateHskSpeakingHybrid,
+    renderUnifiedExamReportHtml: renderUnifiedExamReportHtml,
+    _switchUnifiedTab: _switchUnifiedTab,
+    _toggleUnifiedCompare: _toggleUnifiedCompare,
+    _copyUnifiedSample: _copyUnifiedSample,
+    _speakUnifiedText: _speakUnifiedText,
+    _saveUnifiedVocab: _saveUnifiedVocab,
     injectSharedStyles: injectSharedStyles
   };
 });

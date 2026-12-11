@@ -95,7 +95,7 @@
     pzDialogueMode: 'offline',
     pzExaminerStyle: 'adaptive',
     pzCloudAudio: false,
-    pzGeminiModel: 'gemini-3.5-flash-lite',
+    pzGeminiModel: 'gemini-2.5-flash',
     showVi: true,
     showRoles: true
   };
@@ -4230,9 +4230,9 @@
 
   function getActiveAiModelLabel(modelOpt) {
     if (typeof PzAiExaminer !== 'undefined' && PzAiExaminer && typeof PzAiExaminer.normalizeModel === 'function') {
-      return PzAiExaminer.normalizeModel(modelOpt || (prefs && prefs.pzGeminiModel) || 'gemini-3.5-flash-lite');
+      return PzAiExaminer.normalizeModel(modelOpt || (prefs && prefs.pzGeminiModel) || 'gemini-2.5-flash');
     }
-    return String(modelOpt || (prefs && prefs.pzGeminiModel) || 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
+    return String(modelOpt || (prefs && prefs.pzGeminiModel) || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
   }
 
   function getScoreSourceLabelHtml(scoreSource, gradeSource, isNotRated, modelName) {
@@ -4383,7 +4383,14 @@
   function getSpeakingQuotaPillData() {
     var hasKey = Boolean(getStoredGeminiKey());
     if (hasKey) {
-      return { cls: 'is-byok', label: 'API Key cá nhân (Không giới hạn)' };
+      return { cls: 'is-byok', label: 'BYOK · Không giới hạn' };
+    }
+    var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '', judgePasskey: '' };
+    var canProxy = Boolean(global.LPAIVerifier && typeof global.LPAIVerifier.canUseProxy === 'function'
+      ? global.LPAIVerifier.canUseProxy(proxyCfg.proxyUrl, proxyCfg.judgePasskey)
+      : (proxyCfg && proxyCfg.proxyUrl && proxyCfg.judgePasskey));
+    if (!canProxy) {
+      return { cls: 'is-offline', label: 'Offline 0ms · Zero-PII' };
     }
     var qData = spQuotaData || (global.LPAIVerifier && typeof global.LPAIVerifier.getCachedQuotaStatus === 'function' ? global.LPAIVerifier.getCachedQuotaStatus() : null);
     var llmQ = qData && ((qData.quotas && qData.quotas.llm) || (typeof qData.remaining === 'number' ? qData : null));
@@ -4394,20 +4401,23 @@
       var cls = hRem <= 0 || dRem === 0 ? 'is-empty' : (hRem <= 3 ? 'is-low' : '');
       return {
         cls: cls,
-        label: 'AI miễn phí: ' + hRem + '/' + hLim + ' lượt/giờ' + (dRem !== null ? ' (' + dRem + '/40 ngày)' : '')
+        label: 'Proxy Cá nhân: ' + hRem + '/' + hLim + ' lượt/giờ' + (dRem !== null ? ' (' + dRem + ' ngày)' : '')
       };
     }
-    return { cls: '', label: 'AI miễn phí: 15 lượt/giờ' };
+    return { cls: '', label: 'Proxy Cá nhân sẵn sàng' };
   }
 
   function refreshSpeakingQuotaPill(forceRemote) {
     var hasKey = Boolean(getStoredGeminiKey());
     var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
     var pUrl = String((proxyCfg && proxyCfg.proxyUrl) || '').trim();
+    var canProxy = Boolean(global.LPAIVerifier && typeof global.LPAIVerifier.canUseProxy === 'function'
+      ? global.LPAIVerifier.canUseProxy(pUrl, proxyCfg && proxyCfg.judgePasskey)
+      : (pUrl && proxyCfg && proxyCfg.judgePasskey));
     if (!forceRemote && !hasKey && typeof window !== 'undefined' && /^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname || '') && /\.workers\.dev\b/i.test(pUrl)) {
       return;
     }
-    if (hasKey || !pUrl || !global.LPAIVerifier || typeof global.LPAIVerifier.fetchProxyQuotaStatus !== 'function') return;
+    if (hasKey || !canProxy || !global.LPAIVerifier || typeof global.LPAIVerifier.fetchProxyQuotaStatus !== 'function') return;
     global.LPAIVerifier.fetchProxyQuotaStatus({ proxyUrl: pUrl, judgePasskey: proxyCfg.judgePasskey }).then(function (data) {
       if (!data) return;
       spQuotaData = data;
@@ -4485,8 +4495,23 @@
           }).join('') + '</div></div>'
         : '';
 
+      var compareOn = Boolean(ui.compareMode);
       var sampleBoxHtml = v2.improvedSample
-        ? '<div><strong style="font-size:12.5px;">Câu trả lời mẫu gợi ý (Band 8.0+ giữ nguyên ý)</strong><div class="sp-v2-crit-fb" style="margin-top:6px;white-space:pre-line;">' + escHtml(v2.improvedSample) + '</div></div>'
+        ? '<div>'
+          + '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">'
+          + '  <strong style="font-size:12.5px;">Câu trả lời mẫu gợi ý (Band 8.0+ giữ nguyên ý)</strong>'
+          + '  <div style="display:flex;gap:6px;flex-wrap:wrap;">'
+          + '    <button type="button" class="btn mini-btn' + (compareOn ? ' btn-primary' : '') + '" onclick="window._spV2ToggleCompare && window._spV2ToggleCompare(\'' + escJsAttr(panelId) + '\')">' + (compareOn ? 'Xem mẫu đơn' : 'So sánh Gốc ↔ Band 8+') + '</button>'
+          + '    <button type="button" class="btn mini-btn" onclick="window._spV2CopySample && window._spV2CopySample(\'' + escJsAttr(panelId) + '\')">' + spIcon('copy', 12) + '<span>Sao chép mẫu</span></button>'
+          + '  </div>'
+          + '</div>'
+          + (compareOn
+            ? '<div class="sp-v2-compare-grid">'
+              + '<div class="sp-v2-compare-col"><div class="sp-v2-compare-lbl">Bài nói của bạn</div><div>' + escHtml(v2.transcript || '(Chưa có transcript)') + '</div></div>'
+              + '<div class="sp-v2-compare-col is-upgraded"><div class="sp-v2-compare-lbl">Nâng cấp Band 8.0+</div><div>' + escHtml(v2.improvedSample) + '</div></div>'
+              + '</div>'
+            : '<div class="sp-v2-crit-fb" style="white-space:pre-line;">' + escHtml(v2.improvedSample) + '</div>')
+          + '</div>'
         : '';
 
       leftHtml = (sentHtml || vocabHtml || sampleBoxHtml)
@@ -4556,10 +4581,30 @@
   };
 
   global._spV2SwitchRight = function (panelId, rightPane) {
-    if (!SP_V2_UI_STATE[panelId]) SP_V2_UI_STATE[panelId] = { tab: 'fc', rightPane: 'transcript' };
+    if (!SP_V2_UI_STATE[panelId]) SP_V2_UI_STATE[panelId] = { tab: 'fc', rightPane: 'transcript', compareMode: false };
     SP_V2_UI_STATE[panelId].rightPane = rightPane === 'sample' ? 'sample' : 'transcript';
     var shell = document.getElementById('spV2Shell_' + panelId);
     if (shell) shell.innerHTML = renderSpeakingV2SplitInner(panelId);
+  };
+
+  global._spV2ToggleCompare = function (panelId) {
+    if (!SP_V2_UI_STATE[panelId]) SP_V2_UI_STATE[panelId] = { tab: 'upgrade', rightPane: 'transcript', compareMode: false };
+    SP_V2_UI_STATE[panelId].compareMode = !SP_V2_UI_STATE[panelId].compareMode;
+    var shell = document.getElementById('spV2Shell_' + panelId);
+    if (shell) shell.innerHTML = renderSpeakingV2SplitInner(panelId);
+  };
+
+  global._spV2CopySample = function (panelId) {
+    var ctx = SP_V2_PANELS[panelId];
+    var txt = ctx && ctx.v2 && ctx.v2.improvedSample ? String(ctx.v2.improvedSample).trim() : '';
+    if (!txt) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        showToast('Đã sao chép câu trả lời mẫu Band 8.0+!', 'success');
+      }).catch(function () {
+        showToast('Không thể truy cập clipboard tự động.', 'warn');
+      });
+    }
   };
 
   global._spV2JumpToMark = function (panelId, idx) {
@@ -4606,7 +4651,7 @@
       if (saved) {
         if (btnEl) {
           btnEl.classList.add('is-saved');
-          btnEl.textContent = '✓ Đã lưu';
+          btnEl.textContent = 'Đã lưu SRS';
         }
         showToast('Đã lưu "' + item.word + '" vào Kho Từ vựng SRS.', 'success', 2400);
       } else {
@@ -4644,10 +4689,31 @@
       : '';
 
     var activeModel = getActiveAiModelLabel((grade && grade.model) || (prefs && prefs.pzGeminiModel));
-    var quickKeyRow = !hasKey
+    var spProxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '', judgePasskey: '' };
+    var spHasProxy = Boolean(global.LPAIVerifier && typeof global.LPAIVerifier.canUseProxy === 'function'
+      ? global.LPAIVerifier.canUseProxy(spProxyCfg.proxyUrl, spProxyCfg.judgePasskey)
+      : (spProxyCfg && spProxyCfg.proxyUrl && spProxyCfg.judgePasskey));
+    var quickKeyRow = (!hasKey && !spHasProxy)
       ? '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:9px;background:var(--lg-wash);border:1px dashed var(--lg-hairline);">'
-        + '  <span style="font-size:12px;color:var(--lg-ink-muted);flex:1;min-width:180px;">Chưa có Gemini Key — có thể dùng 15 lượt miễn phí/giờ hoặc dán Key cá nhân để chấm không giới hạn với <b>' + escHtml(activeModel) + '</b>:</span>'
-        + '  <input type="password" class="sp-select" style="max-width:210px;font-size:12px;" placeholder="Dán Gemini API Key..." oninput="window._spSaveQuickGeminiKey && window._spSaveQuickGeminiKey(this.value)">'
+        + '  <span style="font-size:12px;color:var(--lg-ink-muted);flex:1;min-width:180px;">Chế độ <b>Offline 0ms · Zero-PII</b>. Dán API Key cá nhân (chỉ lưu trên thiết bị) hoặc mở Cài đặt AI để chấm sâu với <b>' + escHtml(activeModel) + '</b>:</span>'
+        + '  <input type="password" class="sp-select" style="max-width:200px;font-size:12px;" placeholder="Dán API Key (AIza... / sk-...)" oninput="window._spSaveQuickGeminiKey && window._spSaveQuickGeminiKey(this.value)">'
+        + '  <a class="btn mini-btn" href="../../settings/index.html#sec-account">Cài đặt AI</a>'
+        + '</div>'
+      : '';
+
+    var copyPromptFn = (o.onRunAiFn === '_spRunPzAiGrade') ? '_spCopyPzAiPrompt' : '_spCopyAiPrompt';
+    var friendlyFallback = grade.fallbackReason
+      ? (global.LPAIVerifier && typeof global.LPAIVerifier.formatFriendlyErrorVi === 'function'
+        ? global.LPAIVerifier.formatFriendlyErrorVi(grade.fallbackReason)
+        : grade.fallbackReason)
+      : '';
+    var fallbackNoteHtml = friendlyFallback
+      ? '<div class="lp-v-fallback-note" style="flex-wrap:wrap;justify-content:space-between;gap:8px;">'
+        + '  <span style="display:inline-flex;align-items:center;gap:6px;flex:1;min-width:190px;">' + spIcon('alert', 13) + '<span>' + escHtml(friendlyFallback) + '</span></span>'
+        + '  <span style="display:inline-flex;gap:6px;flex-wrap:wrap;">'
+        + '    <a class="btn mini-btn" href="../../settings/index.html#sec-account">Cấu hình AI</a>'
+        + '    <button type="button" class="btn mini-btn" onclick="window.' + copyPromptFn + ' && window.' + copyPromptFn + '()">Copy Prompt</button>'
+        + '  </span>'
         + '</div>'
       : '';
 
@@ -4656,8 +4722,8 @@
       : (spIcon('sparkle', 13) + '<span>Chấm sâu với AI (' + escHtml(activeModel) + ')</span>');
 
     var qInfo = getSpeakingQuotaPillData();
-    var quotaPillHtml = '<button type="button" class="sp-quota-pill' + (qInfo.cls ? ' ' + qInfo.cls : '') + '" title="Hạn mức AI Speaking/Coach miễn phí (15 lượt/giờ, 40 lượt/ngày)">'
-      + spIcon('zap', 12) + '<span>' + escHtml(qInfo.label) + '</span></button>';
+    var quotaPillHtml = '<a href="../../settings/index.html#sec-account" class="sp-quota-pill' + (qInfo.cls ? ' ' + qInfo.cls : '') + '" title="Xem hoặc đổi cấu hình API Key / Passkey trong Trung tâm Cài đặt" style="text-decoration:none;">'
+      + spIcon('zap', 12) + '<span>' + escHtml(qInfo.label) + '</span></a>';
 
     var v2BodyHtml = '';
     if (grade.notRated) {
@@ -4701,6 +4767,7 @@
       + '    </div>'
       + '  </div>'
       + quickKeyRow
+      + fallbackNoteHtml
       + '  <div class="sp-tip-callout" style="margin:0;"><b>Nhận xét tổng quan:</b> ' + escHtml(grade.summaryVi || '') + '</div>'
       + verifierStripHtml
       + evidenceBarHtml
@@ -4999,8 +5066,11 @@
     if (!activeLesson || studioState.gradingBusy) return;
     var apiKey = getStoredGeminiKey();
     var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
-    if (!apiKey && !(proxyCfg && proxyCfg.proxyUrl)) {
-      showToast('Hãy dán Gemini API Key cá nhân (Free Tier) hoặc cấu hình Judge Proxy để chấm bằng ' + getActiveAiModelLabel() + '.', 'warn', 4200);
+    var hasProxy = Boolean(global.LPAIVerifier && typeof global.LPAIVerifier.canUseProxy === 'function'
+      ? global.LPAIVerifier.canUseProxy(proxyCfg && proxyCfg.proxyUrl, proxyCfg && proxyCfg.judgePasskey)
+      : (proxyCfg && proxyCfg.proxyUrl && proxyCfg.judgePasskey));
+    if (!apiKey && !hasProxy) {
+      showToast('Chưa có API Key cá nhân (BYOK) hoặc Passkey. Bạn có thể dán Key vào Cài đặt AI hoặc dùng Copy Prompt.', 'warn', 4200);
       return;
     }
     var targetLessonId = activeLesson.id;
@@ -6114,19 +6184,16 @@
     var TIMEOUT_MS = 18000;
     var LIVE_TIMEOUT_MS = 12000;
     var GOOGLE_FALLBACK_CHAIN = [
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
       'gemini-3.5-flash-lite'
-    ];
-    var ALLOWED_MODELS = [
-      'gemini-3.5-flash-lite',
-      'gpt-6-luna'
     ];
     var THINKING_LEVELS = { low: 1, medium: 1, high: 1, xhigh: 1 };
 
     function normalizeModel(model) {
-      var m = String(model || '').trim();
-      if (ALLOWED_MODELS.indexOf(m) !== -1) return m;
-      if (/^gpt-/i.test(m)) return 'gpt-6-luna';
-      return 'gemini-3.5-flash-lite';
+      var m = String(model || '').trim().replace(/^models\//i, '');
+      if (m && /^[a-zA-Z0-9._:/-]{2,80}$/.test(m)) return m;
+      return 'gemini-2.5-flash';
     }
 
     function isGoogleModelName(model) {
@@ -6165,7 +6232,7 @@
         return list;
       }
       if (chosenModel && !isGoogleModelName(chosenModel)) pushUnique(chosenModel);
-      pushUnique('gpt-6-luna');
+      pushUnique('gpt-4o-mini');
       return list;
     }
 
@@ -6370,14 +6437,18 @@
         return Promise.reject(new Error('Không có Proxy dự phòng'));
       }
       var pCfg = global.LPAIVerifier.getConfig ? global.LPAIVerifier.getConfig() : {};
-      if (!pCfg || !pCfg.proxyUrl) {
-        return Promise.reject(new Error('Chưa cấu hình Proxy URL'));
+      var canProxy = typeof global.LPAIVerifier.canUseProxy === 'function'
+        ? global.LPAIVerifier.canUseProxy(pCfg && pCfg.proxyUrl, pCfg && pCfg.judgePasskey)
+        : Boolean(pCfg && pCfg.proxyUrl && pCfg.judgePasskey);
+      if (!canProxy) {
+        return Promise.reject(new Error('Chưa cấu hình Proxy Passkey'));
       }
       return global.LPAIVerifier.callLlmJson({
+        action: opts.action || undefined,
         apiKey: '',
         proxyUrl: pCfg.proxyUrl,
         judgePasskey: pCfg.judgePasskey || '',
-        model: opts.model || 'gemini-3.5-flash-lite',
+        model: opts.model || 'gemini-2.5-flash',
         liveTurn: Boolean(opts.liveTurn),
         systemPrompt: opts.systemPrompt || '',
         userPrompt: opts.userPrompt || '',
@@ -7487,7 +7558,7 @@
         })
         : null;
 
-      var usedModel = PzAiExaminer.normalizeModel(parsed.model || o.model || (prefs && prefs.pzGeminiModel) || 'gemini-3.5-flash-lite');
+      var usedModel = PzAiExaminer.normalizeModel(parsed.model || o.model || (prefs && prefs.pzGeminiModel) || 'gemini-2.5-flash');
       return {
         source: 'gemini',
         model: usedModel,
@@ -7501,7 +7572,7 @@
         evidence: offlineResult.evidence,
         scores: { fc: fc, lr: lr, gra: gra, pr: pr },
         overallBand: overallBand,
-        summaryVi: String(parsed.summaryVi || offlineResult.summaryVi).replace(/\s+/g, ' ').trim(),
+        summaryVi: String((aiVerify && aiVerify.summaryVi) || parsed.summaryVi || offlineResult.summaryVi).replace(/\s+/g, ' ').trim(),
         criteriaFeedback: {
           fc: String(cf.fc || offCf.fc).trim(),
           lr: String(cf.lr || offCf.lr).trim(),
@@ -7545,7 +7616,9 @@
       var offlineResult = evaluateOffline(payload);
       var apiKey = String(o.apiKey || '').trim();
       var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
-      var hasProxy = Boolean(proxyCfg && proxyCfg.proxyUrl);
+      var hasProxy = Boolean(global.LPAIVerifier && typeof global.LPAIVerifier.canUseProxy === 'function'
+        ? global.LPAIVerifier.canUseProxy(proxyCfg && proxyCfg.proxyUrl, proxyCfg && proxyCfg.judgePasskey)
+        : (proxyCfg && proxyCfg.proxyUrl && proxyCfg.judgePasskey));
       if (!offlineResult.hasTranscript || (!apiKey && !hasProxy) || typeof fetch !== 'function') {
         return Promise.resolve(offlineResult);
       }
@@ -7605,6 +7678,7 @@
 
         var callPromise = (!apiKey && hasProxy && global.LPAIVerifier)
           ? global.LPAIVerifier.callLlmJson({
+            action: 'speaking_grade',
             proxyUrl: proxyCfg.proxyUrl,
             judgePasskey: proxyCfg.judgePasskey,
             model: model,
@@ -7615,6 +7689,7 @@
             timeoutMs: o.timeoutMs || 38000
           })
           : PzAiExaminer.callGeminiJson({
+            action: 'speaking_grade',
             apiKey: apiKey,
             model: model,
             systemPrompt: systemPrompt,
@@ -7640,9 +7715,12 @@
           });
         });
       }).catch(function (err) {
+        var friendly = (global.LPAIVerifier && typeof global.LPAIVerifier.formatFriendlyErrorVi === 'function')
+          ? global.LPAIVerifier.formatFriendlyErrorVi(err)
+          : ((err && err.message) ? err.message : 'fallback');
         return Object.assign({}, offlineResult, {
           source: 'offline_fallback',
-          fallbackReason: (err && err.message) ? err.message : 'fallback'
+          fallbackReason: friendly
         });
       });
     }
@@ -9756,10 +9834,12 @@
     if (!pzExam.lesson || pzExam.gradingBusy) return;
     var apiKey = getStoredGeminiKey();
     var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
-    var hasProxy = Boolean(proxyCfg && proxyCfg.proxyUrl);
+    var hasProxy = Boolean(global.LPAIVerifier && typeof global.LPAIVerifier.canUseProxy === 'function'
+      ? global.LPAIVerifier.canUseProxy(proxyCfg && proxyCfg.proxyUrl, proxyCfg && proxyCfg.judgePasskey)
+      : (proxyCfg && proxyCfg.proxyUrl && proxyCfg.judgePasskey));
     if (!apiKey && (!hasProxy || isBackgroundAuto)) {
       if (!isBackgroundAuto) {
-        showToast('Hãy dán Gemini API Key cá nhân (Free Tier) hoặc bật Proxy miễn phí để chấm bằng ' + getActiveAiModelLabel() + '.', 'warn', 4200);
+        showToast('Chưa có API Key cá nhân (BYOK) hoặc Passkey. Bạn có thể dán Key vào Cài đặt AI hoặc dùng Copy Prompt.', 'warn', 4200);
       }
       return;
     }

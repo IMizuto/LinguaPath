@@ -4358,15 +4358,76 @@ html.dark .w-v2-srs-btn.is-saved {
 @media (max-width: 768px) {
   .w-v2-tabs {
     display: flex;
+    flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
     scroll-snap-type: x proximity;
   }
   .w-v2-tab-btn {
     min-width: 158px;
+    min-height: 44px;
     flex-shrink: 0;
     scroll-snap-align: start;
   }
+  .w-v2-pane-btn,
+  .w-v2-srs-btn,
+  .w-quota-pill {
+    min-height: 44px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+.w-v2-compare-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.w-v2-compare-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .w-v2-compare-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.w-v2-compare-col {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--box-sub, rgba(148, 163, 184, 0.08));
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.w-v2-compare-col.is-upgraded {
+  border-color: var(--crit-border);
+  background: rgba(124, 58, 237, 0.06);
+}
+
+.w-v2-compare-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.w-v2-compare-col.is-upgraded .w-v2-compare-lbl {
+  color: var(--crit-color, #7c3aed);
+}
+
+.w-quota-pill.is-offline {
+  border-color: rgba(148, 163, 184, 0.36);
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text);
 }
 
 .w-review-top-right {
