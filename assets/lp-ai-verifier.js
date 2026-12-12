@@ -1821,7 +1821,9 @@
       'STRICT RULES:',
       '1. sentenceUpgrades: Pick 3-4 weakest/improvable sentences from studentEssay. Copy evidenceQuote VERBATIM, provide a natural Band 8.0+ upgradedSentence, and explain the technique concisely in Vietnamese.',
       '2. vocabTable: Provide 5-7 high-value academic words or collocations relevant to this topic that DO NOT ALREADY APPEAR anywhere in studentEssay (never list words the student already used). Include Vietnamese meaning, replaceFrom (exact simpler/weak phrase from studentEssay or empty), and a concise exampleEn (<= 14 words).',
-      '3. upgradedEssay: Rewrite the full essay at Band 8.0+ preserving the student core ideas and exact paragraph structure separated by "\\n\\n".',
+      isTask1
+        ? '3. upgradedEssay: Rewrite the full essay at Band 8.0+ preserving the student core ideas and exact paragraph structure separated by "\\n\\n", keeping at least 150 words (target 165-205 words).'
+        : '3. upgradedEssay: Rewrite the full essay at Band 8.0+ preserving the student core ideas and exact paragraph structure separated by "\\n\\n", developing body arguments so total length is ALWAYS at least 250 words (target 270-310 words).',
       isTask1
         ? '4. TASK 1 STRICT BOUNDARY & DATA FIDELITY: Keep Task 1 factual (Intro -> Overview -> Body 1 -> Body 2). Use ONLY the exact figures, years, and trends verified in chartFactsEn — NEVER alter or invent percentages/years, and NEVER add an opinion/moralizing conclusion paragraph.'
         : '4. TASK 2 STRICT BOUNDARY: Preserve logical paragraph separation (Intro -> Body 1 -> Body 2 -> Conclusion). Do NOT move body arguments into the introduction or mix paragraphs.',
@@ -3914,10 +3916,44 @@
     return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
   }
 
+  function resolveWritingSampleTaskType(payload) {
+    var p = payload || {};
+    var raw = String(p.taskType || '').trim().toLowerCase();
+    if (raw === 'task1') return 'task1';
+    if (raw === 'task2') return 'task2';
+    return Number(p.minWords) === 150 ? 'task1' : 'task2';
+  }
+
+  function getWritingSampleMinWords(taskType, customMinWords) {
+    var resolved = taskType === 'task1' ? 'task1' : 'task2';
+    var floor = resolved === 'task1' ? 150 : 250;
+    var num = Number(customMinWords);
+    if (Number.isFinite(num) && num >= floor) {
+      return Math.ceil(num);
+    }
+    return floor;
+  }
+
+  function getWritingSampleTargets(taskType, customMinWords) {
+    var resolved = taskType === 'task1' ? 'task1' : 'task2';
+    var isTask1 = resolved === 'task1';
+    var minWords = getWritingSampleMinWords(resolved, customMinWords);
+    var targetMin = Math.max(isTask1 ? 175 : 280, minWords + (isTask1 ? 20 : 30));
+    var targetMax = Math.max(targetMin + 30, minWords + (isTask1 ? 50 : 65));
+    var hardFloor = Math.max(minWords + 10, Math.min(targetMin - 15, minWords + (isTask1 ? 10 : 15)));
+    return {
+      minWords: minWords,
+      hardFloor: hardFloor,
+      targetMin: targetMin,
+      targetMax: targetMax,
+      targetRange: targetMin + '-' + targetMax
+    };
+  }
+
   function buildWritingSampleCacheKey(payload) {
     var p = payload || {};
-    var isTask1 = p.taskType === 'task1' || Number(p.minWords) === 150;
-    var taskType = isTask1 ? 'task1' : 'task2';
+    var taskType = resolveWritingSampleTaskType(p);
+    var isTask1 = taskType === 'task1';
     var normPrompt = String(p.prompt || p.title || '').trim().toLowerCase().replace(/\s+/g, ' ');
     var imgSig = '';
     if (isTask1) {
@@ -3984,16 +4020,53 @@
     return buildWritingSampleCacheKey(keyOrPayload || {});
   }
 
-  function getCachedWritingSample(keyOrPayload) {
+  function getCachedWritingSample(keyOrPayload, opts) {
+    var o = opts || {};
     var key = resolveSampleCacheKey(keyOrPayload);
     if (!key) return null;
     var store = readWritingSampleCacheStore();
     var entry = store.entries[key];
     if (!entry || !entry.data) return null;
+
+    var inferredType = (keyOrPayload && typeof keyOrPayload === 'object')
+      ? resolveWritingSampleTaskType(keyOrPayload)
+      : ((/^ws_task1_/.test(key) || entry.data.taskType === 'task1') ? 'task1' : 'task2');
+    var customMin = (keyOrPayload && typeof keyOrPayload === 'object') ? keyOrPayload.minWords : entry.data.minWords;
+    var minWords = getWritingSampleMinWords(inferredType, customMin);
+    var paras = Array.isArray(entry.data.paragraphs) ? entry.data.paragraphs : [];
+    var renderedText = paras.length
+      ? paras.map(function (para) { return String((para && (para.en || para.text || para.content)) || '').trim(); }).filter(Boolean).join('\n\n')
+      : String(entry.data.fullText || '').trim();
+    var actualWords = countSampleWords(renderedText);
+
+    if (actualWords <= 0 || (o.allowUnderLength !== true && actualWords < minWords)) {
+      delete store.entries[key];
+      writeWritingSampleCacheStore(store);
+      return null;
+    }
+
     entry.lastAccessedAt = Date.now();
     store.entries[key] = entry;
     writeWritingSampleCacheStore(store);
-    return Object.assign({}, entry.data, { cacheKey: key, fromCache: true });
+    return Object.assign({}, entry.data, {
+      cacheKey: key,
+      fullText: renderedText,
+      wordCount: actualWords,
+      minWords: minWords,
+      meetsMinWords: actualWords >= minWords,
+      underLengthWarning: actualWords < minWords,
+      shortfallWords: Math.max(0, minWords - actualWords),
+      fromCache: true
+    });
+  }
+
+  function removeCachedWritingSample(keyOrPayload) {
+    var key = resolveSampleCacheKey(keyOrPayload);
+    if (!key) return false;
+    var store = readWritingSampleCacheStore();
+    if (!store.entries || !store.entries[key]) return false;
+    delete store.entries[key];
+    return writeWritingSampleCacheStore(store);
   }
 
   function saveCachedWritingSample(keyOrPayload, sampleObj) {
@@ -4013,31 +4086,41 @@
 
   function buildWritingSampleSystemPrompt(taskType, opts) {
     var o = opts || {};
-    var isTask1 = taskType === 'task1';
+    var resolvedType = taskType === 'task1' ? 'task1' : 'task2';
+    var isTask1 = resolvedType === 'task1';
     var hasChartImage = Boolean(o.hasChartImage);
+    var tgt = getWritingSampleTargets(resolvedType, o.minWords);
+    var t2BodyTarget = tgt.minWords > 250
+      ? Math.round((tgt.targetMin - 85) / 2) + '-' + Math.round((tgt.targetMax - 90) / 2)
+      : '95-115';
+    var t1BodyTarget = tgt.minWords > 150
+      ? Math.round((tgt.targetMin - 75) / 2) + '-' + Math.round((tgt.targetMax - 80) / 2)
+      : '55-65';
 
     var taskRules = isTask1
       ? [
-          'TASK: IELTS Academic Writing Task 1 (170-210 words total, Simon IELTS Band 8.0-8.5 standard).',
+          'TASK: IELTS Academic Writing Task 1 (Simon IELTS Band 8.0-8.5 standard).',
+          'TARGET LENGTH: ' + tgt.targetRange + ' English words total (MANDATORY HARD FLOOR: AT LEAST ' + tgt.hardFloor + ' English words — NEVER under ' + tgt.minWords + ' words).',
           'STYLE: Write in the authentic Simon IELTS style — crystal-clear, natural, concise, factual academic English without flowery/memorised filler.',
-          'STRUCTURE (EXACTLY 4 paragraphs):',
-          '1. role="intro", labelVi="Mở bài (Paraphrase)": 1-2 sentences paraphrasing what the chart/diagram/map shows (mentioning categories, units, timeframe).',
-          '2. role="overview", labelVi="Tổng quan (Overview)": 2 clear sentences starting with "Overall, ..." highlighting the 2-3 most prominent trends/differences/stages with NO detailed figures.',
-          '3. role="body1", labelVi="Thân bài 1 (Chi tiết nhóm 1)": well-grouped factual comparisons/stages with accurate figures and dates.',
-          '4. role="body2", labelVi="Thân bài 2 (Chi tiết nhóm 2)": remaining grouped comparisons/stages with accurate figures and dates.',
+          'STRUCTURE & WORD BUDGET (EXACTLY 4 paragraphs):',
+          '1. role="intro", labelVi="Mở bài (Paraphrase)" (25-35 words): 1-2 sentences paraphrasing what the chart/diagram/map shows (mentioning categories, units, timeframe).',
+          '2. role="overview", labelVi="Tổng quan (Overview)" (40-50 words): 2 clear sentences starting with "Overall, ..." highlighting the 2-3 most prominent trends/differences/stages with NO detailed figures.',
+          '3. role="body1", labelVi="Thân bài 1 (Chi tiết nhóm 1)" (' + t1BodyTarget + ' words): well-grouped factual comparisons/stages with accurate figures and dates.',
+          '4. role="body2", labelVi="Thân bài 2 (Chi tiết nhóm 2)" (' + t1BodyTarget + ' words): remaining grouped comparisons/stages with accurate figures and dates.',
           'CRITICAL TASK 1 RULES: NEVER include a 5th conclusion paragraph, personal opinion, or emotional/speculative closing (e.g. "In conclusion...", "demonstrates the importance..."). End strictly after the final factual detail.',
           hasChartImage
             ? 'VISION RULE: Inspect the attached chart/diagram/map image directly. Use ONLY exact labels, units, stage counts, arrow directions, and values visible on the image; never invent numbers.'
             : 'DATA RULE: Rely strictly on the facts, timeframe, and categories provided in the prompt without inventing out-of-scope speculation.'
         ].join(' ')
       : [
-          'TASK: IELTS Writing Task 2 (270-310 words total, Simon IELTS Band 8.0-8.5 standard).',
+          'TASK: IELTS Writing Task 2 (Simon IELTS Band 8.0-8.5 standard).',
+          'TARGET LENGTH: ' + tgt.targetRange + ' English words total (MANDATORY HARD FLOOR: AT LEAST ' + tgt.hardFloor + ' English words — an IELTS Task 2 essay under ' + tgt.minWords + ' words FAILS Task Response penalty).',
           'STYLE: Write in the authentic Simon IELTS style — clear topic sentences, direct position, well-developed arguments with concrete examples, natural academic collocations, and zero robotic clichés.',
-          'STRUCTURE (EXACTLY 4 paragraphs):',
-          '1. role="intro", labelVi="Mở bài (Introduction)": 2 sentences (neutral topic context + clear thesis/direct answer to every part of the prompt).',
-          '2. role="body1", labelVi="Thân bài 1 (Body 1)": 4-5 sentences with a clear topic sentence, logical explanation, and relevant example.',
-          '3. role="body2", labelVi="Thân bài 2 (Body 2)": 4-5 sentences developing the second main argument/viewpoint with nuanced support.',
-          '4. role="conclusion", labelVi="Kết bài (Conclusion)": 2 sentences starting with "In conclusion, ..." summarising the main points and restating your position clearly without new ideas.'
+          'STRUCTURE & WORD BUDGET (EXACTLY 4 paragraphs — hit each paragraph target so total >= ' + tgt.targetMin + ' words):',
+          '1. role="intro", labelVi="Mở bài (Introduction)" (40-50 words): 2 sentences (neutral topic context + clear thesis/direct answer to every part of the prompt).',
+          '2. role="body1", labelVi="Thân bài 1 (Body 1)" (' + t2BodyTarget + ' words): 4-5 well-developed sentences — topic sentence, clear cause-effect explanation, one concrete specific example, and closing mini-result.',
+          '3. role="body2", labelVi="Thân bài 2 (Body 2)" (' + t2BodyTarget + ' words): 4-5 well-developed sentences — second main argument/viewpoint with nuanced reasoning and a concrete real-world example.',
+          '4. role="conclusion", labelVi="Kết bài (Conclusion)" (35-45 words): 2 sentences starting with "In conclusion, ..." summarising the main points and restating your position clearly without new ideas.'
         ].join(' ');
 
     var schema = '{"targetBand":"8.0–8.5","approachNoteVi":"1-2 concise Vietnamese sentences explaining why this 4-paragraph Simon structure scores Band 8.0+","paragraphs":[{"role":"' + (isTask1 ? 'intro|overview|body1|body2' : 'intro|body1|body2|conclusion') + '","labelVi":"Vietnamese role label","en":"English paragraph text","vi":"Natural accurate Vietnamese translation of this paragraph"}],"keyPhrases":[{"phrase":"exact academic collocation/phrase from the essay","pos":"(n/v/adj/phrase)","band":"8.0","meaningVi":"concise Vietnamese meaning","noteVi":"1 short usage/grammar note in Vietnamese","exampleEn":"concise natural example sentence <= 15 words"}]}';
@@ -4045,6 +4128,7 @@
     return [
       'You are Simon, a Senior Certified IELTS Examiner writing a clean Band 8.0-8.5 model essay.',
       taskRules,
+      'Before returning JSON, verify that the sum of English words across the 4 "en" paragraphs hits the TARGET LENGTH.',
       'Include 5-6 genuinely useful high-value academic collocations/phrases actually used in your English paragraphs inside keyPhrases.',
       'Use single quotes (\'...\') inside Vietnamese strings instead of unescaped double quotes.',
       'Respond ONLY with valid JSON matching this exact schema:',
@@ -4052,9 +4136,39 @@
     ].join(' ');
   }
 
+  function buildWritingSampleExpandSystemPrompt(taskType, minWords, currentWordCount, opts) {
+    var o = opts || {};
+    var resolvedType = taskType === 'task1' ? 'task1' : 'task2';
+    var isTask1 = resolvedType === 'task1';
+    var tgt = getWritingSampleTargets(resolvedType, minWords);
+    var cur = Math.max(0, Number(currentWordCount) || 0);
+    var hardTarget = 'AT LEAST ' + Math.max(tgt.minWords + (isTask1 ? 15 : 20), tgt.hardFloor);
+    var bodyHint = isTask1
+      ? 'Expand body1 and body2 with exact comparisons/groupings from the data. NEVER invent numbers and NEVER add a 5th conclusion paragraph.'
+      : ('Deepen body1 (' + (tgt.minWords > 250 ? Math.round((tgt.targetMin - 85) / 2) + '-' + Math.round((tgt.targetMax - 90) / 2) : '95-115') + ' words) and body2 (' + (tgt.minWords > 250 ? Math.round((tgt.targetMin - 85) / 2) + '-' + Math.round((tgt.targetMax - 90) / 2) : '95-115') + ' words) with sharper cause-effect reasoning and concrete specific examples in clean Simon style (no fluff).');
+    var hasChartImage = Boolean(o.hasChartImage);
+    var schema = '{"targetBand":"8.0–8.5","approachNoteVi":"1-2 concise Vietnamese sentences","paragraphs":[{"role":"' + (isTask1 ? 'intro|overview|body1|body2' : 'intro|body1|body2|conclusion') + '","labelVi":"Vietnamese role label","en":"Expanded English paragraph text","vi":"Updated Vietnamese translation matching the expanded English paragraph"}],"keyPhrases":[{"phrase":"exact academic collocation/phrase from the essay","pos":"(n/v/adj/phrase)","band":"8.0","meaningVi":"concise Vietnamese meaning","noteVi":"1 short usage/grammar note in Vietnamese","exampleEn":"concise natural example sentence <= 15 words"}]}';
+
+    return [
+      'You are Simon, a Senior Certified IELTS Examiner revising a Band 8.0-8.5 ' + (isTask1 ? 'Task 1' : 'Task 2') + ' draft.',
+      'CRITICAL LENGTH FIX: The previous draft only contained ' + cur + ' English words, which is BELOW the mandatory IELTS minimum of ' + tgt.minWords + ' words.',
+      'Expand and deepen the essay so the English paragraphs reach ' + tgt.targetRange + ' words total (' + hardTarget + ' words — NEVER under ' + tgt.minWords + ' words).',
+      isTask1
+        ? ('KEEP STRICTLY 4 PARAGRAPHS (intro -> overview -> body1 -> body2). ' + bodyHint)
+        : ('KEEP STRICTLY 4 PARAGRAPHS (intro -> body1 -> body2 -> conclusion). ' + bodyHint),
+      hasChartImage ? 'Stay 100% faithful to the attached chart/diagram image.' : '',
+      'Update each paragraph\'s "vi" translation accurately and keep 5-6 academic keyPhrases actually present in the expanded English essay.',
+      'Use single quotes (\'...\') inside Vietnamese strings instead of unescaped double quotes.',
+      'Respond ONLY with valid JSON matching this exact schema:',
+      schema
+    ].filter(Boolean).join(' ');
+  }
+
   function buildWritingSampleCopyPrompt(payload) {
     var p = payload || {};
-    var isTask1 = p.taskType === 'task1' || Number(p.minWords) === 150;
+    var taskType = resolveWritingSampleTaskType(p);
+    var isTask1 = taskType === 'task1';
+    var tgt = getWritingSampleTargets(taskType, p.minWords);
     var promptText = String(p.prompt || p.title || '').trim();
     var hasChart = Boolean(isTask1 && (p.chartImageUrl || p.chartImage || (Array.isArray(p.images) && p.images.length)));
 
@@ -4070,8 +4184,8 @@
         ? (hasChart ? '0. (Nếu có hình biểu đồ đính kèm, hãy đọc kỹ trục, đơn vị, nhãn và số liệu thực tế trên hình trước khi viết.)' : '')
         : '',
       isTask1
-        ? '1. Độ dài ~170–210 từ, chia đúng 4 đoạn có nhãn vai trò: Mở bài (Paraphrase) → Tổng quan (Overview bắt đầu bằng "Overall, ...") → Thân bài 1 → Thân bài 2. TUYỆT ĐỐI KHÔNG viết đoạn kết luận cảm tính hay suy đoán ngoài biểu đồ.'
-        : '1. Độ dài ~270–310 từ, chia đúng 4 đoạn có nhãn vai trò: Mở bài (Introduction) → Thân bài 1 (Body 1) → Thân bài 2 (Body 2) → Kết bài (Conclusion).',
+        ? ('1. Độ dài tối thiểu ≥ ' + tgt.minWords + ' từ (mục tiêu ' + tgt.targetMin + '–' + tgt.targetMax + ' từ), chia đúng 4 đoạn có nhãn vai trò: Mở bài (Paraphrase) → Tổng quan (Overview bắt đầu bằng "Overall, ...") → Thân bài 1 → Thân bài 2. TUYỆT ĐỐI KHÔNG viết đoạn kết luận cảm tính hay suy đoán ngoài biểu đồ.')
+        : ('1. Độ dài BẮT BUỘC tối thiểu ≥ ' + tgt.minWords + ' từ (mục tiêu ' + tgt.targetMin + '–' + tgt.targetMax + ' từ), chia đúng 4 đoạn có nhãn vai trò: Mở bài (Introduction) → Thân bài 1 (Body 1) → Thân bài 2 (Body 2) → Kết bài (Conclusion).'),
       '2. Kèm bản dịch tiếng Việt tự nhiên ngay dưới từng đoạn.',
       '3. Trích xuất 5–6 cụm từ/collocations học thuật đắt giá có trong bài mẫu (kèm từ loại, nghĩa tiếng Việt và lưu ý cách dùng ngắn).'
     ];
@@ -4124,8 +4238,9 @@
 
   function parseWritingSampleResult(rawInput, opts) {
     var o = opts || {};
-    var isTask1 = o.taskType === 'task1' || Number(o.minWords) === 150;
-    var taskType = isTask1 ? 'task1' : 'task2';
+    var taskType = resolveWritingSampleTaskType(o);
+    var isTask1 = taskType === 'task1';
+    var minWords = getWritingSampleMinWords(taskType, o.minWords);
     var parsed = rawInput;
     if (typeof rawInput === 'string') {
       parsed = parseJsonLenient(rawInput);
@@ -4216,15 +4331,22 @@
       });
     }
 
+    var meetsMinWords = wordCount >= minWords;
+    var shortfallWords = Math.max(0, minWords - wordCount);
+
     return {
       schemaVersion: 1,
       source: 'ai_simon_sample',
       taskType: taskType,
+      minWords: minWords,
       targetBand: String(parsed.targetBand || '8.0–8.5').trim(),
       approachNoteVi: String(parsed.approachNoteVi || '').trim(),
       paragraphs: paragraphs,
       fullText: fullText,
       wordCount: wordCount,
+      meetsMinWords: meetsMinWords,
+      underLengthWarning: !meetsMinWords,
+      shortfallWords: shortfallWords,
       keyPhrases: keyPhrases,
       model: o.model || parsed.model || DEFAULT_GEMINI_MODEL,
       tier: o.tier || 'llm',
@@ -4235,11 +4357,23 @@
     };
   }
 
+  function mergeSampleUsage(u1, u2) {
+    if (!u1) return u2 || null;
+    if (!u2) return u1 || null;
+    return Object.assign({}, u2, {
+      promptTokens: (Number(u1.promptTokens) || 0) + (Number(u2.promptTokens) || 0),
+      completionTokens: (Number(u1.completionTokens) || 0) + (Number(u2.completionTokens) || 0),
+      totalTokens: (Number(u1.totalTokens) || 0) + (Number(u2.totalTokens) || 0)
+    });
+  }
+
   async function generateWritingSample(payload, opts) {
     var p = payload || {};
     var o = opts || {};
-    var isTask1 = p.taskType === 'task1' || Number(p.minWords) === 150;
-    var taskType = isTask1 ? 'task1' : 'task2';
+    var taskType = resolveWritingSampleTaskType(p);
+    var isTask1 = taskType === 'task1';
+    var targets = getWritingSampleTargets(taskType, p.minWords);
+    var minWords = targets.minWords;
     var promptText = String(p.prompt || p.title || '').trim();
 
     if (!o.forceRefresh) {
@@ -4277,15 +4411,20 @@
     }
 
     var hasChartSource = Boolean(chartImage || remoteChartUrl);
-    var sysPrompt = buildWritingSampleSystemPrompt(taskType, { hasChartImage: hasChartSource });
-    var userPrompt = JSON.stringify({
+    var sysPrompt = buildWritingSampleSystemPrompt(taskType, {
+      hasChartImage: hasChartSource,
+      minWords: minWords
+    });
+    var userPromptObj = {
       taskType: isTask1 ? 'IELTS Academic Writing Task 1' : 'IELTS Writing Task 2',
+      requiredMinWords: minWords,
+      targetWordRange: targets.targetRange,
       title: String(p.title || '').slice(0, 240),
       chartType: String(p.chartType || '').slice(0, 120),
       questionType: String(p.questionType || '').slice(0, 120),
       hasChartImageAttached: hasChartSource,
       prompt: promptText.slice(0, 2400)
-    });
+    };
 
     var net = await callLlmJson({
       action: 'writing_sample',
@@ -4297,25 +4436,94 @@
       chartImage: chartImage,
       chartImageUrl: !chartImage ? remoteChartUrl : '',
       systemPrompt: sysPrompt,
-      userPrompt: userPrompt,
+      userPrompt: JSON.stringify(userPromptObj),
       temperature: 0.3,
-      maxOutputTokens: 2400,
+      maxOutputTokens: isTask1 ? 3000 : 3600,
       timeoutMs: Number(o.timeoutMs) || 48000
     });
 
     var result = parseWritingSampleResult(net.rawText, {
       taskType: taskType,
+      minWords: minWords,
       model: net.model || effectiveModel,
       tier: net.tier,
       tierLabel: net.tierLabel,
       visionUsed: Boolean(net.visionUsed)
     });
-    saveCachedWritingSample(p, result);
+    var mergedUsage = net.usage || null;
+    var latestTokenBudget = net.tokenBudget || null;
+    var expandedRetryUsed = false;
+    var expandRetryFailed = false;
+    var expandRetryError = '';
+    var expandRetryErrorCode = '';
+    var initialWordCount = result.wordCount;
+
+    if (!result.meetsMinWords && o.autoExpand !== false) {
+      expandedRetryUsed = true;
+      try {
+        var expandSys = buildWritingSampleExpandSystemPrompt(taskType, minWords, result.wordCount, {
+          hasChartImage: hasChartSource
+        });
+        var expandUser = JSON.stringify({
+          taskType: userPromptObj.taskType,
+          requiredMinWords: minWords,
+          targetWordRange: userPromptObj.targetWordRange,
+          currentWordCount: result.wordCount,
+          shortfallWords: result.shortfallWords,
+          prompt: userPromptObj.prompt,
+          draftParagraphs: result.paragraphs
+        });
+        var expandNet = await callLlmJson({
+          action: 'writing_sample',
+          apiKey: effectiveApiKey,
+          proxyUrl: effectiveProxyUrl,
+          judgePasskey: effectiveJudge,
+          baseUrl: effectiveBaseUrl,
+          model: effectiveModel,
+          chartImage: chartImage,
+          chartImageUrl: !chartImage ? remoteChartUrl : '',
+          systemPrompt: expandSys,
+          userPrompt: expandUser,
+          temperature: 0.32,
+          maxOutputTokens: isTask1 ? 3200 : 3800,
+          timeoutMs: Number(o.timeoutMs) || 52000
+        });
+        mergedUsage = mergeSampleUsage(mergedUsage, expandNet.usage || null);
+        if (expandNet.tokenBudget) latestTokenBudget = expandNet.tokenBudget;
+        var expandedResult = parseWritingSampleResult(expandNet.rawText, {
+          taskType: taskType,
+          minWords: minWords,
+          model: expandNet.model || effectiveModel,
+          tier: expandNet.tier,
+          tierLabel: expandNet.tierLabel,
+          visionUsed: Boolean(expandNet.visionUsed || result.visionUsed)
+        });
+        if (expandedResult.wordCount > result.wordCount) {
+          result = expandedResult;
+        }
+      } catch (expandErr) {
+        expandRetryFailed = true;
+        expandRetryErrorCode = String((expandErr && expandErr.code) || '');
+        expandRetryError = formatFriendlyErrorVi(expandErr);
+      }
+    }
+
+    result.expandedRetryUsed = expandedRetryUsed;
+    result.expandRetryFailed = expandRetryFailed;
+    result.expandRetryError = expandRetryError;
+    result.expandRetryErrorCode = expandRetryErrorCode;
+    result.initialWordCount = initialWordCount;
+
+    if (result.meetsMinWords) {
+      saveCachedWritingSample(p, result);
+    }
+    // Bỏ qua thao tác ghi nếu bài vẫn dưới sàn để không xóa bản đạt chuẩn trước đó (nếu có).
+
     return Object.assign({}, result, {
       cacheKey: buildWritingSampleCacheKey(p),
       fromCache: false,
-      usage: net.usage || null,
-      tokenBudget: net.tokenBudget || getTokenBudgetSummary(Object.assign({}, cfg, {
+      usage: mergedUsage,
+      tokenBudget: latestTokenBudget || getTokenBudgetSummary(Object.assign({}, cfg, {
         apiKey: effectiveApiKey,
         proxyUrl: effectiveProxyUrl,
         judgePasskey: effectiveJudge,
@@ -5659,10 +5867,14 @@
     buildWritingScorePrompt: buildWritingScorePrompt,
     buildWritingUpgradePrompt: buildWritingUpgradePrompt,
     buildWritingCopyPrompt: buildWritingCopyPrompt,
+    resolveWritingSampleTaskType: resolveWritingSampleTaskType,
+    getWritingSampleMinWords: getWritingSampleMinWords,
     buildWritingSampleCacheKey: buildWritingSampleCacheKey,
     getCachedWritingSample: getCachedWritingSample,
+    removeCachedWritingSample: removeCachedWritingSample,
     saveCachedWritingSample: saveCachedWritingSample,
     buildWritingSampleSystemPrompt: buildWritingSampleSystemPrompt,
+    buildWritingSampleExpandSystemPrompt: buildWritingSampleExpandSystemPrompt,
     buildWritingSampleCopyPrompt: buildWritingSampleCopyPrompt,
     parseWritingSampleResult: parseWritingSampleResult,
     generateWritingSample: generateWritingSample,

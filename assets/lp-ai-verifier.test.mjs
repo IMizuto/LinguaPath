@@ -802,10 +802,10 @@ test('Đợt 3: Simon Band 8.0-8.5 writing sample parser, Task 1 conclusion guar
     '  "targetBand": "8.0–8.5",',
     '  "approachNoteVi": "Chia 4 đoạn chuẩn Simon\nkhông thêm kết luận.",',
     '  "paragraphs": [',
-    '    {"role":"intro","labelVi":"Mở bài","en":"The line graph compares electricity generation from solar and wind power between 2010 and 2020.","vi":"Biểu đồ đường so sánh sản lượng điện mặt trời và gió từ năm 2010 đến 2020."},',
-    '    {"role":"overview","labelVi":"Tổng quan","en":"Overall, solar output experienced the steepest growth over the decade, whereas wind generation rose steadily.","vi":"Nhìn chung, sản lượng điện mặt trời tăng mạnh nhất trong thập kỷ, trong khi điện gió tăng đều."},',
-    '    {"role":"body1","labelVi":"Thân bài 1","en":"In 2010, solar generation stood at 12 percent and climbed to 28 percent by 2015 before reaching 45 percent in 2020.","vi":"Năm 2010, điện mặt trời đạt 12%, tăng lên 28% vào 2015 trước khi chạm mốc 45% năm 2020."},',
-    '    {"role":"body2","labelVi":"Thân bài 2","en":"Meanwhile, wind energy accounted for 18 percent in 2010 and expanded gradually to 32 percent by the end of the period.","vi":"Trong khi đó, điện gió chiếm 18% vào năm 2010 và mở rộng dần lên 32% vào cuối giai đoạn."},',
+    '    {"role":"intro","labelVi":"Mở bài","en":"The line graph compares electricity generation from solar and wind power across four European countries between 2010 and 2020, measured as a percentage of total national supply.","vi":"Biểu đồ đường so sánh sản lượng điện mặt trời và gió tại bốn quốc gia châu Âu từ năm 2010 đến 2020."},',
+    '    {"role":"overview","labelVi":"Tổng quan","en":"Overall, solar output experienced the steepest growth over the entire decade in every surveyed country, whereas wind generation rose at a much steadier pace from higher initial levels. By the end of the period, solar power overtook wind as the leading renewable source in most regions.","vi":"Nhìn chung, sản lượng điện mặt trời tăng mạnh nhất trong thập kỷ, trong khi điện gió tăng đều từ nền cao hơn."},',
+    '    {"role":"body1","labelVi":"Thân bài 1","en":"In 2010, solar generation stood at only 12 percent on average and climbed steadily to 28 percent by 2015 before accelerating sharply to reach a peak of 45 percent in 2020. Growth was particularly pronounced in southern markets where sunlight hours were longest.","vi":"Năm 2010, điện mặt trời đạt 12%, tăng lên 28% vào 2015 trước khi chạm mốc 45% năm 2020."},',
+    '    {"role":"body2","labelVi":"Thân bài 2","en":"Meanwhile, wind energy accounted for 18 percent of total electricity output in 2010 and expanded gradually to 24 percent in 2015 and 32 percent by the end of the period. Despite this consistent upward trajectory, its overall rate of increase remained roughly half that of solar power.","vi":"Trong khi đó, điện gió chiếm 18% vào năm 2010 và mở rộng dần lên 32% vào cuối giai đoạn."},',
     '    {"role":"conclusion","labelVi":"Kết bài","en":"In conclusion, this demonstrates the importance of preserving renewable investments for our future.","vi":"Kết luận lại, điều này cho thấy tầm quan trọng của việc bảo vệ đầu tư năng lượng tái tạo."},',
     '  ],',
     '  "keyPhrases": [',
@@ -822,7 +822,9 @@ test('Đợt 3: Simon Band 8.0-8.5 writing sample parser, Task 1 conclusion guar
   assert.equal(parsedT1.paragraphs.length, 4);
   assert.ok(!/demonstrates the importance/i.test(parsedT1.fullText));
   assert.equal(parsedT1.keyPhrases.length, 2);
-  assert.ok(parsedT1.wordCount >= 60);
+  assert.ok(parsedT1.wordCount >= 150, `Expected Task 1 sample >= 150 words, got ${parsedT1.wordCount}`);
+  assert.equal(parsedT1.meetsMinWords, true);
+  assert.equal(parsedT1.underLengthWarning, false);
   assert.equal(parsedT1.approachNoteVi, 'Chia 4 đoạn chuẩn Simon\nkhông thêm kết luận.');
 
   // Valid 4-paragraph Task 1 without speculation must keep guardApplied=false
@@ -832,6 +834,23 @@ test('Đợt 3: Simon Band 8.0-8.5 writing sample parser, Task 1 conclusion guar
   }, { taskType: 'task1' });
   assert.equal(cleanT1.guardApplied, false);
   assert.equal(cleanT1.paragraphs.length, 4);
+
+  const makeWords = (count, prefix = 'word') => Array.from({ length: count }, (_, idx) => `${prefix}${idx + 1}`).join(' ');
+  const buildTask2Paras = (totalWords) => {
+    const introW = 40;
+    const concW = 35;
+    const remain = Math.max(20, totalWords - introW - concW);
+    const b1W = Math.floor(remain / 2);
+    const b2W = remain - b1W;
+    return [
+      { role: 'intro', labelVi: 'Mở bài (Introduction)', en: makeWords(introW, 'intro'), vi: 'Mở bài dịch.' },
+      { role: 'body1', labelVi: 'Thân bài 1 (Body 1)', en: makeWords(b1W, 'bodya'), vi: 'Thân bài 1 dịch.' },
+      { role: 'body2', labelVi: 'Thân bài 2 (Body 2)', en: makeWords(b2W, 'bodyb'), vi: 'Thân bài 2 dịch.' },
+      { role: 'conclusion', labelVi: 'Kết bài (Conclusion)', en: makeWords(concW, 'conc'), vi: 'Kết bài dịch.' }
+    ];
+  };
+  const validT2Paras = buildTask2Paras(275);
+  const validT2FullText = validT2Paras.map(p => p.en).join('\n\n');
 
   // Mock localStorage to verify LRU 30-item eviction and generateWritingSample caching
   const lsMap = new Map();
@@ -852,22 +871,25 @@ test('Đợt 3: Simon Band 8.0-8.5 writing sample parser, Task 1 conclusion guar
     for (let i = 1; i <= 30; i++) {
       LPAIVerifier.saveCachedWritingSample({ taskType: 'task2', prompt: 'Prompt ' + i }, {
         taskType: 'task2',
-        paragraphs: parsedT1.paragraphs,
-        fullText: parsedT1.fullText,
-        wordCount: parsedT1.wordCount,
+        minWords: 250,
+        paragraphs: validT2Paras,
+        fullText: validT2FullText,
+        wordCount: 275,
         keyPhrases: []
       });
     }
     // Touch Prompt 1 so it becomes the most recently accessed before adding 31..35
     const hit1 = LPAIVerifier.getCachedWritingSample({ taskType: 'task2', prompt: 'Prompt 1' });
     assert.ok(hit1);
+    assert.equal(hit1.meetsMinWords, true);
 
     for (let i = 31; i <= 35; i++) {
       LPAIVerifier.saveCachedWritingSample({ taskType: 'task2', prompt: 'Prompt ' + i }, {
         taskType: 'task2',
-        paragraphs: parsedT1.paragraphs,
-        fullText: parsedT1.fullText,
-        wordCount: parsedT1.wordCount,
+        minWords: 250,
+        paragraphs: validT2Paras,
+        fullText: validT2FullText,
+        wordCount: 275,
         keyPhrases: []
       });
     }
@@ -903,6 +925,7 @@ test('Đợt 3: Simon Band 8.0-8.5 writing sample parser, Task 1 conclusion guar
     });
     assert.equal(firstGen.fromCache, false);
     assert.equal(firstGen.visionUsed, true);
+    assert.equal(firstGen.meetsMinWords, true);
     assert.equal(fetchStub.mock.callCount(), 1);
 
     const cachedGen = await LPAIVerifier.generateWritingSample(promptSpec, {
@@ -922,6 +945,226 @@ test('Đợt 3: Simon Band 8.0-8.5 writing sample parser, Task 1 conclusion guar
     assert.equal(refreshedGen.fromCache, false);
     assert.equal(fetchStub.mock.callCount(), 2);
   } finally {
+    if (prevLs) Object.defineProperty(globalThis, 'localStorage', prevLs);
+    else delete globalThis.localStorage;
+  }
+});
+
+test('Task 2 minWords guard (222 words -> auto-expand >= 250), non-caching of short drafts, and taskType safety', async () => {
+  assert.equal(LPAIVerifier.resolveWritingSampleTaskType({ taskType: 'task2', minWords: 150 }), 'task2');
+  assert.equal(LPAIVerifier.resolveWritingSampleTaskType({ minWords: 150 }), 'task1');
+  assert.equal(LPAIVerifier.getWritingSampleMinWords('task2', 150), 250);
+  assert.equal(LPAIVerifier.getWritingSampleMinWords('task2', 250.4), 251);
+  assert.equal(LPAIVerifier.getWritingSampleMinWords('task2', 350), 350);
+  assert.equal(LPAIVerifier.getWritingSampleMinWords('task1', 120), 150);
+  assert.match(LPAIVerifier.buildWritingSampleSystemPrompt('task2'), /AT LEAST 265/);
+  assert.match(LPAIVerifier.buildWritingSampleSystemPrompt('task2', { minWords: 350 }), /380-415 English words/);
+  assert.match(LPAIVerifier.buildWritingSampleExpandSystemPrompt('task2', 350, 290), /minimum of 350 words/);
+  assert.match(LPAIVerifier.buildWritingSampleCopyPrompt({ taskType: 'task2', minWords: 350, prompt: 'P' }), /≥ 350 từ \(mục tiêu 380–415 từ\)/);
+  assert.match(LPAIVerifier.buildWritingUpgradePrompt('task2'), /at least 250 words/);
+
+  const makeEssayParas = (totalWords, tag) => {
+    const introW = 40;
+    const concW = 32;
+    const b1W = Math.floor((totalWords - introW - concW) / 2);
+    const b2W = totalWords - introW - concW - b1W;
+    const gen = (n, p) => Array.from({ length: n }, (_, i) => `${p}${i + 1}`).join(' ');
+    return [
+      { role: 'intro', labelVi: 'Mở bài', en: gen(introW, `${tag}i`), vi: 'Dịch mở.' },
+      { role: 'body1', labelVi: 'Thân bài 1', en: gen(b1W, `${tag}a`), vi: 'Dịch 1.' },
+      { role: 'body2', labelVi: 'Thân bài 2', en: gen(b2W, `${tag}b`), vi: 'Dịch 2.' },
+      { role: 'conclusion', labelVi: 'Kết bài', en: gen(concW, `${tag}c`), vi: 'Dịch kết.' }
+    ];
+  };
+
+  const makeTask1Paras = (totalWords, tag) => {
+    const introW = 30;
+    const overW = 40;
+    const b1W = Math.floor((totalWords - introW - overW) / 2);
+    const b2W = totalWords - introW - overW - b1W;
+    const genNum = (n, p, prefixWord) => [prefixWord].concat(Array.from({ length: Math.max(0, n - 1) }, (_, i) => `${p}${i + 1}`)).join(' ');
+    return [
+      { role: 'intro', labelVi: 'Mở bài', en: genNum(introW, `${tag}i`, 'Chart'), vi: 'Mở bài.' },
+      { role: 'overview', labelVi: 'Tổng quan', en: genNum(overW, `${tag}o`, 'Overall,'), vi: 'Tổng quan.' },
+      { role: 'body1', labelVi: 'Thân bài 1', en: genNum(b1W, `${tag}a`, '2010'), vi: 'Thân bài 1.' },
+      { role: 'body2', labelVi: 'Thân bài 2', en: genNum(b2W, `${tag}b`, '2020'), vi: 'Thân bài 2.' }
+    ];
+  };
+
+  // Boundary checks: 149 vs 150 (Task 1) and 249 vs 250 (Task 2)
+  assert.equal(LPAIVerifier.parseWritingSampleResult({ paragraphs: makeTask1Paras(149, 'b1') }, { taskType: 'task1' }).meetsMinWords, false);
+  assert.equal(LPAIVerifier.parseWritingSampleResult({ paragraphs: makeTask1Paras(150, 'b2') }, { taskType: 'task1' }).meetsMinWords, true);
+  assert.equal(LPAIVerifier.parseWritingSampleResult({ paragraphs: makeEssayParas(249, 'b3') }, { taskType: 'task2' }).meetsMinWords, false);
+  assert.equal(LPAIVerifier.parseWritingSampleResult({ paragraphs: makeEssayParas(250, 'b4') }, { taskType: 'task2' }).meetsMinWords, true);
+
+  const lsMap = new Map();
+  const prevLs = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: k => (lsMap.has(k) ? lsMap.get(k) : null),
+      setItem: (k, v) => { lsMap.set(k, String(v)); },
+      removeItem: k => { lsMap.delete(k); }
+    }
+  });
+
+  try {
+    // 1. Seed stale 222-word cache AND inflated-wordCount mismatch -> must reject & purge both; valid cache syncs displayed count
+    const promptAutoExpand = {
+      taskType: 'task2',
+      minWords: 150, // even if caller accidentally passed 150, Task 2 floor must enforce 250
+      prompt: 'Some people argue universities should focus solely on academic subjects rather than practical skills.'
+    };
+    const staleParas = makeEssayParas(222, 'stale');
+    LPAIVerifier.saveCachedWritingSample(promptAutoExpand, {
+      taskType: 'task2',
+      paragraphs: staleParas,
+      fullText: staleParas.map(p => p.en).join('\n\n'),
+      wordCount: 999, // inflated stored count must NOT fool cache check
+      keyPhrases: []
+    });
+    assert.equal(LPAIVerifier.getCachedWritingSample(promptAutoExpand), null, 'Under-length cached Task 2 draft must be rejected even with stale wordCount');
+
+    // Empty paragraph/text cache entry must also be purged cleanly
+    LPAIVerifier.saveCachedWritingSample(promptAutoExpand, {
+      taskType: 'task2',
+      paragraphs: [],
+      fullText: '',
+      wordCount: 300,
+      keyPhrases: []
+    });
+    assert.equal(LPAIVerifier.getCachedWritingSample(promptAutoExpand, { allowUnderLength: true }), null, 'Empty cached essay text must be rejected');
+
+    // 2. Call 1 returns 222 words -> automatically triggers 1 expand retry -> Call 2 returns 284 words + usage summed
+    let callIdx = 0;
+    const expandStub = mock.method(globalThis, 'fetch', async (_url, init) => {
+      callIdx++;
+      const req = JSON.parse(init.body);
+      assert.equal(req.action, 'writing_sample');
+      assert.ok(req.maxOutputTokens >= 3600, `Expected Task 2 maxOutputTokens >= 3600, got ${req.maxOutputTokens}`);
+      const usr = JSON.parse(req.userPrompt);
+      if (callIdx === 1) {
+        assert.equal(usr.requiredMinWords, 250);
+        return Response.json({
+          text: JSON.stringify({ targetBand: '8.0–8.5', paragraphs: makeEssayParas(222, 'draft'), keyPhrases: [] }),
+          model: 'gemini-2.5-flash',
+          usage: { promptTokens: 400, completionTokens: 600, totalTokens: 1000 }
+        });
+      }
+      assert.equal(usr.currentWordCount, 222);
+      assert.equal(usr.requiredMinWords, 250);
+      assert.equal(usr.shortfallWords, 28);
+      return Response.json({
+        text: JSON.stringify({ targetBand: '8.0–8.5', paragraphs: makeEssayParas(284, 'exp'), keyPhrases: [] }),
+        model: 'gemini-2.5-flash',
+        usage: { promptTokens: 550, completionTokens: 750, totalTokens: 1300 }
+      });
+    });
+
+    const expanded = await LPAIVerifier.generateWritingSample(promptAutoExpand, {
+      apiKey: '',
+      proxyUrl: 'https://custom-proxy.test',
+      judgePasskey: 'judge-key'
+    });
+    assert.equal(expandStub.mock.callCount(), 2);
+    assert.equal(expanded.initialWordCount, 222);
+    assert.equal(expanded.wordCount, 284);
+    assert.equal(expanded.minWords, 250);
+    assert.equal(expanded.meetsMinWords, true);
+    assert.equal(expanded.underLengthWarning, false);
+    assert.equal(expanded.expandedRetryUsed, true);
+    assert.equal(expanded.usage.promptTokens, 950);
+    assert.equal(expanded.usage.completionTokens, 1350);
+    assert.equal(expanded.usage.totalTokens, 2300);
+
+    const fromCache = await LPAIVerifier.generateWritingSample(promptAutoExpand, {
+      apiKey: '',
+      proxyUrl: 'https://custom-proxy.test',
+      judgePasskey: 'judge-key'
+    });
+    assert.equal(fromCache.fromCache, true);
+    assert.equal(expandStub.mock.callCount(), 2, 'Compliant 284-word sample must be cached');
+
+    // 3. Refresh returning a short 222-word draft must NOT wipe out the existing valid 284-word cache entry
+    expandStub.mock.restore();
+    mock.method(globalThis, 'fetch', async () => Response.json({
+      text: JSON.stringify({ targetBand: '8.0–8.5', paragraphs: makeEssayParas(222, 'shortref'), keyPhrases: [] }),
+      model: 'gemini-2.5-flash'
+    }));
+    const failedRefresh = await LPAIVerifier.generateWritingSample(promptAutoExpand, {
+      apiKey: '',
+      proxyUrl: 'https://custom-proxy.test',
+      judgePasskey: 'judge-key',
+      forceRefresh: true
+    });
+    assert.equal(failedRefresh.underLengthWarning, true);
+    const preserved = LPAIVerifier.getCachedWritingSample(promptAutoExpand);
+    assert.ok(preserved && preserved.wordCount === 284, 'Previous compliant cache must stay intact if refresh returns short draft');
+
+    // 4. New prompt where both attempts return 222 words -> stops after 1 retry, NOT saved in raw localStorage
+    const promptStillShort = {
+      taskType: 'task2',
+      prompt: 'Governments should invest more in railways than in roads.'
+    };
+    const stillShort = await LPAIVerifier.generateWritingSample(promptStillShort, {
+      apiKey: '',
+      proxyUrl: 'https://custom-proxy.test',
+      judgePasskey: 'judge-key'
+    });
+    assert.equal(stillShort.wordCount, 222);
+    assert.equal(stillShort.meetsMinWords, false);
+    assert.equal(stillShort.underLengthWarning, true);
+    assert.equal(stillShort.shortfallWords, 28);
+    assert.equal(stillShort.expandedRetryUsed, true);
+    const rawStore = JSON.parse(lsMap.get(LPAIVerifier.WRITING_SAMPLE_CACHE_KEY));
+    assert.equal(rawStore.entries[stillShort.cacheKey], undefined, 'Short draft must NEVER be persisted in raw localStorage store');
+    assert.equal(LPAIVerifier.getCachedWritingSample(promptStillShort, { allowUnderLength: true }), null);
+
+    // 5. autoExpand: false skips retry & retry failure (HTTP 429) surfaces expandRetryError
+    mock.restoreAll();
+    const singleCallStub = mock.method(globalThis, 'fetch', async () => Response.json({
+      text: JSON.stringify({ targetBand: '8.0–8.5', paragraphs: makeEssayParas(222, 'noexp'), keyPhrases: [] }),
+      model: 'gemini-2.5-flash'
+    }));
+    const noAutoExp = await LPAIVerifier.generateWritingSample({
+      taskType: 'task2',
+      prompt: 'Some argue music education is essential for children.'
+    }, {
+      apiKey: '',
+      proxyUrl: 'https://custom-proxy.test',
+      judgePasskey: 'judge-key',
+      autoExpand: false
+    });
+    assert.equal(singleCallStub.mock.callCount(), 1);
+    assert.equal(noAutoExp.expandedRetryUsed, false);
+    assert.equal(noAutoExp.underLengthWarning, true);
+
+    mock.restoreAll();
+    let failStep = 0;
+    mock.method(globalThis, 'fetch', async () => {
+      failStep++;
+      if (failStep === 1) {
+        return Response.json({
+          text: JSON.stringify({ targetBand: '8.0–8.5', paragraphs: makeEssayParas(222, 'quota'), keyPhrases: [] }),
+          model: 'gemini-2.5-flash'
+        });
+      }
+      return Response.json({ error: 'Rate limit exceeded', code: 'DAILY_QUOTA_EXCEEDED' }, { status: 429 });
+    });
+    const retryQuotaFail = await LPAIVerifier.generateWritingSample({
+      taskType: 'task2',
+      prompt: 'Online learning is replacing traditional classrooms.'
+    }, {
+      apiKey: '',
+      proxyUrl: 'https://custom-proxy.test',
+      judgePasskey: 'judge-key'
+    });
+    assert.equal(retryQuotaFail.wordCount, 222);
+    assert.equal(retryQuotaFail.expandedRetryUsed, true);
+    assert.equal(retryQuotaFail.expandRetryFailed, true);
+    assert.ok(retryQuotaFail.expandRetryError.length > 0, 'Must retain Vietnamese reason when auto-expand retry fails');
+  } finally {
+    mock.restoreAll();
     if (prevLs) Object.defineProperty(globalThis, 'localStorage', prevLs);
     else delete globalThis.localStorage;
   }

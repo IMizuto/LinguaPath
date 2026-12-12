@@ -648,12 +648,19 @@
         taskType = 'task2';
       } else if (sub.task1) {
         taskObj = sub.task1;
-        taskType = (Number(sub.task1.minWords) === 150 || /task\s*1/i.test(String(sub.testCode || sub.task1.title || ''))) ? 'task1' : 'task2';
+        const t1Min = Number(sub.task1.minWords);
+        const t1Hint = [sub.testCode, sub.task1.title].filter(Boolean).join(' ');
+        taskType = (t1Min >= 250 || /task\s*2/i.test(t1Hint))
+          ? 'task2'
+          : ((t1Min === 150 || /task\s*1/i.test(t1Hint)) ? 'task1' : 'task2');
       }
     }
     const domEssay = document.getElementById('reviewUserEssay')?.textContent || '';
     const essayText = (taskObj && taskObj.userText) ? taskObj.userText : (domEssay === '(Chưa có nội dung bài viết)' ? '' : domEssay);
-    const minWords = (taskObj && taskObj.minWords) ? Number(taskObj.minWords) : (taskType === 'task1' ? 150 : 250);
+    const minWords = Math.max(
+      taskType === 'task1' ? 150 : 250,
+      (taskObj && Number(taskObj.minWords)) ? Number(taskObj.minWords) : 0
+    );
     const prompt = (taskObj && taskObj.prompt) ? taskObj.prompt : (document.getElementById('reviewPromptText')?.textContent || '');
     let finalImages = [];
     if (taskType === 'task1') {
@@ -1176,6 +1183,21 @@
     const paras = Array.isArray(s.paragraphs) ? s.paragraphs : [];
     const phrases = Array.isArray(s.keyPhrases) ? s.keyPhrases : [];
     const savedSet = o.savedIdxSet instanceof Set ? o.savedIdxSet : new Set();
+    const taskType = s.taskType === 'task1' ? 'task1' : 'task2';
+    const taskLabel = taskType === 'task1' ? 'Task 1' : 'Task 2';
+    const minW = Math.max(taskType === 'task1' ? 150 : 250, Number(s.minWords) || 0);
+    const wc = Number(s.wordCount) || 0;
+    const isUnder = Boolean(s.underLengthWarning) || wc < minW;
+    const shortfall = Math.max(1, minW - wc);
+    const wordTagHtml = isUnder
+      ? `<span class="w-ai-sample-tag is-warn">${escHtml(wc)}/${escHtml(minW)} từ · Thiếu ${escHtml(shortfall)} từ</span>`
+      : `<span class="w-ai-sample-tag is-ok">${escHtml(wc)} từ · Đạt chuẩn ≥ ${escHtml(minW)}</span>`;
+    const expandReasonText = s.expandRetryFailed
+      ? ` (mở rộng tự động thất bại: ${escHtml(s.expandRetryError || 'lỗi kết nối/AI')})`
+      : (s.expandedRetryUsed ? ' (đã thử tự mở rộng 1 lượt nhưng chưa đủ)' : '');
+    const underWarnHtml = isUnder
+      ? `<div class="w-ai-sample-warn">${wIcon('alert', 14)}<span>Bài mẫu AI mới đạt <strong>${escHtml(wc)} từ</strong>, thấp hơn sàn bắt buộc <strong>≥ ${escHtml(minW)} từ</strong> của ${escHtml(taskLabel)}${expandReasonText}. Hệ thống giữ bản nháp để bạn xem tham khảo và không lưu bản thiếu chữ vào cache${s.expandRetryFailed ? ' — hãy kiểm tra hạn mức/kết nối trước khi thử lại.' : ' — hãy bấm <strong>Tạo lại</strong> để sinh bản đủ chữ.'}</span></div>`
+      : '';
     const errInlineHtml = o.errMsg
       ? `<div class="w-ai-sample-err" style="margin-bottom:8px;">${wIcon('alert', 14)}<span>${escHtml(o.errMsg)}</span></div>`
       : '';
@@ -1184,10 +1206,12 @@
       <div class="w-ai-sample-wrap">
         <div class="w-ai-sample-meta">
           <span class="w-ai-sample-source-pill">${wIcon('sparkles', 12)}<span>Bài mẫu AI · chuẩn Simon Band ${escHtml(s.targetBand || '8.0–8.5')}</span></span>
+          <span class="w-ai-sample-tag is-task">${escHtml(taskLabel)}</span>
           ${s.model ? `<span class="w-ai-sample-tag">${escHtml(s.model)}</span>` : ''}
           ${s.visionUsed ? `<span class="w-ai-sample-tag is-vision">Đã đọc biểu đồ</span>` : ''}
+          ${s.expandedRetryUsed && !isUnder ? `<span class="w-ai-sample-tag">Đã tự mở rộng đủ chữ</span>` : ''}
           ${s.fromCache ? `<span class="w-ai-sample-tag">Cache cục bộ</span>` : ''}
-          <span class="w-ai-sample-tag">${escHtml(s.wordCount || 0)} từ</span>
+          ${wordTagHtml}
         </div>
 
         <div class="w-ai-sample-toolbar">
@@ -1209,6 +1233,7 @@
           </button>
         </div>
 
+        ${underWarnHtml}
         ${errInlineHtml}
         ${s.approachNoteVi ? `<div class="w-ai-sample-approach"><b>Cấu trúc Simon:</b> ${escHtml(s.approachNoteVi)}</div>` : ''}
 
@@ -1433,7 +1458,11 @@
       activeV2AiSampleSavedIdx = new Set();
       renderWritingQuotaPill(null, result.tokenBudget || null);
       if (window.S4UI) {
-        window.S4UI.toast('success', result.fromCache ? 'Đã nạp bài mẫu AI từ cache cục bộ.' : 'Đã tạo xong bài mẫu AI chuẩn Simon Band 8.0–8.5!');
+        if (result.underLengthWarning) {
+          window.S4UI.toast('warn', `Bài mẫu mới đạt ${result.wordCount} từ (dưới sàn ${result.minWords} từ). Hãy bấm Tạo lại nếu cần bản dài hơn.`, { duration: 5200 });
+        } else {
+          window.S4UI.toast('success', result.fromCache ? 'Đã nạp bài mẫu AI từ cache cục bộ.' : 'Đã tạo xong bài mẫu AI chuẩn Simon Band 8.0–8.5!');
+        }
       }
     } catch (err) {
       if (activeV2AiSampleKey !== requestKey) return;
@@ -6793,7 +6822,11 @@
       pzHintSampleSavedIdx = new Set();
       renderWritingQuotaPill(null, res.tokenBudget || null);
       if (window.S4UI) {
-        window.S4UI.toast('success', res.fromCache ? 'Đã nạp bài mẫu AI từ cache cục bộ.' : 'Đã tạo xong bài mẫu AI chuẩn Simon Band 8.0–8.5!');
+        if (res.underLengthWarning) {
+          window.S4UI.toast('warn', `Bài mẫu mới đạt ${res.wordCount} từ (dưới sàn ${res.minWords} từ). Hãy bấm Tạo lại nếu cần bản dài hơn.`, { duration: 5200 });
+        } else {
+          window.S4UI.toast('success', res.fromCache ? 'Đã nạp bài mẫu AI từ cache cục bộ.' : 'Đã tạo xong bài mẫu AI chuẩn Simon Band 8.0–8.5!');
+        }
       }
     } catch (err) {
       if (pzHintSampleKey !== reqKey) return;
