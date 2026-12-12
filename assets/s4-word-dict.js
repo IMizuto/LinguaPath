@@ -1052,26 +1052,85 @@
       } catch (e) {}
     }
 
-    const key = getGeminiKey();
+    const verifier = global.LPAIVerifier;
+    const cfg = (verifier && typeof verifier.getConfig === "function") ? verifier.getConfig() : {};
+    const key = getGeminiKey() || (cfg.apiKey || "");
     if (!key) return null;
     const schema = payload.mode === "context"
       ? '{ "directVi":"","contextVi":"","highlightVi":"","nuanceVi":"","keyTerms":[{"term":"","pos":"","vi":""}] }'
       : '{ "pos":"","ipa":"","vi":"","defEn":"","ctx":"","contextTranslation":"","nuanceVi":"","etymologyStory":"","senses":[{"pos":"","defEn":"","example":""}],"cognates":[{"word":"","vi":"","note":""}],"collocations":[""],"examples":[{"en":"","vi":""}],"ieltsUsage":{"writingTask1":"","writingTask2":"","speaking":""},"commonMistakes":[""] }';
+    const systemPrompt = "Tra từ điển Anh/Trung cho người Việt theo mode và đúng nghĩa trong câu. " +
+      "Với deep, phân tích kỹ sắc thái, gốc từ, ieltsUsage (writingTask1, writingTask2, speaking) và 1-2 commonMistakes. Với context, dịch selection và cả câu, " +
+      "highlightVi là cụm tương ứng trong contextVi. Chỉ trả JSON theo mẫu " + schema;
+    const userPrompt = "Dữ liệu tra cứu: " + JSON.stringify(payload);
+    const maxTokens = payload.mode === "deep" ? 1600 : 1000;
     try {
-      const prompt = "Tra từ điển Anh/Trung cho người Việt theo mode và đúng nghĩa trong câu. " +
-        "Với deep, phân tích kỹ sắc thái, gốc từ, ieltsUsage (writingTask1, writingTask2, speaking) và 1-2 commonMistakes. Với context, dịch selection và cả câu, " +
-        "highlightVi là cụm tương ứng trong contextVi. Chỉ trả JSON theo mẫu " + schema +
-        "\nDữ liệu tra cứu: " + JSON.stringify(payload);
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key);
-      const response = await fetchJson(url, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: payload.mode === "deep" ? 1600 : 1000, responseMimeType: "application/json" }
-        })
-      }, 12000);
-      const content = response.candidates[0].content.parts.map(part => part.text || "").join("");
-      const data = JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/gi, ""));
+      let data = null;
+      if (verifier && typeof verifier.callLlmJson === "function") {
+        const res = await verifier.callLlmJson({
+          apiKey: key,
+          proxyUrl: "",
+          judgePasskey: "",
+          model: cfg.model,
+          baseUrl: cfg.baseUrl,
+          systemPrompt,
+          userPrompt,
+          temperature: 0.2,
+          maxOutputTokens: maxTokens,
+          timeoutMs: 12000
+        });
+        data = typeof verifier.parseJsonLenient === "function"
+          ? verifier.parseJsonLenient(res.rawText)
+          : JSON.parse(String(res.rawText || "").trim().replace(/^```(?:json)?\s*|\s*```$/gi, ""));
+      } else {
+        let model = "gemini-2.5-flash";
+        let baseUrl = "";
+        try {
+          model = (localStorage.getItem("lp_ai_verifier_model_v1") || model).trim() || model;
+          baseUrl = (localStorage.getItem("lp_ai_base_url_v1") || "").trim().replace(/\/+$/, "");
+        } catch (e) {}
+        const isCompat = /^(sk-|gsk_)/i.test(key) || (!/^(AIza|AQ\.)/i.test(key) && /^https:\/\//i.test(baseUrl));
+        let rawContent = "";
+        if (isCompat) {
+          const endpoint = /^https:\/\//i.test(baseUrl)
+            ? baseUrl.replace(/\/chat\/completions$/i, "")
+            : (/^gsk_/i.test(key) ? "https://api.groq.com/openai/v1" : (/^sk-or-/i.test(key) ? "https://openrouter.ai/api/v1" : "https://api.openai.com/v1"));
+          let compatModel = model;
+          if (/openrouter\.ai/i.test(endpoint) && compatModel.indexOf("/") === -1) {
+            compatModel = /^gpt-/i.test(compatModel) ? ("openai/" + compatModel) : ("google/" + compatModel);
+          } else if (/api\.groq\.com/i.test(endpoint) && /^(gemini-|gpt-)/i.test(compatModel)) {
+            compatModel = "llama-3.3-70b-versatile";
+          } else if ((!baseUrl || /api\.openai\.com/i.test(endpoint)) && /^gemini-/i.test(compatModel)) {
+            compatModel = "gpt-4o-mini";
+          }
+          const oaRes = await fetchJson(endpoint + "/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+            body: JSON.stringify({
+              model: compatModel,
+              temperature: 0.2,
+              max_tokens: maxTokens,
+              response_format: { type: "json_object" },
+              messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }]
+            })
+          }, 12000);
+          rawContent = oaRes?.choices?.[0]?.message?.content || "";
+        } else {
+          const gModel = /^gemini-/i.test(model) ? model : "gemini-2.5-flash";
+          const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(gModel) + ":generateContent";
+          const gRes = await fetchJson(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+              generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens, responseMimeType: "application/json" }
+            })
+          }, 12000);
+          rawContent = (gRes?.candidates?.[0]?.content?.parts || []).map(part => (part && !part.thought ? part.text || "" : "")).join("");
+        }
+        data = JSON.parse(String(rawContent || "").trim().replace(/^```(?:json)?\s*|\s*```$/gi, ""));
+      }
       return usableDictResult(data, payload.mode) ? data : null;
     } catch (e) {
       return null;

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-free-";
-const CACHE_NAME = "lp-free-shell-v195";
+const CACHE_NAME = "lp-free-shell-v197";
 const OFFLINE_CACHE = "lp-free-offline-v1";
 const WHISPER_CACHE = "lp-free-whisper-v1";
 const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
@@ -26,6 +26,8 @@ const CORE_ASSETS = [
   "./auth.js",
   "./assets/ghibli/ghibli-theme.css",
   "./assets/ghibli/ghibli-theme.js",
+  "./assets/ghibli/ghibli_bg.jpg",
+  "./assets/ghibli/ghibli_study_banner.jpg",
   "./assets/s4-word-dict.js",
   "./assets/s4-global-search.js",
   "./assets/lp-vocab-collector.js",

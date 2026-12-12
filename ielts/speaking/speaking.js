@@ -438,12 +438,96 @@
     renderLobbyHistory();
   }
 
+  var FALLBACK_AI_MODEL_PRESETS = [
+    { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Mặc định)' },
+    { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (Nhanh)' },
+    { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Chuyên sâu)' },
+    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' },
+    { id: 'gpt-4o-mini', label: 'GPT-4o Mini (OpenAI / OpenRouter)' },
+    { id: 'gpt-4.1-mini', label: 'GPT-4.1 Mini (OpenAI / OpenRouter)' }
+  ];
+
+  function getAiModelPresets() {
+    if (global.LPAIVerifier && Array.isArray(global.LPAIVerifier.MODEL_PRESETS) && global.LPAIVerifier.MODEL_PRESETS.length) {
+      return global.LPAIVerifier.MODEL_PRESETS;
+    }
+    return FALLBACK_AI_MODEL_PRESETS;
+  }
+
+  function getSharedAiModel() {
+    try {
+      var raw = String(localStorage.getItem('lp_ai_verifier_model_v1') || '').trim();
+      if (!raw) return '';
+      return PzAiExaminer.normalizeModel(raw);
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function setSharedAiModel(rawModel) {
+    var norm = PzAiExaminer.normalizeModel(rawModel);
+    prefs.pzGeminiModel = norm;
+    try {
+      if (global.LPAIVerifier && typeof global.LPAIVerifier.saveConfig === 'function') {
+        global.LPAIVerifier.saveConfig({ model: norm });
+      } else {
+        localStorage.setItem('lp_ai_verifier_model_v1', norm);
+      }
+    } catch (e) {}
+    savePrefs();
+    return norm;
+  }
+
+  function populatePzModelSelect(selectEl, customInputEl, currentModel) {
+    if (!selectEl) return;
+    var presets = getAiModelPresets();
+    var norm = PzAiExaminer.normalizeModel(currentModel);
+    var isPreset = presets.some(function (p) { return p && p.id === norm; });
+    selectEl.innerHTML = '';
+    presets.forEach(function (p) {
+      if (!p || !p.id) return;
+      var opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.label || p.id;
+      selectEl.appendChild(opt);
+    });
+    var customOpt = document.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = 'Tùy chỉnh tên model khác...';
+    selectEl.appendChild(customOpt);
+
+    if (isPreset) {
+      selectEl.value = norm;
+      if (customInputEl) customInputEl.style.display = 'none';
+    } else {
+      selectEl.value = '__custom__';
+      if (customInputEl) {
+        customInputEl.style.display = 'block';
+        if (document.activeElement !== customInputEl) {
+          customInputEl.value = norm;
+        }
+      }
+    }
+  }
+
+  function readSelectedPzModelFromUi() {
+    var modelSel = document.getElementById('pzGeminiModelSelect');
+    var customInp = document.getElementById('pzCustomModelInput');
+    if (!modelSel) return PzAiExaminer.normalizeModel(prefs.pzGeminiModel);
+    if (modelSel.value === '__custom__') {
+      var customVal = customInp ? String(customInp.value || '').trim() : '';
+      return PzAiExaminer.normalizeModel(customVal || prefs.pzGeminiModel);
+    }
+    return PzAiExaminer.normalizeModel(modelSel.value);
+  }
+
   function loadPrefs() {
     var saved = loadJson(STORAGE_PREFS, null);
+    var sharedModel = getSharedAiModel();
     if (saved) {
       prefs = Object.assign({}, prefs, saved);
       var changed = false;
-      var normModel = PzAiExaminer.normalizeModel(prefs.pzGeminiModel);
+      var normModel = PzAiExaminer.normalizeModel(sharedModel || prefs.pzGeminiModel);
       if (prefs.pzGeminiModel !== normModel) {
         prefs.pzGeminiModel = normModel;
         changed = true;
@@ -453,7 +537,18 @@
         prefs.pzExaminerStyle = normStyle;
         changed = true;
       }
+      if (!sharedModel && normModel && normModel !== 'gemini-2.5-flash') {
+        try {
+          if (global.LPAIVerifier && typeof global.LPAIVerifier.saveConfig === 'function') {
+            global.LPAIVerifier.saveConfig({ model: normModel });
+          } else {
+            localStorage.setItem('lp_ai_verifier_model_v1', normModel);
+          }
+        } catch (e) {}
+      }
       if (changed) savePrefs();
+    } else if (sharedModel) {
+      prefs.pzGeminiModel = sharedModel;
     }
   }
 
@@ -6188,11 +6283,11 @@
       'gemini-2.5-flash-lite',
       'gemini-3.5-flash-lite'
     ];
-    var THINKING_LEVELS = { low: 1, medium: 1, high: 1, xhigh: 1 };
 
     function normalizeModel(model) {
       var m = String(model || '').trim().replace(/^models\//i, '');
-      if (m && /^[a-zA-Z0-9._:/-]{2,80}$/.test(m)) return m;
+      if (!m || m === ['gpt', '6', 'luna'].join('-') || m === '__custom__') return 'gemini-2.5-flash';
+      if (/^[a-zA-Z0-9._:/-]{2,80}$/.test(m)) return m;
       return 'gemini-2.5-flash';
     }
 
@@ -6503,11 +6598,6 @@
           temperature: typeof opts.temperature === 'number' ? opts.temperature : 0.45,
           maxOutputTokens: opts.maxOutputTokens || 1024
         };
-        if (/^gemini-4-/i.test(model) || model === 'gemini-3.8-flash') {
-          genConfig.thinkingConfig = {
-            thinkingLevel: (opts.thinkingLevel && THINKING_LEVELS[opts.thinkingLevel]) ? opts.thinkingLevel : 'low'
-          };
-        }
         if (opts.jsonMode !== false) {
           genConfig.responseMimeType = 'application/json';
         }
@@ -7832,6 +7922,7 @@
     var modeSel = document.getElementById('pzDialogueModeSelect');
     var styleSel = document.getElementById('pzExaminerStyleSelect');
     var modelSel = document.getElementById('pzGeminiModelSelect');
+    var customModelInp = document.getElementById('pzCustomModelInput');
     var keyInput = document.getElementById('pzGeminiKeyInput');
     var baseInput = document.getElementById('pzAiBaseUrlInput');
     var autoMicChk = document.getElementById('pzAutoMicCheck');
@@ -7842,10 +7933,11 @@
     if (modeSel) modeSel.value = mode;
     prefs.pzExaminerStyle = PzDialogueEngine.normalizeStyle(prefs.pzExaminerStyle);
     if (styleSel) styleSel.value = prefs.pzExaminerStyle;
-    prefs.pzGeminiModel = PzAiExaminer.normalizeModel(prefs.pzGeminiModel);
+    var sharedModel = getSharedAiModel();
+    prefs.pzGeminiModel = PzAiExaminer.normalizeModel(sharedModel || prefs.pzGeminiModel);
     var audioConsent = document.getElementById('pzCloudAudioCheck');
     if (audioConsent) audioConsent.checked = Boolean(prefs.pzCloudAudio);
-    if (modelSel) modelSel.value = prefs.pzGeminiModel;
+    populatePzModelSelect(modelSel, customModelInp, prefs.pzGeminiModel);
     if (autoMicChk) autoMicChk.checked = Boolean(prefs.pzAutoMic);
     var storedKey = getStoredGeminiKey();
     var storedBase = getStoredAiBaseUrl();
@@ -7909,12 +8001,13 @@
     var inp = document.getElementById('pzGeminiKeyInput');
     var baseInp = document.getElementById('pzAiBaseUrlInput');
     var modelSel = document.getElementById('pzGeminiModelSelect');
+    var customModelInp = document.getElementById('pzCustomModelInput');
     var statusEl = document.getElementById('pzGeminiTestStatus');
     var rawKey = (inp ? inp.value : getStoredGeminiKey()).trim();
     var rawBase = (baseInp ? baseInp.value : getStoredAiBaseUrl()).trim();
     if (inp) setStoredGeminiKey(rawKey);
     if (baseInp) setStoredAiBaseUrl(rawBase);
-    var model = PzAiExaminer.normalizeModel(modelSel ? modelSel.value : prefs.pzGeminiModel);
+    var model = setSharedAiModel(readSelectedPzModelFromUi());
 
     if (statusEl) {
       statusEl.dataset.tested = '1';
@@ -7925,11 +8018,9 @@
       if (!statusEl) return;
       if (res.ok) {
         statusEl.style.color = 'var(--lg-green)';
-        if (modelSel && modelSel.value === model && res.model !== model
-            && Array.from(modelSel.options).some(function (option) { return option.value === res.model; })) {
-          modelSel.value = res.model;
-          prefs.pzGeminiModel = res.model;
-          savePrefs();
+        if (readSelectedPzModelFromUi() === model && res.model && res.model !== model) {
+          setSharedAiModel(res.model);
+          populatePzModelSelect(modelSel, customModelInp, res.model);
         }
         statusEl.textContent = 'Kết nối AI thành công (' + res.model + ').';
         showToast('Kết nối AI API thành công!', 'success');
@@ -8178,7 +8269,7 @@
     prefs.pzAutoMic = autoMicChk ? autoMicChk.checked : Boolean(prefs.pzAutoMic);
     prefs.pzDialogueMode = dModeSel ? dModeSel.value : (prefs.pzDialogueMode || 'offline');
     prefs.pzExaminerStyle = PzDialogueEngine.normalizeStyle(styleSel ? styleSel.value : prefs.pzExaminerStyle);
-    prefs.pzGeminiModel = PzAiExaminer.normalizeModel(gModelSel ? gModelSel.value : prefs.pzGeminiModel);
+    setSharedAiModel(readSelectedPzModelFromUi());
     var audioConsent = document.getElementById('pzCloudAudioCheck');
     prefs.pzCloudAudio = Boolean(audioConsent && audioConsent.checked);
     if (gKeyInp && gKeyInp.value.trim()) setStoredGeminiKey(gKeyInp.value.trim());
@@ -10442,6 +10533,7 @@
     var dSel = document.getElementById('pzDialogueModeSelect');
     var esSel = document.getElementById('pzExaminerStyleSelect');
     var mSel = document.getElementById('pzGeminiModelSelect');
+    var customMSel = document.getElementById('pzCustomModelInput');
     var kInp = document.getElementById('pzGeminiKeyInput');
     var bInp = document.getElementById('pzAiBaseUrlInput');
     var cloudAudio = document.getElementById('pzCloudAudioCheck');
@@ -10473,7 +10565,38 @@
     if (aChk) aChk.addEventListener('change', function () { prefs.pzAutoMic = aChk.checked; savePrefs(); });
     if (dSel) dSel.addEventListener('change', function () { prefs.pzDialogueMode = dSel.value; savePrefs(); syncPzLobbyDialogueUi(); });
     if (esSel) esSel.addEventListener('change', function () { prefs.pzExaminerStyle = PzDialogueEngine.normalizeStyle(esSel.value); savePrefs(); });
-    if (mSel) mSel.addEventListener('change', function () { prefs.pzGeminiModel = mSel.value; savePrefs(); });
+    if (mSel) mSel.addEventListener('change', function () {
+      if (mSel.value === '__custom__') {
+        if (customMSel) {
+          customMSel.style.display = 'block';
+          customMSel.focus();
+          var curCustom = String(customMSel.value || '').trim();
+          if (curCustom) setSharedAiModel(curCustom);
+        }
+      } else {
+        if (customMSel) customMSel.style.display = 'none';
+        setSharedAiModel(mSel.value);
+      }
+    });
+    if (customMSel) {
+      var syncCustomModelInput = function () {
+        if (mSel && mSel.value !== '__custom__') return;
+        var val = String(customMSel.value || '').trim();
+        if (val && /^[a-zA-Z0-9._:/-]{2,80}$/.test(val)) {
+          setSharedAiModel(val);
+        }
+      };
+      customMSel.addEventListener('change', syncCustomModelInput);
+      customMSel.addEventListener('blur', syncCustomModelInput);
+    }
+    window.addEventListener('storage', function (ev) {
+      if (ev && ev.key === 'lp_ai_verifier_model_v1') {
+        var nextM = PzAiExaminer.normalizeModel(ev.newValue || 'gemini-2.5-flash');
+        prefs.pzGeminiModel = nextM;
+        savePrefs();
+        populatePzModelSelect(mSel, customMSel, nextM);
+      }
+    });
     if (kInp) kInp.addEventListener('input', function () { setStoredGeminiKey(kInp.value); });
     if (bInp) bInp.addEventListener('input', function () { setStoredAiBaseUrl(bInp.value); });
 

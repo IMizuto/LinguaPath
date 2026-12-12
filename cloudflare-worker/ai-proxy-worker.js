@@ -284,7 +284,7 @@ async function consumeWsTicket(env, ticket, rawIp, requestId = '') {
 }
 
 function isRichGradeAction(action) {
-  return action === 'writing_grade' || action === 'speaking_grade' || action === 'exam_grade';
+  return action === 'writing_grade' || action === 'writing_sample' || action === 'speaking_grade' || action === 'exam_grade';
 }
 
 async function readLimitedBody(request, llmMaxBytes, writingMaxBytes, sttMaxBytes, examMaxBytes = MAX_EXAM_BODY_BYTES) {
@@ -297,7 +297,7 @@ async function readLimitedBody(request, llmMaxBytes, writingMaxBytes, sttMaxByte
   let total = 0;
   let effectiveLimit = actionHint === 'stt'
     ? sttMaxBytes
-    : (actionHint === 'writing_grade'
+    : ((actionHint === 'writing_grade' || actionHint === 'writing_sample')
       ? writingMaxBytes
       : ((actionHint === 'speaking_grade' || actionHint === 'exam_grade') ? examMaxBytes : llmMaxBytes));
   let headProbed = actionHint !== null;
@@ -311,7 +311,7 @@ async function readLimitedBody(request, llmMaxBytes, writingMaxBytes, sttMaxByte
         if (/^\s*\{[^}]{0,240}"action"\s*:\s*"stt"/.test(headPreview)) {
           effectiveLimit = sttMaxBytes;
           headProbed = true;
-        } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"writing_grade"/.test(headPreview)) {
+        } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"(?:writing_grade|writing_sample)"/.test(headPreview)) {
           effectiveLimit = writingMaxBytes;
           headProbed = true;
         } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"(?:speaking_grade|exam_grade)"/.test(headPreview)) {
@@ -321,7 +321,7 @@ async function readLimitedBody(request, llmMaxBytes, writingMaxBytes, sttMaxByte
           headPreview += headDecoder.decode();
           if (/^\s*\{[^}]{0,240}"action"\s*:\s*"stt"/.test(headPreview)) {
             effectiveLimit = sttMaxBytes;
-          } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"writing_grade"/.test(headPreview)) {
+          } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"(?:writing_grade|writing_sample)"/.test(headPreview)) {
             effectiveLimit = writingMaxBytes;
           } else if (/^\s*\{[^}]{0,240}"action"\s*:\s*"(?:speaking_grade|exam_grade)"/.test(headPreview)) {
             effectiveLimit = examMaxBytes;
@@ -653,7 +653,8 @@ async function runGemini(env, payload) {
       return { text, model, provider: 'gemini', visionUsed: Boolean(payload._chartImage) };
     }
     lastErr = new Error(upstreamJson?.error?.message || `Gemini HTTP ${upstreamRes.status}`);
-    if (upstreamRes.status !== 404) {
+    const retryable = upstreamRes.status === 404 || upstreamRes.status === 429 || upstreamRes.status === 503;
+    if (!retryable) {
       throw lastErr;
     }
   }
@@ -683,7 +684,7 @@ function describeWorkersAiShape(result, text) {
 }
 
 async function runWorkersAi(env, payload, requestId) {
-  const isWritingGrade = payload.action === 'writing_grade';
+  const isWritingTask = payload.action === 'writing_grade' || payload.action === 'writing_sample';
   const isRichGrade = isRichGradeAction(payload.action);
   const sysLimit = isRichGrade ? 5500 : 2200;
   const usrLimit = isRichGrade ? 12000 : 9000;
@@ -695,7 +696,7 @@ async function runWorkersAi(env, payload, requestId) {
   const temperature = Math.min(0.4, Math.max(0, Number(payload.temperature) || 0.2));
   const maxTokens = Math.min(maxTokensCap, Math.max(400, Number(payload.maxOutputTokens) || defaultTokens));
 
-  if (isWritingGrade && payload._chartImage) {
+  if (isWritingTask && payload._chartImage) {
     const img = payload._chartImage;
     for (const vModel of WORKERS_AI_MODELS_VISION) {
       try {
@@ -1438,7 +1439,7 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
     const clNum = Number(cl);
     const maxCl = actionHint === 'stt'
       ? MAX_STT_BODY_BYTES
-      : (actionHint === 'writing_grade'
+      : ((actionHint === 'writing_grade' || actionHint === 'writing_sample')
         ? MAX_WRITING_BODY_BYTES
         : ((actionHint === 'speaking_grade' || actionHint === 'exam_grade')
           ? MAX_EXAM_BODY_BYTES
@@ -1496,6 +1497,7 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
 
   const isStt = payload.action === 'stt';
   const isWritingGrade = payload.action === 'writing_grade';
+  const isWritingSample = payload.action === 'writing_sample';
   const isGenericRichGrade = payload.action === 'speaking_grade' || payload.action === 'exam_grade';
   const isTicketRequest = payload.action === 'ws_ticket';
   const ticketRate = isTicketRequest ? checkRateLimit('ws_ticket:' + rateIp, WS_TICKET_LIMIT_PER_HOUR) : null;
@@ -1506,13 +1508,13 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
   if (!isJudge && (passkey !== null || isTicketRequest)) return rejectAuth(rateIp, headers, requestId, ticketRate);
   if (ticketRate && !ticketRate.ok) return rateResponse(ticketRate, headers, requestId);
 
-  if (!isStt && !isWritingGrade && !isGenericRichGrade && body.byteLength > MAX_BODY_BYTES) {
+  if (!isStt && !isWritingGrade && !isWritingSample && !isGenericRichGrade && body.byteLength > MAX_BODY_BYTES) {
     return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
   }
   if (isGenericRichGrade && body.byteLength > MAX_EXAM_BODY_BYTES) {
     return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
   }
-  if (isWritingGrade && body.byteLength > MAX_WRITING_BODY_BYTES) {
+  if ((isWritingGrade || isWritingSample) && body.byteLength > MAX_WRITING_BODY_BYTES) {
     return errorResponse('Payload exceeds size limit', 'PAYLOAD_TOO_LARGE', 413, headers, requestId);
   }
   if (isTicketRequest) return jsonResp(await issueWsTicket(env, rawIp), 200, headers);
@@ -1643,11 +1645,28 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
   const dayCheck = readRateLimit(llmDayKey, llmDayLimit, DAY_WINDOW_MS, checkNow);
   if (!dayCheck.ok) return rateResponse(dayCheck, headers, requestId);
 
+  let parsedSampleChartImage = null;
+  if (isWritingSample) {
+    try {
+      if (payload.chartImage != null) {
+        parsedSampleChartImage = parseChartImage(payload.chartImage);
+      } else if (payload.chartImageUrl && String(payload.chartImageUrl).trim()) {
+        parsedSampleChartImage = await fetchAllowedChartImage(payload.chartImageUrl, requestId, env);
+      }
+    } catch (err) {
+      if (err instanceof BadRequestError) {
+        return errorResponse(err.message, err.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST', err.status, headers, requestId);
+      }
+      throw err;
+    }
+  }
+
   try {
-    const out = await runLlm(env, payload, requestId);
+    const llmPayload = isWritingSample ? { ...payload, _chartImage: parsedSampleChartImage } : payload;
+    const out = await runLlm(env, llmPayload, requestId);
     if (!out) return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
-    if (isGenericRichGrade && !extractJsonObjectFromText(out.text)) {
-      throw new Error('Invalid exam grade JSON');
+    if ((isGenericRichGrade || isWritingSample) && !extractJsonObjectFromText(out.text)) {
+      throw new Error(isWritingSample ? 'Invalid writing sample JSON' : 'Invalid exam grade JSON');
     }
     const hitNow = Date.now();
     const hourAfter = recordRateLimitHit(llmHourKey, llmHourLimit, WINDOW_MS, hitNow);

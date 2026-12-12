@@ -4068,8 +4068,7 @@ html.lp-reduced-motion *::after {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
-html.lp-reduced-motion .ghibli-sprites-stage,
-html.lp-reduced-motion .ghibli-backdrop-layer {
+html.lp-reduced-motion .ghibli-sprites-stage {
   display: none !important;
 }
 html.s4-dock-hidden #s4ThemeDock,

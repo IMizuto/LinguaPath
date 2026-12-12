@@ -56,7 +56,7 @@
   <link rel="stylesheet" href="assets/s4-ui.css?v=75">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/ghibli/ghibli-theme.css?v=33">
+  <link rel="stylesheet" href="assets/ghibli/ghibli-theme.css?v=34">
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -836,7 +836,7 @@
     }
 
     async function ensureAiCoachScripts() {
-      await lpLoadScriptOnce("assets/lp-ai-verifier.js?v=10");
+      await lpLoadScriptOnce("assets/lp-ai-verifier.js?v=11");
       await lpLoadScriptOnce("assets/lp-ai-coach.js?v=4");
       window.LPAICoach.mountCoachWidget("lpHomeAiCoachHost", { libraryHref: "library/index.html" });
     }

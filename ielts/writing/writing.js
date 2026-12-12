@@ -662,15 +662,20 @@
       }
     }
     const chartImageUrl = finalImages[0] || '';
-    const domSample = document.getElementById('reviewSampleEssay')?.textContent || '';
-    const sampleText = (taskObj && taskObj.sampleText)
-      ? taskObj.sampleText
+    const rawDomSample = (document.getElementById('reviewSampleEssay')?.textContent || '').trim();
+    const isPlaceholderSample = /^\((?:Không có bài mẫu|Đề luyện tập|Bài tự do|Chưa có bài mẫu)/i.test(rawDomSample);
+    const domSample = isPlaceholderSample ? '' : rawDomSample;
+    const sampleText = taskObj
+      ? (taskObj.sampleText || '')
       : ((activeLesson && activeLesson.sampleText) ? activeLesson.sampleText : domSample);
     return {
       sub,
       taskObj,
       taskType,
       minWords,
+      title: String((taskObj && taskObj.title) || (sub && sub.testTitle) || '').trim(),
+      chartType: String((taskObj && taskObj.chartType) || '').trim(),
+      questionType: String((taskObj && taskObj.questionType) || '').trim(),
       essayText: String(essayText || '').trim(),
       prompt: String(prompt || '').trim(),
       images: finalImages,
@@ -685,6 +690,31 @@
   let activeV2Tab = 'tr';
   let activeV2RightPane = 'essay';
   let activeV2CompareMode = false;
+  let activeV2AiSample = null;
+  let activeV2AiSampleKey = '';
+  let activeV2AiSampleBusy = false;
+  let activeV2AiSampleError = '';
+  let activeV2AiSampleShowVi = true;
+  let activeV2AiSampleSavedIdx = new Set();
+
+  function syncActiveV2AiSampleFromCache(ctx) {
+    const verifier = window.LPAIVerifier || null;
+    if (!verifier || typeof verifier.buildWritingSampleCacheKey !== 'function') {
+      activeV2AiSample = null;
+      activeV2AiSampleKey = '';
+      return;
+    }
+    const nextKey = verifier.buildWritingSampleCacheKey(ctx || {});
+    if (nextKey !== activeV2AiSampleKey) {
+      activeV2AiSampleKey = nextKey;
+      activeV2AiSampleBusy = false;
+      activeV2AiSampleError = '';
+      activeV2AiSampleSavedIdx = new Set();
+      activeV2AiSample = typeof verifier.getCachedWritingSample === 'function'
+        ? verifier.getCachedWritingSample(nextKey)
+        : null;
+    }
+  }
 
   function ensureIssueOffset(item, essayText) {
     if (!item || typeof item !== 'object') return item;
@@ -1067,19 +1097,161 @@
     </div>`;
   }
 
+  function renderWritingAiSamplePaneHtml() {
+    const ctx = getActiveReviewEssayContext();
+    const verifier = window.LPAIVerifier || null;
+    const cfg = (verifier && typeof verifier.getConfig === 'function') ? verifier.getConfig() : {};
+    const hasKey = Boolean(getStoredPzGeminiKey() || cfg.apiKey);
+    const hasProxy = Boolean(verifier && typeof verifier.canUseProxy === 'function' && verifier.canUseProxy(cfg.proxyUrl, cfg.judgePasskey));
+    const isTask1 = ctx.taskType === 'task1';
+    const hasChart = Boolean(isTask1 && ctx.chartImageUrl);
+
+    if (activeV2AiSampleBusy) {
+      return `
+        <div class="w-ai-sample-empty">
+          <div class="w-ai-sample-spinner-row">
+            <svg class="w-ai-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            <span>${hasChart ? 'AI Vision đang đọc biểu đồ và viết bài mẫu chuẩn Simon Band 8.0–8.5...' : 'Đang soạn bài mẫu 4 đoạn chuẩn Simon Band 8.0–8.5...'}</span>
+          </div>
+          <p class="w-ai-sample-note">Quá trình thường mất 10–25 giây. Bạn vẫn có thể xem các tab tiêu chí ở cột trái trong lúc chờ.</p>
+        </div>
+      `;
+    }
+
+    if (!activeV2AiSample) {
+      const errHtml = activeV2AiSampleError
+        ? `<div class="w-ai-sample-err">
+            ${wIcon('alert', 14)}
+            <div>
+              <div>${escHtml(activeV2AiSampleError)}</div>
+              ${!hasKey && !hasProxy ? `<a href="../../settings/index.html" class="w-ai-sample-link">Mở Trung tâm Cài đặt để dán API Key (BYOK) hoặc Passkey</a>` : ''}
+            </div>
+          </div>`
+        : '';
+
+      return `
+        <div class="w-ai-sample-empty">
+          <div class="w-ai-sample-head-badge">${wIcon('sparkles', 13)}<span>Đề này chưa có bài mẫu Simon gốc</span></div>
+          <p class="w-ai-sample-desc">
+            Tạo <strong>Bài mẫu AI độc lập chuẩn Simon Band 8.0–8.5</strong> (${isTask1 ? '4 đoạn: Mở bài – Overview – Thân bài 1 – Thân bài 2, tự đọc ảnh biểu đồ' : '4 đoạn: Mở bài – Thân bài 1 – Thân bài 2 – Kết bài'}) kèm dịch tiếng Việt từng đoạn và 5–6 cụm từ học thuật để lưu SRS.
+          </p>
+          <p class="w-ai-sample-sep-note">Lưu ý: Mục này độc lập hoàn toàn với phần <em>Bài viết lại Band 8.0+ (giữ ý của bạn)</em> ở tab Nâng cấp.</p>
+          ${errHtml}
+          <div class="w-ai-sample-actions">
+            <button type="button" class="btn btn-primary w-ai-sample-btn" onclick="window.generateWritingAiSample && window.generateWritingAiSample(false)">
+              ${wIcon('sparkles', 14)}
+              <span>Tạo bài mẫu AI (Band 8.0–8.5)</span>
+            </button>
+            <button type="button" class="btn mini-btn w-ai-sample-btn" onclick="window.copyWritingSamplePrompt && window.copyWritingSamplePrompt()">
+              ${wIcon('copy', 14)}
+              <span>Copy Prompt</span>
+            </button>
+          </div>
+          ${!hasKey && !hasProxy ? `<p class="w-ai-sample-note">Chưa cấu hình API Key/Passkey? Bạn có thể dùng <strong>Copy Prompt</strong> gửi ChatGPT/Gemini hoặc dán key tại <a href="../../settings/index.html" class="w-ai-sample-link">Cài đặt</a>.</p>` : ''}
+        </div>
+      `;
+    }
+
+    const s = activeV2AiSample;
+    const paras = Array.isArray(s.paragraphs) ? s.paragraphs : [];
+    const phrases = Array.isArray(s.keyPhrases) ? s.keyPhrases : [];
+    const errInlineHtml = activeV2AiSampleError
+      ? `<div class="w-ai-sample-err" style="margin-bottom:8px;">${wIcon('alert', 14)}<span>${escHtml(activeV2AiSampleError)}</span></div>`
+      : '';
+
+    return `
+      <div class="w-ai-sample-wrap">
+        <div class="w-ai-sample-meta">
+          <span class="w-ai-sample-source-pill">${wIcon('sparkles', 12)}<span>Bài mẫu AI · chuẩn Simon Band ${escHtml(s.targetBand || '8.0–8.5')}</span></span>
+          ${s.model ? `<span class="w-ai-sample-tag">${escHtml(s.model)}</span>` : ''}
+          ${s.visionUsed ? `<span class="w-ai-sample-tag is-vision">Đã đọc biểu đồ</span>` : ''}
+          ${s.fromCache ? `<span class="w-ai-sample-tag">Cache cục bộ</span>` : ''}
+          <span class="w-ai-sample-tag">${escHtml(s.wordCount || 0)} từ</span>
+        </div>
+
+        <div class="w-ai-sample-toolbar">
+          <button type="button" class="btn mini-btn w-ai-sample-btn ${activeV2AiSampleShowVi ? 'btn-primary' : ''}" aria-pressed="${activeV2AiSampleShowVi ? 'true' : 'false'}" onclick="window.toggleWritingAiSampleVi && window.toggleWritingAiSampleVi()">
+            ${wIcon('globe', 13)}
+            <span>${activeV2AiSampleShowVi ? 'Ẩn dịch VN' : 'Dịch VN'}</span>
+          </button>
+          <button type="button" class="btn mini-btn w-ai-sample-btn" onclick="window.copyWritingAiSample && window.copyWritingAiSample()">
+            ${wIcon('copy', 13)}
+            <span>Sao chép</span>
+          </button>
+          <button type="button" class="btn mini-btn w-ai-sample-btn" onclick="window.generateWritingAiSample && window.generateWritingAiSample(true)">
+            ${wIcon('refresh', 13)}
+            <span>Tạo lại</span>
+          </button>
+          <button type="button" class="btn mini-btn w-ai-sample-btn" onclick="window.copyWritingSamplePrompt && window.copyWritingSamplePrompt()">
+            ${wIcon('file', 13)}
+            <span>Copy Prompt</span>
+          </button>
+        </div>
+
+        ${errInlineHtml}
+        ${s.approachNoteVi ? `<div class="w-ai-sample-approach"><b>Cấu trúc Simon:</b> ${escHtml(s.approachNoteVi)}</div>` : ''}
+
+        <div class="w-ai-sample-paras">
+          ${paras.map((p, idx) => {
+            const safeRole = String(p.role || ('p' + idx)).toLowerCase().replace(/[^a-z0-9_-]/g, '') || ('p' + idx);
+            return `
+            <div class="w-ai-sample-para">
+              <div class="w-ai-sample-role role-${safeRole}">${escHtml(p.labelVi || ('Đoạn ' + (idx + 1)))}</div>
+              <p class="w-ai-sample-en">${escHtml(p.en || '')}</p>
+              ${activeV2AiSampleShowVi && p.vi ? `<p class="w-ai-sample-vi">${escHtml(p.vi)}</p>` : ''}
+            </div>
+          `;
+          }).join('')}
+        </div>
+
+        ${phrases.length ? `
+          <div class="w-ai-sample-phrases">
+            <div class="w-ai-sample-phrases-head">${wIcon('book', 13)}<span>Cụm từ học thuật ghi điểm (${phrases.length})</span></div>
+            <div class="w-ai-sample-phrases-grid">
+              ${phrases.map((kp, idx) => {
+                const isSaved = activeV2AiSampleSavedIdx.has(idx);
+                return `
+                  <div class="w-ai-sample-phrase-card">
+                    <div class="w-ai-sample-phrase-top">
+                      <div>
+                        <b class="w-ai-sample-phrase-term">${escHtml(kp.phrase || '')}</b>
+                        ${kp.pos ? `<span class="w-ai-sample-phrase-pos"> ${escHtml(kp.pos)}</span>` : ''}
+                        ${kp.band ? `<span class="w-ai-sample-phrase-pos"> · Band ${escHtml(kp.band)}</span>` : ''}
+                      </div>
+                      <button type="button" class="w-v2-srs-btn ${isSaved ? 'is-saved' : ''}" onclick="window.saveWritingAiSamplePhraseToSrs && window.saveWritingAiSamplePhraseToSrs(${idx}, this)">${isSaved ? 'Đã lưu SRS' : '+ Lưu SRS'}</button>
+                    </div>
+                    ${kp.meaningVi ? `<div class="w-ai-sample-phrase-vi">${escHtml(kp.meaningVi)}</div>` : ''}
+                    ${kp.noteVi ? `<div class="w-ai-sample-phrase-note">${escHtml(kp.noteVi)}</div>` : ''}
+                    ${kp.exampleEn ? `<div class="w-ai-sample-phrase-ex">“${escHtml(kp.exampleEn)}”</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="w-ai-sample-foot-note">Nguồn: Bài mẫu do AI biên soạn theo cấu trúc Simon IELTS để tham khảo độc lập (không phải bài mẫu Simon gốc; lưu tối đa 30 đề gần nhất trên máy).</div>
+      </div>
+    `;
+  }
+
   function renderWritingV2RightPanelHtml(report, essayText, sampleText, activeTab, rightPane) {
     const items = activeTab === 'upgrade'
       ? (report.sentenceUpgrades || [])
       : ((report.criteriaIssues && report.criteriaIssues[activeTab]) || []);
+    const hasSimonSample = Boolean(String(sampleText || '').trim());
     const bodyHtml = rightPane === 'sample'
-      ? `<p>${formatEssaySegmentHtml(sampleText || '(Chưa có bài mẫu tham khảo cho đề này — hãy xem tab Nâng cấp & Viết lại.)')}</p>`
+      ? (hasSimonSample ? `<p>${formatEssaySegmentHtml(sampleText)}</p>` : renderWritingAiSamplePaneHtml())
       : buildHighlightedEssayHtml(essayText, items, activeTab);
     const wc = (report.metrics && report.metrics.wordCount) ? `${report.metrics.wordCount} từ` : '';
+    const rightTitle = rightPane === 'sample'
+      ? (hasSimonSample ? 'Bài mẫu Band 8.0+ (Simon)' : 'Bài mẫu AI chuẩn Simon')
+      : 'Bài của bạn';
 
     return `<div class="w-v2-essay-col w-v2-tone-${activeTab}">
       <div class="w-v2-essay-head">
         <div>
-          <b style="font-size:14px;color:var(--text);">${rightPane === 'sample' ? 'Bài mẫu Band 8.0+' : 'Bài của bạn'}</b>
+          <b style="font-size:14px;color:var(--text);">${rightTitle}</b>
           ${wc && rightPane !== 'sample' ? `<span style="font-size:11.5px;color:var(--muted);margin-left:6px;">(${wc})</span>` : ''}
         </div>
         <div class="w-v2-pane-switch">
@@ -1101,6 +1273,9 @@
     activeV2Report = report;
     activeV2EssayText = String(essayText || '');
     activeV2SampleText = String(sampleText || '');
+    if (!activeV2SampleText) {
+      syncActiveV2AiSampleFromCache(getActiveReviewEssayContext());
+    }
 
     reportEl.innerHTML = `
       <div class="w-v2-shell">
@@ -1135,6 +1310,9 @@
 
   global.toggleWritingV2RightPane = function (mode) {
     activeV2RightPane = mode === 'sample' ? 'sample' : 'essay';
+    if (activeV2RightPane === 'sample' && !activeV2SampleText) {
+      syncActiveV2AiSampleFromCache(getActiveReviewEssayContext());
+    }
     refreshWritingV2Split();
   };
 
@@ -1200,6 +1378,115 @@
     }).catch(() => {
       if (window.S4UI) window.S4UI.prompt('Sao chép bài viết lại bên dưới:', text, { title: 'Bài viết lại Band 8.0+', multiline: true, readOnly: true, confirmText: 'Đóng' });
     });
+  };
+
+  global.generateWritingAiSample = async function (forceRefresh) {
+    const verifier = window.LPAIVerifier || null;
+    if (!verifier || typeof verifier.generateWritingSample !== 'function' || activeV2AiSampleBusy) return;
+    const ctx = getActiveReviewEssayContext();
+    if (!ctx || (!ctx.prompt && !ctx.chartImageUrl)) {
+      if (window.S4UI) window.S4UI.toast('warn', 'Chưa có đề bài để tạo bài mẫu AI.');
+      return;
+    }
+    const requestKey = verifier.buildWritingSampleCacheKey(ctx);
+    activeV2AiSampleKey = requestKey;
+    activeV2AiSampleBusy = true;
+    activeV2AiSampleError = '';
+    refreshWritingV2Split();
+    try {
+      const apiKeyOverride = getStoredPzGeminiKey();
+      const opts = { forceRefresh: Boolean(forceRefresh) };
+      if (apiKeyOverride) opts.apiKey = apiKeyOverride;
+      const result = await verifier.generateWritingSample({
+        taskType: ctx.taskType,
+        minWords: ctx.minWords,
+        title: ctx.title,
+        chartType: ctx.chartType,
+        questionType: ctx.questionType,
+        prompt: ctx.prompt,
+        chartImageUrl: ctx.chartImageUrl,
+        images: ctx.images
+      }, opts);
+      if (activeV2AiSampleKey !== requestKey) return;
+      activeV2AiSample = result;
+      activeV2AiSampleSavedIdx = new Set();
+      if (window.S4UI) {
+        window.S4UI.toast('success', result.fromCache ? 'Đã nạp bài mẫu AI từ cache cục bộ.' : 'Đã tạo xong bài mẫu AI chuẩn Simon Band 8.0–8.5!');
+      }
+    } catch (err) {
+      if (activeV2AiSampleKey !== requestKey) return;
+      activeV2AiSampleError = (err && err.code === 'NO_KEY_OR_PROXY')
+        ? 'Chưa có API Key cá nhân (BYOK) hoặc Passkey. Bạn có thể cấu hình tại Cài đặt hoặc dùng nút Copy Prompt.'
+        : ((typeof verifier.formatFriendlyErrorVi === 'function')
+          ? verifier.formatFriendlyErrorVi(err)
+          : ((err && err.message) || 'Không thể tạo bài mẫu AI lúc này.'));
+    } finally {
+      if (activeV2AiSampleKey === requestKey) {
+        activeV2AiSampleBusy = false;
+        refreshWritingV2Split();
+      }
+    }
+  };
+
+  global.toggleWritingAiSampleVi = function () {
+    activeV2AiSampleShowVi = !activeV2AiSampleShowVi;
+    refreshWritingV2Split();
+  };
+
+  global.copyWritingAiSample = function () {
+    if (!activeV2AiSample) return;
+    const text = String(activeV2AiSample.fullText || '').trim();
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        if (window.S4UI) window.S4UI.toast('success', 'Đã sao chép bài mẫu AI chuẩn Simon vào bộ nhớ tạm.');
+      }).catch(() => {
+        if (window.S4UI) window.S4UI.prompt('Sao chép bài mẫu AI bên dưới:', text, { title: 'Bài mẫu AI Band 8.0–8.5', multiline: true, readOnly: true, confirmText: 'Đóng' });
+      });
+    } else if (window.S4UI) {
+      window.S4UI.prompt('Sao chép bài mẫu AI bên dưới:', text, { title: 'Bài mẫu AI Band 8.0–8.5', multiline: true, readOnly: true, confirmText: 'Đóng' });
+    }
+  };
+
+  global.copyWritingSamplePrompt = function () {
+    const verifier = window.LPAIVerifier || null;
+    const ctx = getActiveReviewEssayContext();
+    const promptTxt = (verifier && typeof verifier.buildWritingSampleCopyPrompt === 'function')
+      ? verifier.buildWritingSampleCopyPrompt(ctx)
+      : (`Hãy đóng vai thầy Simon viết bài mẫu IELTS Band 8.0-8.5 cho đề:\n${ctx.prompt || ''}`);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(promptTxt).then(() => {
+        if (window.S4UI) window.S4UI.toast('success', 'Đã sao chép Prompt xin bài mẫu chuẩn Simon!');
+      }).catch(() => {
+        if (window.S4UI) window.S4UI.prompt('Sao chép Prompt bên dưới để hỏi AI ngoài:', promptTxt, { title: 'Copy Prompt Bài mẫu', multiline: true, readOnly: true, confirmText: 'Đóng' });
+      });
+    } else if (window.S4UI) {
+      window.S4UI.prompt('Sao chép Prompt bên dưới để hỏi AI ngoài:', promptTxt, { title: 'Copy Prompt Bài mẫu', multiline: true, readOnly: true, confirmText: 'Đóng' });
+    }
+  };
+
+  global.saveWritingAiSamplePhraseToSrs = function (idx, btnEl) {
+    if (!activeV2AiSample || !Array.isArray(activeV2AiSample.keyPhrases)) return;
+    const item = activeV2AiSample.keyPhrases[idx];
+    if (!item || !item.phrase) return;
+    if (window.LPVocabCollector && typeof window.LPVocabCollector.saveWord === 'function') {
+      window.LPVocabCollector.saveWord({
+        term: item.phrase,
+        pos: item.pos || '',
+        meaningVi: item.meaningVi || '',
+        contextSentence: item.exampleEn || '',
+        targetCourse: 'ielts',
+        bookTitle: 'IELTS Writing AI Sample'
+      });
+      activeV2AiSampleSavedIdx.add(idx);
+      if (btnEl) {
+        btnEl.classList.add('is-saved');
+        btnEl.textContent = 'Đã lưu SRS';
+      }
+      if (window.S4UI) window.S4UI.toast('success', `Đã lưu “${item.phrase}” vào kho ôn SRS IELTS.`);
+    } else if (window.S4UI) {
+      window.S4UI.toast('warn', 'Kho từ vựng SRS chưa sẵn sàng trên trang này.');
+    }
   };
 
   function applyWritingVerifierReportToForm(report, opts) {
@@ -6057,11 +6344,15 @@
   function renderTier3AiHintHtml(taskData) {
     const cacheKey = `${activeLesson ? activeLesson.id : ''}::${currentPzTask}::${taskData.pzPartId || ''}`;
     const cached = pzHintAiCache[cacheKey];
-    const hasKey = Boolean(getStoredPzGeminiKey());
+    const verifier = window.LPAIVerifier || null;
+    const aiCfg = (verifier && typeof verifier.getConfig === 'function') ? verifier.getConfig() : {};
+    const activeModel = aiCfg.model || PZ_GEMINI_MODELS[0];
+    const hasKey = Boolean(getStoredPzGeminiKey() || aiCfg.apiKey);
+    const hasProxy = Boolean(verifier && typeof verifier.canUseProxy === 'function' && verifier.canUseProxy(aiCfg.proxyUrl, aiCfg.judgePasskey));
 
     let resultHtml = '';
     if (pzHintAiBusy) {
-      resultHtml = `<div class="w-pz-hint-section">Đang tạo dàn ý riêng cho đề này bằng Gemini (<code>${escHtml(PZ_GEMINI_MODELS[0])}</code>)...</div>`;
+      resultHtml = `<div class="w-pz-hint-section">Đang tạo dàn ý riêng cho đề này bằng AI (<code>${escHtml(activeModel)}</code>)...</div>`;
     } else if (cached && cached.error) {
       resultHtml = `<div class="w-pz-hint-section" style="border-color:rgba(244,63,94,0.4);"><strong>Không gọi được AI:</strong> ${escHtml(cached.error)}</div>`;
     } else if (cached && cached.data) {
@@ -6097,7 +6388,7 @@
         <div class="w-pz-hint-section">
           <h4>${wIcon('sparkles', 13)}<span>Tầng 3 · Gợi ý Dàn ý Cá nhân hóa bằng AI (Tùy chọn BYOK)</span></h4>
           <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">
-            Tận dụng Gemini API Key cá nhân (dùng chung khóa <code>lp_speaking_gemini_key_v1</code> với phòng thi Speaking, model mặc định <code>${escHtml(PZ_GEMINI_MODELS[0])}</code>).
+            Dùng chung cấu hình API Key / Passkey &amp; model đang chọn ở Cài đặt (<code>${escHtml(activeModel)}</code>, hỗ trợ Gemini, OpenAI, Groq, OpenRouter).
           </p>
           <div class="w-pz-ai-actions">
             <button type="button" class="btn btn-primary" onclick="window.requestPzAiOutline && window.requestPzAiOutline()" ${pzHintAiBusy ? 'disabled' : ''}>
@@ -6109,13 +6400,13 @@
               <span>Copy Prompt dàn ý hỏi AI ngoài</span>
             </button>
           </div>
-          ${!hasKey ? `
+          ${!hasKey && !hasProxy ? `
             <div style="margin-top:10px;padding-top:9px;border-top:1px dashed var(--border);">
               <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
-                Chưa có Gemini API Key trên trình duyệt. Bạn có thể dán key miễn phí từ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;">Google AI Studio</a> (lưu phiên) hoặc dùng nút <strong>Copy Prompt</strong> ở trên:
+                Chưa có API Key AI trên trình duyệt. Bạn có thể dán key Gemini/OpenAI/OpenRouter (lưu phiên), cấu hình tại <a href="../../settings/index.html" style="color:var(--primary);font-weight:700;">Cài đặt</a> hoặc dùng nút <strong>Copy Prompt</strong> ở trên:
               </div>
               <div class="w-pz-ai-key-row">
-                <input type="password" id="pzHintGeminiKeyInput" class="w-pz-ai-key-input" placeholder="Dán Gemini Key (AIza...)" autocomplete="off">
+                <input type="password" id="pzHintGeminiKeyInput" class="w-pz-ai-key-input" placeholder="Dán API Key (AIza... / sk-... / gsk_...)" autocomplete="off">
                 <button type="button" class="btn mini-btn" onclick="window.savePzSessionGeminiKey && window.savePzSessionGeminiKey()">Lưu key phiên</button>
               </div>
             </div>
@@ -6215,9 +6506,12 @@
   global.requestPzAiOutline = function () {
     const taskData = getActivePzTaskData();
     if (!taskData || pzHintAiBusy) return;
-    const apiKey = getStoredPzGeminiKey();
-    if (!apiKey) {
-      if (window.S4UI) window.S4UI.toast('warn', 'Chưa có Gemini API Key. Hãy dán key ở ô bên dưới hoặc dùng nút Copy Prompt hỏi AI ngoài.');
+    const verifier = window.LPAIVerifier || null;
+    const cfg = (verifier && typeof verifier.getConfig === 'function') ? verifier.getConfig() : {};
+    const apiKey = getStoredPzGeminiKey() || String(cfg.apiKey || '').trim();
+    const canProxy = Boolean(verifier && typeof verifier.canUseProxy === 'function' && verifier.canUseProxy(cfg.proxyUrl, cfg.judgePasskey));
+    if (!apiKey && !canProxy) {
+      if (window.S4UI) window.S4UI.toast('warn', 'Chưa có API Key hoặc Passkey. Hãy dán key ở ô bên dưới, mở Cài đặt, hoặc dùng nút Copy Prompt hỏi AI ngoài.');
       return;
     }
     const cacheKey = `${activeLesson ? activeLesson.id : ''}::${currentPzTask}::${taskData.pzPartId || ''}`;
@@ -6227,42 +6521,57 @@
     const sysPrompt = 'You are an IELTS Writing Band 8.5 coach. Return STRICT JSON only with keys: "stanceOrOverview" (string), "body1" (array of 2-3 short Vietnamese/English bullet strings), "body2" (array of 2-3 short Vietnamese/English bullet strings), "collocations" (array of 6-8 objects {"en":"...","vi":"..."}). Never write a full essay.';
     const userPrompt = `Task: IELTS Academic ${currentPzTask === 'task1' ? 'Task 1' : 'Task 2'}\nTitle: ${taskData.title || ''}\nPrompt:\n${taskData.prompt || ''}`;
 
-    function tryModel(idx) {
-      const model = PZ_GEMINI_MODELS[idx];
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      return fetch(url, {
+    let reqPromise;
+    if (verifier && typeof verifier.callLlmJson === 'function') {
+      reqPromise = verifier.callLlmJson({
+        apiKey,
+        proxyUrl: cfg.proxyUrl,
+        judgePasskey: cfg.judgePasskey,
+        model: cfg.model,
+        baseUrl: cfg.baseUrl,
+        systemPrompt: sysPrompt,
+        userPrompt,
+        temperature: 0.35,
+        maxOutputTokens: 1100,
+        timeoutMs: 28000
+      }).then(res => {
+        const parsed = typeof verifier.parseJsonLenient === 'function'
+          ? verifier.parseJsonLenient(res.rawText)
+          : JSON.parse(String(res.rawText || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim());
+        return { model: res.model || cfg.model || PZ_GEMINI_MODELS[0], data: parsed };
+      });
+    } else {
+      const model = PZ_GEMINI_MODELS[0];
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      reqPromise = fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: sysPrompt }] },
           contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: { temperature: 0.35, maxOutputTokens: 900, responseMimeType: 'application/json' }
+          generationConfig: { temperature: 0.35, maxOutputTokens: 1100, responseMimeType: 'application/json' }
         })
       }).then(resp => {
-        if (!resp.ok) {
-          const err = new Error(`HTTP ${resp.status}`);
-          err.status = resp.status;
-          throw err;
-        }
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         return resp.json();
       }).then(json => {
         const parts = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts;
         const raw = Array.isArray(parts) ? parts.map(p => (p && p.text && !p.thought) ? p.text : '').join('').trim() : '';
         const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-        const parsed = JSON.parse(cleaned);
-        return { model, data: parsed };
-      }).catch(err => {
-        if (idx + 1 < PZ_GEMINI_MODELS.length) {
-          return tryModel(idx + 1);
-        }
-        throw err;
+        return { model, data: JSON.parse(cleaned) };
       });
     }
 
-    tryModel(0).then(res => {
+    reqPromise.then(res => {
       pzHintAiCache[cacheKey] = res;
     }).catch(err => {
-      pzHintAiCache[cacheKey] = { error: err && err.message ? err.message : 'Lỗi kết nối Gemini API' };
+      const msg = (verifier && typeof verifier.formatFriendlyErrorVi === 'function')
+        ? verifier.formatFriendlyErrorVi(err)
+        : (err && err.message ? err.message : 'Lỗi kết nối AI');
+      pzHintAiCache[cacheKey] = { error: msg };
     }).finally(() => {
       pzHintAiBusy = false;
       renderPzHintPanel();

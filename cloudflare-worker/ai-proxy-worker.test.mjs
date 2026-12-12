@@ -1052,3 +1052,127 @@ test('speaking_grade and exam_grade support rich system prompts (>2500 chars), >
   const qData = await qRes.json();
   assert.equal(qData.quotas.llm.used, 0);
 });
+
+test('runGemini retries next candidate model on 429 and 503 before falling back', async () => {
+  const calls = [];
+  const sampleJson = JSON.stringify({
+    targetBand: '8.0–8.5',
+    paragraphs: [
+      { role: 'intro', labelVi: 'Mở bài', en: 'The chart illustrates...', vi: 'Biểu đồ minh họa...' },
+      { role: 'overview', labelVi: 'Tổng quan', en: 'Overall, renewable energy...', vi: 'Nhìn chung...' }
+    ]
+  });
+  mock.method(globalThis, 'fetch', async (reqUrl) => {
+    const u = String(reqUrl);
+    calls.push(u);
+    if (calls.length === 1) {
+      return Response.json({ error: { message: 'Rate limit 429' } }, { status: 429 });
+    }
+    if (calls.length === 2) {
+      return Response.json({ error: { message: 'Service unavailable 503' } }, { status: 503 });
+    }
+    return Response.json({
+      candidates: [{ content: { parts: [{ text: sampleJson }] } }]
+    });
+  });
+
+  const res = await post({
+    action: 'writing_sample',
+    model: 'gemini-2.5-pro',
+    systemPrompt: 'Generate sample',
+    userPrompt: 'Task 2 prompt'
+  }, {
+    env: {
+      REQUIRE_JUDGE_PASSKEY: 'true',
+      JUDGE_PASSKEY: judge,
+      GEMINI_API_KEY: 'AIzaFakeSecretKeyForUnitTest123456'
+    },
+    headers: judgeHeaders,
+    clientIp: '203.0.113.92'
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(calls.length, 3);
+  assert.match(calls[0], /gemini-2\.5-pro:generateContent$/);
+  assert.match(calls[1], /gemini-2\.5-flash:generateContent$/);
+  assert.match(calls[2], /gemini-2\.5-flash-lite:generateContent$/);
+  assert.equal(body.provider, 'gemini');
+  assert.equal(body.model, 'gemini-2.5-flash-lite');
+});
+
+test('writing_sample supports Task 1 chartImage & chartImageUrl (>24KB), enforces passkey, and skips quota on invalid JSON', async () => {
+  const validPngB64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const bigPad = 'p'.repeat(30 * 1024);
+  let seenVisionInput = null;
+  const env = {
+    REQUIRE_JUDGE_PASSKEY: 'true',
+    JUDGE_PASSKEY: judge,
+    AI: {
+      run: async (_model, input) => {
+        seenVisionInput = input;
+        return {
+          response: JSON.stringify({
+            targetBand: '8.0–8.5',
+            paragraphs: [
+              { role: 'intro', labelVi: 'Mở bài', en: 'The chart shows...', vi: 'Biểu đồ...' },
+              { role: 'overview', labelVi: 'Tổng quan', en: 'Overall, solar rose.', vi: 'Nhìn chung...' }
+            ]
+          })
+        };
+      }
+    }
+  };
+
+  // Unauthenticated request rejected when REQUIRE_JUDGE_PASSKEY=true
+  const unauth = await post({
+    action: 'writing_sample',
+    userPrompt: 'Task 1',
+    chartImage: { mimeType: 'image/png', base64: validPngB64 }
+  }, { env, headers: { 'X-LP-Action': 'writing_sample' }, clientIp: '203.0.113.93' });
+  assert.equal(unauth.status, 403);
+
+  // Authenticated request >24KB with inline chartImage succeeds via Workers AI Vision
+  const okRes = await post({
+    action: 'writing_sample',
+    systemPrompt: 'Sample sys',
+    userPrompt: 'Task 1 ' + bigPad,
+    chartImage: { mimeType: 'image/png', base64: validPngB64 }
+  }, { env, headers: { ...judgeHeaders, 'X-LP-Action': 'writing_sample' }, clientIp: '203.0.113.93' });
+  assert.equal(okRes.status, 200);
+  const okBody = await okRes.json();
+  assert.equal(okBody.visionUsed, true);
+  assert.ok(Array.isArray(seenVisionInput?.messages?.[1]?.content));
+  assert.equal(seenVisionInput.messages[1].content[1]?.type, 'image_url');
+
+  // Remote chartImageUrl allowlist fetch
+  const remoteBytes = Uint8Array.from(atob(validPngB64), c => c.charCodeAt(0));
+  mock.method(globalThis, 'fetch', async () => new Response(remoteBytes, {
+    status: 200,
+    headers: { 'Content-Type': 'image/png' }
+  }));
+  const remoteRes = await post({
+    action: 'writing_sample',
+    systemPrompt: 'Sample sys',
+    userPrompt: 'Task 1 remote',
+    chartImageUrl: 'https://s4-media1.study4.com/chart-sample.png'
+  }, { env, headers: judgeHeaders, clientIp: '203.0.113.94' });
+  assert.equal(remoteRes.status, 200);
+  assert.equal((await remoteRes.json()).visionUsed, true);
+
+  // Invalid JSON does not consume llm quota
+  const badEnv = {
+    REQUIRE_JUDGE_PASSKEY: 'true',
+    JUDGE_PASSKEY: judge,
+    AI: { run: async () => ({ response: 'not json at all' }) }
+  };
+  const badRes = await post({
+    action: 'writing_sample',
+    systemPrompt: 'Sample sys',
+    userPrompt: 'Task 2'
+  }, { env: badEnv, headers: judgeHeaders, clientIp: '203.0.113.95' });
+  assert.equal(badRes.status, 502);
+
+  const qRes = await post({ action: 'quota_status' }, { env: badEnv, headers: judgeHeaders, clientIp: '203.0.113.95' });
+  const qData = await qRes.json();
+  assert.equal(qData.quotas.llm.used, 0);
+});
