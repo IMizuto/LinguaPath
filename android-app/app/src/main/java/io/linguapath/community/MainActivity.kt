@@ -237,6 +237,12 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
             cacheDir = File(filesDir, "web_cache"),
             baseUrl = BuildConfig.WEB_BASE_URL
         )
+        val shellPrefs = getSharedPreferences("lp_shell_meta", MODE_PRIVATE)
+        val needsShellRefresh = shellPrefs.getInt("last_version_code", -1) != BuildConfig.VERSION_CODE
+        var shellClearedOk = true
+        if (needsShellRefresh) {
+            shellClearedOk = runCatching { diskWebCache.clearShellCache() }.isSuccess
+        }
         androidBridge = AndroidBridge(this)
         updater = Updater(this)
         updaterBridge = AndroidUpdaterBridge(this)
@@ -585,6 +591,12 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
             if (WebAudioService.isRunning) runOnUiThread { dispatchMediaActionToWeb(action) }
         }
 
+        if (needsShellRefresh) {
+            val webCacheOk = runCatching { webView.clearCache(false) }.isSuccess
+            if (shellClearedOk && webCacheOk) {
+                shellPrefs.edit().putInt("last_version_code", BuildConfig.VERSION_CODE).apply()
+            }
+        }
         val restored = if (savedInstanceState != null) webView.restoreState(savedInstanceState) else null
         if (restored == null) {
             webView.loadUrl(BuildConfig.WEB_BASE_URL)

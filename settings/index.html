@@ -889,7 +889,7 @@
 
   <script src="../assets/s4-ui.js?v=71"></script>
   <script src="../assets/s4-offline.js"></script>
-  <script src="../assets/lp-ai-verifier.js?v=11"></script>
+  <script src="../assets/lp-ai-verifier.js?v=12"></script>
   <script src="../auth.js?v=45"></script>
   <script src="../assets/ghibli/ghibli-theme.js?v=30"></script>
   <script>
@@ -996,7 +996,9 @@
       if (hskEl) hskEl.value = localStorage.getItem("lp_target_hsk_level") || "hsk3-4";
     }
 
+    let aiAccountRenderEpoch = 0;
     function renderProfileAndAccount() {
+      const renderEpoch = ++aiAccountRenderEpoch;
       const profileMount = document.getElementById("stProfileMount");
       const accountMount = document.getElementById("stAccountActions");
       const u = window.S4Auth?.getCurrentUser?.() || { username: "local", displayName: "Học viên", avatar: "av_cap", targetBand: "7.0" };
@@ -1078,11 +1080,19 @@
           + `<option value="__custom__" ${!isPreset ? "selected" : ""}>Tùy chỉnh tên model khác...</option>`;
         const statusTone = connInfo.mode === "byok" ? "rgba(16,185,129,0.16);color:#10b981;border:1px solid rgba(16,185,129,0.32)" : (connInfo.mode === "proxy" ? "rgba(37,99,235,0.16);color:#3b82f6;border:1px solid rgba(37,99,235,0.32)" : "rgba(148,163,184,0.14);color:var(--lg-ink-sub);border:1px solid var(--lg-hairline)");
 
+        const tokenSummary = (verifier && typeof verifier.getTokenBudgetSummary === "function")
+          ? verifier.getTokenBudgetSummary(cfg)
+          : null;
+        const budgetLineHtml = (tokenSummary && tokenSummary.mode !== "offline" && tokenSummary.detailVi)
+          ? `<div id="stAiTokenBudgetLine" style="font-size:12px;color:var(--lg-accent,#10b981);font-weight:600;margin-top:4px;">${esc(tokenSummary.detailVi)}</div>`
+          : `<div id="stAiTokenBudgetLine" style="font-size:12px;color:var(--lg-ink-sub);margin-top:4px;display:none;"></div>`;
+
         accountMount.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--lg-hairline);background:var(--lg-wash);">
             <div style="min-width:0;flex:1;">
               <div style="font-size:12.5px;font-weight:800;color:var(--lg-ink);">Trạng thái chấm AI hiện tại</div>
               <div style="font-size:12px;color:var(--lg-ink-sub);margin-top:2px;">${esc(connInfo.detailVi || "Chế độ Zero-PII (Luật 91/2025/QH15): khóa chỉ lưu cục bộ trên trình duyệt, không xuất ra file backup.")}</div>
+              ${budgetLineHtml}
             </div>
             <span id="stAiModePill" style="display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;background:${statusTone};">${esc(connInfo.labelVi)}</span>
           </div>
@@ -1112,10 +1122,16 @@
             </div>
           </div>
           <details style="margin-bottom:10px;font-size:12.5px;color:var(--lg-ink-sub);">
-            <summary style="cursor:pointer;font-weight:700;padding:4px 0;">Tùy chọn Proxy nâng cao</summary>
-            <div style="margin-top:6px;">
-              <label class="st-field-label" for="inpAiProxyUrl" style="margin-top:0;">Cloudflare Proxy URL</label>
-              <input class="st-input" id="inpAiProxyUrl" type="url" autocomplete="off" placeholder="https://linguapath-ai-proxy.hoangtheanh398.workers.dev" value="${esc(cfg.proxyUrl)}">
+            <summary style="cursor:pointer;font-weight:700;padding:4px 0;">Tùy chọn Proxy &amp; Ngân sách token nâng cao</summary>
+            <div style="margin-top:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
+              <div>
+                <label class="st-field-label" for="inpAiProxyUrl" style="margin-top:0;">Cloudflare Proxy URL</label>
+                <input class="st-input" id="inpAiProxyUrl" type="url" autocomplete="off" placeholder="https://linguapath-ai-proxy.hoangtheanh398.workers.dev" value="${esc(cfg.proxyUrl)}">
+              </div>
+              <div>
+                <label class="st-field-label" for="inpByokDailyTokens" style="margin-top:0;">Ngân sách token/ngày BYOK (tùy chọn)</label>
+                <input class="st-input" id="inpByokDailyTokens" type="number" min="1000" step="1000" autocomplete="off" placeholder="Mặc định 250000 (100000 với Pro/Groq)" value="${cfg.byokDailyTokenBudget ? esc(String(cfg.byokDailyTokenBudget)) : ""}">
+              </div>
             </div>
           </details>
           <div class="st-btn-row">
@@ -1135,7 +1151,8 @@
           const modelVal = selVal === "__custom__" ? (customVal || "gemini-2.5-flash") : selVal;
           const baseVal = (accountMount.querySelector("#inpAiBaseUrl")?.value || "").trim();
           const proxyVal = (accountMount.querySelector("#inpAiProxyUrl")?.value || "").trim();
-          return { apiKey: byokVal, judgePasskey: pkVal, model: modelVal, baseUrl: baseVal, proxyUrl: proxyVal };
+          const budgetVal = (accountMount.querySelector("#inpByokDailyTokens")?.value || "").trim();
+          return { apiKey: byokVal, judgePasskey: pkVal, model: modelVal, baseUrl: baseVal, proxyUrl: proxyVal, byokDailyTokenBudget: budgetVal };
         };
 
         accountMount.querySelector("#selAiModel")?.addEventListener("change", (ev) => {
@@ -1193,6 +1210,18 @@
           }
           try {
             const out = await verifier.testAiConnection(form);
+            if (renderEpoch !== aiAccountRenderEpoch) return;
+            if (out.ok && form.judgePasskey && !form.apiKey && verifier.fetchProxyQuotaStatus) {
+              await verifier.fetchProxyQuotaStatus(form);
+              if (renderEpoch !== aiAccountRenderEpoch) return;
+              const budgetEl = accountMount.querySelector("#stAiTokenBudgetLine");
+              const nextSum = verifier.getTokenBudgetSummary ? verifier.getTokenBudgetSummary(form) : null;
+              if (budgetEl && nextSum && nextSum.mode !== "offline" && nextSum.detailVi) {
+                budgetEl.style.display = "block";
+                budgetEl.style.color = "var(--lg-accent,#10b981)";
+                budgetEl.textContent = nextSum.detailVi;
+              }
+            }
             if (resEl) {
               resEl.style.color = out.ok ? "#10b981" : "#f59e0b";
               resEl.textContent = out.messageVi || (out.ok ? "Kết nối thành công." : "Không thể kết nối.");
@@ -1208,12 +1237,26 @@
             localStorage.removeItem("lp_ai_judge_passkey_v1");
             localStorage.removeItem("lp_ai_base_url_v1");
             localStorage.removeItem("lp_ai_verifier_model_v1");
+            localStorage.removeItem("lp_ai_byok_daily_tokens_v1");
           } catch (e) {}
           flashSaved("account");
           renderProfileAndAccount();
           window.S4UI?.toast?.("success", "Đã xóa API Key & Passkey AI khỏi thiết bị.");
         });
         accountMount.querySelector("#btnAccInstall")?.addEventListener("click", () => window.S4Auth?.openInstallModal?.());
+
+        if (connInfo.mode === "proxy" && verifier?.fetchProxyQuotaStatus && navigator.onLine !== false) {
+          verifier.fetchProxyQuotaStatus(cfg).then(() => {
+            if (renderEpoch !== aiAccountRenderEpoch) return;
+            const budgetEl = accountMount.querySelector("#stAiTokenBudgetLine");
+            const nextSum = verifier.getTokenBudgetSummary ? verifier.getTokenBudgetSummary(cfg) : null;
+            if (budgetEl && nextSum && nextSum.mode === "proxy" && nextSum.detailVi) {
+              budgetEl.style.display = "block";
+              budgetEl.style.color = "var(--lg-accent,#10b981)";
+              budgetEl.textContent = nextSum.detailVi;
+            }
+          }).catch(() => {});
+        }
       }
     }
 

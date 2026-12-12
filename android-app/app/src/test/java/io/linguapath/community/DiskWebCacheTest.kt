@@ -364,4 +364,113 @@ class DiskWebCacheTest {
             serverThread.join(1000)
         }
     }
+
+    @Test
+    fun clearShellCacheRemovesCodeButPreservesMedia() {
+        val serverSocket = ServerSocket(0, 10, InetAddress.getByName("127.0.0.1"))
+        val running = AtomicBoolean(true)
+        val serverThread = Thread {
+            while (running.get()) {
+                val client = try {
+                    serverSocket.accept()
+                } catch (_: SocketException) {
+                    break
+                }
+                try {
+                    client.use { sock ->
+                        val reader = BufferedReader(InputStreamReader(sock.getInputStream(), StandardCharsets.US_ASCII))
+                        val reqLine = reader.readLine() ?: return@use
+                        val path = reqLine.split(" ").getOrNull(1).orEmpty()
+                        while (!reader.readLine().isNullOrEmpty()) { }
+                        val body = ("content:$path").toByteArray(StandardCharsets.UTF_8)
+                        val ct = if (path.endsWith(".mp3")) "audio/mpeg" else "application/javascript"
+                        val out = sock.getOutputStream()
+                        out.write("HTTP/1.1 200 OK\r\nContent-Type: $ct\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray(StandardCharsets.US_ASCII))
+                        out.write(body)
+                        out.flush()
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }.apply { isDaemon = true; start() }
+
+        try {
+            val baseUrl = "http://127.0.0.1:${serverSocket.localPort}/LinguaPath/"
+            val cache = DiskWebCache(tempFolder.newFolder("shell_clear_cache"), baseUrl)
+            cache.fetchOrServe("${baseUrl}index.html")?.body?.close()
+            cache.fetchOrServe("${baseUrl}ielts/writing/writing.js?v=24")?.body?.close()
+            cache.fetchOrServe("${baseUrl}ielts/vocab/media/word.mp3")?.body?.close()
+            assertEquals(3, cache.getCacheStats().fileCount)
+
+            val removed = cache.clearShellCache()
+            assertEquals(2, removed)
+            assertNull(cache.getCachedFile("${baseUrl}index.html"))
+            assertNull(cache.getCachedFile("${baseUrl}ielts/writing/writing.js"))
+            assertNotNull(cache.getCachedFile("${baseUrl}ielts/vocab/media/word.mp3"))
+        } finally {
+            running.set(false)
+            try { serverSocket.close() } catch (_: Exception) {}
+            serverThread.join(1000)
+        }
+    }
+
+    @Test
+    fun versionQueryBypassesCooldownAndRefreshesImmediately() {
+        val currentVersion = AtomicInteger(1)
+        val hitCount = AtomicInteger(0)
+        val serverSocket = ServerSocket(0, 10, InetAddress.getByName("127.0.0.1"))
+        val running = AtomicBoolean(true)
+        val serverThread = Thread {
+            while (running.get()) {
+                val client = try {
+                    serverSocket.accept()
+                } catch (_: SocketException) {
+                    break
+                }
+                try {
+                    client.use { sock ->
+                        val reader = BufferedReader(InputStreamReader(sock.getInputStream(), StandardCharsets.US_ASCII))
+                        while (!reader.readLine().isNullOrEmpty()) { }
+                        hitCount.incrementAndGet()
+                        val body = ("ver-${currentVersion.get()}").toByteArray(StandardCharsets.UTF_8)
+                        val out = sock.getOutputStream()
+                        out.write("HTTP/1.1 200 OK\r\nETag: \"same-etag\"\r\nContent-Type: application/javascript\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray(StandardCharsets.US_ASCII))
+                        out.write(body)
+                        out.flush()
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }.apply { isDaemon = true; start() }
+
+        try {
+            val baseUrl = "http://127.0.0.1:${serverSocket.localPort}/LinguaPath/"
+            var fakeNow = 1_000_000L
+            val cache = DiskWebCache(
+                cacheDir = tempFolder.newFolder("ver_cache"),
+                baseUrl = baseUrl,
+                clockMs = { fakeNow },
+                cooldownProvider = { 300_000L }
+            )
+            val r1 = cache.fetchOrServe("${baseUrl}writing.js?v=24")
+            assertEquals("ver-1", r1!!.body.use { it.readBytes().toString(StandardCharsets.UTF_8) })
+            assertEquals(1, hitCount.get())
+
+            // Same ?v=24 within cooldown uses disk cache
+            fakeNow += 1_000L
+            val r1Hit = cache.fetchOrServe("${baseUrl}writing.js?v=24")
+            assertEquals("ver-1", r1Hit!!.body.use { it.readBytes().toString(StandardCharsets.UTF_8) })
+            assertEquals(1, hitCount.get())
+
+            // New ?v=25 bypasses 5-minute cooldown and fetches fresh body despite same ETag
+            currentVersion.set(2)
+            val r2 = cache.fetchOrServe("${baseUrl}writing.js?v=25")
+            assertEquals("ver-2", r2!!.body.use { it.readBytes().toString(StandardCharsets.UTF_8) })
+            assertEquals(2, hitCount.get())
+        } finally {
+            running.set(false)
+            try { serverSocket.close() } catch (_: Exception) {}
+            serverThread.join(1000)
+        }
+    }
 }

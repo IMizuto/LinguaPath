@@ -5310,3 +5310,21 @@ html.dark .w-ai-sample-role.role-conclusion {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.w-token-budget-box {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 11.8px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.w-token-budget-box b { color: var(--text); }
+.w-token-budget-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}

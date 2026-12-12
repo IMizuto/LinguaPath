@@ -23,8 +23,14 @@
     judgePasskey: 'lp_ai_judge_passkey_v1',
     model: 'lp_ai_verifier_model_v1',
     baseUrl: 'lp_ai_base_url_v1',
-    quotaCache: 'lp_ai_quota_cache_v1'
+    quotaCache: 'lp_ai_quota_cache_v1',
+    byokUsage: 'lp_ai_byok_usage_v1',
+    byokDailyTokenBudget: 'lp_ai_byok_daily_tokens_v1'
   };
+  var DEFAULT_WRITING_TOKENS_AVG = 4800;
+  var DEFAULT_SAMPLE_TOKENS_AVG = 2400;
+  var DEFAULT_PROXY_DAILY_NEURONS = 10000;
+  var DEFAULT_PROXY_DAILY_TOKENS_REF = 184615;
 
   var DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
   var DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
@@ -2168,6 +2174,8 @@
         model: o.model || parsed.model || DEFAULT_GEMINI_MODEL,
         visionUsed: Boolean(o.visionUsed),
         quota: o.quota || null,
+        usage: o.usage || null,
+        tokenBudget: o.tokenBudget || null,
         chartReadingVi: String(parsed.chartReadingVi || '').trim(),
         notRated: false,
         metrics: metrics,
@@ -2463,7 +2471,7 @@
 
   // Config helpers (safe in both Browser & Node)
   function getConfig() {
-    var cfg = { apiKey: '', proxyUrl: DEFAULT_PROXY_URL, judgePasskey: '', model: DEFAULT_GEMINI_MODEL, baseUrl: '' };
+    var cfg = { apiKey: '', proxyUrl: DEFAULT_PROXY_URL, judgePasskey: '', model: DEFAULT_GEMINI_MODEL, baseUrl: '', byokDailyTokenBudget: 0 };
     try {
       if (typeof localStorage !== 'undefined') {
         cfg.apiKey = String(localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
@@ -2474,6 +2482,8 @@
         cfg.model = normalizeGeminiModel(rawM);
         var rawBase = String(localStorage.getItem(STORAGE_KEYS.baseUrl) || '').trim();
         cfg.baseUrl = isSafeAiBaseUrl(rawBase) ? normalizeProxyUrl(rawBase) : '';
+        var rawByokBudget = Number(String(localStorage.getItem(STORAGE_KEYS.byokDailyTokenBudget) || '').trim());
+        cfg.byokDailyTokenBudget = (Number.isFinite(rawByokBudget) && rawByokBudget >= 1000) ? Math.round(rawByokBudget) : 0;
       }
     } catch (e) {}
     return cfg;
@@ -2503,6 +2513,14 @@
         var cleanBase = String(partial.baseUrl || '').trim();
         if (cleanBase && isSafeAiBaseUrl(cleanBase)) localStorage.setItem(STORAGE_KEYS.baseUrl, normalizeProxyUrl(cleanBase));
         else localStorage.removeItem(STORAGE_KEYS.baseUrl);
+      }
+      if (partial.byokDailyTokenBudget !== undefined) {
+        var bNum = Number(String(partial.byokDailyTokenBudget || '').trim());
+        if (Number.isFinite(bNum) && bNum >= 1000) {
+          localStorage.setItem(STORAGE_KEYS.byokDailyTokenBudget, String(Math.round(bNum)));
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.byokDailyTokenBudget);
+        }
       }
     } catch (e) {}
   }
@@ -2567,6 +2585,191 @@
     return raw;
   }
 
+  function getUtcDayStamp(dateObj) {
+    return (dateObj || new Date()).toISOString().slice(0, 10);
+  }
+
+  function getUtcResetIso(dayUtc) {
+    var ms = Date.parse(dayUtc + 'T00:00:00Z');
+    return Number.isFinite(ms) ? new Date(ms + 86400000).toISOString() : new Date(Date.now() + 86400000).toISOString();
+  }
+
+  function safeIntOrNull(n) {
+    return Number.isSafeInteger(n) && n >= 0 ? n : null;
+  }
+
+  function formatCompactTokenCount(tokens) {
+    var n = Math.max(0, Math.round(Number(tokens) || 0));
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 10000) return Math.round(n / 1000) + 'k';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+    return String(n);
+  }
+
+  function formatResetTimeVnLabel(resetIso) {
+    var ms = Date.parse(String(resetIso || ''));
+    if (!Number.isFinite(ms)) return '07:00 VN (00:00 UTC)';
+    var vnMs = ms + 7 * 3600000;
+    var d = new Date(vnMs);
+    var hh = String(d.getUTCHours()).padStart(2, '0');
+    var mm = String(d.getUTCMinutes()).padStart(2, '0');
+    return hh + ':' + mm + ' VN (00:00 UTC)';
+  }
+
+  function extractClientUsage(raw, promptChars, completionChars) {
+    var r = (raw && typeof raw === 'object') ? raw : {};
+    var p = safeIntOrNull(r.prompt_tokens != null ? r.prompt_tokens : r.promptTokenCount);
+    var c = safeIntOrNull(r.completion_tokens != null ? r.completion_tokens : r.candidatesTokenCount);
+    var t = safeIntOrNull(r.total_tokens != null ? r.total_tokens : r.totalTokenCount);
+    var h = safeIntOrNull(r.thoughtsTokenCount) || 0;
+    var estimated = false;
+    if (c != null) c += h;
+    if (p == null && c != null && t != null) p = Math.max(0, t - c);
+    if (c == null && p != null && t != null) c = Math.max(0, t - p);
+    if (p == null) {
+      estimated = true;
+      p = Math.ceil(Math.max(0, Number(promptChars) || 0) / 4);
+      if (t != null) p = Math.min(p, t);
+    }
+    if (c == null) {
+      estimated = true;
+      c = t == null ? Math.ceil(Math.max(0, Number(completionChars) || 0) / 4) : Math.max(0, t - p);
+    }
+    var total = t != null ? Math.max(t, p + c) : (p + c);
+    return {
+      promptTokens: p,
+      completionTokens: c,
+      totalTokens: total,
+      source: estimated ? (t == null ? 'estimated' : 'mixed') : 'upstream'
+    };
+  }
+
+  function getByokDailyUsage(nowDate) {
+    var day = getUtcDayStamp(nowDate);
+    var base = {
+      dayUtc: day,
+      usedTokens: 0,
+      usedPromptTokens: 0,
+      usedCompletionTokens: 0,
+      calls: 0,
+      avgTokensPerWriting: DEFAULT_WRITING_TOKENS_AVG,
+      avgTokensPerSample: DEFAULT_SAMPLE_TOKENS_AVG,
+      lastCallTokens: 0,
+      lastModel: '',
+      updatedAt: null
+    };
+    try {
+      if (typeof localStorage === 'undefined') return base;
+      var raw = localStorage.getItem(STORAGE_KEYS.byokUsage);
+      if (!raw) return base;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return base;
+      if (parsed.dayUtc !== day) {
+        return {
+          dayUtc: day,
+          usedTokens: 0,
+          usedPromptTokens: 0,
+          usedCompletionTokens: 0,
+          calls: 0,
+          avgTokensPerWriting: Math.max(400, safeIntOrNull(parsed.avgTokensPerWriting) || DEFAULT_WRITING_TOKENS_AVG),
+          avgTokensPerSample: Math.max(300, safeIntOrNull(parsed.avgTokensPerSample) || DEFAULT_SAMPLE_TOKENS_AVG),
+          lastCallTokens: 0,
+          lastModel: '',
+          updatedAt: null
+        };
+      }
+      return {
+        dayUtc: day,
+        usedTokens: safeIntOrNull(parsed.usedTokens) || 0,
+        usedPromptTokens: safeIntOrNull(parsed.usedPromptTokens) || 0,
+        usedCompletionTokens: safeIntOrNull(parsed.usedCompletionTokens) || 0,
+        calls: safeIntOrNull(parsed.calls) || 0,
+        avgTokensPerWriting: Math.max(400, safeIntOrNull(parsed.avgTokensPerWriting) || DEFAULT_WRITING_TOKENS_AVG),
+        avgTokensPerSample: Math.max(300, safeIntOrNull(parsed.avgTokensPerSample) || DEFAULT_SAMPLE_TOKENS_AVG),
+        lastCallTokens: safeIntOrNull(parsed.lastCallTokens) || 0,
+        lastModel: String(parsed.lastModel || '').slice(0, 80),
+        updatedAt: parsed.updatedAt || null
+      };
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function saveByokDailyUsageState(state) {
+    try {
+      if (typeof localStorage === 'undefined' || !state || typeof state !== 'object') return;
+      state.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEYS.byokUsage, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function applyByokEma(state, action, tokens) {
+    var cleanTok = safeIntOrNull(tokens);
+    if (!cleanTok || cleanTok <= 0) return false;
+    var key = action === 'writing_grade'
+      ? 'avgTokensPerWriting'
+      : ((action === 'writing_sample' || action === 'speaking_grade' || action === 'exam_grade') ? 'avgTokensPerSample' : null);
+    if (!key) return false;
+    var minVal = key === 'avgTokensPerWriting' ? 400 : 300;
+    state[key] = Math.max(minVal, Math.round(0.75 * state[key] + 0.25 * cleanTok));
+    return true;
+  }
+
+  function recordByokTokenUsage(action, model, usage, opts) {
+    if (!usage || typeof usage !== 'object') return getByokDailyUsage();
+    var o = opts || {};
+    var state = getByokDailyUsage();
+    var pTok = safeIntOrNull(usage.promptTokens) || 0;
+    var cTok = safeIntOrNull(usage.completionTokens) || 0;
+    var tTok = safeIntOrNull(usage.totalTokens);
+    if (tTok == null) tTok = pTok + cTok;
+    state.usedPromptTokens += pTok;
+    state.usedCompletionTokens += cTok;
+    state.usedTokens += tTok;
+    state.calls += 1;
+    state.lastCallTokens = tTok;
+    if (model) state.lastModel = String(model).trim().slice(0, 80);
+    if (!o.skipEma) {
+      applyByokEma(state, action, tTok);
+    }
+    saveByokDailyUsageState(state);
+    return state;
+  }
+
+  function updateByokActionAvg(action, tokens) {
+    var state = getByokDailyUsage();
+    if (applyByokEma(state, action, tokens)) {
+      saveByokDailyUsageState(state);
+    }
+    return state;
+  }
+
+  function resetByokDailyUsage() {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(STORAGE_KEYS.byokUsage);
+    } catch (e) {}
+    return getByokDailyUsage();
+  }
+
+  function resolveByokDefaultDailyBudget(cfg) {
+    var explicit = Number(cfg && cfg.byokDailyTokenBudget);
+    if (Number.isFinite(explicit) && explicit >= 1000) return Math.round(explicit);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        var raw = String(localStorage.getItem(STORAGE_KEYS.byokDailyTokenBudget) || '').trim();
+        var storedNum = Number(raw);
+        if (/^\d+$/.test(raw) && Number.isFinite(storedNum) && storedNum >= 1000) return Math.round(storedNum);
+      }
+    } catch (e) {}
+    var key = String((cfg && cfg.apiKey) || '').trim();
+    var mdl = String((cfg && cfg.model) || '').toLowerCase();
+    var base = String((cfg && cfg.baseUrl) || '').toLowerCase();
+    var isGroq = /^gsk_/i.test(key) || /api\.groq\.com/i.test(base);
+    var isOpenRouter = /^sk-or-/i.test(key) || /openrouter\.ai/i.test(base);
+    var isGeminiPro = !isOpenRouter && /gemini.*pro/i.test(mdl);
+    return (isGroq || isGeminiPro) ? 100000 : 250000;
+  }
+
   function getCachedQuotaStatus() {
     try {
       if (typeof localStorage === 'undefined') return null;
@@ -2590,12 +2793,154 @@
     if (!writingQuota || typeof writingQuota !== 'object') return;
     var prev = getCachedQuotaStatus() || { ok: true, judgeMode: false, quotas: {} };
     var nextQuotas = Object.assign({}, prev.quotas || {}, { writing: writingQuota });
-    saveCachedQuotaStatus({
+    saveCachedQuotaStatus(Object.assign({}, prev, {
       ok: true,
       judgeMode: Boolean(prev.judgeMode),
       quotas: nextQuotas,
       fetchedAt: Date.now()
-    });
+    }));
+  }
+
+  function mergeCachedTokenBudget(tokenBudget) {
+    if (!tokenBudget || typeof tokenBudget !== 'object') return;
+    var prev = getCachedQuotaStatus() || { ok: true, judgeMode: false, quotas: {} };
+    saveCachedQuotaStatus(Object.assign({}, prev, {
+      ok: true,
+      tokenBudget: tokenBudget,
+      tokenBudgetDayUtc: tokenBudget.dayUtc || getUtcDayStamp(),
+      fetchedAt: Date.now()
+    }));
+  }
+
+  function getTokenBudgetSummary(cfgOverride) {
+    var cfg = Object.assign({}, getConfig(), cfgOverride || {});
+    var conn = getAiConnectionMode(cfg);
+    var mode = conn.mode === 'byok' ? 'byok' : (conn.mode === 'proxy' ? 'proxy' : 'offline');
+    var day = getUtcDayStamp();
+    var resetAt = getUtcResetIso(day);
+    var resetVn = formatResetTimeVnLabel(resetAt);
+
+    if (mode === 'offline') {
+      return {
+        mode: 'offline',
+        dayUtc: day,
+        resetAt: resetAt,
+        usedTokens: 0,
+        dailyTokenBudget: 0,
+        remainingTokensEst: 0,
+        usedNeurons: 0,
+        dailyNeuronBudget: 0,
+        remainingNeurons: 0,
+        avgTokensPerWriting: DEFAULT_WRITING_TOKENS_AVG,
+        avgTokensPerSample: DEFAULT_SAMPLE_TOKENS_AVG,
+        estWritingLeft: 0,
+        estSampleOrSpeakingLeft: 0,
+        lastCallTokens: 0,
+        hasEstimate: false,
+        synced: false,
+        pillTextVi: 'Offline 0ms · Zero-PII',
+        detailVi: conn.detailVi
+      };
+    }
+
+    if (mode === 'byok') {
+      var byok = getByokDailyUsage();
+      var limitTok = resolveByokDefaultDailyBudget(cfg);
+      var remTok = Math.max(0, limitTok - byok.usedTokens);
+      var avgW = Math.max(400, byok.avgTokensPerWriting || DEFAULT_WRITING_TOKENS_AVG);
+      var avgS = Math.max(300, byok.avgTokensPerSample || DEFAULT_SAMPLE_TOKENS_AVG);
+      var estW = Math.floor(remTok / avgW);
+      var estS = Math.floor(remTok / avgS);
+      return {
+        mode: 'byok',
+        dayUtc: day,
+        resetAt: resetAt,
+        usedTokens: byok.usedTokens,
+        dailyTokenBudget: limitTok,
+        remainingTokensEst: remTok,
+        usedNeurons: 0,
+        dailyNeuronBudget: 0,
+        remainingNeurons: 0,
+        avgTokensPerWriting: avgW,
+        avgTokensPerSample: avgS,
+        estWritingLeft: estW,
+        estSampleOrSpeakingLeft: estS,
+        lastCallTokens: byok.lastCallTokens,
+        hasEstimate: true,
+        synced: true,
+        pillTextVi: 'BYOK · ~' + estW + ' bài nữa · ' + formatCompactTokenCount(remTok) + ' tok',
+        detailVi: 'Đã dùng ' + byok.usedTokens.toLocaleString('en-US') + ' / ' + limitTok.toLocaleString('en-US')
+          + ' tok hôm nay (TB ~' + avgW.toLocaleString('en-US') + ' tok/bài Writing). Ước lượng còn ~' + estW
+          + ' bài chấm Writing hoặc ~' + estS + ' lượt bài mẫu/Speaking trước khi reset lúc ' + resetVn + '.'
+      };
+    }
+
+    var cache = getCachedQuotaStatus() || {};
+    var tb = (cache.tokenBudget && typeof cache.tokenBudget === 'object') ? cache.tokenBudget : null;
+    var tbDay = tb ? (tb.dayUtc || cache.tokenBudgetDayUtc || '') : '';
+    var hasTodayTb = Boolean(tb && tbDay === day);
+    if (hasTodayTb) {
+      var avgWProxy = Math.max(400, Math.round(Number(tb.avgTokensPerWriting) || DEFAULT_WRITING_TOKENS_AVG));
+      var avgSProxy = Math.max(300, Math.round(Number(tb.avgTokensPerSample) || DEFAULT_SAMPLE_TOKENS_AVG));
+      var usedTokP = safeIntOrNull(tb.usedTokens) || 0;
+      var remTokP = safeIntOrNull(tb.remainingTokensEst);
+      var limitTokP = safeIntOrNull(tb.dailyTokenBudgetEst);
+      if (remTokP == null && limitTokP != null) remTokP = Math.max(0, limitTokP - usedTokP);
+      var estWP = safeIntOrNull(tb.estWritingLeft);
+      if (estWP == null && remTokP != null) estWP = Math.floor(remTokP / avgWProxy);
+      var estSP = safeIntOrNull(tb.estSampleOrSpeakingLeft);
+      if (estSP == null && remTokP != null) estSP = Math.floor(remTokP / avgSProxy);
+      var neuronStr = (safeIntOrNull(tb.dailyNeuronBudget) && safeIntOrNull(tb.remainingNeurons) != null)
+        ? (' (' + Number(tb.remainingNeurons).toLocaleString('en-US') + '/' + Number(tb.dailyNeuronBudget).toLocaleString('en-US') + ' Neurons)')
+        : '';
+      return {
+        mode: 'proxy',
+        dayUtc: day,
+        resetAt: tb.resetAt || resetAt,
+        usedTokens: usedTokP,
+        dailyTokenBudget: limitTokP || DEFAULT_PROXY_DAILY_TOKENS_REF,
+        remainingTokensEst: remTokP != null ? remTokP : DEFAULT_PROXY_DAILY_TOKENS_REF,
+        usedNeurons: safeIntOrNull(tb.usedNeurons) || 0,
+        dailyNeuronBudget: safeIntOrNull(tb.dailyNeuronBudget) || DEFAULT_PROXY_DAILY_NEURONS,
+        remainingNeurons: safeIntOrNull(tb.remainingNeurons) != null ? tb.remainingNeurons : DEFAULT_PROXY_DAILY_NEURONS,
+        avgTokensPerWriting: avgWProxy,
+        avgTokensPerSample: avgSProxy,
+        estWritingLeft: estWP != null ? estWP : 0,
+        estSampleOrSpeakingLeft: estSP != null ? estSP : 0,
+        lastCallTokens: safeIntOrNull(tb.lastCallTokens) || 0,
+        hasEstimate: true,
+        synced: true,
+        pillTextVi: '~' + (estWP != null ? estWP : 0) + ' bài nữa · ~' + formatCompactTokenCount(remTokP != null ? remTokP : 0) + ' tok',
+        detailVi: 'Proxy Cá nhân đã dùng ' + usedTokP.toLocaleString('en-US') + ' tok hôm nay · Ước còn ~'
+          + formatCompactTokenCount(remTokP != null ? remTokP : 0) + ' tok' + neuronStr
+          + ' (~' + (estWP != null ? estWP : 0) + ' bài Writing hoặc ~' + (estSP != null ? estSP : 0)
+          + ' lượt bài mẫu/Speaking; TB ~' + avgWProxy.toLocaleString('en-US') + ' tok/bài). Reset lúc ' + formatResetTimeVnLabel(tb.resetAt || resetAt) + '.'
+      };
+    }
+
+    var fallbackLeftW = Math.floor(DEFAULT_PROXY_DAILY_TOKENS_REF / DEFAULT_WRITING_TOKENS_AVG);
+    var fallbackLeftS = Math.floor(DEFAULT_PROXY_DAILY_TOKENS_REF / DEFAULT_SAMPLE_TOKENS_AVG);
+    return {
+      mode: 'proxy',
+      dayUtc: day,
+      resetAt: resetAt,
+      usedTokens: 0,
+      dailyTokenBudget: DEFAULT_PROXY_DAILY_TOKENS_REF,
+      remainingTokensEst: DEFAULT_PROXY_DAILY_TOKENS_REF,
+      usedNeurons: 0,
+      dailyNeuronBudget: DEFAULT_PROXY_DAILY_NEURONS,
+      remainingNeurons: DEFAULT_PROXY_DAILY_NEURONS,
+      avgTokensPerWriting: DEFAULT_WRITING_TOKENS_AVG,
+      avgTokensPerSample: DEFAULT_SAMPLE_TOKENS_AVG,
+      estWritingLeft: fallbackLeftW,
+      estSampleOrSpeakingLeft: fallbackLeftS,
+      lastCallTokens: 0,
+      hasEstimate: true,
+      synced: false,
+      pillTextVi: 'Proxy · ~' + fallbackLeftW + ' bài/ngày (~185k tok)',
+      detailVi: 'Proxy Cá nhân (Passkey): mốc Free Tier ~10.000 Neurons (~185k token/ngày ≈ ~' + fallbackLeftW
+        + ' bài Writing hoặc ~' + fallbackLeftS + ' bài mẫu). Hệ thống sẽ cập nhật số chính xác sau lượt gọi đầu tiên hoặc khi bấm Kiểm tra kết nối.'
+    };
   }
 
   async function fetchProxyQuotaStatus(opts) {
@@ -2624,6 +2969,8 @@
         ok: true,
         judgeMode: Boolean(data.judgeMode),
         quotas: data.quotas,
+        tokenBudget: data.tokenBudget || null,
+        tokenBudgetDayUtc: (data.tokenBudget && data.tokenBudget.dayUtc) ? data.tokenBudget.dayUtc : getUtcDayStamp(),
         fetchedAt: Date.now()
       };
       saveCachedQuotaStatus(record);
@@ -2865,8 +3212,13 @@
       if (p.action === 'writing_grade' && pData.quota) {
         mergeCachedWritingQuota(pData.quota);
       }
+      if (pData.tokenBudget) {
+        mergeCachedTokenBudget(pData.tokenBudget);
+      }
+      var pText = String(pData.text || pData.content || '');
+      var proxyUsage = pData.usage || extractClientUsage(null, (p.systemPrompt || '').length + (p.userPrompt || '').length, pText.length);
       return {
-        rawText: String(pData.text || pData.content || ''),
+        rawText: pText,
         tier: 'proxy',
         tierLabel: failoverNote
           ? 'Tầng 2 · Judge Proxy AI (Tự động chuyển dự phòng từ BYOK)'
@@ -2875,6 +3227,8 @@
         provider: pData.provider || 'proxy',
         visionUsed: Boolean(pData.visionUsed),
         quota: pData.quota || null,
+        tokenBudget: pData.tokenBudget || null,
+        usage: proxyUsage,
         remainingQuota: pData.remainingQuota
       };
     }
@@ -2952,17 +3306,22 @@
             throw oaErr;
           }
           var oaText = oaJson.choices && oaJson.choices[0] && oaJson.choices[0].message ? oaJson.choices[0].message.content : '';
+          var oaRawStr = String(oaText || '');
+          var oaPromptChars = String(p.systemPrompt || '').length + String(p.userPrompt || '').length;
+          var oaUsage = extractClientUsage(oaJson.usage, oaPromptChars, oaRawStr.length);
+          recordByokTokenUsage(p.action, compatModel, oaUsage, { skipEma: Boolean(p.skipEma) });
           var tierTag = isOpenRouter ? 'byok_openrouter' : (isGroq ? 'byok_groq' : 'byok_openai');
           var tierTitle = isOpenRouter
             ? 'AI Examiner (OpenRouter) + Kiểm chứng trích dẫn'
             : (isGroq ? 'AI Examiner (Groq) + Kiểm chứng trích dẫn' : 'AI Examiner (BYOK) + Kiểm chứng trích dẫn');
           return {
-            rawText: String(oaText || ''),
+            rawText: oaRawStr,
             tier: tierTag,
             tierLabel: tierTitle,
             model: compatModel,
             visionUsed: Boolean(validChartImage),
-            quota: null
+            quota: null,
+            usage: oaUsage
           };
         }
 
@@ -3003,13 +3362,18 @@
               gText = gJson.candidates[0].content.parts.map(function (pt) { return (pt && pt.text && !pt.thought) ? pt.text : ''; }).join('\n');
             }
             if (gText) {
+              var gRawStr = String(gText);
+              var gPromptChars = String(p.systemPrompt || '').length + String(p.userPrompt || '').length;
+              var gUsage = extractClientUsage(gJson.usageMetadata, gPromptChars, gRawStr.length);
+              recordByokTokenUsage(p.action, gModel, gUsage, { skipEma: Boolean(p.skipEma) });
               return {
-                rawText: String(gText),
+                rawText: gRawStr,
                 tier: 'byok_gemini',
                 tierLabel: 'Tầng 3 · BYOK Gemini + Lớp Kiểm Chứng',
                 model: gModel,
                 visionUsed: Boolean(validChartImage),
-                quota: null
+                quota: null,
+                usage: gUsage
               };
             }
           }
@@ -3185,7 +3549,8 @@
     var hasRemote = Boolean(effectiveApiKey || proxyAllowed);
     if (!hasRemote) {
       return Object.assign({}, localReport, {
-        fallbackReason: 'Đang dùng Chấm Định lượng Offline 100% trên thiết bị (Zero-PII). Bạn có thể dán API Key riêng (BYOK) trong Trung tâm Cài đặt để bật nhận xét AI chuyên sâu.'
+        fallbackErrorCode: 'NO_KEY_OR_PROXY',
+        fallbackReason: 'Đang dùng Chấm Định lượng Offline 100% trên thiết bị (Zero-PII). Hãy dán API Key cá nhân (BYOK) hoặc Passkey AI riêng trong Cài đặt để bật chấm sâu AI.'
       });
     }
 
@@ -3246,7 +3611,8 @@
         return Object.assign({}, localReport, {
           source: 'deterministic_fallback',
           tierLabel: 'Tầng 1 · Dự phòng Định lượng (0ms)',
-          fallbackReason: (microErr && microErr.message) ? microErr.message : 'Lỗi kết nối AI'
+          fallbackErrorCode: (microErr && microErr.code) ? String(microErr.code) : ((microErr && microErr.status === 403) ? 'PASSKEY_REQUIRED' : ((microErr && microErr.message === 'NO_KEY_OR_PROXY') ? 'NO_KEY_OR_PROXY' : '')),
+          fallbackReason: formatFriendlyErrorVi(microErr)
         });
       }
     }
@@ -3334,6 +3700,15 @@
           var byokChartReadingVi = '';
           var byokChartFactsEn = '';
           var byokVisionUsed = false;
+          var byokPromptTok = 0;
+          var byokCompTok = 0;
+          var byokTotalTok = 0;
+          var accumulateByokUsage = function (u) {
+            if (!u || typeof u !== 'object') return;
+            byokPromptTok += safeIntOrNull(u.promptTokens) || 0;
+            byokCompTok += safeIntOrNull(u.completionTokens) || 0;
+            byokTotalTok += safeIntOrNull(u.totalTokens) || 0;
+          };
 
           if (hasByokChart) {
             emitProg({
@@ -3346,6 +3721,7 @@
             });
             var cRes = await callLlmJson({
               action: 'writing_grade',
+              skipEma: true,
               chartImage: chartImage,
               apiKey: effectiveApiKey,
               proxyUrl: '',
@@ -3356,6 +3732,7 @@
               maxOutputTokens: 1200,
               timeoutMs: 32000
             });
+            accumulateByokUsage(cRes.usage);
             byokVisionUsed = Boolean(cRes.visionUsed);
             var cObj = parseJsonLenient(cRes.rawText);
             byokChartReadingVi = (cObj && typeof cObj.chartReadingVi === 'string')
@@ -3381,6 +3758,7 @@
           });
           var sRes = await callLlmJson({
             action: 'writing_grade',
+            skipEma: true,
             chartImage: (!byokChartFactsEn && chartImage) ? chartImage : null,
             apiKey: effectiveApiKey,
             proxyUrl: '',
@@ -3391,6 +3769,7 @@
             maxOutputTokens: 3400,
             timeoutMs: 48000
           });
+          accumulateByokUsage(sRes.usage);
           var sObj = parseJsonLenient(sRes.rawText);
           if (byokChartReadingVi && !String(sObj.chartReadingVi || '').trim()) {
             sObj.chartReadingVi = byokChartReadingVi;
@@ -3420,6 +3799,7 @@
             }
             var uRes = await callLlmJson({
               action: 'writing_grade',
+              skipEma: true,
               apiKey: effectiveApiKey,
               proxyUrl: '',
               model: effectiveModel,
@@ -3436,6 +3816,7 @@
               maxOutputTokens: 2600,
               timeoutMs: 48000
             });
+            accumulateByokUsage(uRes.usage);
             var uObj = parseJsonLenient(uRes.rawText);
             if (uObj) {
               if (Array.isArray(uObj.sentenceUpgrades)) sObj.sentenceUpgrades = uObj.sentenceUpgrades;
@@ -3448,13 +3829,19 @@
             // Keep Phase 2 score & issues even if Phase 3 upgrade times out
           }
 
+          if (byokTotalTok > 0) {
+            updateByokActionAvg('writing_grade', byokTotalTok);
+          }
+
           net = {
             rawText: JSON.stringify(sObj),
             tier: sRes.tier,
             tierLabel: sRes.tierLabel,
             model: sRes.model,
             visionUsed: byokVisionUsed,
-            quota: null
+            quota: null,
+            usage: { promptTokens: byokPromptTok, completionTokens: byokCompTok, totalTokens: byokTotalTok, source: 'aggregated' },
+            tokenBudget: getTokenBudgetSummary(Object.assign({}, cfg, { apiKey: effectiveApiKey, model: effectiveModel }))
           };
         } catch (byokErr) {
           if (proxyAllowed) {
@@ -3476,7 +3863,9 @@
         tierLabel: net.tierLabel,
         model: net.model,
         visionUsed: Boolean(net.visionUsed),
-        quota: net.quota || null
+        quota: net.quota || null,
+        usage: net.usage || null,
+        tokenBudget: net.tokenBudget || getTokenBudgetSummary(Object.assign({}, cfg, { apiKey: effectiveApiKey, proxyUrl: effectiveProxyUrl, judgePasskey: effectiveJudge, model: effectiveModel }))
       });
     } catch (err) {
       var is429 = Boolean(err && err.status === 429);
@@ -3484,10 +3873,12 @@
       if (is429) {
         var q = err.quota || {};
         var waitMin = err.retryAfterSec ? Math.max(1, Math.ceil(err.retryAfterSec / 60)) : 0;
+        var dayLim = q.limit || 5;
+        var burstLim = q.burstLimit || 3;
         if (q.remaining === 0) {
-          msg = 'Bạn đã dùng hết 5 lượt Chấm sâu AI Writing miễn phí trong 24h' + (waitMin ? ' (còn khoảng ' + waitMin + ' phút nữa có lượt mới)' : '') + '. Vẫn có thể dùng Chấm nhanh 0ms, nhập API Key cá nhân (BYOK) hoặc Copy Prompt gửi ChatGPT/Gemini.';
+          msg = 'Bạn đã dùng hết ' + dayLim + ' lượt Chấm sâu AI Writing trong 24h' + (waitMin ? ' (còn khoảng ' + waitMin + ' phút nữa có lượt mới)' : '') + '. Vẫn có thể dùng Chấm nhanh 0ms, nhập API Key cá nhân (BYOK) hoặc Copy Prompt gửi ChatGPT/Gemini.';
         } else if (q.burstRemaining === 0) {
-          msg = 'Tạm chạm ngưỡng nhịp chấm nhanh (tối đa 3 lượt/giờ' + (waitMin ? ', thử lại sau ~' + waitMin + ' phút' : '') + '). Đang dùng kết quả Kiểm định Định lượng 0ms.';
+          msg = 'Tạm chạm ngưỡng nhịp chấm nhanh (tối đa ' + burstLim + ' lượt/giờ' + (waitMin ? ', thử lại sau ~' + waitMin + ' phút' : '') + '). Đang dùng kết quả Kiểm định Định lượng 0ms.';
         }
       }
       return Object.assign({}, localReport, {
@@ -3496,6 +3887,8 @@
         rateLimited: is429,
         quota: (err && err.quota) || null,
         retryAfterSec: (err && err.retryAfterSec) || 0,
+        fallbackErrorCode: (err && err.code) ? String(err.code) : ((err && err.status === 403) ? 'PASSKEY_REQUIRED' : ((err && err.message === 'NO_KEY_OR_PROXY') ? 'NO_KEY_OR_PROXY' : '')),
+        fallbackErrorStatus: (err && err.status) ? Number(err.status) : 0,
         fallbackReason: msg
       });
     }
@@ -3920,7 +4313,14 @@
     saveCachedWritingSample(p, result);
     return Object.assign({}, result, {
       cacheKey: buildWritingSampleCacheKey(p),
-      fromCache: false
+      fromCache: false,
+      usage: net.usage || null,
+      tokenBudget: net.tokenBudget || getTokenBudgetSummary(Object.assign({}, cfg, {
+        apiKey: effectiveApiKey,
+        proxyUrl: effectiveProxyUrl,
+        judgePasskey: effectiveJudge,
+        model: effectiveModel
+      }))
     });
   }
 
@@ -5273,6 +5673,12 @@
     compressChartImageToBase64: compressChartImageToBase64,
     fetchProxyQuotaStatus: fetchProxyQuotaStatus,
     getCachedQuotaStatus: getCachedQuotaStatus,
+    extractClientUsage: extractClientUsage,
+    getByokDailyUsage: getByokDailyUsage,
+    recordByokTokenUsage: recordByokTokenUsage,
+    updateByokActionAvg: updateByokActionAvg,
+    resetByokDailyUsage: resetByokDailyUsage,
+    getTokenBudgetSummary: getTokenBudgetSummary,
     getConfig: getConfig,
     saveConfig: saveConfig,
     renderQuoteBadgeHtml: renderQuoteBadgeHtml,

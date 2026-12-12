@@ -210,17 +210,22 @@ class DiskWebCache(
                 }
                 return cached
             }
+            val reqPath = parseUriSafe(key)?.rawPath ?: ""
+            val reqVersion = if (isVersionedShellAsset(reqPath)) extractVersionQuery(url) else ""
             if (!bypassCooldown) {
                 synchronized(snapshotLock) {
                     val meta = validMeta(bodyFile, metaFile)
-                    if (meta != null) return@withLock cachedResponse(meta)
+                    if (meta != null && (reqVersion.isEmpty() || reqVersion == meta.assetVersion)) {
+                        return@withLock cachedResponse(meta)
+                    }
                 }
             }
             synchronized(entryLock) {
                 val meta = validMeta(bodyFile, metaFile)
                 val now = clockMs()
                 if (meta != null) {
-                    if (!bypassCooldown) return@synchronized cachedResponse(meta)
+                    val versionChanged = reqVersion.isNotEmpty() && reqVersion != meta.assetVersion
+                    if (!bypassCooldown && !versionChanged) return@synchronized cachedResponse(meta)
                     var existingMeta: CacheMeta = meta
                     val outcome = tryRevalidateOrFetch(
                         requestUrl = url,
@@ -230,7 +235,8 @@ class DiskWebCache(
                         metaFile = metaFile,
                         hash = hash,
                         now = now,
-                        cooldown = cooldown
+                        cooldown = cooldown,
+                        ignoreValidators = versionChanged
                     )
                     when (outcome) {
                         is RevalidateOutcome.Updated -> {
@@ -280,6 +286,27 @@ class DiskWebCache(
             evictIfNeeded(protectedHash = hash)
         }
         return response
+    }
+
+    fun clearShellCache(): Int {
+        return dirLock.writeLock().withLock {
+            val files = cacheDir.listFiles() ?: return@withLock 0
+            var cleared = 0
+            for (metaFile in files) {
+                if (!metaFile.isFile || !metaFile.name.endsWith(".meta")) continue
+                val meta = readMeta(metaFile) ?: continue
+                val path = parseUriSafe(meta.url)?.rawPath ?: continue
+                if (!isVersionedShellAsset(path)) continue
+                val hash = metaFile.name.removeSuffix(".meta")
+                val bodyFile = bodyFileFor(hash)
+                if (bodyFile.exists() && !bodyFile.delete()) continue
+                if (metaFile.delete()) {
+                    cleared++
+                }
+            }
+            locks.clear()
+            cleared
+        }
     }
 
     private fun validMeta(bodyFile: File, metaFile: File): CacheMeta? {
@@ -348,7 +375,8 @@ class DiskWebCache(
         metaFile: File,
         hash: String,
         now: Long,
-        cooldown: Long
+        cooldown: Long,
+        ignoreValidators: Boolean = false
     ): RevalidateOutcome {
         return try {
             openWithRedirects(
@@ -356,8 +384,8 @@ class DiskWebCache(
                 startUrl = fetchUrl,
                 connectTimeoutMs = REVALIDATE_CONNECT_TIMEOUT_MS,
                 readTimeoutMs = REVALIDATE_READ_TIMEOUT_MS,
-                etag = existingMeta.etag,
-                lastModified = existingMeta.lastModified
+                etag = if (ignoreValidators) null else existingMeta.etag,
+                lastModified = if (ignoreValidators) null else existingMeta.lastModified
             ) { conn, finalUrl ->
                 val code = conn.responseCode
                 if (code == HttpURLConnection.HTTP_NOT_MODIFIED) {
@@ -376,7 +404,7 @@ class DiskWebCache(
                     return@openWithRedirects RevalidateOutcome.Deleted
                 }
                 if (code == HttpURLConnection.HTTP_OK) {
-                    val saved = saveUpstreamBody(conn, finalUrl, bodyFile, metaFile, hash, now)
+                    val saved = saveUpstreamBody(conn, finalUrl, bodyFile, metaFile, hash, now, requestUrl)
                     return@openWithRedirects if (saved != null) {
                         RevalidateOutcome.Updated(saved, bodyReplaced = true)
                     } else {
@@ -415,7 +443,7 @@ class DiskWebCache(
                     drainSafely(conn)
                     return@openWithRedirects null
                 }
-                saveUpstreamBody(conn, finalUrl, bodyFile, metaFile, hash, now)
+                saveUpstreamBody(conn, finalUrl, bodyFile, metaFile, hash, now, requestUrl)
             }
         } catch (_: Exception) {
             null
@@ -428,7 +456,8 @@ class DiskWebCache(
         bodyFile: File,
         metaFile: File,
         hash: String,
-        now: Long
+        now: Long,
+        requestUrl: String = finalUrl
     ): CacheMeta? {
         cacheDir.mkdirs()
         val tempFile = File(cacheDir, "$hash.${tempSeq.incrementAndGet()}.${System.nanoTime()}.tmp")
@@ -454,6 +483,11 @@ class DiskWebCache(
             }
             val path = parseUriSafe(finalUrl)?.rawPath ?: ""
             val (mime, enc) = resolveMimeType(path, conn.contentType)
+            val versionTag = if (isVersionedShellAsset(path)) {
+                extractVersionQuery(requestUrl).ifEmpty { extractVersionQuery(finalUrl) }
+            } else {
+                ""
+            }
             val meta = CacheMeta(
                 url = finalUrl,
                 etag = conn.getHeaderField("ETag")?.trim().orEmpty(),
@@ -461,7 +495,8 @@ class DiskWebCache(
                 mimeType = mime,
                 encoding = enc,
                 checkedAt = now,
-                size = total
+                size = total,
+                assetVersion = versionTag
             )
             // Ghi meta tạm trước để giảm tối đa cửa sổ lệch phiên bản nếu thiếu dung lượng đĩa
             synchronized(snapshotLock) {
@@ -668,7 +703,8 @@ class DiskWebCache(
                 mimeType = mime,
                 encoding = enc,
                 checkedAt = props.getProperty("checkedAt", "0").toLongOrNull() ?: 0L,
-                size = props.getProperty("size", "0").toLongOrNull() ?: 0L
+                size = props.getProperty("size", "0").toLongOrNull() ?: 0L,
+                assetVersion = props.getProperty("assetVersion", "").trim()
             )
         } catch (_: Exception) {
             null
@@ -685,6 +721,7 @@ class DiskWebCache(
             setProperty("encoding", meta.encoding.orEmpty())
             setProperty("checkedAt", meta.checkedAt.toString())
             setProperty("size", meta.size.toString())
+            setProperty("assetVersion", meta.assetVersion)
         }
         val tmp = File(cacheDir, "$hash.meta.${tempSeq.incrementAndGet()}.${System.nanoTime()}.tmp")
         try {
@@ -724,7 +761,8 @@ class DiskWebCache(
         val mimeType: String,
         val encoding: String?,
         val checkedAt: Long,
-        val size: Long
+        val size: Long,
+        val assetVersion: String = ""
     )
 
     companion object {
@@ -756,6 +794,23 @@ class DiskWebCache(
                 ?.lowercase(Locale.ROOT)
                 ?: return false
             return cc.contains("no-cache") || cc.contains("no-store")
+        }
+
+        fun extractVersionQuery(url: String): String {
+            val rawQuery = parseUriSafe(url)?.rawQuery ?: return ""
+            return rawQuery.split('&')
+                .firstOrNull { it.startsWith("v=") }
+                ?.substringAfter('=')
+                ?.trim()
+                .orEmpty()
+        }
+
+        fun isVersionedShellAsset(path: String): Boolean {
+            val lower = path.lowercase(Locale.ROOT)
+            if (lower.endsWith("/sw.js") || lower == "sw.js") return true
+            val ext = lower.substringAfterLast('.', "")
+            return ext == "html" || ext == "htm" || ext == "js" || ext == "mjs" ||
+                ext == "css" || ext == "json" || ext == "webmanifest" || ext == "wasm"
         }
 
         fun hasUnsafePathSegments(rawPath: String): Boolean {

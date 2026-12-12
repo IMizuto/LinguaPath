@@ -55,8 +55,29 @@ const DAY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const WS_TICKET_TTL_MS = 60 * 1000;
 const WRITING_PUBLIC_LIMIT_PER_DAY = 5;
 const WRITING_PUBLIC_BURST_PER_HOUR = 3;
-const WRITING_JUDGE_LIMIT_PER_DAY = 40;
-const WRITING_JUDGE_BURST_PER_HOUR = 20;
+const WRITING_JUDGE_LIMIT_PER_DAY = 200;
+const WRITING_JUDGE_BURST_PER_HOUR = 60;
+const DEFAULT_DAILY_NEURON_BUDGET = 10000;
+const DEFAULT_GEMINI_DAILY_TOKEN_BUDGET = 1000000;
+const DAILY_USAGE_TTL_SEC = 172800;
+const NEURON_RATES_PER_1K = new Map([
+  ['@cf/google/gemma-4-26b-a4b-it', [25, 110]],
+  ['@cf/meta/llama-4-scout-17b-16e-instruct', [25, 80]],
+  ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', [27, 205]],
+  ['@cf/meta/llama-3.2-11b-vision-instruct', [20, 75]],
+  ['@cf/meta/llama-3.1-8b-instruct', [15, 45]]
+]);
+const DAILY_USAGE_DEFAULTS = {
+  usedTokens: 0,
+  usedPromptTokens: 0,
+  usedCompletionTokens: 0,
+  usedNeurons: 0,
+  geminiTokens: 0,
+  avgTokensPerWriting: 4800,
+  avgNeuronsPerWriting: 260,
+  avgTokensPerSample: 2400,
+  avgNeuronsPerSample: 130
+};
 const PUBLIC_LIMIT_PER_HOUR = 15;
 const PUBLIC_LIMIT_PER_DAY = 40;
 const JUDGE_LIMIT_PER_HOUR = 80;
@@ -80,6 +101,7 @@ const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp
 
 const ipHits = new Map();
 const usedWsTickets = new Map();
+const dailyUsageMap = new Map();
 
 const WS_ENCODINGS = new Set(['linear16', 'opus', 'mulaw', 'alaw', 'flac', 'mp3', 'ogg']);
 const STT_ENGINES = new Set(['auto', 'nova-3', 'whisper-turbo', 'whisper-base']);
@@ -520,6 +542,175 @@ async function consumeWritingQuota(env, isJudge, rateIp, now, requestId, ctx) {
   return formatWritingQuota(dayAfter, hourAfter);
 }
 
+function buildTokenCount(n) {
+  return Number.isSafeInteger(n) && n >= 0 ? n : undefined;
+}
+
+function extractUsage(provider, meta, promptChars, completionChars) {
+  const isGemini = provider === 'gemini';
+  const p = buildTokenCount(isGemini ? meta?.promptTokenCount : meta?.prompt_tokens);
+  const c = buildTokenCount(isGemini ? meta?.candidatesTokenCount : meta?.completion_tokens);
+  const h = isGemini ? (buildTokenCount(meta?.thoughtsTokenCount) ?? 0) : 0;
+  const t = buildTokenCount(isGemini ? meta?.totalTokenCount : meta?.total_tokens);
+  const promptTokens = p !== undefined
+    ? p
+    : (t !== undefined && c !== undefined
+      ? Math.max(0, t - c - h)
+      : Math.min(t !== undefined ? t : Infinity, Math.ceil(Math.max(0, Number(promptChars) || 0) / 4)));
+  const completionTokens = c !== undefined
+    ? (c + h)
+    : (t !== undefined
+      ? Math.max(h, t - promptTokens)
+      : Math.max(h, Math.ceil(Math.max(0, Number(completionChars) || 0) / 4)));
+  const totalTokens = t !== undefined ? Math.max(t, promptTokens + completionTokens) : (promptTokens + completionTokens);
+  const missingCore = (p === undefined && (t === undefined || c === undefined)) || (c === undefined && t === undefined);
+  const hasAnyMeta = p !== undefined || c !== undefined || t !== undefined || h > 0;
+  return {
+    promptTokens,
+    completionTokens,
+    totalTokens,
+    source: missingCore ? (hasAnyMeta ? 'mixed' : 'estimated') : 'upstream'
+  };
+}
+
+function calcNeurons({ provider, model, usage }) {
+  if (provider === 'gemini' || !usage) return 0;
+  const [inputRate, outputRate] = NEURON_RATES_PER_1K.get(model) ?? [30, 140];
+  const promptTok = Math.max(0, Number(usage.promptTokens) || 0);
+  const completionTok = Math.max(0, Number(usage.completionTokens) || 0);
+  const extraTok = Math.max(0, (Number(usage.totalTokens) || 0) - promptTok - completionTok);
+  return Math.ceil((promptTok * inputRate + (completionTok + extraTok) * outputRate) / 1000);
+}
+
+function summarizeCallsUsage(calls) {
+  let promptTokens = 0;
+  let completionTokens = 0;
+  let totalTokens = 0;
+  let upstreamCount = 0;
+  for (const call of calls || []) {
+    const u = call?.usage;
+    if (!u) continue;
+    promptTokens += Math.max(0, Number(u.promptTokens) || 0);
+    completionTokens += Math.max(0, Number(u.completionTokens) || 0);
+    totalTokens += Math.max(0, Number(u.totalTokens) || 0);
+    if (u.source === 'upstream') upstreamCount += 1;
+  }
+  const source = !calls?.length ? 'estimated' : (upstreamCount === calls.length ? 'upstream' : (upstreamCount > 0 ? 'mixed' : 'estimated'));
+  return { promptTokens, completionTokens, totalTokens, source };
+}
+
+function getActiveTextProvider(env) {
+  if (env?.GEMINI_API_KEY) return 'gemini';
+  if (env?.AI) return 'cloudflare-workers-ai';
+  return 'none';
+}
+
+function buildTokenBudgetPayload(env, dayUtc, state, provider, last = {}) {
+  const rawNeuronBudget = Number(env?.DAILY_NEURON_BUDGET);
+  const dailyNeuronBudget = Number.isFinite(rawNeuronBudget) && rawNeuronBudget > 0 ? Math.round(rawNeuronBudget) : DEFAULT_DAILY_NEURON_BUDGET;
+  const remainingNeurons = Math.max(0, dailyNeuronBudget - (Number(state.usedNeurons) || 0));
+  const isGemini = provider === 'gemini';
+  const rawGeminiBudget = Number(env?.GEMINI_DAILY_TOKEN_BUDGET);
+  const geminiBudget = Number.isFinite(rawGeminiBudget) && rawGeminiBudget > 0 ? Math.round(rawGeminiBudget) : DEFAULT_GEMINI_DAILY_TOKEN_BUDGET;
+  const avgTokensW = Math.max(400, Math.round(Number(state.avgTokensPerWriting) || DAILY_USAGE_DEFAULTS.avgTokensPerWriting));
+  const avgNeuronsW = Math.max(20, Math.round(Number(state.avgNeuronsPerWriting) || DAILY_USAGE_DEFAULTS.avgNeuronsPerWriting));
+  const avgTokensS = Math.max(300, Math.round(Number(state.avgTokensPerSample) || DAILY_USAGE_DEFAULTS.avgTokensPerSample));
+  const avgNeuronsS = Math.max(15, Math.round(Number(state.avgNeuronsPerSample) || DAILY_USAGE_DEFAULTS.avgNeuronsPerSample));
+  const tokensPerNeuron = DAILY_USAGE_DEFAULTS.avgTokensPerWriting / DAILY_USAGE_DEFAULTS.avgNeuronsPerWriting;
+  const dailyTokenBudgetEst = isGemini ? geminiBudget : Math.floor(dailyNeuronBudget * tokensPerNeuron);
+  const usedForGemini = Number(state.geminiTokens) || 0;
+  const remainingTokensEst = isGemini
+    ? Math.max(0, geminiBudget - usedForGemini)
+    : Math.floor(remainingNeurons * tokensPerNeuron);
+  const calcLeft = (tokensAvg, neuronsAvg) => (
+    isGemini
+      ? Math.floor(remainingTokensEst / Math.max(1, tokensAvg))
+      : Math.floor(remainingNeurons / Math.max(1, neuronsAvg))
+  );
+  return {
+    dayUtc,
+    resetAt: new Date(Date.parse(dayUtc + 'T00:00:00Z') + DAY_WINDOW_MS).toISOString(),
+    provider,
+    usedTokens: Math.max(0, Math.round(Number(state.usedTokens) || 0)),
+    usedPromptTokens: Math.max(0, Math.round(Number(state.usedPromptTokens) || 0)),
+    usedCompletionTokens: Math.max(0, Math.round(Number(state.usedCompletionTokens) || 0)),
+    usedNeurons: Math.max(0, Math.round(Number(state.usedNeurons) || 0)),
+    dailyNeuronBudget,
+    remainingNeurons,
+    dailyTokenBudgetEst,
+    remainingTokensEst,
+    avgTokensPerWriting: avgTokensW,
+    avgNeuronsPerWriting: avgNeuronsW,
+    avgTokensPerSample: avgTokensS,
+    avgNeuronsPerSample: avgNeuronsS,
+    estWritingLeft: calcLeft(avgTokensW, avgNeuronsW),
+    estSampleOrSpeakingLeft: calcLeft(avgTokensS, avgNeuronsS),
+    lastCallTokens: Math.max(0, Math.round(Number(last.tokens) || 0)),
+    lastCallNeurons: Math.max(0, Math.round(Number(last.neurons) || 0))
+  };
+}
+
+async function recordDailyUsage(env, action, provider, calls = [], requestId = '', ctx = null, nowMs = Date.now()) {
+  const day = new Date(nowMs).toISOString().slice(0, 10);
+  const kvKey = `usage:day:${day}`;
+  for (const old of dailyUsageMap.keys()) {
+    if (old < day) dailyUsageMap.delete(old);
+  }
+  let saved = dailyUsageMap.get(day) || null;
+  if (typeof env?.LP_QUOTA?.get === 'function') {
+    try {
+      const raw = await env.LP_QUOTA.get(kvKey);
+      const kvSaved = (raw && typeof raw === 'string') ? JSON.parse(raw) : ((raw && typeof raw === 'object') ? raw : null);
+      if (kvSaved && (!saved || (Number(kvSaved.usedTokens) || 0) > (Number(saved.usedTokens) || 0))) {
+        saved = kvSaved;
+      }
+    } catch (err) {
+      logError('usage_kv_read_error', requestId, err, env);
+    }
+  }
+  const state = { ...DAILY_USAGE_DEFAULTS, ...(saved && typeof saved === 'object' ? saved : {}) };
+  let tokens = 0;
+  let neurons = 0;
+  for (const call of calls || []) {
+    const u = call?.usage;
+    if (!u) continue;
+    const tot = Math.max(0, Number(u.totalTokens) || 0);
+    tokens += tot;
+    neurons += calcNeurons(call);
+    state.usedPromptTokens = (Number(state.usedPromptTokens) || 0) + Math.max(0, Number(u.promptTokens) || 0);
+    state.usedCompletionTokens = (Number(state.usedCompletionTokens) || 0) + Math.max(0, Number(u.completionTokens) || 0);
+    if (call.provider === 'gemini') {
+      state.geminiTokens = (Number(state.geminiTokens) || 0) + tot;
+    }
+  }
+  if (Array.isArray(calls) && calls.length > 0) {
+    state.usedTokens = (Number(state.usedTokens) || 0) + tokens;
+    state.usedNeurons = (Number(state.usedNeurons) || 0) + neurons;
+    const group = action === 'writing_grade'
+      ? 'Writing'
+      : ((action === 'writing_sample' || action === 'speaking_grade' || action === 'exam_grade') ? 'Sample' : null);
+    if (group) {
+      const ema = (k, val, minVal) => {
+        const cur = Number(state[k]) || DAILY_USAGE_DEFAULTS[k];
+        state[k] = Math.max(minVal, Math.round(cur + 0.25 * (val - cur)));
+      };
+      if (tokens > 0) ema(`avgTokensPer${group}`, tokens, group === 'Writing' ? 400 : 300);
+      if (neurons > 0) ema(`avgNeuronsPer${group}`, neurons, group === 'Writing' ? 20 : 15);
+    }
+    dailyUsageMap.set(day, state);
+    if (typeof env?.LP_QUOTA?.put === 'function') {
+      const putTask = Promise.resolve().then(() =>
+        env.LP_QUOTA.put(kvKey, JSON.stringify(state), { expirationTtl: DAILY_USAGE_TTL_SEC })
+      ).catch((err) => {
+        logError('usage_kv_write_error', requestId, err, env);
+      });
+      if (typeof ctx?.waitUntil === 'function') ctx.waitUntil(putTask);
+      else await putTask;
+    }
+  }
+  return buildTokenBudgetPayload(env, day, state, provider, { tokens, neurons });
+}
+
 async function buildQuotaStatusPayload(env, isJudge, rateIp, requestId) {
   const now = Date.now();
   const tier = isJudge ? 'judge' : 'pub';
@@ -612,7 +803,10 @@ async function runGemini(env, payload) {
   const defaultTokens = isRichGrade ? 3400 : 1800;
   const timeoutMs = isRichGrade ? 45000 : 25000;
 
-  const userParts = [{ text: String(payload.userPrompt || '').slice(0, usrLimit) }];
+  const sysText = String(payload.systemPrompt || '').slice(0, sysLimit);
+  const usrText = String(payload.userPrompt || '').slice(0, usrLimit);
+  const promptChars = sysText.length + usrText.length;
+  const userParts = [{ text: usrText }];
   if (payload._chartImage) {
     userParts.push({
       inlineData: {
@@ -634,7 +828,7 @@ async function runGemini(env, payload) {
         'x-goog-api-key': String(env.GEMINI_API_KEY)
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: String(payload.systemPrompt || '').slice(0, sysLimit) }] },
+        systemInstruction: { parts: [{ text: sysText }] },
         contents: [{ role: 'user', parts: userParts }],
         generationConfig: {
           temperature: Math.min(0.5, Math.max(0, Number(payload.temperature) || 0.25)),
@@ -650,7 +844,8 @@ async function runGemini(env, payload) {
         .filter((pt) => pt && !pt.thought)
         .map((pt) => pt.text || '')
         .join('\n');
-      return { text, model, provider: 'gemini', visionUsed: Boolean(payload._chartImage) };
+      const usage = extractUsage('gemini', upstreamJson?.usageMetadata, promptChars, text.length);
+      return { text, model, provider: 'gemini', visionUsed: Boolean(payload._chartImage), usage };
     }
     lastErr = new Error(upstreamJson?.error?.message || `Gemini HTTP ${upstreamRes.status}`);
     const retryable = upstreamRes.status === 404 || upstreamRes.status === 429 || upstreamRes.status === 503;
@@ -723,7 +918,8 @@ async function runWorkersAi(env, payload, requestId) {
           logError('workers_ai_vision_empty_or_invalid', requestId, new Error(`${vModel}: empty or non-JSON response (${describeWorkersAiShape(result, text)})`), env);
           continue;
         }
-        return { text, model: vModel, provider: 'cloudflare-workers-ai', visionUsed: true };
+        const usage = extractUsage('cloudflare-workers-ai', result?.usage, sys.length + usr.length, text.length);
+        return { text, model: vModel, provider: 'cloudflare-workers-ai', visionUsed: true, usage };
       } catch (err) {
         logError('workers_ai_vision_failed', requestId, err, env);
       }
@@ -753,7 +949,8 @@ async function runWorkersAi(env, payload, requestId) {
         lastErr = invalidErr;
         continue;
       }
-      return { text, model, provider: 'cloudflare-workers-ai', visionUsed: false };
+      const usage = extractUsage('cloudflare-workers-ai', result?.usage, sys.length + usr.length, text.length);
+      return { text, model, provider: 'cloudflare-workers-ai', visionUsed: false, usage };
     } catch (err) {
       logError('workers_ai_model_failed', requestId, err, env);
       lastErr = err;
@@ -1279,6 +1476,7 @@ async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rat
   let visionUsed = false;
   let chartReadingVi = '';
   let chartFactsEn = '';
+  const usageCalls = [];
 
   if (hasChartPhase) {
     await emit({
@@ -1300,6 +1498,7 @@ async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rat
         _chartImage: parsedChartImage
       }, requestId);
       if (chartOut) {
+        if (chartOut.usage) usageCalls.push({ provider: chartOut.provider, model: chartOut.model, usage: chartOut.usage });
         visionUsed = Boolean(chartOut.visionUsed);
         const chartObj = extractJsonObjectFromText(chartOut.text);
         if (chartObj) {
@@ -1337,20 +1536,37 @@ async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rat
     chartFactsEn: chartFactsEn || undefined
   });
 
-  const scoreOut = await runLlm(env, {
-    ...payload,
-    action: 'writing_grade',
-    systemPrompt: stages.scoreSystemPrompt || payload.systemPrompt || '',
-    userPrompt: scoreUserPrompt,
-    temperature: 0.2,
-    maxOutputTokens: 3000,
-    _chartImage: (!chartFactsEn && parsedChartImage) ? parsedChartImage : null
-  }, requestId);
+  let scoreOut = null;
+  try {
+    scoreOut = await runLlm(env, {
+      ...payload,
+      action: 'writing_grade',
+      systemPrompt: stages.scoreSystemPrompt || payload.systemPrompt || '',
+      userPrompt: scoreUserPrompt,
+      temperature: 0.2,
+      maxOutputTokens: 3000,
+      _chartImage: (!chartFactsEn && parsedChartImage) ? parsedChartImage : null
+    }, requestId);
+  } catch (scoreErr) {
+    if (usageCalls.length) {
+      await recordDailyUsage(env, null, usageCalls[0].provider, usageCalls, requestId, ctx);
+    }
+    throw scoreErr;
+  }
   if (!scoreOut) {
+    if (usageCalls.length) {
+      await recordDailyUsage(env, null, usageCalls[0].provider, usageCalls, requestId, ctx);
+    }
     throw new BadRequestError('No AI backend configured on proxy', 503);
   }
+  if (scoreOut.usage) usageCalls.push({ provider: scoreOut.provider, model: scoreOut.model, usage: scoreOut.usage });
   const scoreObj = extractJsonObjectFromText(scoreOut.text);
-  if (!scoreObj) throw new Error('Invalid writing grade JSON');
+  if (!scoreObj) {
+    if (usageCalls.length) {
+      await recordDailyUsage(env, null, scoreOut.provider || getActiveTextProvider(env), usageCalls, requestId, ctx);
+    }
+    throw new Error('Invalid writing grade JSON');
+  }
   visionUsed = visionUsed || Boolean(scoreOut.visionUsed);
   if (chartReadingVi && !String(scoreObj.chartReadingVi || '').trim()) {
     scoreObj.chartReadingVi = chartReadingVi;
@@ -1400,6 +1616,7 @@ async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rat
         maxOutputTokens: 2600,
         _chartImage: null
       }, requestId);
+      if (upOut?.usage) usageCalls.push({ provider: upOut.provider, model: upOut.model, usage: upOut.usage });
       const upObj = upOut ? extractJsonObjectFromText(upOut.text) : null;
       if (upObj) {
         if (Array.isArray(upObj.sentenceUpgrades)) scoreObj.sentenceUpgrades = upObj.sentenceUpgrades;
@@ -1413,6 +1630,16 @@ async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rat
     }
   }
 
+  const totalUsage = summarizeCallsUsage(usageCalls);
+  const tokenBudget = await recordDailyUsage(
+    env,
+    'writing_grade',
+    scoreOut.provider || getActiveTextProvider(env),
+    usageCalls,
+    requestId,
+    ctx
+  );
+
   return {
     text: JSON.stringify(scoreObj),
     model: scoreOut.model,
@@ -1421,7 +1648,9 @@ async function runWritingPipelineV2(env, payload, parsedChartImage, isJudge, rat
     pipeline: 'v2',
     judgeMode: isJudge,
     remainingQuota: quotaAfter.remaining,
-    quota: quotaAfter
+    quota: quotaAfter,
+    usage: totalUsage,
+    tokenBudget
   };
 }
 
@@ -1527,7 +1756,8 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
     return jsonResp({
       ok: true,
       judgeMode: isJudge,
-      quotas: await buildQuotaStatusPayload(env, isJudge, rateIp, requestId)
+      quotas: await buildQuotaStatusPayload(env, isJudge, rateIp, requestId),
+      tokenBudget: await recordDailyUsage(env, null, getActiveTextProvider(env), [], requestId, ctx)
     }, 200, headers);
   }
   if (payload.action === 'dict') return handleDict(payload, env, ctx, isJudge, rateIp, headers, requestId);
@@ -1603,13 +1833,22 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
       const out = await runLlm(env, { ...payload, _chartImage: parsedChartImage }, requestId);
       if (!out) return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
       const parsedGrade = extractJsonObjectFromText(out.text);
-      if (!parsedGrade) throw new Error('Invalid writing grade JSON');
+      if (!parsedGrade) {
+        if (out.usage) {
+          await recordDailyUsage(env, null, out.provider || getActiveTextProvider(env), [{ provider: out.provider, model: out.model, usage: out.usage }], requestId, ctx);
+        }
+        throw new Error('Invalid writing grade JSON');
+      }
       const quotaAfter = await consumeWritingQuota(env, isJudge, rateIp, Date.now(), requestId, ctx);
+      const tokenBudget = out.usage
+        ? await recordDailyUsage(env, 'writing_grade', out.provider || getActiveTextProvider(env), [{ provider: out.provider, model: out.model, usage: out.usage }], requestId, ctx)
+        : await recordDailyUsage(env, null, out.provider || getActiveTextProvider(env), [], requestId, ctx);
       return jsonResp({
         ...out,
         judgeMode: isJudge,
         remainingQuota: quotaAfter.remaining,
-        quota: quotaAfter
+        quota: quotaAfter,
+        tokenBudget
       }, 200, headers);
     } catch (err) {
       logError('writing_grade_error', requestId, err, env);
@@ -1666,16 +1905,23 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
     const out = await runLlm(env, llmPayload, requestId);
     if (!out) return errorResponse('No AI backend configured on proxy', 'AI_UNAVAILABLE', 503, headers, requestId);
     if ((isGenericRichGrade || isWritingSample) && !extractJsonObjectFromText(out.text)) {
+      if (out.usage) {
+        await recordDailyUsage(env, null, out.provider || getActiveTextProvider(env), [{ provider: out.provider, model: out.model, usage: out.usage }], requestId, ctx);
+      }
       throw new Error(isWritingSample ? 'Invalid writing sample JSON' : 'Invalid exam grade JSON');
     }
     const hitNow = Date.now();
     const hourAfter = recordRateLimitHit(llmHourKey, llmHourLimit, WINDOW_MS, hitNow);
     const dayAfter = recordRateLimitHit(llmDayKey, llmDayLimit, DAY_WINDOW_MS, hitNow);
     const remainingQuota = Math.min(hourAfter.remaining, dayAfter.remaining);
+    const tokenBudget = out.usage
+      ? await recordDailyUsage(env, payload.action || 'llm', out.provider || getActiveTextProvider(env), [{ provider: out.provider, model: out.model, usage: out.usage }], requestId, ctx)
+      : await recordDailyUsage(env, null, out.provider || getActiveTextProvider(env), [], requestId, ctx);
     return jsonResp({
       ...out,
       judgeMode: isJudge,
       remainingQuota,
+      tokenBudget,
       quota: {
         used: hourAfter.used,
         limit: hourAfter.limit,
@@ -1746,9 +1992,12 @@ export const __internals = {
   extractWorkersAiText,
   stripThinkingTags,
   extractJsonObjectFromText,
-  stateSizes: () => ({ ipHits: ipHits.size, usedWsTickets: usedWsTickets.size }),
+  extractUsage,
+  calcNeurons,
+  stateSizes: () => ({ ipHits: ipHits.size, usedWsTickets: usedWsTickets.size, dailyUsageMap: dailyUsageMap.size }),
   resetState() {
     ipHits.clear();
     usedWsTickets.clear();
+    dailyUsageMap.clear();
   }
 };

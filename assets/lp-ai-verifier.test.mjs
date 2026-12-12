@@ -926,3 +926,95 @@ test('Đợt 3: Simon Band 8.0-8.5 writing sample parser, Task 1 conclusion guar
     else delete globalThis.localStorage;
   }
 });
+
+test('v1.5.4 client tokenBudget: tracks BYOK & Proxy usage, EMA, UTC reset, custom limit, and offline fallbackErrorCode', async () => {
+  const prevLs = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const mem = new Map();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+      setItem: (k, v) => mem.set(k, String(v)),
+      removeItem: (k) => mem.delete(k)
+    }
+  });
+  try {
+    // 1. Offline mode
+    const off = LPAIVerifier.getTokenBudgetSummary();
+    assert.equal(off.mode, 'offline');
+    assert.equal(off.hasEstimate, false);
+
+    // 2. Offline fallback exposes fallbackErrorCode === 'NO_KEY_OR_PROXY'
+    const noAuthRep = await LPAIVerifier.evaluateWritingHybrid({
+      essayText: 'The chart shows global energy usage over time in detail with significant growth across renewable sources and declining coal share between 2000 and 2020.',
+      prompt: 'Energy chart',
+      taskType: 'task1',
+      minWords: 150
+    }, { mode: 'hybrid' });
+    assert.equal(noAuthRep.fallbackErrorCode, 'NO_KEY_OR_PROXY');
+
+    // 3. extractClientUsage handles OpenAI, Gemini thoughtsTokenCount, and chars/4 fallback
+    const uOai = LPAIVerifier.extractClientUsage({ prompt_tokens: 1000, completion_tokens: 500, total_tokens: 1500 }, 0, 0);
+    assert.equal(uOai.totalTokens, 1500);
+    assert.equal(uOai.source, 'upstream');
+    const uGem = LPAIVerifier.extractClientUsage({ promptTokenCount: 800, candidatesTokenCount: 300, thoughtsTokenCount: 100, totalTokenCount: 1200 }, 0, 0);
+    assert.equal(uGem.completionTokens, 400);
+    assert.equal(uGem.totalTokens, 1200);
+    const uEst = LPAIVerifier.extractClientUsage(null, 400, 120);
+    assert.equal(uEst.source, 'estimated');
+    assert.equal(uEst.totalTokens, 130);
+
+    // 4. BYOK token tracking + EMA + custom daily token budget
+    LPAIVerifier.saveConfig({ apiKey: 'sk-test-byok-1234', model: 'gpt-4o-mini', byokDailyTokenBudget: 100000 });
+    LPAIVerifier.recordByokTokenUsage('writing_grade', 'gpt-4o-mini', { promptTokens: 3200, completionTokens: 1600, totalTokens: 4800 }, { skipEma: true });
+    LPAIVerifier.updateByokActionAvg('writing_grade', 4800);
+    const sumByok = LPAIVerifier.getTokenBudgetSummary();
+    assert.equal(sumByok.mode, 'byok');
+    assert.equal(sumByok.usedTokens, 4800);
+    assert.equal(sumByok.dailyTokenBudget, 100000);
+    assert.equal(sumByok.remainingTokensEst, 95200);
+    assert.equal(sumByok.estWritingLeft, 19);
+    assert.match(sumByok.pillTextVi, /~19 bài nữa/);
+
+    // 5. UTC day rollover resets usedTokens while keeping calibrated EMA
+    const rawUsage = JSON.parse(mem.get(LPAIVerifier.STORAGE_KEYS.byokUsage));
+    rawUsage.dayUtc = '2000-01-01';
+    mem.set(LPAIVerifier.STORAGE_KEYS.byokUsage, JSON.stringify(rawUsage));
+    const rolled = LPAIVerifier.getByokDailyUsage();
+    assert.equal(rolled.usedTokens, 0);
+    assert.equal(rolled.avgTokensPerWriting, 4800);
+
+    // 6. Proxy mode reads synced tokenBudget
+    LPAIVerifier.saveConfig({ apiKey: '', judgePasskey: 'judge-pass' });
+    const fetchStub = mock.method(globalThis, 'fetch', async () => Response.json({
+      ok: true,
+      judgeMode: true,
+      quotas: { writing: { used: 2, limit: 200, remaining: 198, burstRemaining: 58, burstLimit: 60 } },
+      tokenBudget: {
+        dayUtc: new Date().toISOString().slice(0, 10),
+        usedTokens: 9600,
+        dailyTokenBudgetEst: 184615,
+        remainingTokensEst: 175015,
+        usedNeurons: 520,
+        dailyNeuronBudget: 10000,
+        remainingNeurons: 9480,
+        avgTokensPerWriting: 4800,
+        avgTokensPerSample: 2400,
+        estWritingLeft: 36,
+        estSampleOrSpeakingLeft: 72,
+        lastCallTokens: 4800
+      }
+    }));
+    await LPAIVerifier.fetchProxyQuotaStatus({ proxyUrl: 'https://custom-proxy.test', judgePasskey: 'judge-pass' });
+    assert.equal(fetchStub.mock.callCount(), 1);
+    const sumProxy = LPAIVerifier.getTokenBudgetSummary({ proxyUrl: 'https://custom-proxy.test', judgePasskey: 'judge-pass' });
+    assert.equal(sumProxy.mode, 'proxy');
+    assert.equal(sumProxy.synced, true);
+    assert.equal(sumProxy.estWritingLeft, 36);
+    assert.equal(sumProxy.remainingNeurons, 9480);
+    assert.match(sumProxy.pillTextVi, /~36 bài nữa/);
+  } finally {
+    if (prevLs) Object.defineProperty(globalThis, 'localStorage', prevLs);
+    else delete globalThis.localStorage;
+  }
+});

@@ -836,7 +836,7 @@
     }
 
     async function ensureAiCoachScripts() {
-      await lpLoadScriptOnce("assets/lp-ai-verifier.js?v=11");
+      await lpLoadScriptOnce("assets/lp-ai-verifier.js?v=12");
       await lpLoadScriptOnce("assets/lp-ai-coach.js?v=4");
       window.LPAICoach.mountCoachWidget("lpHomeAiCoachHost", { libraryHref: "library/index.html" });
     }

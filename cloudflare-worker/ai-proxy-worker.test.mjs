@@ -693,7 +693,9 @@ test('writing_grade persists daily quota in LP_QUOTA KV and falls back cleanly o
   };
   const first = await post({ action: 'writing_grade', userPrompt: 'Essay 1' }, { env: kvEnv });
   assert.equal(first.status, 200);
-  assert.equal(kvEnv.LP_QUOTA.put.mock.callCount(), 1);
+  const putKeys = kvEnv.LP_QUOTA.put.mock.calls.map(c => c.arguments[0]);
+  assert.equal(putKeys.filter(k => k.startsWith('quota:writing_day:')).length, 1);
+  assert.equal(putKeys.filter(k => k.startsWith('usage:day:')).length, 1);
   assert.equal((await first.json()).quota.remaining, 4);
 
   __internals.resetState();
@@ -1000,7 +1002,7 @@ test('LP_QUOTA KV keys hash client IP instead of storing raw IP addresses', asyn
   assert.ok(storedKeys.length >= 2);
   for (const key of storedKeys) {
     assert.equal(key.includes(ip), false);
-    assert.match(key, /^quota:writing_day:judge:[a-f0-9]{24}$/);
+    assert.match(key, /^(quota:writing_day:judge:[a-f0-9]{24}|usage:day:\d{4}-\d{2}-\d{2})$/);
   }
 });
 
@@ -1175,4 +1177,75 @@ test('writing_sample supports Task 1 chartImage & chartImageUrl (>24KB), enforce
   const qRes = await post({ action: 'quota_status' }, { env: badEnv, headers: judgeHeaders, clientIp: '203.0.113.95' });
   const qData = await qRes.json();
   assert.equal(qData.quotas.llm.used, 0);
+});
+
+test('v1.5.4 tokenBudget: tracks upstream & estimated usage, Neurons budget, EMA, and Judge 200/60 limit', async () => {
+  const kvStore = new Map();
+  const env = {
+    REQUIRE_JUDGE_PASSKEY: 'true',
+    JUDGE_PASSKEY: 'judge-secret-154',
+    AI: {
+      run: async () => ({
+        response: '{"scores":{"tr":7,"cc":7,"lr":7,"gra":7},"criteriaIssues":{"tr":[]},"upgradedEssay":"Done"}',
+        usage: { prompt_tokens: 1800, completion_tokens: 700, total_tokens: 2500 }
+      })
+    },
+    LP_QUOTA: {
+      get: async k => kvStore.get(k) ?? null,
+      put: async (k, v) => { kvStore.set(k, v); }
+    }
+  };
+  const headers = { 'X-LP-Judge-Passkey': 'judge-secret-154' };
+
+  // 1. Initial quota_status reports Judge 200/60 + initial tokenBudget
+  const s0 = await (await post({ action: 'quota_status' }, { env, headers })).json();
+  assert.equal(s0.quotas.writing.limit, 200);
+  assert.equal(s0.quotas.writing.burstLimit, 60);
+  assert.equal(s0.tokenBudget.dailyNeuronBudget, 10000);
+  assert.equal(s0.tokenBudget.usedTokens, 0);
+  assert.ok(s0.tokenBudget.estWritingLeft >= 30);
+
+  // 2. Pipeline v2 (2 LLM calls: score + upgrade) aggregates usage and reduces remainingTokensEst & estWritingLeft
+  const gRes = await post({
+    action: 'writing_grade',
+    pipeline: 'v2',
+    stages: {
+      scoreSystemPrompt: 'Score',
+      scoreUserPrompt: 'Essay A',
+      upgradeSystemPrompt: 'Upgrade',
+      upgradeUserPrompt: 'Fix Essay A'
+    }
+  }, { env, headers });
+  assert.equal(gRes.status, 200);
+  const gData = await gRes.json();
+  assert.equal(gData.quota.limit, 200);
+  assert.equal(gData.quota.remaining, 199);
+  assert.equal(gData.usage.totalTokens, 5000);
+  assert.equal(gData.usage.source, 'upstream');
+  assert.equal(gData.tokenBudget.usedTokens, 5000);
+  assert.equal(gData.tokenBudget.lastCallTokens, 5000);
+  assert.ok(gData.tokenBudget.usedNeurons > 0);
+  assert.ok(gData.tokenBudget.remainingNeurons < s0.tokenBudget.remainingNeurons);
+  assert.ok(gData.tokenBudget.remainingTokensEst < s0.tokenBudget.remainingTokensEst);
+
+  const gRes2 = await post({
+    action: 'writing_grade',
+    pipeline: 'v2',
+    stages: {
+      scoreSystemPrompt: 'Score',
+      scoreUserPrompt: 'Essay B',
+      upgradeSystemPrompt: 'Upgrade',
+      upgradeUserPrompt: 'Fix Essay B'
+    }
+  }, { env, headers });
+  assert.equal(gRes2.status, 200);
+  const gData2 = await gRes2.json();
+  assert.ok(gData2.tokenBudget.estWritingLeft < s0.tokenBudget.estWritingLeft);
+
+  // 3. Fallback chars/4 when upstream omits usage
+  const est = __internals.extractUsage('gemini', undefined, 400, 120);
+  assert.equal(est.source, 'estimated');
+  assert.equal(est.promptTokens, 100);
+  assert.equal(est.completionTokens, 30);
+  assert.equal(est.totalTokens, 130);
 });
