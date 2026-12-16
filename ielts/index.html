@@ -522,7 +522,7 @@
   </div>
 
   <script src="roadmap/roadmap_data.js?v=4"></script>
-  <script src="roadmap/roadmap.js?v=4"></script>
+  <script src="roadmap/roadmap.js?v=6"></script>
   <script src="../assets/s4-ui.js?v=71"></script>
   <script>
     (function () {
@@ -644,7 +644,9 @@
           if (fndFillEl) fndFillEl.style.width = fndPct + "%";
 
           var vocabSrsStat = countSrsEntries(safeJson("s4_vocab_srs_v1", {}), 2206, now);
-          var dueCount = vocabSrsStat.due;
+          var dueCount = vocabSrsStat.due + (window.LPIeltsRoadmap?.countLibraryWordsDue?.(
+            safeJson("lp_library_vocab_v1", {}), safeJson("s4_vocab_srs_v1", {}), now
+          ) || 0);
           var totalDoneCount = vocabSrsStat.totalDone;
           var vPct = Math.min(100, Math.round((totalDoneCount / 2206) * 100));
           var vTextEl = document.getElementById("vocabPctText");
@@ -707,7 +709,7 @@
           if (speakFillEl) speakFillEl.style.width = speakPct + "%";
 
           var totalAllWords = totalDoneCount + lisWords + readWords + speakWords;
-          var totalAllDue = dueCount + lisDue + readDue + speakDue;
+          var totalAllDue = dueCount + fndSrsStat.due + lisDue + readDue + speakDue;
           var totalAllLessons = gCount + lisCount + readCount + writingCount + speakCount;
 
           var statVocabEl = document.getElementById("statVocabLearned");

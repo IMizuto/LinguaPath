@@ -3910,7 +3910,7 @@
         const maxPlays = getMaxListeningPlays(state.exam.level);
         const used = state.listeningPlays[idx] || 0;
         if (state.mode === "real" && used >= maxPlays) {
-          notifyToast("warn", `Chế độ Thi thật HSK ${state.exam.level} chỉ cho phép nghe tối đa ${maxPlays} lượt mỗi câu.`);
+          notifyToast("warn", `Mô phỏng thi thật HSK ${state.exam.level} chỉ cho phép nghe tối đa ${maxPlays} lượt mỗi câu.`);
           return;
         }
         if (state.autoPlayEnabled) {
@@ -4327,11 +4327,11 @@
             </div>
             <div class="mode-grid">
               <button class="mode-card ${state.mode === "real" ? "active" : ""}" onclick="setMode('real')">
-                <div class="mode-title">${mockSvg("target", 15)} Chế độ Thi thật ${state.mode === "real" ? mockSvg("check", 14) : ""}</div>
+                <div class="mode-title">${mockSvg("target", 15)} Mô phỏng thi thật ${state.mode === "real" ? mockSvg("check", 14) : ""}</div>
                 <span class="mode-chip">Đếm giờ chuẩn • Tối đa 2 lượt nghe • Ẩn transcript</span>
               </button>
               <button class="mode-card ${state.mode === "practice" ? "active" : ""}" onclick="setMode('practice')">
-                <div class="mode-title">${mockSvg("book", 15)} Chế độ Luyện đề ${state.mode === "practice" ? mockSvg("check", 14) : ""}</div>
+                <div class="mode-title">${mockSvg("book", 15)} Luyện tập linh hoạt ${state.mode === "practice" ? mockSvg("check", 14) : ""}</div>
                 <span class="mode-chip">Nghe không giới hạn • Xem lại bài gốc HSK 6</span>
               </button>
             </div>
@@ -4511,7 +4511,7 @@
                 <div style="font-size:12px;color:var(--muted);line-height:1.45;">
                   ${state.scope === "all" && state.mode === "real"
                     ? "<b>Quy chế khóa phần thi:</b> Khi bấm giờ riêng từng phần, chuyển sang phần tiếp theo sẽ khóa phần vừa hoàn thành giống kỳ thi thật CTI."
-                    : (state.scope !== "all" ? "<b>Luyện tập theo phần:</b> Kết quả được lưu vào Lịch sử cá nhân, không ghi đè điểm tổng đánh giá Lộ trình." : "<b>Chế độ Luyện đề:</b> Tự do chuyển qua lại giữa các chặng và xem lại bài gốc HSK 6.")}
+                    : (state.scope !== "all" ? "<b>Luyện tập theo phần:</b> Kết quả được lưu vào Lịch sử cá nhân, không ghi đè điểm tổng đánh giá Lộ trình." : "<b>Luyện tập linh hoạt:</b> Tự do chuyển qua lại giữa các chặng và xem lại bài gốc HSK 6.")}
                 </div>
               </div>
 
@@ -5059,11 +5059,11 @@
             ${state.mode === "practice" ? `
               <div style="margin-bottom:8px;">
                 <button class="tool-btn ${st.peekSource ? "on" : ""}" onclick="togglePracticeSourcePeek(${idx})">
-                  ${st.peekSource ? `${mockSvg("eyeOff", 14)} Ẩn bài gốc` : `${mockSvg("eye", 14)} Xem lại bài gốc (Chế độ Luyện đề)`}
+                  ${st.peekSource ? `${mockSvg("eyeOff", 14)} Ẩn bài gốc` : `${mockSvg("eye", 14)} Xem lại bài gốc (Luyện tập linh hoạt)`}
                 </button>
               </div>
               ${st.peekSource ? `<div class="passage-box">${esc(q.sourceZh || "")}</div>` : ""}
-            ` : `<div style="margin-bottom:8px;font-size:12px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:5px;">${mockSvg("lock", 12)} Chế độ Thi thật: Bài gốc đã ẩn vĩnh viễn theo quy chế CTI HSK 6.</div>`}
+            ` : `<div style="margin-bottom:8px;font-size:12px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:5px;">${mockSvg("lock", 12)} Mô phỏng thi thật: Bài gốc đã ẩn vĩnh viễn theo quy chế CTI HSK 6.</div>`}
             <input type="text" id="summaryTitle_${idx}" class="cbt-title-input" placeholder="Nhập tiêu đề bài viết (标题 — khuyến nghị đặt tên phù hợp nội dung)..." value="${esc(titleVal)}" oninput="onSummaryTitleInput(${idx}, this)">
             <textarea id="summaryBody_${idx}" name="summaryBody_${idx}" class="essay-textarea" style="min-height:200px;" placeholder="Viết bài tóm tắt lại nội dung chính của văn bản vừa đọc (bằng tiếng Trung)..." oninput="onWritingTextInput(${idx}, this)">${esc(val)}</textarea>
             <div class="counter-line">
@@ -5153,7 +5153,7 @@
 
               ${item.listenZh ? (
                 hideZh
-                  ? `<div class="cbt-scene-card"><div class="cbt-scene-icon">${mockSvg("lock", 18)}</div><div class="cbt-scene-meta"><span class="cbt-scene-tag">Quy chế CTI HSKK</span><span class="cbt-scene-title">Văn bản câu nghe đang ẩn ở Chế độ Thi thật — tập trung nghe và nói sau tiếng Bíp (嘀)</span></div></div>`
+                  ? `<div class="cbt-scene-card"><div class="cbt-scene-icon">${mockSvg("lock", 18)}</div><div class="cbt-scene-meta"><span class="cbt-scene-tag">Quy chế CTI HSKK</span><span class="cbt-scene-title">Văn bản câu nghe đang ẩn ở Mô phỏng thi thật — tập trung nghe và nói sau tiếng Bíp (嘀)</span></div></div>`
                   : `<div class="passage-box">${esc(item.listenZh)}</div>`
               ) : ""}
 

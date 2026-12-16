@@ -1440,14 +1440,28 @@
     const filtered = getFilteredAndSortedBooks();
 
     if (!filtered.length) {
-      grid.innerHTML = `
-        <div class="lp-empty-shelf">
-          <p style="font-size:15px;font-weight:700;margin:0 0 6px;">Chưa có sách hoặc tài liệu nào khớp bộ lọc</p>
-          <p style="font-size:13px;margin:0 0 14px;">Hãy bấm <strong>Thêm sách / tài liệu</strong> để nạp tệp EPUB, PDF, TXT, truyện hoặc dán văn bản của riêng bạn.</p>
-          <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnEmptyAdd">+ Thêm sách ngay</button>
-        </div>`;
-      const btnEmpty = getEl("btnEmptyAdd");
-      if (btnEmpty) btnEmpty.onclick = () => openAddModal();
+      const hasFilters = activeFilter !== "all" || Boolean(searchQuery.trim());
+      grid.innerHTML = hasFilters
+        ? `<div class="lp-empty-shelf">
+            <p>Không có sách hoặc tài liệu khớp từ khóa hay bộ lọc.</p>
+            <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnEmptyReset">Xóa tìm kiếm và bộ lọc</button>
+          </div>`
+        : `<div class="lp-empty-shelf">
+            <p>Tủ Sách đang trống. Thêm EPUB, PDF, TXT hoặc dán văn bản để đọc.</p>
+            <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnEmptyAdd">Thêm sách / tài liệu</button>
+          </div>`;
+      getEl("btnEmptyAdd")?.addEventListener("click", () => openAddModal());
+      getEl("btnEmptyReset")?.addEventListener("click", () => {
+        activeFilter = "all";
+        document.querySelectorAll("#courseFilters [data-filter]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.filter === "all");
+        });
+        searchQuery = "";
+        const search = getEl("shelfSearchInput");
+        if (search) search.value = "";
+        renderBookGrid();
+        search?.focus();
+      });
       return;
     }
 

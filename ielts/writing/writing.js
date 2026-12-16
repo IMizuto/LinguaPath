@@ -15,7 +15,8 @@
   const STORAGE_KEY_LAST = 's4_writing_last_v1';
   const STORAGE_KEY_ESSAYS = 's4_writing_essays_v1';
   const STORAGE_KEY_SUBMISSIONS = 'lp_submissions_history';
-  const STORAGE_KEY_FREE_DRAFT = 'lp_writing_free_draft_v1';
+  const STORAGE_KEY_FREE_DRAFT = 'lp_writing_free_drafts_v2';
+  const STORAGE_KEY_LEGACY_FREE_DRAFT = 'lp_writing_free_draft_v1';
   const FREE_CHART_DB_NAME = 'lp_writing_custom_charts_v1';
   const FREE_CHART_STORE_NAME = 'charts';
   const FREE_DRAFT_CHART_KEY = '__draft_chart__';
@@ -398,7 +399,7 @@
         activeLesson = allLessons.find(l => l.unitId === 'u_6') || allLessons[0];
         ensureWritingPzLoaded(() => {
           const resolved = WritingParser.getLessonById(lastId);
-          if (resolved) {
+          if (resolved && currentUnitId === 'u_6') {
             activeLesson = resolved;
             currentUnitId = 'u_6';
             setupTopSwitch();
@@ -520,6 +521,7 @@
   }
 
   global.switchWritingUnit = function (unitId) {
+    if (currentUnitId === 'free') saveFreeCustomDraft();
     currentUnitId = unitId;
     setupTopSwitch();
 
@@ -2982,6 +2984,7 @@
       }
       ensureWritingUnitLoaded(uId, (ok) => {
         const hydrated = WritingParser.getLessonById(targetId);
+        if (currentUnitId === 'free') return;
         if (ok && hydrated && !hydrated._stub && activeLesson && activeLesson.id === targetId) {
           activeLesson = hydrated;
           renderSidebar();
@@ -5715,13 +5718,32 @@
   // =========================================================================
   // 9B. CHẾ ĐỘ CHẤM BÀI TỰ DO (FREE-FORM GRADER: TASK 1 + TASK 2)
   // =========================================================================
-  function readFreeCustomDraft() {
+  function readFreeDraftState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY_FREE_DRAFT);
-      return raw ? JSON.parse(raw) : null;
+      if (raw) {
+        const parsed = JSON.parse(raw) || {};
+        return { activeTask: parsed.activeTask === 'task2' ? 'task2' : 'task1',
+          drafts: { task1: parsed.drafts?.task1 || null, task2: parsed.drafts?.task2 || null } };
+      }
+      const legacy = JSON.parse(localStorage.getItem(STORAGE_KEY_LEGACY_FREE_DRAFT) || 'null');
+      const activeTask = legacy?.taskType === 'task2' ? 'task2' : 'task1';
+      const drafts = { task1: null, task2: null };
+      if (legacy) drafts[activeTask] = legacy;
+      return { activeTask, drafts };
     } catch (e) {
-      return null;
+      return { activeTask: 'task1', drafts: { task1: null, task2: null } };
     }
+  }
+
+  function applyFreeDraftFields(draft) {
+    const fields = { freeCustomTitle: 'title', freeCustomPrompt: 'prompt', freeEssayEditor: 'essayText' };
+    Object.entries(fields).forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = draft?.[key] || '';
+    });
+    const status = document.getElementById('freeAutosaveStatus');
+    if (status) status.textContent = 'Nháp Task ' + (freeTaskType === 'task2' ? '2' : '1') + ' được lưu riêng trên máy này.';
   }
 
   function saveFreeCustomDraft() {
@@ -5733,7 +5755,11 @@
       updatedAt: Date.now()
     };
     try {
-      localStorage.setItem(STORAGE_KEY_FREE_DRAFT, JSON.stringify(payload));
+      clearTimeout(freeSaveTimeout);
+      const state = readFreeDraftState();
+      state.activeTask = payload.taskType;
+      state.drafts[payload.taskType] = payload;
+      localStorage.setItem(STORAGE_KEY_FREE_DRAFT, JSON.stringify(state));
       const st = document.getElementById('freeAutosaveStatus');
       if (st) {
         const now = new Date();
@@ -5784,8 +5810,13 @@
     }
   }
 
-  global.setFreeGraderTaskType = function (taskType) {
-    freeTaskType = (taskType === 'task2') ? 'task2' : 'task1';
+  global.setFreeGraderTaskType = function (taskType, options) {
+    const nextTask = taskType === 'task2' ? 'task2' : 'task1';
+    const restoring = options?.restore === true;
+    if (!restoring && nextTask === freeTaskType) return;
+    if (!restoring) saveFreeCustomDraft();
+    freeTaskType = nextTask;
+    applyFreeDraftFields(restoring ? options.draft : readFreeDraftState().drafts[nextTask]);
     const b1 = document.getElementById('freeTaskBtn_task1');
     const b2 = document.getElementById('freeTaskBtn_task2');
     if (b1) {
@@ -5805,7 +5836,14 @@
         : 'Dán đề bài IELTS Writing Task 2 tại đây (ví dụ: Some people believe that...)...';
     }
     updateFreeWordBadge();
-    scheduleSaveFreeDraft();
+    if (!restoring) saveFreeCustomDraft();
+    if (nextTask === 'task1' && !freeChartCurrentDataUrl) {
+      FreeChartStore.get(FREE_DRAFT_CHART_KEY).then(url => {
+        if (url && !freeChartCurrentDataUrl && currentUnitId === 'free' && freeTaskType === 'task1') {
+          renderFreeChartPreview(url);
+        }
+      }).catch(() => {});
+    }
   };
 
   async function handleFreeChartFile(file) {
@@ -5866,42 +5904,33 @@
     currentUnitId = 'free';
     setupTopSwitch();
 
-    const titleEl = document.getElementById('freeCustomTitle');
-    const promptEl = document.getElementById('freeCustomPrompt');
-    const essayEl = document.getElementById('freeEssayEditor');
-    const draft = prefill || readFreeCustomDraft();
+    const state = readFreeDraftState();
+    const task = prefill ? (prefill.taskType === 'task2' ? 'task2' : 'task1') : state.activeTask;
+    global.setFreeGraderTaskType(task, { restore: true, draft: prefill || state.drafts[task] });
+    if (prefill) scheduleSaveFreeDraft();
 
-    if (draft) {
-      if (titleEl) titleEl.value = draft.title || '';
-      if (promptEl) promptEl.value = draft.prompt || '';
-      if (essayEl) essayEl.value = draft.essayText || '';
-      global.setFreeGraderTaskType(draft.taskType === 'task2' ? 'task2' : 'task1');
-    } else {
-      global.setFreeGraderTaskType('task1');
-    }
-
-    if (prefill && typeof prefill.chartDataUrl === 'string' && prefill.chartDataUrl) {
+    if (task === 'task1' && prefill && typeof prefill.chartDataUrl === 'string' && prefill.chartDataUrl) {
       renderFreeChartPreview(prefill.chartDataUrl);
       FreeChartStore.put(FREE_DRAFT_CHART_KEY, prefill.chartDataUrl);
-    } else if (prefill && prefill.chartIdToLoad) {
+    } else if (task === 'task1' && prefill && prefill.chartIdToLoad) {
       renderFreeChartPreview('');
       FreeChartStore.get(prefill.chartIdToLoad).then(url => {
-        if (url && currentUnitId === 'free') {
+        if (url && currentUnitId === 'free' && freeTaskType === 'task1') {
           renderFreeChartPreview(url);
           FreeChartStore.put(FREE_DRAFT_CHART_KEY, url);
         }
       });
-    } else if (!prefill) {
+    } else if (task === 'task1' && !prefill) {
       if (freeChartCurrentDataUrl) {
         renderFreeChartPreview(freeChartCurrentDataUrl, freeChartBytes);
       } else {
         FreeChartStore.get(FREE_DRAFT_CHART_KEY).then(url => {
-          if (url && !freeChartCurrentDataUrl && currentUnitId === 'free') {
+          if (url && !freeChartCurrentDataUrl && currentUnitId === 'free' && freeTaskType === 'task1') {
             renderFreeChartPreview(url);
           }
         });
       }
-    } else {
+    } else if (task === 'task1' && prefill) {
       renderFreeChartPreview('');
       FreeChartStore.remove(FREE_DRAFT_CHART_KEY);
     }
@@ -6108,24 +6137,29 @@
     });
 
     document.getElementById('btnFreeClearDraft')?.addEventListener('click', async () => {
+      const taskToClear = freeTaskType;
+      const taskLabel = taskToClear === 'task2' ? 'Task 2' : 'Task 1';
       const ok = (window.S4UI && typeof window.S4UI.confirm === 'function')
-        ? await window.S4UI.confirm('Xóa sạch đề bài, ảnh biểu đồ và bài viết nháp trong khung Chấm tự do?', {
+        ? await window.S4UI.confirm(`Xóa bản nháp ${taskLabel}? Bản nháp của Task còn lại sẽ giữ nguyên.`, {
             title: 'Xóa nháp bài tự do',
             tone: 'danger',
             confirmText: 'Xóa nháp'
           })
         : confirm('Xóa sạch nháp bài tự do hiện tại?');
-      if (!ok) return;
-      if (titleInp) titleInp.value = '';
-      if (promptInp) promptInp.value = '';
-      if (essayInp) essayInp.value = '';
-      renderFreeChartPreview('');
-      FreeChartStore.remove(FREE_DRAFT_CHART_KEY);
-      try { localStorage.removeItem(STORAGE_KEY_FREE_DRAFT); } catch (e) {}
+      if (!ok || taskToClear !== freeTaskType) return;
+      applyFreeDraftFields(null);
+      if (taskToClear === 'task1') {
+        renderFreeChartPreview('');
+        FreeChartStore.remove(FREE_DRAFT_CHART_KEY);
+      }
+      saveFreeCustomDraft();
       updateFreeWordBadge();
       if (window.S4UI) window.S4UI.toast('info', 'Đã xóa nháp bài tự do.');
     });
 
+    window.addEventListener('pagehide', () => {
+      if (currentUnitId === 'free') saveFreeCustomDraft();
+    });
     document.getElementById('btnFreeSubmitAi')?.addEventListener('click', () => submitFreeCustomEssay('hybrid'));
     document.getElementById('btnFreeSubmitOffline')?.addEventListener('click', () => submitFreeCustomEssay('local'));
 

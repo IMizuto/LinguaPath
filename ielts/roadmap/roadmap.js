@@ -161,6 +161,20 @@
     return { learned: learned, ignored: ignored, mastered: mastered, due: due, totalDone: learned + ignored };
   }
 
+  // Book cards are in the same IELTS queue, but not in the fixed course totals.
+  function countLibraryWordsDue(library, srs, nowMs) {
+    var now = nowMs || Date.now();
+    var ids = new Set();
+    Object.values(library || {}).forEach(function (bookWord) {
+      if (!bookWord || bookWord.targetCourse !== "ielts" || !bookWord.id) return;
+      var id = String(bookWord.id);
+      if (/^w_(0|[1-9]\d*)$/.test(id) && Number(id.slice(2)) < 2206) return;
+      var entry = srs && srs[id];
+      if (entry && !entry.ignored && entry.due != null && now >= Number(entry.due)) ids.add(id);
+    });
+    return ids.size;
+  }
+
   function isSrsDoneEntry(st, keyName) {
     if (!st || typeof st !== "object" || Array.isArray(st)) return false;
     if (st.ignored) return true;
@@ -532,10 +546,11 @@
       var dRead = caches.getSrsStat("s4_reading_srs_v1", 0);
       var dSpeak = caches.getSrsStat("lp_speaking_vocab_srs_v1", 0);
       var dFoundation = caches.getSrsStat("lp_ielts_foundation_srs_v1", 0);
-      dueCount = dVocab.due + dListen.due + dRead.due + dSpeak.due + dFoundation.due;
+      var dueLibrary = countLibraryWordsDue(caches.getRaw("lp_library_vocab_v1", {}), caches.getRaw("s4_vocab_srs_v1", {}), caches.now);
+      dueCount = dVocab.due + dueLibrary + dListen.due + dRead.due + dSpeak.due + dFoundation.due;
       var totalLearnedAny = dVocab.totalDone + dListen.totalDone + dRead.totalDone + dSpeak.totalDone + dFoundation.totalDone;
       var dueTargetTask = resolveDueSrsTarget({
-        vocab: dVocab.due,
+        vocab: dVocab.due + dueLibrary,
         foundation: dFoundation.due,
         listening: dListen.due,
         reading: dRead.due,
@@ -544,7 +559,7 @@
       nextRelUrl = dueTargetTask.url;
       total = 1;
       done = (totalLearnedAny > 0 && dueCount === 0) ? 1 : 0;
-      nextHint = (totalLearnedAny === 0)
+      nextHint = (totalLearnedAny === 0 && dueCount === 0)
         ? "Chưa có từ SRS nào — bắt đầu từ mốc trên"
         : (dueCount > 0 ? dueTargetTask.hint : "Đã ôn sạch từ đến hạn hôm nay");
     }
@@ -607,7 +622,7 @@
     var dSpeak = caches.getSrsStat("lp_speaking_vocab_srs_v1", 0);
     var dFoundation = caches.getSrsStat("lp_ielts_foundation_srs_v1", 0);
     var dueBreakdown = {
-      vocab: dVocab.due,
+      vocab: dVocab.due + countLibraryWordsDue(caches.getRaw("lp_library_vocab_v1", {}), caches.getRaw("s4_vocab_srs_v1", {}), caches.now),
       foundation: dFoundation.due,
       listening: dListen.due,
       reading: dRead.due,
@@ -807,6 +822,7 @@
     resetPrefs: resetPrefs,
     expandIds: expandIds,
     countSrsEntries: countSrsEntries,
+    countLibraryWordsDue: countLibraryWordsDue,
     appendFromRoadmap: appendFromRoadmap,
     resolveDueSrsTarget: resolveDueSrsTarget,
     evaluateTask: evaluateTask,

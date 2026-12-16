@@ -2985,14 +2985,14 @@
           + '<div class="mode-grid" role="radiogroup" aria-label="Chọn chế độ thi">'
           +   '<button type="button" class="mode-opt' + (selectedMode === "ets" ? " active" : "") + '" data-select-mode="ets" aria-pressed="' + (selectedMode === "ets" ? "true" : "false") + '">'
           +     '<div class="mode-opt-head">'
-          +       '<span class="mode-opt-title">' + svgIcon("lock", 15) + '<span>Thi thật chuẩn ETS</span></span>'
+          +       '<span class="mode-opt-title">' + svgIcon("lock", 15) + '<span>Mô phỏng thi thật (ETS)</span></span>'
           +       '<span class="meta-pill is-accent">Khuyên dùng</span>'
           +     '</div>'
           +     '<div class="mode-opt-desc">Khóa giờ 2 phần (45p LC &rarr; 75p RC / Mini 12p &rarr; 18p), Listening 1.0x không tua lại, ẩn chữ Part 1–2 và khóa quay lại Listening khi sang Reading.</div>'
           +   '</button>'
           +   '<button type="button" class="mode-opt' + (selectedMode === "practice" ? " active" : "") + '" data-select-mode="practice" aria-pressed="' + (selectedMode === "practice" ? "true" : "false") + '">'
           +     '<div class="mode-opt-head">'
-          +       '<span class="mode-opt-title">' + svgIcon("sliders", 15) + '<span>Luyện thi linh hoạt</span></span>'
+          +       '<span class="mode-opt-title">' + svgIcon("sliders", 15) + '<span>Luyện tập linh hoạt</span></span>'
           +       '<span class="meta-pill is-teal">Tự do</span>'
           +     '</div>'
           +     '<div class="mode-opt-desc">Tùy chỉnh tốc độ nghe 0.75x–1.25x, chọn giọng US/UK/AU, nghe lại câu thoải mái và chuyển tự do giữa 2 phần Nghe – Đọc.</div>'
@@ -3109,8 +3109,8 @@
           accentOverride = "auto";
           activePassageTab = "all";
           audioState.statusText = examMode === "ets"
-            ? "Chế độ Thi thật ETS: tốc độ cố định 1.0x • Giọng US/UK/AU • Không tua lại"
-            : "Chế độ Luyện thi linh hoạt: tùy chỉnh tốc độ 0.75x–1.25x & giọng đọc";
+            ? "Chế độ mô phỏng ETS: tốc độ cố định 1.0x • Giọng US/UK/AU • Không tua lại"
+            : "Chế độ Luyện tập linh hoạt: tùy chỉnh tốc độ 0.75x–1.25x & giọng đọc";
           audioState.progressPct = 0;
 
           renderExamRoom(true);
@@ -3878,7 +3878,7 @@
       function switchToListening() {
         if (examSection === "listening") return;
         if (examMode === "ets" && listeningLocked) {
-          showToast("warn", "Chế độ Thi thật ETS: Đã khóa quay lại phần Listening sau khi chuyển sang Reading.", 2400);
+          showToast("warn", "Chế độ mô phỏng ETS: Đã khóa quay lại phần Listening sau khi chuyển sang Reading.", 2400);
           return;
         }
         saveCurrentGroupHighlightSnapshot();
@@ -3894,7 +3894,7 @@
         var p = Number(targetPart);
         if (p < 1 || p > 7) return;
         if (p <= 4 && examMode === "ets" && listeningLocked) {
-          showToast("warn", "Chế độ Thi thật ETS: Đã khóa quay lại phần Listening.", 2200);
+          showToast("warn", "Chế độ mô phỏng ETS: Đã khóa quay lại phần Listening.", 2200);
           return;
         }
         if (examSection === "reading" && (examPart === 6 || examPart === 7)) {
@@ -3932,7 +3932,7 @@
         var rec = examIndex && examIndex.byNum[n];
         if (!rec) return;
         if (rec.part <= 4 && examMode === "ets" && listeningLocked) {
-          showToast("warn", "Chế độ Thi thật ETS: Đã khóa quay lại phần Listening.", 2200);
+          showToast("warn", "Chế độ mô phỏng ETS: Đã khóa quay lại phần Listening.", 2200);
           return;
         }
         var needReRender = (rec.part !== examPart)
@@ -4616,7 +4616,7 @@
           +       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">'
           +         '<span class="meta-pill ' + (rec.passed ? "is-ok" : "is-warn") + '">' + (rec.passed ? "Đạt mốc >= 350" : "Chưa đạt mốc 350") + '</span>'
           +         '<span class="meta-pill is-violet">CEFR ' + esc(cefr.label) + '</span>'
-          +         '<span class="meta-pill is-muted">' + (rec.mode === "ets" ? "Thi thật ETS" : "Luyện linh hoạt") + '</span>'
+          +         '<span class="meta-pill is-muted">' + (rec.mode === "ets" ? "Mô phỏng thi thật" : "Luyện tập linh hoạt") + '</span>'
           +       '</div>'
           +       '<h2 style="margin:0 0 4px;font-size:18px;font-weight:800;line-height:1.3;">' + esc(rec.title) + '</h2>'
           +       '<p style="margin:0;font-size:13px;color:var(--lg-ink-sub);line-height:1.48;">' + esc(cefr.desc) + '</p>'

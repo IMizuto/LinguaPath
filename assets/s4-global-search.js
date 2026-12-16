@@ -592,6 +592,34 @@
     return [];
   }
 
+  // Exact common tense names go straight to the matching published lessons.
+  var exactTenseLessons = [
+    { terms: ["hiện tại đơn", "present simple", "simple present"], ielts: 31, toeic: "tg_08", toeicTitle: "Hiện tại đơn & Hiện tại tiếp diễn" },
+    { terms: ["hiện tại tiếp diễn", "present continuous", "present progressive"], ielts: 32, toeic: "tg_08", toeicTitle: "Hiện tại đơn & Hiện tại tiếp diễn" },
+    { terms: ["quá khứ đơn", "past simple", "simple past"], ielts: 36, toeic: "tg_09", toeicTitle: "Quá khứ đơn & Tương lai đơn" },
+    { terms: ["quá khứ tiếp diễn", "past continuous", "past progressive"], ielts: 37 },
+    { terms: ["hiện tại hoàn thành", "present perfect"], ielts: 42, toeic: "tg_10", toeicTitle: "Hiện tại hoàn thành & Quá khứ hoàn thành" }
+  ];
+
+  function exactTenseResult(query, tab) {
+    if (tab !== "all" && tab !== "grammar") return null;
+    var key = normalizeLessonText(query).replace(/^thi /, "");
+    var hit = exactTenseLessons.find(function (entry) {
+      return entry.terms.some(function (term) { return normalizeLessonText(term) === key; });
+    });
+    if (!hit) return null;
+    var items = [{ bucket: "grammar", item: {
+      kind: "ielts_grammar", id: "item_" + hit.ielts, index: hit.ielts,
+      sectionName: "Các thì tiếng Anh", title: hit.terms[0]
+    } }];
+    if (hit.toeic) items.push({ bucket: "grammar", item: {
+      kind: "toeic_grammar", id: hit.toeic, level: 1, title: hit.toeicTitle
+    } });
+    if (location.pathname.includes("/toeic/")) items.reverse();
+    items.forEach(function (entry) { entry.href = resolveSearchEntryHref(entry, ""); });
+    return { items: items, elapsedMs: 0.1 };
+  }
+
   function applySearchResultToDom(res, trimmed) {
     var host = typeof document !== "undefined" ? document.getElementById("lpGsResults") : null;
     var focusedItem = host && host.contains(document.activeElement) ? document.activeElement : null;
@@ -1115,6 +1143,13 @@
 
     inp.addEventListener("input", function () {
       currentQuery = inp.value;
+      // While a new query is pending, Enter must not open the previous result.
+      workerReqSeq++;
+      currentItems = [];
+      selectedIdx = 0;
+      var resultHost = document.getElementById("lpGsResults");
+      if (resultHost && currentQuery.trim()) resultHost.innerHTML = '<p role="status">Đang tìm…</p>';
+      updateStatusLine(null);
       clr.style.display = currentQuery ? "inline-flex" : "none";
       clearTimeout(searchTimer);
       searchTimer = setTimeout(function () {
@@ -1336,6 +1371,12 @@
       updateStatusLine(null);
       var emptyHost = typeof document !== "undefined" ? document.getElementById("lpGsResults") : null;
       if (emptyHost) renderEmptySuggestions(emptyHost);
+      return;
+    }
+    var exact = exactTenseResult(trimmed, activeTab);
+    if (exact) {
+      workerReqSeq++;
+      applySearchResultToDom(exact, trimmed);
       return;
     }
     if (searchWorker && !workerFailed) {
