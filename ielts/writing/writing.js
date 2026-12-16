@@ -5770,6 +5770,16 @@
     }
   }
 
+  function persistActiveFreeTask(nextTask) {
+    try {
+      const state = readFreeDraftState();
+      state.activeTask = nextTask;
+      localStorage.setItem(STORAGE_KEY_FREE_DRAFT, JSON.stringify(state));
+    } catch (e) {
+      warnQuotaOnce();
+    }
+  }
+
   function scheduleSaveFreeDraft() {
     if (freeSaveTimeout) clearTimeout(freeSaveTimeout);
     freeSaveTimeout = setTimeout(saveFreeCustomDraft, 320);
@@ -5816,7 +5826,8 @@
     if (!restoring && nextTask === freeTaskType) return;
     if (!restoring) saveFreeCustomDraft();
     freeTaskType = nextTask;
-    applyFreeDraftFields(restoring ? options.draft : readFreeDraftState().drafts[nextTask]);
+    const nextDraft = restoring ? options.draft : readFreeDraftState().drafts[nextTask];
+    applyFreeDraftFields(nextDraft);
     const b1 = document.getElementById('freeTaskBtn_task1');
     const b2 = document.getElementById('freeTaskBtn_task2');
     if (b1) {
@@ -5836,7 +5847,7 @@
         : 'Dán đề bài IELTS Writing Task 2 tại đây (ví dụ: Some people believe that...)...';
     }
     updateFreeWordBadge();
-    if (!restoring) saveFreeCustomDraft();
+    if (!restoring) persistActiveFreeTask(nextTask);
     if (nextTask === 'task1' && !freeChartCurrentDataUrl) {
       FreeChartStore.get(FREE_DRAFT_CHART_KEY).then(url => {
         if (url && !freeChartCurrentDataUrl && currentUnitId === 'free' && freeTaskType === 'task1') {

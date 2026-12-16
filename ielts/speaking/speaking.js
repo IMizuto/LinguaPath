@@ -10426,7 +10426,7 @@
       u_2: { icon: 'speaking', text: 'Part 1 (' + stats.part1 + ')' },
       u_34: { icon: 'layers', text: 'Part 2 & 3 (' + stats.part2 + ')' },
       u_5: { icon: 'graduation', text: 'Phát âm & CT (' + stats.theory + ')' },
-      u_6: { icon: 'target', text: 'Practice Zone (' + stats.practiceZone.toLocaleString('vi-VN') + ')' }
+      u_6: { icon: 'target', text: 'Thi thử (' + stats.practiceZone.toLocaleString('en-US') + ')' }
     };
     Object.keys(btnMap).forEach(function (uid) {
       var b = document.getElementById('topBtn_' + uid);

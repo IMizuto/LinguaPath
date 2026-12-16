@@ -30,18 +30,32 @@
     padding: 5px 10px;
   }
   .lp-mobile-exam-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     min-inline-size: 90px;
     min-block-size: 44px;
     inline-size: max-content;
-    padding: 8px 18px;
+    padding: 8px 14px;
     border-radius: 11px;
-    border: 1px solid #148466;
-    background: #11684f;
-    color: #fff;
+    border: 1px solid var(--lg-accent, #148466);
+    background: var(--lg-accent-soft, rgba(20, 132, 102, 0.14));
+    color: var(--lg-accent, #11684f);
     font: inherit;
     font-size: .9rem;
     font-weight: 750;
     cursor: pointer;
+  }
+  .lp-mobile-exam-button.active,
+  .lp-mobile-exam-button[aria-pressed="true"] {
+    background: var(--lg-accent, #11684f);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.14);
+  }
+  html.dark .lp-mobile-exam-button.active,
+  html.dark .lp-mobile-exam-button[aria-pressed="true"] {
+    color: #0b1120;
   }
   .lp-mobile-exam-button:disabled { opacity: .65; cursor: wait; }
   .lp-mobile-exam-button:focus-visible,

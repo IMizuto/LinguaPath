@@ -59,7 +59,7 @@
       .top-switch-btn { flex-shrink: 0; white-space: nowrap; }
     }
   </style>
-  <link rel="stylesheet" href="../../assets/lp-mobile-layout.css?v=1">
+  <link rel="stylesheet" href="../../assets/lp-mobile-layout.css?v=2">
 </head>
 <body>
   <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
@@ -87,7 +87,7 @@
     </div>
 
     <div class="lp-mobile-exam-actions" aria-label="Lối tắt thi thử IELTS">
-    <button class="lp-mobile-exam-button" id="lpMobileExamButton" type="button" onclick="window.switchWritingUnit?.('u_6')">Thi thử</button>
+    <button class="lp-mobile-exam-button" id="lpMobileExamButton" aria-pressed="false" type="button" onclick="window.switchWritingUnit?.('u_6')">Thi thử (1,183)</button>
   </div>
   <!-- Thanh chuyển nhanh Top-switch -->
     <div class="top-switch" id="topSwitch">
@@ -120,9 +120,9 @@
     <!-- Cụm nút bên phải (Nút Sáng/Tối cố định ngoài cùng bên phải) -->
     <div class="topbar-right lp-top-actions">
       <span class="prog-pill" id="topProgText">Đã học: 0 bài</span>
-      <button type="button" class="lp-icon-btn" id="btnOpenHistoryModal" onclick="window.openWritingHistoryModal()" title="Xem toàn bộ lịch sử bài đã làm & điểm số AI" aria-label="Lịch sử">
+      <button type="button" class="lp-icon-btn" id="btnOpenHistoryModal" aria-labelledby="lpHistoryLabel lpHistoryCountText" onclick="window.openWritingHistoryModal()" title="Xem toàn bộ lịch sử bài đã làm & điểm số AI">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-        <span class="s4-hist-lbl">Lịch sử </span><span>(<span id="topHistoryCount">0</span>)</span>
+        <span class="s4-hist-lbl" id="lpHistoryLabel">Lịch sử</span> <span id="lpHistoryCountText">(<span id="topHistoryCount">0</span>)</span>
       </button>
       <button type="button" class="lp-icon-btn donate" id="btnWritingDonate" title="Ủng hộ dự án & Mặt trận Tổ quốc" aria-label="Ủng hộ dự án">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
@@ -1125,11 +1125,11 @@
   <script src="data/writing_manifest.js?v=1"></script>
   <script src="data/writing_toolkit_data.js?v=2"></script>
   <script src="writing_parser.js?v=6"></script>
-  <script src="../../assets/s4-ui.js?v=70"></script>
+  <script src="../../assets/s4-ui.js?v=72"></script>
   <script src="../../auth.js?v=42"></script>
   <script src="../../assets/ghibli/ghibli-theme.js?v=29"></script>
   <script src="../../assets/lp-ai-verifier.js?v=13"></script>
   <script src="../../assets/lp-vocab-collector.js?v=1"></script>
-  <script src="writing.js?v=27"></script>
+  <script src="writing.js?v=28"></script>
 </body>
 </html>

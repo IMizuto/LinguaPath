@@ -1699,7 +1699,7 @@
     });
   }
 
-  const searchScriptHref = document.currentScript && new URL('s4-global-search.js', document.currentScript.src).href;
+  const searchScriptHref = document.currentScript && new URL('s4-global-search.js?v=10', document.currentScript.src).href;
   let searchScript;
   function openGlobalSearch() {
     if (window.openGlobalSearchModal) {
@@ -1988,6 +1988,30 @@
   window.__lpCanHandleBack = () => window.S4UI.canHandleBack();
   window.__lpHandleBack = () => window.S4UI.handleBack();
 
+  function initMobileExamButtonSync() {
+    const btn = document.getElementById('lpMobileExamButton');
+    const tab = document.querySelector('.top-switch .lp-exam-tab');
+    if (!btn || !tab) return;
+
+    function sync() {
+      const isActive = tab.classList.contains('active');
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      btn.disabled = Boolean(tab.disabled);
+      const label = tab.textContent.replace(/\s+/g, ' ').trim();
+      if (label) btn.textContent = label;
+    }
+
+    sync();
+    new MutationObserver(sync).observe(tab, {
+      attributes: true,
+      attributeFilter: ['class', 'disabled'],
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  }
+
   function initBackSync() {
     syncNavTrail();
     document.querySelectorAll('#lpBackBtn, .lp-back-pill, .rm-back-pill, #btnBackHome, a.back-btn').forEach(bindUpNavigation);
@@ -2021,8 +2045,10 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initBackSync, { once: true });
   else initBackSync();
   if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileExamButtonSync, { once: true });
     document.addEventListener('DOMContentLoaded', initSelectionPill, { once: true });
   } else {
+    initMobileExamButtonSync();
     initSelectionPill();
   }
 })();

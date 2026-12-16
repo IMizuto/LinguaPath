@@ -594,11 +594,11 @@
 
   // Exact common tense names go straight to the matching published lessons.
   var exactTenseLessons = [
-    { terms: ["hiện tại đơn", "present simple", "simple present"], ielts: 31, toeic: "tg_08", toeicTitle: "Hiện tại đơn & Hiện tại tiếp diễn" },
-    { terms: ["hiện tại tiếp diễn", "present continuous", "present progressive"], ielts: 32, toeic: "tg_08", toeicTitle: "Hiện tại đơn & Hiện tại tiếp diễn" },
-    { terms: ["quá khứ đơn", "past simple", "simple past"], ielts: 36, toeic: "tg_09", toeicTitle: "Quá khứ đơn & Tương lai đơn" },
-    { terms: ["quá khứ tiếp diễn", "past continuous", "past progressive"], ielts: 37 },
-    { terms: ["hiện tại hoàn thành", "present perfect"], ielts: 42, toeic: "tg_10", toeicTitle: "Hiện tại hoàn thành & Quá khứ hoàn thành" }
+    { terms: ["hiện tại đơn", "present simple", "simple present"], ielts: 31, ieltsTitle: "Thì Hiện tại đơn", toeic: "tg_08", toeicTitle: "Hiện tại đơn & Hiện tại tiếp diễn" },
+    { terms: ["hiện tại tiếp diễn", "present continuous", "present progressive"], ielts: 32, ieltsTitle: "Thì Hiện tại tiếp diễn", toeic: "tg_08", toeicTitle: "Hiện tại đơn & Hiện tại tiếp diễn" },
+    { terms: ["quá khứ đơn", "past simple", "simple past"], ielts: 36, ieltsTitle: "Thì Quá khứ đơn", toeic: "tg_09", toeicTitle: "Quá khứ đơn & Tương lai đơn" },
+    { terms: ["quá khứ tiếp diễn", "past continuous", "past progressive"], ielts: 37, ieltsTitle: "Thì Quá khứ tiếp diễn" },
+    { terms: ["hiện tại hoàn thành", "present perfect"], ielts: 42, ieltsTitle: "Thì Hiện tại hoàn thành", toeic: "tg_10", toeicTitle: "Hiện tại hoàn thành & Quá khứ hoàn thành" }
   ];
 
   function exactTenseResult(query, tab) {
@@ -610,7 +610,7 @@
     if (!hit) return null;
     var items = [{ bucket: "grammar", item: {
       kind: "ielts_grammar", id: "item_" + hit.ielts, index: hit.ielts,
-      sectionName: "Các thì tiếng Anh", title: hit.terms[0]
+      sectionName: "Các thì tiếng Anh", title: hit.ieltsTitle
     } }];
     if (hit.toeic) items.push({ bucket: "grammar", item: {
       kind: "toeic_grammar", id: hit.toeic, level: 1, title: hit.toeicTitle
