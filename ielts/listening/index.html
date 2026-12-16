@@ -703,6 +703,7 @@
   }
 
 </style>
+  <link rel="stylesheet" href="../../assets/lp-mobile-layout.css?v=1">
 </head>
 <body>
   <script>
@@ -757,12 +758,15 @@
   </div>
 </header>
 
-<nav class="top-switch lp-glass" aria-label="Phân mục Listening">
+<div class="lp-mobile-exam-actions" aria-label="Lối tắt thi thử IELTS">
+    <button class="lp-mobile-exam-button" id="lpMobileExamButton" type="button" onclick="activateListeningPzTab()">Thi thử</button>
+  </div>
+  <nav class="top-switch lp-glass" aria-label="Phân mục Listening">
   <button class="top-switch-btn active" id="topBtn_u_5" onclick="quickSwitchUnit('u_5')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg> Từ vựng (2.1k)</button>
   <button class="top-switch-btn" id="topBtn_u_2" onclick="quickSwitchUnit('u_2')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Chính tả từ (4.6k)</button>
   <button class="top-switch-btn" id="topBtn_u_3" onclick="quickSwitchUnit('u_3')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg> Chủ đề (66)</button>
   <button class="top-switch-btn" id="topBtn_u_4" onclick="quickSwitchUnit('u_4')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg> Đề thi (604)</button>
-  <button class="top-switch-btn" id="topBtn_pz" onclick="activateListeningPzTab()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Phòng CBT (133)</button>
+  <button class="top-switch-btn lp-exam-tab" id="topBtn_pz" onclick="activateListeningPzTab()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Thi thử (133)</button>
   <button class="top-switch-btn" id="topBtn_u_1" onclick="quickSwitchUnit('u_1')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Chiến thuật (12)</button>
   <button class="top-switch-btn" id="topBtn_u_6" onclick="quickSwitchUnit('u_6')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg> Video chữa (775)</button>
 </nav>

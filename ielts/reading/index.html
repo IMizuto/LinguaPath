@@ -1072,6 +1072,7 @@
   }
 
 </style>
+  <link rel="stylesheet" href="../../assets/lp-mobile-layout.css?v=1">
 </head>
 <body>
   <script>
@@ -1126,7 +1127,10 @@
   </div>
 </header>
 
-<nav class="top-switch lp-glass" aria-label="Chế độ luyện IELTS Reading">
+<div class="lp-mobile-exam-actions" aria-label="Lối tắt thi thử IELTS">
+    <button class="lp-mobile-exam-button" id="lpMobileExamButton" type="button" onclick="openReadingPracticeZone()">Thi thử</button>
+  </div>
+  <nav class="top-switch lp-glass" aria-label="Chế độ luyện IELTS Reading">
   <button class="top-switch-btn active" id="topBtn_u_3" onclick="quickSwitchUnit('u_3')">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
     <span>Từ vựng (2.9k)</span>
@@ -1135,9 +1139,9 @@
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
     <span>Đọc song ngữ (318)</span>
   </button>
-  <button class="top-switch-btn" id="topBtn_pz" onclick="openReadingPracticeZone()">
+  <button class="top-switch-btn lp-exam-tab" id="topBtn_pz" onclick="openReadingPracticeZone()">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-    <span>Phòng CBT (184)</span>
+    <span>Thi thử (184)</span>
   </button>
   <button class="top-switch-btn" id="topBtn_u_1" onclick="quickSwitchUnit('u_1')">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>

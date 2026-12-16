@@ -2977,6 +2977,7 @@
     const updatedBook = await DB.updateBook(snapBookId, {
       currentChapter: snapChIdx,
       scrollPct: targetRestorePct,
+      hasReadingPosition: true,
       lastReadAt: Date.now()
     });
     if (!activeBook || activeBook.id !== snapBookId || snapNavSeq !== chapterNavSeq || !isReaderOpen()) return;
@@ -5038,7 +5039,8 @@
     await refreshShelf();
     try {
       const params = new URLSearchParams(location.search);
-      const bookId = params.get("book");
+      const localParams = new URLSearchParams(location.hash.slice(1));
+      const bookId = localParams.get("book") || params.get("book");
       if (bookId) await openBook(bookId);
     } catch (e) {}
   }

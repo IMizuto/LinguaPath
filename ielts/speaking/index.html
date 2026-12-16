@@ -68,6 +68,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
   <link rel="stylesheet" href="speaking.css?v=12">
+  <link rel="stylesheet" href="../../assets/lp-mobile-layout.css?v=1">
 </head>
 <body>
   <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
@@ -150,7 +151,10 @@
     <!-- KHU VỰC LÀM VIỆC CHÍNH -->
     <main class="main-area" id="mainArea">
 
-      <!-- Thanh chuyển nhanh 5 Phân hệ -->
+      <div class="lp-mobile-exam-actions" aria-label="Lối tắt thi thử IELTS">
+    <button class="lp-mobile-exam-button" id="lpMobileExamButton" type="button" onclick="window.openPracticeZoneFromStudio?.()" disabled>Thi thử</button>
+  </div>
+  <!-- Thanh chuyển nhanh 5 Phân hệ -->
       <nav class="top-switch lp-glass" id="topSwitch" role="tablist" aria-label="Phân hệ IELTS Speaking">
         <button type="button" class="top-switch-btn" id="topBtn_u_1" data-unit="u_1" title="Collocations, Idioms &amp; Expressions Band 7.0–9.0 SRS">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
@@ -168,9 +172,9 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
           <span>Phát âm &amp; CT (112)</span>
         </button>
-        <button type="button" class="top-switch-btn sp-top-pz-btn" id="topBtn_u_6" data-unit="u_6" title="Phòng thi thử thật IELTS Practice Zone (1,084 bộ đề)">
+        <button type="button" class="top-switch-btn sp-top-pz-btn lp-exam-tab" id="topBtn_u_6" data-unit="u_6" disabled title="Phòng thi thử thật IELTS Practice Zone (1,084 bộ đề)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-          <span>Practice Zone (1,084)</span>
+          <span>Thi thử (1,084)</span>
         </button>
       </nav>
 
@@ -856,7 +860,7 @@
   <script src="../../assets/s4-whisper.js?v=9"></script>
   <script src="../../assets/lp-ai-verifier.js?v=13"></script>
   <script src="../../assets/lp-vocab-collector.js?v=1"></script>
-  <script src="speaking.js?v=38"></script>
+  <script src="speaking.js?v=39"></script>
 <script src="../../assets/s4-offline.js"></script>
 </body>
 </html>

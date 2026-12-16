@@ -1,0 +1,95 @@
+/* Keep primary mobile actions outside the horizontally scrollable lesson tabs. */
+.lp-mobile-exam-actions,
+.lp-writing-jump { display: none; }
+
+.lp-home-resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
+  margin-block: 0 12px;
+  padding: 10px 14px;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--lg-line, #7e9b90);
+  border-radius: 12px;
+}
+.lp-home-resume[hidden] { display: none; }
+.lp-home-resume strong { flex: 0 0 auto; color: var(--lg-accent, #148466); }
+.lp-home-resume span { min-inline-size: 0; overflow-wrap: anywhere; text-align: end; }
+.lp-book-coach { margin-block: 16px; }
+.lp-book-coach:empty { margin: 0; }
+
+@media (max-width: 640px) {
+  .lp-mobile-exam-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-inline-size: 100%;
+    padding: 5px 10px;
+  }
+  .lp-mobile-exam-button {
+    min-inline-size: 90px;
+    min-block-size: 44px;
+    inline-size: max-content;
+    padding: 8px 18px;
+    border-radius: 11px;
+    border: 1px solid #148466;
+    background: #11684f;
+    color: #fff;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .lp-mobile-exam-button:disabled { opacity: .65; cursor: wait; }
+  .lp-mobile-exam-button:focus-visible,
+  .lp-home-resume:focus-visible,
+  .lp-writing-jump:focus-visible {
+    outline: 2px solid var(--lg-accent, #148466);
+    outline-offset: 3px;
+  }
+  /* Writing places its lesson strip inside the header. Make the shortcut
+     a full row after the main controls, just like the other skills. */
+  .topbar > .lp-mobile-exam-actions {
+    order: 3;
+    flex: 1 0 100%;
+    padding-inline: 0;
+  }
+  .topbar > .top-switch { order: 4; }
+  .top-switch .lp-exam-tab { display: none !important; }
+  .top-switch .top-switch-btn:not(.lp-exam-tab) { min-block-size: 44px; }
+
+  .lp-home-mobile-header {
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+  }
+  .lp-home-mobile-header .lp-top-left { flex-basis: 100%; }
+  .lp-home-mobile-header .lp-top-actions {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #btnGlobalSearch, #btnHomeSettings, #homeDarkBtn,
+  #s4UserTopBar #s4MenuToggle {
+    inline-size: 44px !important;
+    min-inline-size: 44px !important;
+    block-size: 44px !important;
+    min-block-size: 44px !important;
+  }
+
+  .w-free-editor-tools { flex-wrap: wrap; }
+  .w-free-editor-tools .lp-writing-jump {
+    display: inline-flex;
+    min-block-size: 44px;
+  }
+  .w-free-submit-group .btn {
+    min-block-size: 44px;
+    scroll-margin-block: 14px;
+  }
+  .w-free-editor-col .w-free-essay-input {
+    min-block-size: 160px;
+    min-block-size: clamp(160px, 36dvh, 265px);
+  }
+}

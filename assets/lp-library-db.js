@@ -424,6 +424,7 @@
         currentChapter: Number(b.currentChapter || 0),
         chapterCount: Number(b.chapterCount || 1),
         progressPct: Number(b.progressPct || 0),
+        hasReadingPosition: b.hasReadingPosition === true || Number(b.scrollPct || 0) > 0,
         imageCount: Number(b.imageCount || 0),
         byteSize: Number(b.byteSize || 0),
         hasAudio: Boolean(b.hasAudio),

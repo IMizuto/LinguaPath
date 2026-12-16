@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-free-";
-const CACHE_NAME = "lp-free-shell-v199";
+const CACHE_NAME = "lp-free-shell-v200";
 const OFFLINE_CACHE = "lp-free-offline-v1";
 const WHISPER_CACHE = "lp-free-whisper-v1";
 const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
@@ -22,6 +22,7 @@ const CORE_ASSETS = [
   "./manifest.json",
   "./icon-192.png",
   "./assets/s4-ui.css",
+  "./assets/lp-mobile-layout.css",
   "./assets/s4-ui.js",
   "./auth.js",
   "./assets/ghibli/ghibli-theme.css",

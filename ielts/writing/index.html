@@ -59,6 +59,7 @@
       .top-switch-btn { flex-shrink: 0; white-space: nowrap; }
     }
   </style>
+  <link rel="stylesheet" href="../../assets/lp-mobile-layout.css?v=1">
 </head>
 <body>
   <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
@@ -85,7 +86,10 @@
       </div>
     </div>
 
-    <!-- Thanh chuyển nhanh Top-switch -->
+    <div class="lp-mobile-exam-actions" aria-label="Lối tắt thi thử IELTS">
+    <button class="lp-mobile-exam-button" id="lpMobileExamButton" type="button" onclick="window.switchWritingUnit?.('u_6')">Thi thử</button>
+  </div>
+  <!-- Thanh chuyển nhanh Top-switch -->
     <div class="top-switch" id="topSwitch">
       <button type="button" class="top-switch-btn active" id="topBtn_u_3" onclick="window.switchWritingUnit('u_3')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
@@ -103,9 +107,9 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
         <span>Lý thuyết<span class="w-pill-sub"> (42)</span></span>
       </button>
-      <button type="button" class="top-switch-btn" id="topBtn_pz" onclick="window.switchWritingUnit('u_6')">
+      <button type="button" class="top-switch-btn lp-exam-tab" id="topBtn_pz" onclick="window.switchWritingUnit('u_6')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-        <span>Practice Zone<span class="w-pill-sub"> (1,183)</span></span>
+        <span>Thi thử<span class="w-pill-sub"> (1,183)</span></span>
       </button>
       <button type="button" class="top-switch-btn w-top-free-btn" id="topBtn_free" onclick="window.switchWritingUnit('free')">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -414,6 +418,7 @@
             <div class="w-free-editor-head">
               <label class="w-free-label" for="freeEssayEditor" style="margin:0;">Bài viết của bạn</label>
               <div class="w-free-editor-tools">
+                <button class="btn lp-writing-jump" type="button" onclick="const target = document.getElementById('btnFreeSubmitOffline'); target?.focus({ preventScroll: true }); target?.scrollIntoView({ block: 'nearest' });">Đến nút chấm</button>
                 <span class="word-badge" id="freeWordCountBadge">0 / 150 từ</span>
                 <button type="button" class="btn mini-btn" id="btnFreeClearDraft" title="Xóa nháp đề, ảnh và bài viết hiện tại">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
