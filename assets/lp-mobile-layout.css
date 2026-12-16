@@ -76,21 +76,31 @@
   .top-switch .top-switch-btn:not(.lp-exam-tab) { min-block-size: 44px; }
 
   .lp-home-mobile-header {
-    flex-wrap: wrap !important;
-    gap: 7px !important;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
   }
-  .lp-home-mobile-header .lp-top-left { flex-basis: 100%; }
+  .lp-home-mobile-header .lp-top-left {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
   .lp-home-mobile-header .lp-top-actions {
-    max-inline-size: 100%;
-    flex-wrap: wrap;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
     gap: 4px;
   }
-  #btnGlobalSearch, #btnHomeSettings, #homeDarkBtn,
-  #s4UserTopBar #s4MenuToggle {
-    inline-size: 44px !important;
-    min-inline-size: 44px !important;
-    block-size: 44px !important;
-    min-block-size: 44px !important;
+  .lp-home-mobile-header #btnGlobalSearch,
+  .lp-home-mobile-header #btnHomeSettings,
+  .lp-home-mobile-header #homeDarkBtn,
+  .lp-home-mobile-header #s4UserTopBar #s4MenuToggle,
+  .lp-home-mobile-header #s4UserTopBar .s4-top-btn.donate,
+  .lp-home-mobile-header #s4UserTopBar .s4-top-btn[onclick*="openInstallModal"] {
+    inline-size: 34px !important;
+    min-inline-size: 34px !important;
+    block-size: 34px !important;
+    min-block-size: 34px !important;
   }
 
   .w-free-editor-tools { flex-wrap: wrap; }
@@ -105,5 +115,30 @@
   .w-free-editor-col .w-free-essay-input {
     min-block-size: 160px;
     min-block-size: clamp(160px, 36dvh, 265px);
+  }
+}
+
+@media (max-width: 380px) {
+  .lp-home-mobile-header {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .lp-home-mobile-header .lp-brand { gap: 4px; }
+  .lp-home-mobile-header .lp-brand-logo {
+    inline-size: 22px;
+    block-size: 22px;
+  }
+  .lp-home-mobile-header .lp-brand-title { font-size: 13px; }
+  .lp-home-mobile-header .lp-top-actions { gap: 3px; }
+  .lp-home-mobile-header #btnGlobalSearch,
+  .lp-home-mobile-header #btnHomeSettings,
+  .lp-home-mobile-header #homeDarkBtn,
+  .lp-home-mobile-header #s4UserTopBar #s4MenuToggle,
+  .lp-home-mobile-header #s4UserTopBar .s4-top-btn.donate,
+  .lp-home-mobile-header #s4UserTopBar .s4-top-btn[onclick*="openInstallModal"] {
+    inline-size: 32px !important;
+    min-inline-size: 32px !important;
+    block-size: 32px !important;
+    min-block-size: 32px !important;
   }
 }
