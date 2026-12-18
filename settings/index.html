@@ -1573,6 +1573,7 @@
     }
 
     let syncPairSecretRevealed = false;
+    let syncSwitchPanelOpen = false;
     let syncBusy = false;
     let syncStatusRenderTimer = null;
     let syncRenderInProgress = false;
@@ -1626,6 +1627,7 @@
 
       if (!st.enabled || !code) {
         syncPairSecretRevealed = false;
+        syncSwitchPanelOpen = false;
         mount.innerHTML = `
           <div class="st-sync-box">
             <div class="st-sync-head">
@@ -1772,7 +1774,20 @@
           <div class="st-btn-row">
             <button type="button" class="st-btn primary" id="btnSyncNow" ${syncBusy ? "disabled" : ""}>${icon("refresh", 15)} Đồng bộ ngay</button>
             <button type="button" class="st-btn" id="btnToggleSyncQr">${icon("smartphone", 15)} ${syncPairSecretRevealed ? "Ẩn mã &amp; QR" : "Hiện mã &amp; QR ghép thiết bị"}</button>
+            <button type="button" class="st-btn" id="btnToggleSwitchCode" ${syncBusy ? "disabled" : ""}>${icon("compare", 15)} ${syncSwitchPanelOpen ? "Đóng ô nhập mã" : "Nhập mã máy khác"}</button>
           </div>
+
+          ${syncSwitchPanelOpen ? `
+            <div class="st-sync-pair-panel">
+              <div style="font-size:12.5px;font-weight:800;color:var(--lg-ink);">Chuyển sang mã đồng bộ của thiết bị khác</div>
+              <p style="margin:3px 0 0;font-size:12px;line-height:1.45;color:var(--lg-ink-sub);">Nếu bạn đã lỡ bật đồng bộ trên cả 2 máy, hãy dán mã <code>LP-...</code> (hoặc link <code>#sync=...</code>) của máy chính vào đây. Dữ liệu học trên máy này và máy kia sẽ được gộp thông minh.</p>
+              <div class="st-sync-link-row">
+                <input type="text" class="st-input" id="inpSwitchSyncCode" autocomplete="off" spellcheck="false" placeholder="LP-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XX">
+                <button type="button" class="st-btn" id="btnPasteSwitchCode" ${syncBusy ? "disabled" : ""}>Dán</button>
+                <button type="button" class="st-btn primary" id="btnApplySwitchCode" ${syncBusy ? "disabled" : ""}>Chuyển &amp; Gộp dữ liệu</button>
+              </div>
+            </div>
+          ` : ""}
 
           ${syncPairSecretRevealed ? `
             <div class="st-sync-pair-panel">
@@ -1826,6 +1841,60 @@
 
       mount.querySelector("#btnToggleSyncQr")?.addEventListener("click", () => {
         syncPairSecretRevealed = !syncPairSecretRevealed;
+        if (syncPairSecretRevealed) syncSwitchPanelOpen = false;
+        renderSyncSection();
+      });
+
+      mount.querySelector("#btnToggleSwitchCode")?.addEventListener("click", () => {
+        syncSwitchPanelOpen = !syncSwitchPanelOpen;
+        if (syncSwitchPanelOpen) syncPairSecretRevealed = false;
+        renderSyncSection();
+      });
+
+      mount.querySelector("#btnPasteSwitchCode")?.addEventListener("click", async () => {
+        const inp = mount.querySelector("#inpSwitchSyncCode");
+        if (!inp) return;
+        try {
+          const txt = await navigator.clipboard.readText();
+          if (txt) inp.value = txt.trim();
+        } catch {
+          inp.focus();
+          window.S4UI?.toast?.("info", "Hãy chạm giữ vào ô nhập và chọn Dán.");
+        }
+      });
+
+      mount.querySelector("#btnApplySwitchCode")?.addEventListener("click", async () => {
+        const raw = mount.querySelector("#inpSwitchSyncCode")?.value || "";
+        const norm = window.LPSync?.normalizeSyncCode ? window.LPSync.normalizeSyncCode(raw) : null;
+        if (!norm) {
+          window.S4UI?.toast?.("error", "Mã đồng bộ không hợp lệ. Vui lòng kiểm tra đủ 26 ký tự LP-...");
+          return;
+        }
+        if (norm === code) {
+          window.S4UI?.toast?.("info", "Thiết bị này đang dùng đúng mã đồng bộ đó rồi.");
+          return;
+        }
+        const ok = window.S4UI?.confirm
+          ? await window.S4UI.confirm("Chuyển máy này sang dùng mã đồng bộ mới? Dữ liệu học hiện tại trên máy này và trên mã mới sẽ được gộp thông minh.", {
+              title: "Chuyển sang mã thiết bị khác", tone: "info", confirmText: "Chuyển & Gộp"
+            })
+          : confirm("Chuyển máy này sang mã đồng bộ mới và gộp dữ liệu?");
+        if (!ok) return;
+        syncBusy = true;
+        renderSyncSection();
+        const res = await eng.linkWithCode(norm, { mode: "merge" });
+        syncBusy = false;
+        if (res.ok) {
+          syncSwitchPanelOpen = false;
+          syncAppearanceUi();
+          syncSpeechUi();
+          syncGoalsUi();
+          renderProfileAndAccount();
+          flashSaved("data");
+          window.S4UI?.toast?.("success", "Đã chuyển mã và gộp dữ liệu tự động thành công.");
+        } else {
+          window.S4UI?.toast?.("error", res.error || "Không thể chuyển sang mã đồng bộ này.");
+        }
         renderSyncSection();
       });
 
@@ -1868,6 +1937,7 @@
         if (!ok) return;
         eng.disconnectLocal();
         syncPairSecretRevealed = false;
+        syncSwitchPanelOpen = false;
         renderSyncSection();
         window.S4UI?.toast?.("info", "Đã ngắt đồng bộ trên thiết bị này.");
       });
@@ -1884,6 +1954,7 @@
         const res = await eng.deleteCloudVault();
         syncBusy = false;
         syncPairSecretRevealed = false;
+        syncSwitchPanelOpen = false;
         renderSyncSection();
         if (res.ok) {
           flashSaved("data");
@@ -1939,7 +2010,7 @@
     window.addEventListener("lp-sync-status", () => {
       if (syncBusy || syncRenderInProgress) return;
       const activeId = document.activeElement && document.activeElement.id;
-      if (activeId === "inpSyncServerUrl" || activeId === "inpSyncServerUrlActive" || activeId === "inpLinkSyncCode") return;
+      if (activeId === "inpSyncServerUrl" || activeId === "inpSyncServerUrlActive" || activeId === "inpLinkSyncCode" || activeId === "inpSwitchSyncCode") return;
       clearTimeout(syncStatusRenderTimer);
       syncStatusRenderTimer = setTimeout(() => {
         if (!syncBusy) renderSyncSection();
