@@ -563,6 +563,115 @@
       flex-shrink: 0;
       accent-color: #dc2626;
     }
+
+    .st-sync-box {
+      padding: 13px;
+      border-radius: 16px;
+      border: 1px solid var(--lg-hairline-strong);
+      background: var(--lg-wash);
+      margin-bottom: 14px;
+    }
+    .st-sync-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .st-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .st-sync-pill.synced { background: rgba(16, 185, 129, 0.14); color: #059669; border-color: rgba(16, 185, 129, 0.3); }
+    html.dark .st-sync-pill.synced { color: #34d399; }
+    .st-sync-pill.syncing, .st-sync-pill.pending { background: rgba(37, 99, 235, 0.14); color: #2563eb; border-color: rgba(37, 99, 235, 0.3); }
+    html.dark .st-sync-pill.syncing, html.dark .st-sync-pill.pending { color: #60a5fa; }
+    .st-sync-pill.offline { background: rgba(217, 119, 6, 0.14); color: #b45309; border-color: rgba(217, 119, 6, 0.3); }
+    html.dark .st-sync-pill.offline { color: #fbbf24; }
+    .st-sync-pill.error { background: rgba(220, 38, 38, 0.14); color: #dc2626; border-color: rgba(220, 38, 38, 0.3); }
+    html.dark .st-sync-pill.error { color: #fca5a5; }
+    .st-sync-pill.disabled { background: rgba(148, 163, 184, 0.16); color: var(--lg-ink-sub); border-color: var(--lg-hairline); }
+    .st-sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .st-sync-pair-panel {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px dashed var(--lg-hairline-strong);
+      background: var(--lg-surface-strong);
+    }
+    .st-sync-qr-grid {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+    @media (max-width: 540px) {
+      .st-sync-qr-grid {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+      }
+    }
+    .st-sync-qr-frame {
+      padding: 8px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      display: inline-flex;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .st-sync-code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--lg-hairline-strong);
+      background: var(--lg-wash);
+      color: var(--lg-ink);
+      word-break: break-all;
+      user-select: all;
+    }
+    .st-sync-link-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .st-sync-link-row .st-input {
+      flex: 1 1 210px;
+      min-width: 0;
+    }
+    .st-sync-adv {
+      margin-top: 10px;
+      border-top: 1px solid var(--lg-hairline);
+      padding-top: 10px;
+    }
+    .st-sync-adv summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--lg-ink-sub);
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
   </style>
 </head>
 <body>
@@ -589,7 +698,7 @@
       <a class="st-anchor-pill" href="#sec-speech">Giọng đọc</a>
       <a class="st-anchor-pill" href="#sec-goals">Mục tiêu</a>
       <a class="st-anchor-pill" href="#sec-profile">Hồ sơ</a>
-      <a class="st-anchor-pill" href="#sec-data">Offline &amp; Sao lưu</a>
+      <a class="st-anchor-pill" href="#sec-data">Đồng bộ &amp; Offline</a>
       <a class="st-anchor-pill" href="#sec-account">AI &amp; Thiết bị</a>
     </nav>
 
@@ -769,20 +878,22 @@
         <div id="stProfileMount"></div>
       </section>
 
-      <!-- 5. Gói Offline & Sao lưu JSON -->
+      <!-- 5. Đồng bộ Tự động E2EE, Gói Offline & Sao lưu JSON -->
       <section class="st-card lp-glass" id="sec-data">
         <div class="st-card-head">
           <div class="st-card-title-group">
             <div class="st-card-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
             </div>
             <div>
-              <h2 class="st-card-title">Gói Offline &amp; Sao lưu JSON</h2>
-              <p class="st-card-desc">Lưu học liệu khi mất mạng và xuất dữ liệu cá nhân an toàn</p>
+              <h2 class="st-card-title">Đồng bộ Tự động, Gói Offline &amp; Sao lưu JSON</h2>
+              <p class="st-card-desc">Đồng bộ tự động mã hóa đầu-cuối (E2EE · Zero-PII), học liệu ngoại tuyến và xuất tệp JSON</p>
             </div>
           </div>
           <span class="st-saved-badge" id="badge-data" role="status" aria-live="polite">✓ Đã lưu</span>
         </div>
+
+        <div id="stSyncMount"></div>
 
         <div class="st-offline-list">
           <div class="st-offline-row" data-offline-item>
@@ -891,7 +1002,8 @@
   <script src="../assets/s4-ui.js?v=71"></script>
   <script src="../assets/s4-offline.js"></script>
   <script src="../assets/lp-ai-verifier.js?v=13"></script>
-  <script src="../auth.js?v=45"></script>
+  <script src="../assets/lp-sync.js?v=2"></script>
+  <script src="../auth.js?v=47"></script>
   <script src="../assets/ghibli/ghibli-theme.js?v=30"></script>
   <script>
   (function () {
@@ -919,11 +1031,13 @@
       "s4_read_last_rendered_html", "s4_read_last_sidebar_html", "s4_read_last_lesson_cache"
     ];
     const SENSITIVE_KEYS = [
-      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "lp_ai_proxy_url_v1", "lp_ai_judge_passkey_v1", "lp_ai_verifier_model_v1", "lp_local_profile_v1", "s4_fb_admin_auth_v1"
+      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "lp_ai_proxy_url_v1", "lp_ai_judge_passkey_v1", "lp_ai_verifier_model_v1", "lp_local_profile_v1", "s4_fb_admin_auth_v1",
+      "lp_e2ee_sync_code_v1", "lp_e2ee_sync_meta_v1", "lp_e2ee_sync_url_v1", "lp_e2ee_sync_tombs_v1"
     ];
 
     function isProgressKey(k) {
       if (!k) return false;
+      if (k.startsWith("lp_e2ee_sync_")) return false;
       if (EXTRA_BACKUP_KEYS.includes(k) || k.startsWith("lp_pz_draft_") || k.startsWith("lp_toeic_")) return true;
       if (!k.startsWith("s4_") || k.startsWith("s4_auth_") || k === "s4_fb_admin_auth_v1") return false;
       if (k === "s4_vocab_dark" || k === "s4_theme_style" || k === "s4_theme_mode" || k === "s4_dock_min" || k === "s4_dock_hidden" || k.startsWith("s4_ghibli_")) return false;
@@ -1458,14 +1572,390 @@
       });
     }
 
+    let syncPairSecretRevealed = false;
+    let syncBusy = false;
+    let syncStatusRenderTimer = null;
+    let syncRenderInProgress = false;
+
+    function formatSyncAgo(ts) {
+      const n = Number(ts || 0);
+      if (!n) return "Chưa đồng bộ lần nào";
+      const diffSec = Math.max(0, Math.floor((Date.now() - n) / 1000));
+      if (diffSec < 15) return "Vừa xong";
+      if (diffSec < 60) return diffSec + " giây trước";
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return mins + " phút trước";
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return hrs + " giờ trước";
+      return Math.floor(hrs / 24) + " ngày trước";
+    }
+
+    function buildSyncPairUrl(code) {
+      try {
+        const u = new URL(location.href);
+        u.search = "";
+        u.hash = "sync=" + code;
+        return u.toString();
+      } catch {
+        return "https://imizuto.github.io/LinguaPath/settings/index.html#sync=" + code;
+      }
+    }
+
+    async function renderSyncSection() {
+      if (syncRenderInProgress) return;
+      syncRenderInProgress = true;
+      try {
+        await renderSyncSectionInner();
+      } finally {
+        syncRenderInProgress = false;
+      }
+    }
+
+    async function renderSyncSectionInner() {
+      const mount = document.getElementById("stSyncMount");
+      if (!mount) return;
+      const esc = (s) => window.S4UI?.escapeHtml ? window.S4UI.escapeHtml(String(s || "")) : String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+      const icon = (n, sz) => window.S4UI?.icon ? window.S4UI.icon(n, sz || 15) : "";
+      const eng = window.S4Auth?.getSyncEngine?.() || (window.S4Auth?.ensureSyncLoaded ? await window.S4Auth.ensureSyncLoaded() : null);
+      if (!eng) {
+        mount.innerHTML = `<div class="st-sync-box"><p style="margin:0;font-size:13px;color:var(--lg-ink-sub);">Không tải được mô-đun Đồng bộ Tự động E2EE.</p></div>`;
+        return;
+      }
+      const st = eng.getStatus();
+      const code = eng.getSyncCode();
+
+      if (!st.enabled || !code) {
+        syncPairSecretRevealed = false;
+        mount.innerHTML = `
+          <div class="st-sync-box">
+            <div class="st-sync-head">
+              <div>
+                <div style="font-size:14.5px;font-weight:800;color:var(--lg-ink);display:flex;align-items:center;gap:7px;">
+                  ${icon("lock", 16)} Đồng bộ Tự động giữa các thiết bị (E2EE · Zero-PII)
+                </div>
+                <p style="margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--lg-ink-sub);">
+                  Mã hóa đầu-cuối <code>AES-256-GCM</code> ngay trên thiết bị trước khi gửi. Không cần email/tài khoản (Luật 91/2025/QH15). Tự động đồng bộ tiến độ học và cài đặt (giao diện, giọng đọc, mục tiêu) — không gửi tên, ảnh, sách hay khóa API.
+                </p>
+              </div>
+              <span class="st-sync-pill disabled"><span class="st-sync-dot"></span>Đang tắt (Chỉ lưu trên máy)</span>
+            </div>
+            <div class="st-btn-row">
+              <button type="button" class="st-btn primary" id="btnEnableAutoSync" ${syncBusy ? "disabled" : ""}>${icon("zap", 15)} Bật Tự đồng bộ trên máy này</button>
+            </div>
+            <div class="st-sync-pair-panel">
+              <div style="font-size:12.5px;font-weight:800;color:var(--lg-ink);">Đã có mã từ máy tính hoặc điện thoại khác?</div>
+              <p style="margin:3px 0 0;font-size:12px;color:var(--lg-ink-sub);">Dán mã đồng bộ <code>LP-...</code> hoặc link ghép nối vào đây (hoặc quét mã QR trên thiết bị kia bằng camera điện thoại). Dữ liệu 2 máy sẽ được gộp thông minh.</p>
+              <div class="st-sync-link-row">
+                <input type="text" class="st-input" id="inpLinkSyncCode" autocomplete="off" spellcheck="false" placeholder="LP-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XX">
+                <button type="button" class="st-btn" id="btnPasteSyncCode" ${syncBusy ? "disabled" : ""}>Dán</button>
+                <button type="button" class="st-btn primary" id="btnConnectSyncCode" ${syncBusy ? "disabled" : ""}>Kết nối &amp; Gộp dữ liệu</button>
+              </div>
+            </div>
+            <details class="st-sync-adv">
+              <summary>${icon("sliders", 14)} Tùy chỉnh máy chủ đồng bộ (tùy chọn)</summary>
+              <div class="st-sync-link-row" style="margin-top:8px;">
+                <input type="url" class="st-input" id="inpSyncServerUrl" autocomplete="off" value="${esc(st.syncUrl)}">
+                <button type="button" class="st-btn" id="btnSaveSyncUrl">Lưu URL</button>
+                <button type="button" class="st-btn" id="btnResetSyncUrl">Mặc định</button>
+              </div>
+            </details>
+          </div>`;
+
+        mount.querySelector("#btnEnableAutoSync")?.addEventListener("click", async () => {
+          syncBusy = true;
+          renderSyncSection();
+          const res = await eng.enableNewVault();
+          syncBusy = false;
+          syncPairSecretRevealed = true;
+          renderSyncSection();
+          if (res.ok) {
+            flashSaved("data");
+            window.S4UI?.toast?.("success", "Đã bật Tự đồng bộ E2EE! Hãy lưu hoặc quét QR để ghép thiết bị khác.");
+          } else {
+            window.S4UI?.toast?.("warn", res.error || "Đã tạo mã đồng bộ, nhưng chưa đẩy được lên máy chủ lúc này.");
+          }
+        });
+
+        mount.querySelector("#btnPasteSyncCode")?.addEventListener("click", async () => {
+          const inp = mount.querySelector("#inpLinkSyncCode");
+          if (!inp) return;
+          try {
+            const txt = await navigator.clipboard.readText();
+            if (txt) inp.value = txt.trim();
+          } catch {
+            inp.focus();
+            window.S4UI?.toast?.("info", "Hãy chạm giữ vào ô nhập và chọn Dán.");
+          }
+        });
+
+        mount.querySelector("#btnConnectSyncCode")?.addEventListener("click", async () => {
+          const raw = mount.querySelector("#inpLinkSyncCode")?.value || "";
+          if (!raw.trim()) {
+            window.S4UI?.toast?.("warn", "Hãy nhập hoặc dán mã đồng bộ LP-... trước.");
+            return;
+          }
+          syncBusy = true;
+          renderSyncSection();
+          const res = await eng.linkWithCode(raw, { mode: "merge" });
+          syncBusy = false;
+          if (res.ok) {
+            syncAppearanceUi();
+            syncSpeechUi();
+            syncGoalsUi();
+            renderProfileAndAccount();
+            flashSaved("data");
+            window.S4UI?.toast?.("success", "Đã kết nối và gộp dữ liệu tự động thành công.");
+          } else {
+            window.S4UI?.toast?.("error", res.error || "Không thể kết nối mã đồng bộ này.");
+          }
+          renderSyncSection();
+        });
+
+        mount.querySelector("#btnSaveSyncUrl")?.addEventListener("click", () => {
+          try {
+            const urlVal = mount.querySelector("#inpSyncServerUrl")?.value || "";
+            eng.setSyncUrl(urlVal);
+            flashSaved("data");
+            window.S4UI?.toast?.("success", "Đã lưu địa chỉ máy chủ đồng bộ.");
+            renderSyncSection();
+          } catch (err) {
+            window.S4UI?.toast?.("error", err?.message || "URL không hợp lệ.");
+          }
+        });
+
+        mount.querySelector("#btnResetSyncUrl")?.addEventListener("click", () => {
+          eng.setSyncUrl("");
+          flashSaved("data");
+          window.S4UI?.toast?.("info", "Đã khôi phục URL máy chủ đồng bộ mặc định.");
+          renderSyncSection();
+        });
+        return;
+      }
+
+      let pillClass = "synced";
+      let pillText = "Đã đồng bộ";
+      if (st.remoteDeleted || st.status === "error") {
+        pillClass = "error";
+        pillText = st.remoteDeleted ? "Đã xóa trên mây" : "Lỗi đồng bộ";
+      } else if (st.status === "offline") {
+        pillClass = "offline";
+        pillText = "Ngoại tuyến";
+      } else if (st.status === "syncing") {
+        pillClass = "syncing";
+        pillText = "Đang đồng bộ...";
+      } else if (st.dirty || st.status === "pending") {
+        pillClass = "pending";
+        pillText = "Chờ đẩy bản mới";
+      }
+
+      const sizeKb = st.lastSizeBytes ? `${Math.max(1, Math.round(st.lastSizeBytes / 1024))} KB` : "Chưa đo";
+      const pairUrl = buildSyncPairUrl(code);
+      const qrSvg = syncPairSecretRevealed && window.LPSync?.renderQrSvg
+        ? window.LPSync.renderQrSvg(pairUrl, { size: 176 })
+        : "";
+
+      mount.innerHTML = `
+        <div class="st-sync-box">
+          <div class="st-sync-head">
+            <div>
+              <div style="font-size:14.5px;font-weight:800;color:var(--lg-ink);display:flex;align-items:center;gap:7px;">
+                ${icon("lock", 16)} Đồng bộ Tự động E2EE (Zero-PII)
+              </div>
+              <div style="margin-top:4px;font-size:12.5px;color:var(--lg-ink-sub);">
+                Lần cuối: <strong>${esc(formatSyncAgo(st.lastSyncAt))}</strong> &nbsp;•&nbsp; Phiên bản: <strong>#${st.rev || 0}</strong> &nbsp;•&nbsp; Gói mã hóa: <strong>${esc(sizeKb)}</strong>
+              </div>
+              ${st.lastError ? `<div style="margin-top:6px;font-size:12px;font-weight:700;color:#dc2626;">${esc(st.lastError)}</div>` : ""}
+            </div>
+            <span class="st-sync-pill ${pillClass}"><span class="st-sync-dot"></span>${esc(pillText)}</span>
+          </div>
+
+          <div class="st-btn-row">
+            <button type="button" class="st-btn primary" id="btnSyncNow" ${syncBusy ? "disabled" : ""}>${icon("refresh", 15)} Đồng bộ ngay</button>
+            <button type="button" class="st-btn" id="btnToggleSyncQr">${icon("smartphone", 15)} ${syncPairSecretRevealed ? "Ẩn mã &amp; QR" : "Hiện mã &amp; QR ghép thiết bị"}</button>
+          </div>
+
+          ${syncPairSecretRevealed ? `
+            <div class="st-sync-pair-panel">
+              <div class="st-sync-qr-grid">
+                <div class="st-sync-qr-frame">${qrSvg}</div>
+                <div style="min-width:0;width:100%;">
+                  <div style="font-size:12.5px;font-weight:800;color:var(--lg-ink);margin-bottom:6px;">Mã đồng bộ E2EE riêng của bạn:</div>
+                  <div class="st-sync-code-box">${esc(code)}</div>
+                  <p style="margin:7px 0 9px;font-size:12px;line-height:1.45;color:var(--lg-ink-sub);">
+                    Dùng camera điện thoại quét QR (hoặc sao chép mã dán vào máy khác). <strong>Hãy lưu giữ mã này an toàn</strong> — hệ thống Zero-PII không lưu bản sao mã của bạn để khôi phục nếu làm mất trên mọi thiết bị.
+                  </p>
+                  <div class="st-btn-row">
+                    <button type="button" class="st-btn" id="btnCopySyncCode">${icon("copy", 14)} Sao chép mã</button>
+                    <button type="button" class="st-btn" id="btnCopySyncLink">${icon("external", 14)} Sao chép link 1 chạm</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          <details class="st-sync-adv">
+            <summary>${icon("sliders", 14)} Tùy chọn máy chủ, Ngắt kết nối hoặc Xóa trên mây</summary>
+            <div class="st-sync-link-row" style="margin-top:8px;">
+              <input type="url" class="st-input" id="inpSyncServerUrlActive" autocomplete="off" value="${esc(st.syncUrl)}">
+              <button type="button" class="st-btn" id="btnSaveSyncUrlActive">Lưu URL</button>
+            </div>
+            <div class="st-btn-row" style="margin-top:10px;">
+              <button type="button" class="st-btn" id="btnDisconnectSync">${icon("logout", 14)} Ngắt đồng bộ trên máy này</button>
+              <button type="button" class="st-btn danger" id="btnDeleteCloudVault" ${syncBusy ? "disabled" : ""}>${icon("trash", 14)} Xóa vĩnh viễn trên mây</button>
+            </div>
+          </details>
+        </div>`;
+
+      mount.querySelector("#btnSyncNow")?.addEventListener("click", async () => {
+        syncBusy = true;
+        renderSyncSection();
+        const res = await eng.syncNow({ force: true, allowRecreate: st.remoteDeleted });
+        syncBusy = false;
+        if (res.ok) {
+          syncAppearanceUi();
+          syncSpeechUi();
+          syncGoalsUi();
+          renderProfileAndAccount();
+          flashSaved("data");
+          window.S4UI?.toast?.("success", "Đã đồng bộ dữ liệu hai chiều thành công.");
+        } else {
+          window.S4UI?.toast?.("warn", res.error || "Chưa thể đồng bộ lúc này.");
+        }
+        renderSyncSection();
+      });
+
+      mount.querySelector("#btnToggleSyncQr")?.addEventListener("click", () => {
+        syncPairSecretRevealed = !syncPairSecretRevealed;
+        renderSyncSection();
+      });
+
+      mount.querySelector("#btnCopySyncCode")?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          window.S4UI?.toast?.("success", "Đã sao chép mã đồng bộ.");
+        } catch {
+          window.S4UI?.toast?.("info", "Hãy chạm giữ vào khung mã để sao chép.");
+        }
+      });
+
+      mount.querySelector("#btnCopySyncLink")?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pairUrl);
+          window.S4UI?.toast?.("success", "Đã sao chép link ghép nối (#sync không gửi lên máy chủ web).");
+        } catch {
+          window.S4UI?.toast?.("info", "Không thể truy cập clipboard tự động.");
+        }
+      });
+
+      mount.querySelector("#btnSaveSyncUrlActive")?.addEventListener("click", () => {
+        try {
+          const urlVal = mount.querySelector("#inpSyncServerUrlActive")?.value || "";
+          eng.setSyncUrl(urlVal);
+          flashSaved("data");
+          window.S4UI?.toast?.("success", "Đã cập nhật URL máy chủ đồng bộ.");
+          renderSyncSection();
+        } catch (err) {
+          window.S4UI?.toast?.("error", err?.message || "URL không hợp lệ.");
+        }
+      });
+
+      mount.querySelector("#btnDisconnectSync")?.addEventListener("click", async () => {
+        const ok = window.S4UI?.confirm
+          ? await window.S4UI.confirm("Ngắt đồng bộ trên máy này? Dữ liệu học cục bộ và hòm trên mây vẫn được giữ nguyên cho thiết bị khác.", {
+              title: "Ngắt đồng bộ thiết bị", tone: "warn", confirmText: "Ngắt trên máy này"
+            })
+          : confirm("Ngắt đồng bộ trên máy này?");
+        if (!ok) return;
+        eng.disconnectLocal();
+        syncPairSecretRevealed = false;
+        renderSyncSection();
+        window.S4UI?.toast?.("info", "Đã ngắt đồng bộ trên thiết bị này.");
+      });
+
+      mount.querySelector("#btnDeleteCloudVault")?.addEventListener("click", async () => {
+        const ok = window.S4UI?.confirm
+          ? await window.S4UI.confirm("Xóa VĨNH VIỄN bản sao mã hóa trên máy chủ đám mây? Dữ liệu học đang lưu trên máy này vẫn được giữ nguyên.", {
+              title: "Xóa hòm dữ liệu trên mây", tone: "danger", confirmText: "Xóa trên mây"
+            })
+          : confirm("Xóa vĩnh viễn hòm dữ liệu trên mây?");
+        if (!ok) return;
+        syncBusy = true;
+        renderSyncSection();
+        const res = await eng.deleteCloudVault();
+        syncBusy = false;
+        syncPairSecretRevealed = false;
+        renderSyncSection();
+        if (res.ok) {
+          flashSaved("data");
+          window.S4UI?.toast?.("success", "Đã xóa vĩnh viễn dữ liệu mã hóa trên mây.");
+        } else {
+          window.S4UI?.toast?.("error", res.error || "Không thể xóa dữ liệu trên mây.");
+        }
+      });
+    }
+
+    async function handleIncomingSyncHash() {
+      const hashCode = window.LPSync?.parseSyncCodeFromHash?.(location.hash);
+      if (!hashCode) return;
+      try {
+        history.replaceState(null, "", location.pathname + location.search + "#sec-data");
+      } catch {}
+      const eng = window.S4Auth?.ensureSyncLoaded ? await window.S4Auth.ensureSyncLoaded() : null;
+      if (!eng) return;
+      if (eng.getSyncCode() === hashCode) {
+        await eng.syncNow({ force: true });
+        renderSyncSection();
+        return;
+      }
+      const ok = window.S4UI?.confirm
+        ? await window.S4UI.confirm("Kết nối thiết bị này vào nhóm Đồng bộ Tự động E2EE từ mã QR/liên kết vừa mở? Dữ liệu học trên máy hiện tại và trên mây sẽ được gộp thông minh.", {
+            title: "Ghép nối thiết bị học tập", tone: "info", confirmText: "Kết nối & Gộp"
+          })
+        : confirm("Kết nối thiết bị này với mã đồng bộ vừa quét?");
+      if (!ok) return;
+      syncBusy = true;
+      renderSyncSection();
+      const res = await eng.linkWithCode(hashCode, { mode: "merge" });
+      syncBusy = false;
+      if (res.ok) {
+        syncAppearanceUi();
+        syncSpeechUi();
+        syncGoalsUi();
+        renderProfileAndAccount();
+        flashSaved("data");
+        window.S4UI?.toast?.("success", "Đã ghép thiết bị và gộp dữ liệu thành công.");
+      } else {
+        window.S4UI?.toast?.("error", res.error || "Không thể ghép thiết bị.");
+      }
+      renderSyncSection();
+    }
+
     syncAppearanceUi();
     syncSpeechUi();
     syncGoalsUi();
     renderProfileAndAccount();
+    renderSyncSection();
+    handleIncomingSyncHash();
+    window.addEventListener("lp-sync-status", () => {
+      if (syncBusy || syncRenderInProgress) return;
+      const activeId = document.activeElement && document.activeElement.id;
+      if (activeId === "inpSyncServerUrl" || activeId === "inpSyncServerUrlActive" || activeId === "inpLinkSyncCode") return;
+      clearTimeout(syncStatusRenderTimer);
+      syncStatusRenderTimer = setTimeout(() => {
+        if (!syncBusy) renderSyncSection();
+      }, 40);
+    });
+    window.addEventListener("lp-sync-applied", () => {
+      syncAppearanceUi();
+      syncSpeechUi();
+      syncGoalsUi();
+      renderProfileAndAccount();
+    });
     window.addEventListener("storage", () => {
       syncAppearanceUi();
       syncSpeechUi();
       syncGoalsUi();
+      renderSyncSection();
     });
   })();
   </script>

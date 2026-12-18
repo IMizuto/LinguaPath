@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "linguapath-sync",
+  "main": "sync-worker.js",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": true,
+  "observability": {
+    "enabled": false,
+    "logs": {
+      "enabled": false,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
+  },
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+  "vars": {
+    "REQUIRE_ORIGIN": "true",
+    "ALLOW_LOCAL_ORIGINS": "false",
+    "RETENTION_DAYS": "180"
+  },
+  "d1_databases": [
+    {
+      "binding": "LP_SYNC_DB",
+      "database_name": "linguapath-sync-db",
+      "database_id": "4fa59c5a-a15c-42e9-a470-357cacec040d"
+    }
+  ],
+  "env": {
+    "dev": {
+      "vars": {
+        "REQUIRE_ORIGIN": "true",
+        "ALLOW_LOCAL_ORIGINS": "true",
+        "RETENTION_DAYS": "180"
+      },
+      "d1_databases": [
+        {
+          "binding": "LP_SYNC_DB",
+          "database_name": "linguapath-sync-db",
+          "database_id": "4fa59c5a-a15c-42e9-a470-357cacec040d"
+        }
+      ]
+    }
+  }
+}

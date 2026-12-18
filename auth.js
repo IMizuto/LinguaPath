@@ -1,7 +1,7 @@
-/* LinguaPath - Hồ sơ học tập Cục bộ (Local-First Zero-PII) & Điều hướng Ứng dụng
- * - Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15: không thu thập email/tài khoản, không đồng bộ đám mây.
- * - Toàn bộ tiến độ học, hồ sơ hiển thị và sách cá nhân lưu 100% cục bộ trên thiết bị (localStorage / IndexedDB)
- *   và sao lưu/chuyển thiết bị qua tệp JSON.
+/* LinguaPath - Hồ sơ học tập Cục bộ (Local-First Zero-PII) & Đồng bộ Tự động E2EE
+ * - Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15: không thu thập email/tài khoản, lưu cục bộ mặc định.
+ * - Toàn bộ tiến độ học, hồ sơ hiển thị và sách cá nhân lưu trên thiết bị (localStorage / IndexedDB);
+ *   hỗ trợ xuất/nhập tệp JSON và tùy chọn Đồng bộ Tự động E2EE (AES-256-GCM qua mã đồng bộ ẩn danh).
  */
 (function () {
   "use strict";
@@ -82,6 +82,17 @@
     "s4_listen_last_rendered_html", "s4_listen_last_sidebar_html", "s4_listen_last_lesson_cache",
     "s4_read_last_rendered_html", "s4_read_last_sidebar_html", "s4_read_last_lesson_cache"
   ];
+  const SYNC_PREF_KEYS = [
+    "s4_theme_style", "s4_theme_mode", "s4_ghibli_lite", "s4_dock_hidden", "lp_sfx_enabled",
+    "lp_en_accent", "lp_en_rate", "lp_daily_vocab_goal",
+    "lp_target_ielts_band", "lp_target_toeic_score", "lp_target_hsk_level"
+  ];
+  const PROGRESS_KEY_SET = new Set(PROGRESS_KEYS);
+  const SYNC_PREF_SET = new Set(SYNC_PREF_KEYS);
+  const SYNC_CODE_KEY = "lp_e2ee_sync_code_v1";
+  const SYNC_META_KEY = "lp_e2ee_sync_meta_v1";
+  const SYNC_TOMBS_KEY = "lp_e2ee_sync_tombs_v1";
+  const isTrackedSyncKey = k => typeof k === "string" && (PROGRESS_KEY_SET.has(k) || isTrackedDraftKey(k) || SYNC_PREF_SET.has(k));
   const TOTAL_VOCAB = 2206;
   const TOTAL_GRAMMAR = 156;
   const TOTAL_LISTENING_LESSONS = 1482;
@@ -163,11 +174,70 @@
     freeGrammarSectionsCount: 999
   };
 
-  /* ---------- Truy cập localStorage gốc ---------- */
+  /* ---------- Truy cập localStorage gốc & Hook theo dõi thay đổi cho E2EE Sync ---------- */
   const _setItem = Storage.prototype.setItem;
   const _removeItem = Storage.prototype.removeItem;
   const rawSet = (k, v) => _setItem.call(localStorage, k, v);
   const rawRemove = k => _removeItem.call(localStorage, k);
+  let hookSuspended = false;
+  let syncEngineInstance = null;
+  let syncEngineInitialized = false;
+  let syncScriptPromise = null;
+
+  function markPendingSyncMeta(ts) {
+    try {
+      if (!localStorage.getItem(SYNC_CODE_KEY)) return;
+      const raw = localStorage.getItem(SYNC_META_KEY);
+      const meta = raw ? JSON.parse(raw) : {};
+      if (meta && meta.remoteDeleted) return;
+      meta.dirty = true;
+      meta.localTs = Number(ts || Date.now());
+      if (meta.status !== "syncing") meta.status = "pending";
+      rawSet(SYNC_META_KEY, JSON.stringify(meta));
+    } catch (e) {}
+  }
+
+  function handleTrackedStorageMutation(k, prevVal, nextVal) {
+    if (!isTrackedSyncKey(k)) return;
+    const strPrev = prevVal === null || prevVal === undefined ? null : String(prevVal);
+    const strNext = nextVal === null || nextVal === undefined ? null : String(nextVal);
+    if (strPrev === strNext) return;
+    try {
+      if (PROGRESS_KEY_SET.has(k) || isTrackedDraftKey(k)) {
+        recordLocalDeletionDelta("local", k, prevVal, nextVal);
+      }
+    } catch (e) {}
+    if (syncEngineInstance) {
+      try { syncEngineInstance.schedulePush({ localTs: Date.now() }); } catch (e) {}
+    } else {
+      markPendingSyncMeta(Date.now());
+      if (localStorage.getItem(SYNC_CODE_KEY)) {
+        ensureSyncLoaded().catch(() => {});
+      }
+    }
+  }
+
+  if (typeof Storage !== "undefined" && !Storage.prototype.__lpSyncHooked) {
+    Storage.prototype.__lpSyncHooked = true;
+    Storage.prototype.setItem = function (k, v) {
+      if (hookSuspended || this !== localStorage || !isTrackedSyncKey(k)) {
+        return _setItem.call(this, k, v);
+      }
+      let prev = null;
+      try { prev = this.getItem(k); } catch (e) {}
+      _setItem.call(this, k, v);
+      handleTrackedStorageMutation(k, prev, v);
+    };
+    Storage.prototype.removeItem = function (k) {
+      if (hookSuspended || this !== localStorage || !isTrackedSyncKey(k)) {
+        return _removeItem.call(this, k);
+      }
+      let prev = null;
+      try { prev = this.getItem(k); } catch (e) {}
+      _removeItem.call(this, k);
+      handleTrackedStorageMutation(k, prev, null);
+    };
+  }
 
   function loadObj(k, fb) {
     try {
@@ -378,7 +448,33 @@
     }
     return m;
   }
-  let hookSuspended = false;
+  function readSyncPrefs() {
+    const out = {};
+    SYNC_PREF_KEYS.forEach(k => {
+      const v = localStorage.getItem(k);
+      if (v !== null) out[k] = v;
+    });
+    return out;
+  }
+  function writeSyncPrefs(map) {
+    hookSuspended = true;
+    try {
+      SYNC_PREF_KEYS.forEach(k => {
+        if (map && map[k] !== undefined && map[k] !== null) rawSet(k, String(map[k]));
+        else rawRemove(k);
+      });
+      if (map && map.lp_target_ielts_band) {
+        const cur = loadLocalProfile();
+        if (cur && String(cur.targetBand || "") !== String(map.lp_target_ielts_band)) {
+          saveLocalProfile(Object.assign({}, cur, { targetBand: String(map.lp_target_ielts_band) }));
+        }
+      }
+      try {
+        if (typeof window.applyGhibliTheme === "function") window.applyGhibliTheme();
+        else if (typeof window.applyThemeFromStorage === "function") window.applyThemeFromStorage();
+      } catch (e) {}
+    } finally { hookSuspended = false; }
+  }
   function writeProgress(map) {
     hookSuspended = true;
     try {
@@ -436,13 +532,12 @@
     }
     return out;
   }
-  function getTombstones(u) {
-    if (!u) return emptyTombs();
-    return normalizeTombs(loadObj("s4_auth_tombs_" + u, emptyTombs()));
+  function getTombstones() {
+    return normalizeTombs(loadObj(SYNC_TOMBS_KEY, emptyTombs()));
   }
-  function setTombstones(u, t) {
-    if (!u) return;
-    rawSet("s4_auth_tombs_" + u, JSON.stringify(normalizeTombs(t)));
+  function setTombstones(_u, t) {
+    const val = t === undefined ? _u : t;
+    rawSet(SYNC_TOMBS_KEY, JSON.stringify(normalizeTombs(val)));
   }
   function mergeTombstones(aRaw, bRaw) {
     const a = normalizeTombs(aRaw), b = normalizeTombs(bRaw);
@@ -1622,6 +1717,42 @@
     document.head.appendChild(st);
   }
 
+  function readQuickSyncStatus() {
+    if (syncEngineInstance) return syncEngineInstance.getStatus();
+    let code = "";
+    try { code = localStorage.getItem(SYNC_CODE_KEY) || ""; } catch (e) {}
+    if (!code) return { enabled: false, status: "disabled", rev: 0, dirty: false, remoteDeleted: false };
+    let meta = {};
+    try { meta = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "{}") || {}; } catch (e) {}
+    return {
+      enabled: true,
+      status: meta.status || "idle",
+      rev: Number(meta.rev || 0),
+      lastSyncAt: Number(meta.lastSyncAt || 0),
+      dirty: Boolean(meta.dirty),
+      remoteDeleted: Boolean(meta.remoteDeleted),
+      lastError: String(meta.lastError || "")
+    };
+  }
+
+  function renderHomeSyncBadgeHtml() {
+    const st = readQuickSyncStatus();
+    if (!st.enabled) {
+      return `<span class="s4-role-badge s4-role-free" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("shield", 12)} <span class="s4-free-full">Cục bộ · Miễn phí</span><span class="s4-free-compact">Cục bộ</span></span>`;
+    }
+    let bg = "#0d9488", dot = "#86efac", fullTxt = "Đã đồng bộ E2EE", shortTxt = "E2EE";
+    if (st.remoteDeleted || st.status === "error") {
+      bg = "#dc2626"; dot = "#fecaca"; fullTxt = "Lỗi đồng bộ"; shortTxt = "Lỗi";
+    } else if (st.status === "offline") {
+      bg = "#d97706"; dot = "#fde68a"; fullTxt = "Ngoại tuyến"; shortTxt = "Offline";
+    } else if (st.status === "syncing") {
+      bg = "#2563eb"; dot = "#bfdbfe"; fullTxt = "Đang đồng bộ..."; shortTxt = "Sync...";
+    } else if (st.dirty || st.status === "pending") {
+      bg = "#0284c7"; dot = "#bae6fd"; fullTxt = "Chờ đồng bộ"; shortTxt = "Chờ";
+    }
+    return `<a href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" class="s4-role-badge" style="background:${bg};color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:5px;" title="Mở cài đặt Đồng bộ tự động E2EE">${`<span style="width:6px;height:6px;border-radius:999px;background:${dot};flex-shrink:0;"></span>`}<span class="s4-free-full">${fullTxt}</span><span class="s4-free-compact">${shortTxt}</span></a>`;
+  }
+
   function renderTopBar() {
     injectStyles();
     if (!isHomePage()) {
@@ -1645,7 +1776,9 @@
       ? `<span style="display:inline-block;width:7px;height:7px;border-radius:999px;background:#22c55e;margin-left:2px;"></span>`
       : "";
 
-    const badge = `<span class="s4-role-badge s4-role-free" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("shield", 12)} <span class="s4-free-full">Cục bộ · Miễn phí</span><span class="s4-free-compact">Cục bộ</span></span>`;
+    const badge = renderHomeSyncBadgeHtml();
+    const syncSt = readQuickSyncStatus();
+    const syncDdLabel = syncSt.enabled ? "Đồng bộ E2EE (Đang bật)" : "Đồng bộ tự động E2EE";
 
     bar.innerHTML = `
       <div class="s4-user-left">
@@ -1663,6 +1796,7 @@
           <div class="s4-dropdown" id="s4TopDropdown">
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('overview')">${uiIcon("chart", 15)} Hồ sơ &amp; Tiến độ</button>
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('edit')">${uiIcon("edit", 15)} Đổi Tên &amp; Avatar</button>
+            <a class="s4-dd-item" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="text-decoration:none;">${uiIcon("refresh", 15)} ${syncDdLabel}</a>
             <a class="s4-dd-item" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="text-decoration:none;">${uiIcon("backup", 15)} Sao lưu / Khôi phục JSON</a>
             <a class="s4-dd-item" href="${esc(resolveFromRoot("settings/index.html"))}" style="text-decoration:none;">${uiIcon("settings", 15)} Trung tâm Cài đặt</a>
             <div class="s4-dd-sep"></div>
@@ -1879,9 +2013,15 @@
           </div>
           <div class="s4-stat-box" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;font-size:12px;">
             <div style="color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
-              ${uiIcon("shield", 14)} Lưu cục bộ 100% trên thiết bị (Zero-PII · Luật 91/2025/QH15)
+              ${uiIcon("shield", 14)} ${(() => {
+                const sst = readQuickSyncStatus();
+                if (!sst.enabled) return "Lưu cục bộ 100% trên thiết bị (Zero-PII · Luật 91/2025/QH15)";
+                if (sst.remoteDeleted || sst.status === "error") return "Đồng bộ E2EE gặp lỗi — mở Cài đặt để kiểm tra";
+                if (sst.status === "offline") return "Đồng bộ E2EE đang chờ mạng (Zero-PII)";
+                return `Đồng bộ Tự động E2EE đang bật (Phiên bản #${sst.rev || 1} · Zero-PII)`;
+              })()}
             </div>
-            <a class="s4-mini" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="background:#2563eb;padding:6px 11px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;">${uiIcon("backup", 12)} Sao lưu / Khôi phục JSON</a>
+            <a class="s4-mini" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="background:#2563eb;padding:6px 11px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;">${uiIcon("refresh", 12)} Đồng bộ &amp; Sao lưu</a>
           </div>`;
       } else {
         const normSelAvt = normalizeAvatarId(selAvatar);
@@ -1993,10 +2133,10 @@
         Để tuân thủ <strong>Luật Bảo vệ Dữ liệu Cá nhân 91/2025/QH15 (Zero-PII)</strong>, LinguaPath mở khóa miễn phí 100% bài học ngay lập tức mà <strong>không thu thập email hay tài khoản</strong> trên máy chủ.
       </div>
       <p style="font-size:13px;line-height:1.55;margin:0 0 14px 0;color:var(--lg-ink-sub,#475569);">
-        Tiến độ học và tủ sách của bạn được lưu an toàn ngay trên thiết bị này. Khi cần chuyển sang máy khác, hãy dùng tính năng <strong>Xuất / Nhập tệp sao lưu JSON</strong>.
+        Tiến độ học và tủ sách của bạn được lưu an toàn ngay trên thiết bị này. Khi muốn đồng bộ giữa máy tính và điện thoại không cần xuất file, bạn có thể bật <strong>Đồng bộ Tự động E2EE</strong> (mã hóa đầu-cuối, không tài khoản) hoặc <strong>Xuất / Nhập JSON</strong>.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="s4-btn" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="text-decoration:none;flex:1;">${uiIcon("backup", 15)} Mở Sao lưu / Khôi phục JSON</a>
+        <a class="s4-btn" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="text-decoration:none;flex:1;">${uiIcon("refresh", 15)} Mở Đồng bộ &amp; Sao lưu</a>
         <button type="button" class="s4-top-btn" id="s4CloseBtn" style="padding:10px 16px;">Đóng</button>
       </div>`;
     box.querySelector("#s4Close").onclick = closeModals;
@@ -2015,13 +2155,13 @@
       <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.28);padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.6;">
         <strong>100% Miễn phí cho cộng đồng — Zero-PII (Luật 91/2025/QH15):</strong>
         <ul style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
-          <li><strong>Không thu thập dữ liệu cá nhân:</strong> Không yêu cầu đăng nhập, không lưu email, tên thật, số điện thoại hay lịch sử học lên máy chủ bên ngoài.</li>
-          <li><strong>Lưu trữ 100% cục bộ:</strong> Tiến độ học, từ vựng SRS và tệp sách Tủ Sách nằm hoàn toàn trên trình duyệt của bạn (<code>localStorage</code> / <code>IndexedDB</code>).</li>
+          <li><strong>Không thu thập dữ liệu cá nhân:</strong> Không yêu cầu đăng nhập, không lưu email, tên thật, số điện thoại hay hồ sơ định danh lên máy chủ.</li>
+          <li><strong>Lưu trữ cục bộ &amp; Tùy chọn E2EE:</strong> Tiến độ học và tệp sách nằm mặc định trên trình duyệt (<code>localStorage</code> / <code>IndexedDB</code>). Nếu bạn chủ động bật <strong>Đồng bộ Tự động</strong>, dữ liệu được mã hóa đầu-cuối <code>AES-256-GCM</code> bằng mã riêng trên máy trước khi gửi (máy chủ không đọc được nội dung).</li>
           <li><strong>AI Minh bạch (On-Device &amp; BYOK):</strong> Chấm điểm định lượng và Whisper chạy trên thiết bị; chỉ gửi dữ liệu ra ngoài khi bạn chủ động nhập API Key riêng (BYOK) trong Trung tâm Cài đặt.</li>
         </ul>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <a href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" class="s4-top-btn" style="text-decoration:none;">${uiIcon("backup", 14)} Sao lưu / Xuất JSON</a>
+        <a href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" class="s4-top-btn" style="text-decoration:none;">${uiIcon("refresh", 14)} Đồng bộ &amp; Sao lưu</a>
         <button type="button" class="s4-btn" id="s4CloseBottom" style="width:auto;padding:9px 18px;background:#059669;">Đã rõ</button>
       </div>`;
     box.querySelector("#s4Close").onclick = closeModals;
@@ -2386,16 +2526,94 @@
     closeModals();
   }
 
-  async function replaceLocalProgress(itemsMap) {
+  async function replaceLocalProgress(itemsMap, opts) {
+    const o = opts || {};
     const nextMap = {};
     Object.keys(itemsMap || {}).forEach(k => {
       if ((PROGRESS_KEYS.indexOf(k) >= 0 || isTrackedDraftKey(k)) && itemsMap[k] !== undefined && itemsMap[k] !== null) {
         nextMap[k] = String(itemsMap[k]);
       }
     });
+    if (o.resetTombstones) {
+      setTombstones("local", emptyTombs());
+    }
     writeProgress(nextMap);
     refreshAfterDataChange("progress");
+    if (o.syncNow && localStorage.getItem(SYNC_CODE_KEY)) {
+      try {
+        const eng = await ensureSyncLoaded();
+        if (eng) await eng.pushNow({ force: true });
+      } catch (e) {}
+    }
     return { ok: true };
+  }
+
+  function createSyncAuthAdapter() {
+    return {
+      readProgress,
+      writeProgress,
+      mergeProgress,
+      sameProgress,
+      getTombstones: () => getTombstones("local"),
+      setTombstones: t => setTombstones("local", t),
+      mergeTombstones,
+      readSyncPrefs,
+      writeSyncPrefs,
+      refreshAfterDataChange: reason => {
+        refreshAfterDataChange(reason || "progress");
+        renderTopBar();
+      },
+      onSyncStateChange: () => {
+        if (isHomePage()) renderTopBar();
+      }
+    };
+  }
+
+  function getSyncEngine() {
+    if (syncEngineInstance) return syncEngineInstance;
+    if (typeof window !== "undefined" && window.LPSync && typeof window.LPSync.createSyncEngine === "function") {
+      syncEngineInstance = window.LPSync.getDefaultEngine({ auth: createSyncAuthAdapter() });
+      return syncEngineInstance;
+    }
+    return null;
+  }
+
+  function loadSyncScript() {
+    if (typeof window !== "undefined" && window.LPSync) return Promise.resolve(window.LPSync);
+    if (syncScriptPromise) return syncScriptPromise;
+    syncScriptPromise = new Promise(resolve => {
+      if (typeof document === "undefined") {
+        resolve(null);
+        return;
+      }
+      const existing = document.querySelector('script[src*="lp-sync.js"]');
+      if (existing) {
+        existing.addEventListener("load", () => resolve(window.LPSync || null), { once: true });
+        existing.addEventListener("error", () => resolve(null), { once: true });
+        setTimeout(() => resolve(window.LPSync || null), 2500);
+        return;
+      }
+      const sc = document.createElement("script");
+      sc.src = resolveFromRoot("assets/lp-sync.js?v=2", isHomePage() ? "./assets/lp-sync.js?v=2" : "../assets/lp-sync.js?v=2");
+      sc.async = true;
+      sc.onload = () => resolve(window.LPSync || null);
+      sc.onerror = () => resolve(null);
+      (document.head || document.documentElement).appendChild(sc);
+    });
+    return syncScriptPromise;
+  }
+
+  async function ensureSyncLoaded() {
+    let eng = getSyncEngine();
+    if (!eng) {
+      await loadSyncScript();
+      eng = getSyncEngine();
+    }
+    if (eng && !syncEngineInitialized) {
+      syncEngineInitialized = true;
+      eng.init();
+    }
+    return eng;
   }
 
   const AUTH_API = {
@@ -2407,10 +2625,23 @@
     dismissApkPromo: () => setApkPromoState("dismissed", false),
     apkDownloadUrl: APK_DOWNLOAD_URL,
     logout,
-    syncNow: async () => true,
-    pushNow: async () => true,
+    syncNow: async opts => {
+      const eng = await ensureSyncLoaded();
+      return eng ? eng.syncNow(opts) : false;
+    },
+    pushNow: async opts => {
+      const eng = await ensureSyncLoaded();
+      return eng ? eng.pushNow(opts) : false;
+    },
     replaceLocalProgress: replaceLocalProgress,
-    scheduleCloudSync: () => {},
+    scheduleCloudSync: opts => {
+      const eng = getSyncEngine();
+      if (eng) eng.schedulePush(opts);
+      else if (localStorage.getItem(SYNC_CODE_KEY)) ensureSyncLoaded().then(e => e && e.schedulePush(opts)).catch(() => {});
+    },
+    getSyncEngine,
+    ensureSyncLoaded,
+    getSyncStatus: readQuickSyncStatus,
     mergeProgress: mergeProgress,
     progressStats: progressStats,
     getProgressStats: () => progressStats(readProgress()),
@@ -2442,7 +2673,7 @@
   window.S4Auth = AUTH_API;
   window.LPAuth = AUTH_API;
 
-  /* ---------- Khởi động (100% Local-First, Không chặn hiển thị) ---------- */
+  /* ---------- Khởi động (Local-First + Tự nạp E2EE Sync nếu đã bật) ---------- */
   async function boot() {
     try {
       if (!document.documentElement.lang) {
@@ -2453,6 +2684,15 @@
     migrateLegacyAuthState();
     renderTopBar();
     setTimeout(checkFirstTimeCommunityDisclaimer, 250);
+
+    try {
+      const hasSyncCode = Boolean(localStorage.getItem(SYNC_CODE_KEY));
+      const inSettings = /(?:^|\/)settings(?:\/|$)/i.test(location.pathname || "");
+      const hasHashSync = /sync=/i.test(location.hash || "");
+      if (hasSyncCode || inSettings || hasHashSync) {
+        ensureSyncLoaded().catch(() => {});
+      }
+    } catch (e) {}
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       const swPath = resolveFromRoot("sw.js", isHomePage() ? "./sw.js" : "../sw.js");
@@ -2514,7 +2754,7 @@
           <div style="padding:13px 15px;border-radius:14px;background:var(--lg-wash, rgba(16,185,129,0.08));border:1px solid var(--lg-hairline, rgba(16,185,129,0.25));">
             <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;">
               <li><strong>Phi lợi nhuận 100%:</strong> Hỗ trợ cộng đồng luyện thi máy tính miễn phí mọi lúc, mọi nơi.</li>
-              <li><strong>Bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15):</strong> Không thu thập email, tài khoản hay dữ liệu riêng tư; toàn bộ tiến độ &amp; sách cá nhân lưu 100% cục bộ trên máy bạn (hỗ trợ xuất/nhập tệp <code>.json</code>).</li>
+              <li><strong>Bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15):</strong> Không thu thập email hay tài khoản; tiến độ lưu cục bộ trên máy (hỗ trợ xuất/nhập <code>.json</code> và tùy chọn Đồng bộ Tự động mã hóa đầu-cuối E2EE).</li>
               <li><strong>AI Offline-First &amp; BYOK:</strong> Chấm điểm định lượng và Whisper chạy trên thiết bị; chỉ gửi dữ liệu ra ngoài khi bạn tự nhập API Key riêng (BYOK).</li>
               <li><strong>Tôn trọng bản quyền:</strong> Tài liệu tham khảo biên soạn từ nguồn mở &amp; khóa học <strong>STUDY4</strong>; khuyến khích ủng hộ tác giả gốc tại <a href="https://study4.com" target="_blank" rel="noopener" class="s4-disc-link">study4.com</a>.</li>
             </ul>
