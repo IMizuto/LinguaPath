@@ -20,6 +20,32 @@ class AndroidBridgeUtilsTest {
     }
 
     @Test
+    fun resolvesExtendedLibraryFormats() {
+        val types = AndroidBridgeUtils.resolveChooserMimeTypes(
+            arrayOf(".docx,.html,.htm,.fb2,.rtf,.csv,.cbz,.zip")
+        )
+        assertEquals(
+            listOf(
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "text/html",
+                "application/x-fictionbook+xml",
+                "application/xml",
+                "text/xml",
+                "application/rtf",
+                "text/rtf",
+                "text/csv",
+                "text/comma-separated-values",
+                "text/plain",
+                "application/vnd.comicbook+zip",
+                "application/x-cbz",
+                "application/zip",
+                "application/octet-stream"
+            ),
+            types.toList()
+        )
+    }
+
+    @Test
     fun preservesImageWildcard() {
         assertEquals(listOf("image/*"), AndroidBridgeUtils.resolveChooserMimeTypes(arrayOf("image/*")).toList())
     }

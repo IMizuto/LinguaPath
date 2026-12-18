@@ -51,10 +51,17 @@ object AndroidBridgeUtils {
         for (value in acceptTypes.orEmpty()) {
             for (part in value.split(',')) {
                 val token = part.trim().lowercase(Locale.ROOT)
-                if (token in setOf(".epub", ".md", ".markdown", ".srt", ".vtt")) includeBinary = true
+                if (token in setOf(".epub", ".md", ".markdown", ".srt", ".vtt", ".fb2", ".cbz")) includeBinary = true
                 when (token) {
                     ".pdf" -> result.add("application/pdf")
                     ".epub" -> result.add("application/epub+zip")
+                    ".docx" -> result.add("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+                    ".html", ".htm" -> result.add("text/html")
+                    ".fb2" -> result.addAll(listOf("application/x-fictionbook+xml", "application/xml", "text/xml"))
+                    ".rtf" -> result.addAll(listOf("application/rtf", "text/rtf"))
+                    ".csv" -> result.addAll(listOf("text/csv", "text/comma-separated-values", "text/plain"))
+                    ".cbz" -> result.addAll(listOf("application/vnd.comicbook+zip", "application/x-cbz", "application/zip"))
+                    ".zip" -> result.add("application/zip")
                     ".txt" -> result.add("text/plain")
                     ".md", ".markdown" -> result.addAll(listOf("text/markdown", "text/plain"))
                     ".srt" -> result.addAll(listOf("application/x-subrip", "text/plain"))
