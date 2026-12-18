@@ -463,8 +463,9 @@
   }
 
   function readZipIndex(buf) {
-    const view = new DataView(buf);
-    const u8 = new Uint8Array(buf);
+    const isView = ArrayBuffer.isView(buf);
+    const view = isView ? new DataView(buf.buffer, buf.byteOffset, buf.byteLength) : new DataView(buf);
+    const u8 = isView ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength) : new Uint8Array(buf);
     const minOff = Math.max(0, u8.length - 65557);
     let eocd = -1;
     for (let i = u8.length - 22; i >= minOff; i--) {
@@ -473,7 +474,7 @@
         break;
       }
     }
-    if (eocd === -1) throw new Error("Tệp EPUB không đúng định dạng ZIP chuẩn.");
+    if (eocd === -1) throw new Error("Tệp không đúng định dạng ZIP chuẩn (EPUB/DOCX/CBZ).");
 
     const cdSize = view.getUint32(eocd + 12, true);
     const cdOffset = view.getUint32(eocd + 16, true);
@@ -1852,6 +1853,382 @@
   }
 
   // ---------------------------------------------------------------------------
+  // 5B. Extended Formats: HTML, FB2, RTF, JSON, CSV, DOCX, CBZ/ZIP (Zero deps)
+  // ---------------------------------------------------------------------------
+  function baseNameWithoutExt(name) {
+    return String(name || "Tài liệu").replace(/\.[a-z0-9]+$/i, "").trim() || "Tài liệu";
+  }
+
+  function parseHtmlBook(rawHtml, fileName) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(String(rawHtml || ""), "text/html");
+    doc.querySelectorAll("script,style,noscript,iframe,object,embed,svg,canvas").forEach((n) => n.remove());
+    const title = cleanSpaces((doc.querySelector("title")?.textContent) || "") || baseNameWithoutExt(fileName);
+    const author = cleanSpaces(doc.querySelector('meta[name="author"]')?.getAttribute("content") || "");
+    const root = doc.querySelector("article, main") || doc.body;
+    const chapters = [];
+    let curTitle = title;
+    let curParas = [];
+    const flush = () => {
+      if (!curParas.length) return;
+      chapters.push({ title: curTitle || ("Chương " + (chapters.length + 1)), group: "body", text: curParas.join("\n\n") });
+      curParas = [];
+    };
+    if (root) {
+      root.querySelectorAll("h1,h2,h3,p,li,blockquote,pre").forEach((el) => {
+        const tag = el.tagName.toLowerCase();
+        if ((tag === "li" || tag === "blockquote") && el.querySelector("p, li, blockquote, pre")) return;
+        const txt = cleanSpaces(el.textContent || "");
+        if (!txt) return;
+        if (tag === "h1" || tag === "h2") {
+          if (curParas.length >= 2) flush();
+          curTitle = txt.slice(0, 140);
+          return;
+        }
+        if (tag === "li" && el.closest("nav, header, footer")) return;
+        curParas.push(txt);
+      });
+    }
+    flush();
+    if (!chapters.length) {
+      const fallback = cleanPlainText((doc.body && doc.body.textContent) || "");
+      return { title, author, format: "html", chapters: splitTextIntoChapters(fallback, title) };
+    }
+    return { title, author, format: "html", chapters };
+  }
+
+  function parseFb2Book(rawXml, fileName) {
+    const doc = parseXmlSafe(String(rawXml || ""));
+    const titleEl = getElsByLocalName(doc, "book-title")[0];
+    const title = cleanSpaces(titleEl ? titleEl.textContent : "") || baseNameWithoutExt(fileName);
+    const authorEl = getElsByLocalName(doc, "author")[0];
+    const author = authorEl
+      ? cleanSpaces(["first-name", "middle-name", "last-name"].map((tag) => {
+          const el = getElsByLocalName(authorEl, tag)[0];
+          return el ? el.textContent : "";
+        }).join(" "))
+      : "";
+
+    const assets = [];
+    let coverThumbBlob = null;
+    let coverAssetId = "";
+    const binaries = getElsByLocalName(doc, "binary");
+    for (let i = 0; i < Math.min(binaries.length, 40); i++) {
+      const bEl = binaries[i];
+      const bid = safeIdToken(bEl.getAttribute("id") || ("img_" + i));
+      const mime = bEl.getAttribute("content-type") || "image/jpeg";
+      const b64 = String(bEl.textContent || "").replace(/\s+/g, "");
+      if (!b64 || b64.length > 6 * 1024 * 1024) continue;
+      try {
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let k = 0; k < binStr.length; k++) bytes[k] = binStr.charCodeAt(k);
+        const blob = new Blob([bytes], { type: mime });
+        if (!coverThumbBlob && (i === 0 || /cover/i.test(bid))) {
+          coverThumbBlob = blob;
+          coverAssetId = bid;
+        }
+        assets.push({ assetId: bid, blob, mime, size: blob.size, origPath: bid });
+      } catch (e) {}
+    }
+
+    const body = getElsByLocalName(doc, "body")[0];
+    const chapters = [];
+    const sections = body ? Array.from(body.children).filter((n) => n.localName === "section") : [];
+    const extractSection = (sec, fallbackIdx) => {
+      const tEl = Array.from(sec.children).find((n) => n.localName === "title");
+      const secTitle = cleanSpaces(tEl ? tEl.textContent : "") || ("Chương " + fallbackIdx);
+      const paras = [];
+      getElsByLocalName(sec, "p").forEach((p) => {
+        const txt = cleanSpaces(p.textContent || "");
+        if (txt) paras.push(txt);
+      });
+      if (paras.length) {
+        chapters.push({ title: secTitle.slice(0, 140), group: "body", text: paras.join("\n\n") });
+      }
+    };
+    if (sections.length) {
+      sections.forEach((sec, idx) => extractSection(sec, idx + 1));
+    } else if (body) {
+      extractSection(body, 1);
+    }
+    return {
+      title,
+      author,
+      format: "fb2",
+      chapters: chapters.length ? chapters : [{ title, group: "body", text: cleanPlainText(rawXml) }],
+      assets,
+      coverThumbBlob,
+      coverAssetId,
+      imageCount: assets.length
+    };
+  }
+
+  function decodeRtfToText(rawRtf) {
+    const s = String(rawRtf || "");
+    const skipGroups = new Set(["fonttbl", "colortbl", "stylesheet", "info", "pict", "object", "header", "footer", "generator"]);
+    let out = "";
+    const stack = [];
+    let skipping = false;
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === "{") {
+        stack.push(skipping);
+        const peek = s.slice(i + 1, i + 24);
+        const m = peek.match(/^\s*\\\*?\\?([a-z]+)/i);
+        if (m && skipGroups.has(m[1].toLowerCase())) skipping = true;
+        i++;
+      } else if (ch === "}") {
+        skipping = stack.length ? stack.pop() : false;
+        i++;
+      } else if (ch === "\\") {
+        const next = s[i + 1];
+        if (next === "\\" || next === "{" || next === "}") {
+          if (!skipping) out += next;
+          i += 2;
+        } else if (next === "'") {
+          const hex = s.slice(i + 2, i + 4);
+          const code = parseInt(hex, 16);
+          if (!skipping && Number.isFinite(code)) out += String.fromCharCode(code);
+          i += 4;
+        } else if (next === "\n" || next === "\r") {
+          if (!skipping) out += "\n";
+          i += 2;
+        } else {
+          const wm = s.slice(i + 1).match(/^([a-z]+)(-?\d+)?\s?/i);
+          if (wm) {
+            const word = wm[1].toLowerCase();
+            const num = wm[2] != null ? parseInt(wm[2], 10) : null;
+            i += 1 + wm[0].length;
+            if (word === "u" && num != null) {
+              const cp = num < 0 ? num + 65536 : num;
+              if (!skipping) out += String.fromCharCode(cp);
+              if (s[i] === "?") i++;
+            } else if (!skipping) {
+              if (word === "par" || word === "line") out += "\n";
+              else if (word === "tab") out += "\t";
+              else if (word === "emdash") out += "—";
+              else if (word === "endash") out += "–";
+              else if (word === "lquote") out += "‘";
+              else if (word === "rquote") out += "’";
+              else if (word === "ldblquote") out += "“";
+              else if (word === "rdblquote") out += "”";
+            }
+          } else {
+            i += 2;
+          }
+        }
+      } else {
+        if (!skipping && ch !== "\r" && ch !== "\n") out += ch;
+        i++;
+      }
+    }
+    return cleanPlainText(out);
+  }
+
+  function parseCsvRows(rawCsv) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let inQuotes = false;
+    const s = String(rawCsv || "").replace(/^\uFEFF/, "");
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (inQuotes) {
+        if (ch === '"' && s[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ",") { row.push(cell); cell = ""; }
+        else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+        else if (ch !== "\r") cell += ch;
+      }
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter((r) => r.some((c) => String(c || "").trim()));
+  }
+
+  function parseJsonBook(rawJson, fileName) {
+    const data = JSON.parse(String(rawJson || "{}").replace(/^\uFEFF/, ""));
+    const baseTitle = baseNameWithoutExt(fileName);
+    const title = (data && !Array.isArray(data) && data.title) ? String(data.title) : baseTitle;
+    const author = (data && !Array.isArray(data) && data.author) ? String(data.author) : "";
+    const items = Array.isArray(data) ? data : (Array.isArray(data && data.chapters) ? data.chapters : []);
+    if (!items.length && typeof (data && data.text) === "string") {
+      return { title, author, format: "json", chapters: splitTextIntoChapters(data.text, title) };
+    }
+    const chapters = [];
+    const initialTranslations = [];
+    items.forEach((it, idx) => {
+      if (!it || typeof it !== "object") return;
+      const chTitle = String(it.title || it.chapter || ("Chương " + (idx + 1))).trim();
+      if (Array.isArray(it.paragraphs)) {
+        const srcParas = it.paragraphs.map((p) => String((p && typeof p === "object") ? (p.text || p.source || p.en || "") : p).trim()).filter(Boolean);
+        const trParas = Array.isArray(it.translations)
+          ? it.translations.map((x) => String(x || "").trim())
+          : it.paragraphs.map((p) => String((p && typeof p === "object") ? (p.translation || p.target || p.vi || "") : "").trim());
+        chapters.push({ title: chTitle, group: "body", text: srcParas.join("\n\n") });
+        if (trParas.some(Boolean)) {
+          initialTranslations.push({ chapterIndex: chapters.length - 1, targetLang: String(it.targetLang || (data && data.targetLang) || "vi"), paragraphs: trParas });
+        }
+      } else {
+        const src = String(it.text || it.content || it.source || it.en || "").trim();
+        const tr = String(it.translation || it.target || it.vi || "").trim();
+        if (!src) return;
+        chapters.push({ title: chTitle, group: "body", text: src });
+        if (tr) {
+          initialTranslations.push({ chapterIndex: chapters.length - 1, targetLang: String(it.targetLang || (data && data.targetLang) || "vi"), paragraphs: tr.split(/\n\s*\n/).map((x) => x.trim()) });
+        }
+      }
+    });
+    if (!chapters.length) throw new Error("Tệp JSON không có trường chapters/text hợp lệ.");
+    return { title, author, format: "json", chapters, initialTranslations };
+  }
+
+  function parseCsvBook(rawCsv, fileName) {
+    const rows = parseCsvRows(rawCsv);
+    if (!rows.length) throw new Error("Tệp CSV trống.");
+    const header = rows[0].map((h) => String(h || "").trim().toLowerCase());
+    const hasHeader = header.some((h) => /^(chapter|title|text|content|source|en|zh|vi|target|translation)$/.test(h));
+    const dataRows = hasHeader ? rows.slice(1) : rows;
+    const colIdx = (names, fallback) => {
+      if (!hasHeader) return fallback;
+      for (const n of names) {
+        const i = header.indexOf(n);
+        if (i !== -1) return i;
+      }
+      return -1;
+    };
+    const chCol = colIdx(["chapter", "title", "section"], -1);
+    const srcCol = colIdx(["text", "content", "source", "en", "zh"], 0);
+    const trCol = colIdx(["translation", "target", "vi", "meaning"], dataRows[0] && dataRows[0].length >= 2 && srcCol === 0 ? 1 : -1);
+
+    const groups = new Map();
+    dataRows.forEach((r) => {
+      const chName = (chCol !== -1 && r[chCol]) ? String(r[chCol]).trim() : baseNameWithoutExt(fileName);
+      const src = String(r[srcCol] || "").trim();
+      const tr = (trCol !== -1 && r[trCol]) ? String(r[trCol]).trim() : "";
+      if (!src) return;
+      if (!groups.has(chName)) groups.set(chName, { src: [], tr: [] });
+      const g = groups.get(chName);
+      g.src.push(src);
+      g.tr.push(tr);
+    });
+    const chapters = [];
+    const initialTranslations = [];
+    groups.forEach((g, name) => {
+      const idx = chapters.length;
+      chapters.push({ title: name, group: "body", text: g.src.join("\n\n") });
+      if (g.tr.some(Boolean)) {
+        initialTranslations.push({ chapterIndex: idx, targetLang: "vi", paragraphs: g.tr });
+      }
+    });
+    if (!chapters.length) throw new Error("Không trích xuất được dòng văn bản nào từ CSV.");
+    return { title: baseNameWithoutExt(fileName), author: "", format: "csv", chapters, initialTranslations };
+  }
+
+  async function parseDocxFile(file) {
+    const buf = await file.arrayBuffer();
+    const zip = readZipIndex(buf);
+    if (!zip.hasEntry("word/document.xml")) {
+      throw new Error("Tệp DOCX không hợp lệ (thiếu word/document.xml).");
+    }
+    const xmlStr = await zip.extractText("word/document.xml");
+    const doc = parseXmlSafe(xmlStr);
+    const paras = getElsByLocalName(doc, "p");
+    const chapters = [];
+    let curTitle = baseNameWithoutExt(file.name);
+    let curParas = [];
+    const flush = () => {
+      if (!curParas.length) return;
+      chapters.push({ title: curTitle || ("Chương " + (chapters.length + 1)), group: "body", text: curParas.join("\n\n") });
+      curParas = [];
+    };
+    paras.forEach((p) => {
+      const pStyle = getElsByLocalName(p, "pStyle")[0];
+      const styleVal = pStyle ? String(pStyle.getAttribute("w:val") || pStyle.getAttribute("val") || "") : "";
+      const text = cleanSpaces(getElsByLocalName(p, "t").map((t) => t.textContent || "").join(""));
+      if (!text) return;
+      if (/^(Heading1|Heading2|Title|Titre1|Titre2)/i.test(styleVal)) {
+        if (curParas.length >= 1) flush();
+        curTitle = text.slice(0, 140);
+        return;
+      }
+      curParas.push(text);
+    });
+    flush();
+    if (!chapters.length) throw new Error("Không tìm thấy văn bản trong tệp DOCX.");
+    return { title: baseNameWithoutExt(file.name), author: "", format: "docx", chapters };
+  }
+
+  async function parseCbzFile(file, opts) {
+    const buf = await file.arrayBuffer();
+    const zip = readZipIndex(buf);
+    const imgNames = Array.from(zip.entries.keys())
+      .filter((n) => /\.(jpe?g|png|webp|gif)$/i.test(n) && !/(^|\/)__MACOSX\//i.test(n))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+    if (!imgNames.length) {
+      throw new Error("Tệp CBZ/ZIP không chứa ảnh truyện tranh (.jpg, .png, .webp).");
+    }
+    const maxPages = Math.min(imgNames.length, 300);
+    const assets = [];
+    const illustrations = [];
+    const perChapter = 20;
+    const chapters = [];
+    let coverThumbBlob = null;
+    let coverAssetId = "";
+    for (let start = 0; start < maxPages; start += perChapter) {
+      checkReadAbort(opts && opts.signal);
+      const end = Math.min(maxPages, start + perChapter);
+      const htmlParts = [];
+      const assetsUsed = [];
+      for (let i = start; i < end; i++) {
+        const path = imgNames[i];
+        const raw = await zip.extractBytes(path);
+        if (!raw || !raw.byteLength) continue;
+        const mime = mimeFromPath(path) || "image/jpeg";
+        const blob = new Blob([raw], { type: mime });
+        const aid = "cbz_p_" + (i + 1);
+        if (!coverThumbBlob) {
+          coverAssetId = aid;
+          try {
+            const thumbRes = await compressImageBytes(raw, mime, { maxDim: 420, quality: 0.80, forceResize: true });
+            coverThumbBlob = (thumbRes && thumbRes.blob) ? thumbRes.blob : blob;
+          } catch (e) {
+            coverThumbBlob = blob;
+          }
+        }
+        assets.push({ assetId: aid, blob, mime, size: blob.size, origPath: path });
+        assetsUsed.push(aid);
+        illustrations.push({ assetId: aid, chapterIndex: chapters.length, caption: "Trang " + (i + 1) });
+        htmlParts.push(`<figure class="ps-cbz-page"><img data-lp-asset="${aid}" alt="Trang ${i + 1}" loading="lazy"></figure>`);
+      }
+      if (htmlParts.length) {
+        chapters.push({
+          title: `Trang ${start + 1}–${end}`,
+          group: "body",
+          text: `Truyện tranh / Sách ảnh — Trang ${start + 1} đến ${end}`,
+          html: htmlParts.join("\n"),
+          assetsUsed
+        });
+      }
+    }
+    return {
+      title: baseNameWithoutExt(file.name),
+      author: `Sách ảnh (${maxPages} trang)`,
+      format: "cbz",
+      imageCount: assets.length,
+      coverThumbBlob,
+      coverAssetId,
+      illustrations,
+      assets,
+      chapters
+    };
+  }
+
+  // ---------------------------------------------------------------------------
   // 6. Unified File Entry Point
   // ---------------------------------------------------------------------------
   async function sniffUploadedFormat(file) {
@@ -1860,9 +2237,22 @@
     const type = (file.type || "").split(";")[0].trim().toLowerCase();
     const startsWith = signature => signature.every((byte, i) => byte === bytes[i]);
     if (startsWith([0x25, 0x50, 0x44, 0x46, 0x2d]) || type === "application/pdf" || ext === "pdf") return "pdf";
-    if (startsWith([0x50, 0x4b, 0x03, 0x04]) && (ext === "epub" || type === "application/epub+zip" || !ext)) return "epub";
+    if (startsWith([0x50, 0x4b, 0x03, 0x04])) {
+      if (ext === "docx") return "docx";
+      if (ext === "cbz" || ext === "zip") return "cbz";
+      if (ext === "epub" || type === "application/epub+zip" || !ext) return "epub";
+    }
     if (ext === "epub") throw new Error("Tệp EPUB không có chữ ký ZIP hợp lệ.");
-    return ext || ({ "text/plain": "txt", "text/markdown": "md", "text/vtt": "vtt", "application/x-subrip": "srt" })[type] || "";
+    return ext || ({
+      "text/plain": "txt",
+      "text/markdown": "md",
+      "text/vtt": "vtt",
+      "application/x-subrip": "srt",
+      "text/html": "html",
+      "application/json": "json",
+      "text/csv": "csv",
+      "application/rtf": "rtf"
+    })[type] || "";
   }
 
   async function parseUploadedFile(file, progressOrOpts, maybeOpts) {
@@ -1881,6 +2271,31 @@
       parsed = await parseEpubFile(file, opts);
     } else if (ext === "pdf") {
       parsed = await parsePdfFile(file, opts);
+    } else if (ext === "docx") {
+      parsed = await parseDocxFile(file);
+    } else if (ext === "cbz" || ext === "zip") {
+      parsed = await parseCbzFile(file, opts);
+    } else if (ext === "html" || ext === "htm") {
+      const txt = await file.text();
+      checkReadAbort(opts.signal);
+      parsed = parseHtmlBook(txt, name);
+    } else if (ext === "fb2") {
+      const txt = await file.text();
+      checkReadAbort(opts.signal);
+      parsed = parseFb2Book(txt, name);
+    } else if (ext === "rtf") {
+      const txt = await file.text();
+      checkReadAbort(opts.signal);
+      const plain = decodeRtfToText(txt);
+      parsed = { title: baseNameWithoutExt(name), author: "", format: "rtf", chapters: splitTextIntoChapters(plain, baseNameWithoutExt(name)) };
+    } else if (ext === "json") {
+      const txt = await file.text();
+      checkReadAbort(opts.signal);
+      parsed = parseJsonBook(txt, name);
+    } else if (ext === "csv") {
+      const txt = await file.text();
+      checkReadAbort(opts.signal);
+      parsed = parseCsvBook(txt, name);
     } else if (ext === "srt" || ext === "vtt") {
       const txt = await file.text();
       checkReadAbort(opts.signal);
@@ -1899,8 +2314,14 @@
         format: ext === "markdown" ? "md" : ext,
         chapters: splitTextIntoChapters(txt, name.replace(/\.(txt|md|markdown)$/i, ""))
       };
+    } else if (["mobi", "azw", "azw3"].includes(ext)) {
+      throw new Error(`Định dạng Kindle (.${ext}) chưa thể giải mã trực tiếp trên trình duyệt nhẹ. Cách miễn phí: mở bằng Calibre → Convert sang .epub (không DRM) rồi nhập lại vào Tủ Sách.`);
+    } else if (ext === "cbr" || ext === "rar") {
+      throw new Error(`Định dạng nén RAR (.${ext}) cần bộ giải nén nặng. Cách nhanh: giải nén bằng 7-Zip/WinRAR rồi nén lại thành .zip hoặc đổi đuôi .cbz để đọc mượt trên LinguaPath.`);
+    } else if (ext === "doc") {
+      throw new Error("Tệp Word cũ (.doc) chưa hỗ trợ trực tiếp. Hãy mở bằng Word/LibreOffice → Lưu thành .docx hoặc .pdf có chữ rồi nhập lại.");
     } else {
-      throw new Error("Định dạng ." + ext + " chưa hỗ trợ. Hãy chọn .epub, .pdf, .txt, .md, .srt hoặc .vtt.");
+      throw new Error("Định dạng ." + ext + " chưa hỗ trợ. Hỗ trợ: .epub, .pdf, .docx, .html, .fb2, .rtf, .json, .csv, .cbz/.zip, .txt, .md, .srt, .vtt.");
     }
 
     checkReadAbort(opts.signal);
@@ -2015,6 +2436,13 @@
     parseSubtitles,
     parseEpubFile,
     parsePdfFile,
+    parseDocxFile,
+    parseCbzFile,
+    parseHtmlBook,
+    parseFb2Book,
+    decodeRtfToText,
+    parseJsonBook,
+    parseCsvBook,
     parseUploadedFile,
     parsePastedText,
     probeImageDimensions,

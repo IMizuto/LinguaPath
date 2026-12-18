@@ -32,7 +32,8 @@
     "./assets/ghibli/ghibli-theme.css", "./assets/ghibli/ghibli-theme.js",
     "./assets/s4-word-dict.js", "./assets/lp-vocab-collector.js", "./assets/s4-offline.js",
     "./settings/index.html",
-    "./library/index.html", "./library/library.css", "./library/library.js",
+    "./library/index.html", "./library/library.css", "./library/tokens-parchment.css",
+    "./library/library-collections.js", "./library/library-tts.js", "./library/library-translate.js", "./library/library.js",
     "./assets/lp-library-db.js", "./assets/lp-library-parsers.js"
   ];
 
@@ -1310,14 +1311,21 @@
 
   function getFilteredAndSortedBooks() {
     const q = searchQuery.trim().toLowerCase();
-    const filtered = books.filter((b) => {
+    const colsApi = window.LPLibraryCollections;
+    let baseList = colsApi && typeof colsApi.filterBooks === "function" ? colsApi.filterBooks(books) : books.slice();
+    const filtered = baseList.filter((b) => {
       if (activeFilter !== "all" && b.course !== activeFilter) return false;
       if (q) {
-        const hay = ((b.title || "") + " " + (b.author || "") + " " + (b.levelBadge || "")).toLowerCase();
+        const tagStr = Array.isArray(b.tags) ? b.tags.join(" ") : "";
+        const hay = ((b.title || "") + " " + (b.author || "") + " " + (b.levelBadge || "") + " " + tagStr).toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
+
+    if (colsApi && colsApi.getActiveMode() === "series" && colsApi.getActiveSeriesId()) {
+      return filtered;
+    }
 
     const sortKey = shelfPrefs.sort || "recent";
     filtered.sort((a, b) => {
@@ -1427,6 +1435,9 @@
         statStorage.textContent = "Tủ sách: Sẵn sàng";
       });
     }
+    if (window.LPLibraryCollections && typeof window.LPLibraryCollections.loadCollections === "function") {
+      await window.LPLibraryCollections.loadCollections();
+    }
     renderBookGrid();
   }
 
@@ -1437,17 +1448,33 @@
     syncShelfControlsUi();
     renderContinueHero();
 
+    const colsApi = window.LPLibraryCollections;
+    if (colsApi && typeof colsApi.syncTabsUi === "function") colsApi.syncTabsUi();
+    if (colsApi && typeof colsApi.renderActiveSeriesBanner === "function") colsApi.renderActiveSeriesBanner();
+    if (colsApi && colsApi.getActiveMode() === "series" && !colsApi.getActiveSeriesId()) {
+      colsApi.renderSeriesOverview(grid, books);
+      return;
+    }
+
     const filtered = getFilteredAndSortedBooks();
 
     if (!filtered.length) {
-      const hasFilters = activeFilter !== "all" || Boolean(searchQuery.trim());
+      const mode = colsApi ? colsApi.getActiveMode() : "all";
+      const hasFilters = activeFilter !== "all" || Boolean(searchQuery.trim()) || (mode !== "all" && mode !== "series");
+      const emptyMsg = mode === "favorites"
+        ? "Chưa có sách Yêu thích nào. Bấm biểu tượng trái tim trên bìa sách để lưu vào đây."
+        : mode === "reading"
+          ? "Chưa có sách nào ở trạng thái Đang đọc."
+          : mode === "done"
+            ? "Chưa có sách nào đánh dấu Đã xong."
+            : "Không có sách hoặc tài liệu khớp từ khóa hay bộ lọc.";
       grid.innerHTML = hasFilters
         ? `<div class="lp-empty-shelf">
-            <p>Không có sách hoặc tài liệu khớp từ khóa hay bộ lọc.</p>
-            <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnEmptyReset">Xóa tìm kiếm và bộ lọc</button>
+            <p>${esc(emptyMsg)}</p>
+            <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnEmptyReset">Về tab Tất cả</button>
           </div>`
         : `<div class="lp-empty-shelf">
-            <p>Tủ Sách đang trống. Thêm EPUB, PDF, TXT hoặc dán văn bản để đọc.</p>
+            <p>Tủ Sách đang trống. Thêm EPUB, PDF, DOCX, HTML, FB2, RTF, JSON, CSV, CBZ, TXT hoặc dán văn bản để đọc.</p>
             <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnEmptyAdd">Thêm sách / tài liệu</button>
           </div>`;
       getEl("btnEmptyAdd")?.addEventListener("click", () => openAddModal());
@@ -1459,7 +1486,8 @@
         searchQuery = "";
         const search = getEl("shelfSearchInput");
         if (search) search.value = "";
-        renderBookGrid();
+        if (colsApi && typeof colsApi.setActiveMode === "function") colsApi.setActiveMode("all");
+        else renderBookGrid();
         search?.focus();
       });
       return;
@@ -1478,11 +1506,18 @@
       const subParts = [chTxt, wordsTxt];
       if (imgCount > 0) subParts.push(imgCount + " ảnh");
       if (sizeTxt) subParts.push(sizeTxt);
+      const isFav = Boolean(b.isFavorite);
+      const readStatus = colsApi ? colsApi.getReadStatus(b) : (pct >= 98 ? "done" : (pct > 0 ? "reading" : "unread"));
+      const readStatusLbl = colsApi ? colsApi.statusLabel(readStatus) : (readStatus === "done" ? "Đã xong" : (readStatus === "reading" ? "Đang đọc" : "Chưa đọc"));
+      const seriesName = (colsApi && b.seriesId) ? colsApi.getCollectionName(b.seriesId) : "";
 
       return `
         <article class="lp-book-card" data-book-id="${esc(b.id)}">
           <div class="lp-book-cover ${coverUrl ? "has-img" : ""}" style="background:${esc(bg)};" data-act="open" data-id="${esc(b.id)}">
             ${coverUrl ? `<img class="lp-book-cover-img" src="${esc(coverUrl)}" alt="${esc(b.title)}" loading="lazy">` : ""}
+            <button type="button" class="ps-fav-btn ${isFav ? "is-fav" : ""}" data-act="fav" data-id="${esc(b.id)}" title="${isFav ? "Bỏ Yêu thích" : "Thêm vào Yêu thích"}" aria-label="${isFav ? "Bỏ Yêu thích" : "Thêm vào Yêu thích"}" aria-pressed="${isFav ? "true" : "false"}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </button>
             <div class="lp-book-cover-top">
               <span class="lp-course-tag is-${esc(course)}">${esc(label)}</span>
               <span class="lp-format-pill">${esc(b.format || "txt")}${b.hasAudio ? " + MP3" : ""}</span>
@@ -1499,9 +1534,16 @@
               <span>${esc(subParts.join(" • "))}</span>
               <span>${pct}%</span>
             </div>
+            <div class="ps-card-badges">
+              <button type="button" class="ps-status-pill is-${esc(readStatus)}" data-act="status" data-id="${esc(b.id)}" title="Bấm để đổi trạng thái đọc">${esc(readStatusLbl)}</button>
+              ${seriesName ? `<button type="button" class="ps-series-tag" data-act="series-open" data-id="${esc(b.seriesId)}" title="Mở Bộ sách">${esc(seriesName)}${b.seriesOrder ? ` #${b.seriesOrder}` : ""}</button>` : ""}
+            </div>
             <div class="lp-book-badges-sub">${esc(b.author ? (b.author + " • ") : "")}${esc(b.levelBadge || label)}</div>
             <div class="lp-book-actions">
               <button type="button" class="lp-lib-btn lp-lib-btn-primary" data-act="open" data-id="${esc(b.id)}">${pct > 0 ? "Đọc tiếp" : "Đọc ngay"}</button>
+              <button type="button" class="lp-lib-btn lp-lib-btn-icon" data-act="book-series" data-id="${esc(b.id)}" title="Gán vào Bộ sách / Series" aria-label="Gán vào Bộ sách">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M12 7v6"/><path d="M9 10h6"/></svg>
+              </button>
               ${!b.isSample ? `
               <button type="button" class="lp-lib-btn lp-lib-btn-icon" data-act="reimport" data-id="${esc(b.id)}" title="Nhập lại tệp EPUB/PDF giữ nguyên tiến độ & từ SRS" aria-label="Nhập lại tệp sách">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
@@ -2189,6 +2231,8 @@
       if (extractedParas.length) activeChapterParagraphs = extractedParas;
       hydrateChapterAssets(bodyEl);
       scheduleVisibleBlockHighlights();
+      window.LPLibraryTts?.onChapterRendered?.();
+      window.LPLibraryTranslate?.loadCachedForCurrentChapter?.();
       return;
     }
 
@@ -2203,6 +2247,8 @@
       : `<p style="color:var(--r-muted);">(Chương này không có nội dung văn bản)</p>`;
 
     scheduleVisibleBlockHighlights();
+    window.LPLibraryTts?.onChapterRendered?.();
+    window.LPLibraryTranslate?.loadCachedForCurrentChapter?.();
   }
 
   // ---------------------------------------------------------------------------
@@ -3102,6 +3148,8 @@
     activeChapterData = null;
     activeBookBookmarks = [];
     stopChapterTts();
+    window.LPLibraryTts?.stop?.(false);
+    window.LPLibraryTranslate?.setPanelOpen?.(false);
     stopShadowMediaCleanup();
     releaseBookAudioObjectUrl();
     revokeChapterAssetUrls();
@@ -3629,6 +3677,19 @@
       const saved = (replaceBookId && typeof DB.replaceBookContent === "function")
         ? await DB.replaceBookContent(replaceBookId, metaPayload, payload.chapters, payload.assets || [])
         : await DB.saveBookWithChapters(metaPayload, payload.chapters, payload.assets || []);
+
+      if (saved && saved.id && Array.isArray(payload.initialTranslations) && payload.initialTranslations.length && typeof DB.saveChapterTranslation === "function") {
+        for (let ti = 0; ti < payload.initialTranslations.length; ti++) {
+          const tr = payload.initialTranslations[ti];
+          await DB.saveChapterTranslation({
+            bookId: saved.id,
+            chapterIndex: tr.chapterIndex || 0,
+            targetLang: tr.targetLang || "vi",
+            source: "import-" + (payload.format || "file"),
+            paragraphs: tr.paragraphs || []
+          }).catch(() => {});
+        }
+      }
 
       closeAddModal();
       await refreshShelf();
@@ -4210,8 +4271,12 @@
     getEl("bookGrid").addEventListener("click", async (ev) => {
       const btn = ev.target.closest("[data-act]");
       if (!btn) return;
+      ev.stopPropagation();
       const act = btn.dataset.act;
       const id = btn.dataset.id;
+      if (window.LPLibraryCollections && window.LPLibraryCollections.handleAction(act, id)) {
+        return;
+      }
       if (act === "open") {
         await openBook(id);
       } else if (act === "reimport") {
@@ -5048,6 +5113,45 @@
 
   async function boot() {
     bindEvents();
+    if (window.LPLibraryCollections && typeof window.LPLibraryCollections.init === "function") {
+      window.LPLibraryCollections.init({
+        getBooks: () => books,
+        refreshShelf,
+        openBook,
+        rerender: renderBookGrid
+      });
+    }
+    if (window.LPLibraryTts && typeof window.LPLibraryTts.init === "function") {
+      window.LPLibraryTts.init({
+        getBook: () => activeBook,
+        getChapterIdx: () => activeChapterIdx,
+        getContentEl: () => getEl("readerContent"),
+        goNextChapter: async () => {
+          if (!activeBook || activeChapterIdx + 1 >= Number(activeBook.chapterCount || 1)) return false;
+          await loadChapter(activeChapterIdx + 1, { scrollTop: true });
+          return true;
+        },
+        stopLegacyTts: () => stopChapterTts()
+      });
+    }
+    if (window.LPLibraryTranslate && typeof window.LPLibraryTranslate.init === "function") {
+      window.LPLibraryTranslate.init({
+        getBook: () => activeBook,
+        getChapterIdx: () => activeChapterIdx,
+        getContentEl: () => getEl("readerContent")
+      });
+    }
+    getEl("btnOpenTtsPro")?.addEventListener("click", () => {
+      setMoreMenuOpen(false);
+      setChromeVisible(false);
+      window.LPLibraryTranslate?.setPanelOpen?.(false);
+      window.LPLibraryTts?.openPlayer?.();
+    });
+    getEl("btnOpenTranslatePanel")?.addEventListener("click", () => {
+      setMoreMenuOpen(false);
+      setChromeVisible(false);
+      window.LPLibraryTranslate?.togglePanel?.();
+    });
     applyReaderPrefs();
     await seedStarterSamples(false);
     await refreshShelf();

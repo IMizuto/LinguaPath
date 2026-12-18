@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-free-";
-const CACHE_NAME = "lp-free-shell-v208";
+const CACHE_NAME = "lp-free-shell-v211";
 const OFFLINE_CACHE = "lp-free-offline-v1";
 const WHISPER_CACHE = "lp-free-whisper-v1";
 const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
@@ -39,6 +39,10 @@ const CORE_ASSETS = [
   "./settings/index.html",
   "./library/index.html",
   "./library/library.css",
+  "./library/tokens-parchment.css",
+  "./library/library-collections.js",
+  "./library/library-tts.js",
+  "./library/library-translate.js",
   "./library/library.js",
   "./assets/lp-library-db.js",
   "./assets/lp-library-parsers.js"

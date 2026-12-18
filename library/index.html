@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="theme-color" id="metaThemeColor" content="#0d1813">
+  <meta name="theme-color" id="metaThemeColor" content="#17120C">
   <script>
   (function () {
     try {
@@ -17,7 +17,7 @@
       if (s === "ghibli") cl.add("theme-ghibli"); else cl.remove("theme-ghibli");
       if (isDark) cl.add("dark"); else cl.remove("dark");
       var mt = document.getElementById("metaThemeColor");
-      if (mt) mt.setAttribute("content", isDark ? (s === "ghibli" ? "#0d1813" : "#0b1120") : (s === "ghibli" ? "#efe8d5" : "#eaf1fb"));
+      if (mt) mt.setAttribute("content", isDark ? "#17120C" : "#F3EAD6");
     } catch (e) {}
   })();
   </script>
@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="../assets/s4-ui.css?v=75">
   <link rel="stylesheet" href="../assets/ghibli/ghibli-theme.css?v=32">
   <link rel="stylesheet" href="library.css?v=7">
+  <link rel="stylesheet" href="tokens-parchment.css?v=3">
   <link rel="stylesheet" href="../assets/lp-mobile-layout.css?v=4">
 </head>
 <body>
@@ -83,6 +84,22 @@
         </button>
       </section>
 
+
+      <section class="ps-mode-strip" aria-label="Phân loại Tủ sách">
+        <div class="ps-mode-tabs" id="shelfModeTabs" role="tablist" aria-label="Chế độ xem Tủ sách">
+          <button type="button" class="ps-mode-tab active" role="tab" aria-selected="true" data-shelf-mode="all">Tất cả <span class="ps-tab-count">0</span></button>
+          <button type="button" class="ps-mode-tab" role="tab" aria-selected="false" data-shelf-mode="favorites">Yêu thích <span class="ps-tab-count">0</span></button>
+          <button type="button" class="ps-mode-tab" role="tab" aria-selected="false" data-shelf-mode="series">Bộ sách <span class="ps-tab-count">0</span></button>
+          <button type="button" class="ps-mode-tab" role="tab" aria-selected="false" data-shelf-mode="reading">Đang đọc <span class="ps-tab-count">0</span></button>
+          <button type="button" class="ps-mode-tab" role="tab" aria-selected="false" data-shelf-mode="done">Đã xong <span class="ps-tab-count">0</span></button>
+        </div>
+        <button type="button" class="lp-lib-btn" id="btnNewCollection" title="Tạo Bộ sách / Series mới">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M12 8v6"/><path d="M9 11h6"/></svg>
+          <span>+ Bộ sách</span>
+        </button>
+      </section>
+
+      <div class="ps-series-banner hidden" id="activeSeriesBanner"></div>
 
       <section class="lp-lib-controls">
         <div class="lp-lib-filters" id="courseFilters" role="tablist" aria-label="Lọc theo khóa học">
@@ -171,6 +188,14 @@
       <button type="button" class="lp-r-more-item" id="btnOpenBookSearch" role="menuitem">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span>Tìm trong sách</span>
+      </button>
+      <button type="button" class="lp-r-more-item" id="btnOpenTtsPro" role="menuitem">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span>Đọc truyện (TTS Pro)</span>
+      </button>
+      <button type="button" class="lp-r-more-item" id="btnOpenTranslatePanel" role="menuitem">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+        <span>Dịch &amp; Song ngữ</span>
       </button>
       <button type="button" class="lp-r-more-item" id="btnToggleAudioDock" role="menuitem" aria-expanded="false">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
@@ -601,6 +626,110 @@
     </aside>
 
     <!-- Subtle One-Time Hint Toast -->
+    <!-- Floating TTS Pro Mini-Player -->
+    <aside class="ps-tts-player hidden" id="psTtsPlayer" aria-label="Trình đọc truyện TTS">
+      <div class="ps-tts-prog"><div class="ps-tts-prog-fill" id="ttsProgFill"></div></div>
+      <div class="ps-tts-top">
+        <div class="ps-tts-preview-wrap">
+          <span class="ps-tts-pos" id="ttsPosLabel">0/0</span>
+          <span class="ps-tts-preview" id="ttsSentencePreview">Sẵn sàng đọc chương này...</span>
+        </div>
+        <button type="button" class="ps-tts-chip" id="ttsSleepBadge" title="Hẹn giờ tắt (Sleep Timer)" aria-label="Hẹn giờ tắt (Sleep Timer)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="ttsSleepText"></span></button>
+        <button type="button" class="lp-r-icon-btn" id="btnTtsClose" aria-label="Đóng trình đọc TTS"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="ps-tts-controls">
+        <button type="button" class="ps-tts-btn" id="btnTtsPrev" title="Câu trước" aria-label="Câu trước"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg></button>
+        <button type="button" class="ps-tts-btn is-play" id="btnTtsPlayPause" title="Phát / Tạm dừng" aria-label="Phát đọc truyện"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg></button>
+        <button type="button" class="ps-tts-btn" id="btnTtsNext" title="Câu sau" aria-label="Câu sau"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
+        <button type="button" class="ps-tts-chip" id="btnTtsRateQuick" title="Đổi tốc độ đọc">1.0×</button>
+        <button type="button" class="ps-tts-chip" id="btnTtsSettings" title="Cài đặt giọng đọc & Sleep Timer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg><span>Giọng</span></button>
+      </div>
+      <div class="ps-tts-settings hidden" id="ttsSettingsDrawer">
+        <div class="ps-tts-grid">
+          <label>Ngôn ngữ
+            <select id="ttsLangSelect">
+              <option value="auto">Tự nhận diện</option>
+              <option value="en">Tiếng Anh (EN)</option>
+              <option value="zh">Tiếng Trung (ZH)</option>
+              <option value="vi">Tiếng Việt (VI)</option>
+            </select>
+          </label>
+          <label>Hẹn giờ tắt
+            <select id="ttsSleepSelect">
+              <option value="off">Tắt</option>
+              <option value="15">15 phút</option>
+              <option value="30">30 phút</option>
+              <option value="45">45 phút</option>
+              <option value="60">60 phút</option>
+              <option value="chapter">Hết chương này</option>
+            </select>
+          </label>
+        </div>
+        <label class="ps-tts-row">Giọng đọc
+          <select id="ttsVoiceSelect"></select>
+        </label>
+        <div class="ps-tts-sliders">
+          <label>Tốc độ <strong id="ttsRateVal">1.00×</strong>
+            <input type="range" id="ttsRateInput" min="0.5" max="2.0" step="0.05" value="1.0">
+          </label>
+          <label>Cao độ <strong id="ttsPitchVal">1.00</strong>
+            <input type="range" id="ttsPitchInput" min="0.7" max="1.3" step="0.05" value="1.0">
+          </label>
+          <label>Nghỉ giữa câu <strong id="ttsPauseVal">220 ms</strong>
+            <input type="range" id="ttsPauseInput" min="0" max="1200" step="40" value="220">
+          </label>
+        </div>
+        <div class="ps-tts-checks">
+          <label><input type="checkbox" id="ttsAutoNextChk" checked> Tự sang chương tiếp</label>
+          <label><input type="checkbox" id="ttsAutoScrollChk" checked> Tự cuộn theo câu</label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Translation & Bilingual Panel -->
+    <aside class="ps-tr-panel hidden" id="psTranslatePanel" role="dialog" aria-label="Dịch và đọc song ngữ">
+      <div class="ps-tr-head">
+        <div>
+          <h3>Dịch &amp; Song ngữ</h3>
+          <span class="ps-tr-badge" id="trAiStatusBadge">Đang kiểm tra...</span>
+        </div>
+        <button type="button" class="lp-r-icon-btn" id="btnCloseTranslatePanel" aria-label="Đóng bảng dịch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="ps-tr-row">
+        <label>Ngôn ngữ đích
+          <select id="trTargetLang">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+            <option value="zh">简体中文</option>
+          </select>
+        </label>
+        <label>Hiển thị
+          <select id="trDisplayMode">
+            <option value="inline">Song ngữ từng đoạn</option>
+            <option value="off">Chỉ bản gốc</option>
+          </select>
+        </label>
+      </div>
+      <div class="ps-tr-status" id="trStatusText">Chưa có bản dịch cho chương này.</div>
+      <div class="ps-tr-actions">
+        <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnTrRunChapterAi">Dịch cả chương (AI BYOK)</button>
+        <button type="button" class="lp-lib-btn" id="btnTrTranslateSelection">Dịch đoạn bôi đen</button>
+      </div>
+      <div class="ps-tr-selection-out hidden" id="trSelectionResult"></div>
+      <div class="ps-tr-offline">
+        <label>Hoặc dán bản dịch thủ công (Offline 100%, cách nhau dòng trống)
+          <textarea id="trManualInput" rows="3" placeholder="Dán bản dịch tương ứng từng đoạn trong chương..."></textarea>
+        </label>
+        <div class="ps-tr-offline-btns">
+          <button type="button" class="lp-lib-btn" id="btnTrApplyManual">Lưu song ngữ offline</button>
+          <button type="button" class="lp-lib-btn lp-lib-btn-ghost" id="btnTrExportJson">Xuất JSON</button>
+          <label class="lp-lib-btn lp-lib-btn-ghost ps-tr-file-lbl">Nhập JSON<input type="file" id="trImportJsonInput" accept=".json,application/json" hidden></label>
+          <button type="button" class="lp-lib-btn lp-lib-btn-danger" id="btnTrClearChapter">Xóa</button>
+        </div>
+        <div class="ps-tr-hint">Mẹo: Chạm vào 1 từ đơn để tra Từ điển nội bộ offline. Cần AI dịch tự động? Cấu hình BYOK/Passkey tại <a href="../settings/index.html">Cài đặt AI</a>.</div>
+      </div>
+    </aside>
+
     <div class="lp-r-hint hidden" id="readerTapHint">Chạm vào từ để tra Từ điển • Chạm khoảng trống để hiện/ẩn thanh chức năng</div>
   </section>
 
@@ -620,17 +749,26 @@
       </div>
 
       <div class="lp-modal-tabs" id="addModalTabs">
-        <button type="button" class="lp-modal-tab active" data-add-tab="file">Tải tệp từ máy (.epub, .pdf, .txt, .md, .srt)</button>
+        <button type="button" class="lp-modal-tab active" data-add-tab="file">Tải tệp từ máy (EPUB, PDF, DOCX, FB2, CBZ...)</button>
         <button type="button" class="lp-modal-tab" data-add-tab="paste">Dán văn bản / Chương truyện</button>
       </div>
 
       <div id="addTabFile" class="lp-modal-pane">
         <label class="lp-dropzone" id="fileDropzone">
-          <input type="file" id="bookFileInput" accept=".epub,.pdf,.txt,.md,.markdown,.srt,.vtt" hidden>
+          <input type="file" id="bookFileInput" accept=".epub,.pdf,.docx,.html,.htm,.fb2,.rtf,.json,.csv,.cbz,.zip,.txt,.md,.markdown,.srt,.vtt,.mobi,.azw,.azw3,.cbr,.doc" hidden>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <strong>Kéo thả tệp vào đây hoặc bấm để chọn</strong>
-          <span>Hỗ trợ EPUB (đủ chương, bìa, ảnh minh họa), PDF có chữ, TXT/MD, phụ đề SRT/VTT</span>
+          <span>Hỗ trợ: EPUB, PDF có chữ, DOCX, HTML, FB2, RTF, JSON/CSV (song ngữ), CBZ/ZIP (truyện tranh), TXT/MD, SRT/VTT</span>
         </label>
+        <details class="ps-convert-guide">
+          <summary>Có tệp Kindle (.mobi/.azw3), .cbr hoặc PDF scan?</summary>
+          <ul>
+            <li><strong>.mobi / .azw3:</strong> Mở bằng <em>Calibre</em> (miễn phí) → Convert sang <strong>.epub</strong> rồi nhập lại.</li>
+            <li><strong>.cbr / .rar:</strong> Giải nén bằng <em>7-Zip</em> rồi nén lại thành <strong>.zip / .cbz</strong> để đọc truyện tranh mượt.</li>
+            <li><strong>.doc cũ:</strong> Mở bằng Word / LibreOffice → Lưu thành <strong>.docx</strong>.</li>
+            <li><strong>PDF bản scan ảnh:</strong> Dùng OCR (Adobe / PDF24 / Google Drive) để xuất lớp văn bản trước khi nhập.</li>
+          </ul>
+        </details>
         <div class="lp-parse-status-wrap hidden" id="fileParseWrap">
           <div style="display:flex;align-items:center;gap:.5rem">
             <div class="lp-parse-status" id="fileParseStatus" style="flex:1;min-width:0;overflow-wrap:anywhere"></div>
@@ -719,6 +857,47 @@
     </div>
   </div>
 
+  <!-- MODAL: CREATE / EDIT SERIES / COLLECTION -->
+  <div class="lp-modal-backdrop hidden" id="collectionModal" role="dialog" aria-modal="true" aria-labelledby="collectionModalTitle">
+    <div class="lp-modal-card ps-col-card">
+      <div class="lp-modal-head">
+        <h2 id="collectionModalTitle">Tạo Bộ sách mới</h2>
+        <button type="button" class="lp-lib-btn lp-lib-btn-icon" id="btnCloseCollectionModal" aria-label="Đóng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="ps-col-form">
+        <label class="ps-field">
+          <span>Tên Bộ sách / Series</span>
+          <input type="text" id="colNameInput" maxlength="100" placeholder="Ví dụ: Harry Potter, Cambridge IELTS 18–20...">
+        </label>
+        <label class="ps-field">
+          <span>Mô tả ngắn (tùy chọn)</span>
+          <input type="text" id="colDescInput" maxlength="320" placeholder="Ghi chú thể loại hoặc mục tiêu đọc...">
+        </label>
+        <div class="ps-field">
+          <span>Màu bìa Bộ sách</span>
+          <div class="ps-swatch-row" id="colColorRow"></div>
+        </div>
+        <div class="ps-field">
+          <span>Các tập trong bộ (theo thứ tự đọc)</span>
+          <div class="ps-col-list" id="colSelectedList"></div>
+        </div>
+        <div class="ps-field">
+          <span>Thêm sách từ Tủ Sách</span>
+          <div class="ps-col-avail" id="colAvailableList"></div>
+        </div>
+      </div>
+      <div class="lp-st-foot">
+        <button type="button" class="lp-lib-btn lp-lib-btn-danger hidden" id="btnDeleteCollection">Xóa bộ</button>
+        <div class="lp-st-foot-right">
+          <button type="button" class="lp-lib-btn lp-lib-btn-ghost" id="btnCancelCollectionModal">Hủy</button>
+          <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnSaveCollection">Lưu Bộ sách</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: STORAGE & PWA CACHE MANAGER -->
   <div class="lp-modal-backdrop hidden" id="storageModal" role="dialog" aria-modal="true" aria-labelledby="storageModalTitle">
     <div class="lp-modal-card lp-st-card">
@@ -760,11 +939,14 @@
   <script src="../auth.js?v=42"></script>
   <script src="../assets/lp-vocab-collector.js?v=2"></script>
   <script src="../assets/s4-word-dict.js?v=5"></script>
-  <script src="../assets/lp-library-db.js?v=6"></script>
-  <script src="../assets/lp-library-parsers.js?v=2"></script>
+  <script src="../assets/lp-library-db.js?v=9"></script>
+  <script src="../assets/lp-library-parsers.js?v=4"></script>
   <script src="../assets/lp-ai-verifier.js?v=13"></script>
   <script src="../assets/lp-ai-coach.js?v=4"></script>
-  <script src="library.js?v=11"></script>
+  <script src="library-collections.js?v=2"></script>
+  <script src="library-tts.js?v=3"></script>
+  <script src="library-translate.js?v=3"></script>
+  <script src="library.js?v=14"></script>
   <script>
     if (window.LPAICoach && typeof window.LPAICoach.mountCoachWidget === "function") {
       window.LPAICoach.mountCoachWidget("lpLibraryAiCoachHost", { hideLibraryLink: true });

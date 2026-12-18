@@ -1,23 +1,27 @@
 /**
- * LinguaPath — Personal Bookshelf & Document IndexedDB Engine (lp-library-db.js v2)
- * - 100% Local-First storage (IndexedDB: lp_library_idb_v1, Schema v2) for books, EPUB/PDF rich chapters,
- *   deduplicated image Blob assets, cover thumbnails, multi-level TOC, print page maps, audio & bookmarks.
- * - Non-destructive v1 -> v2 upgrade: preserves 100% existing books, chapters, annotations & audio.
- * - Zero startup RAM bloat: chapters & image Blobs live in separate ObjectStores and load on-demand.
+ * LinguaPath — Personal Bookshelf & Document IndexedDB Engine (lp-library-db.js v3)
+ * - 100% Local-First storage (IndexedDB: lp_library_idb_v1, Schema v3) for books, EPUB/PDF rich chapters,
+ *   deduplicated image Blob assets, cover thumbnails, multi-level TOC, print page maps, audio, bookmarks,
+ *   series/collections & cached chapter translations.
+ * - Non-destructive v1 -> v2 -> v3 upgrade: preserves 100% existing books, chapters, annotations & audio.
+ * - Zero startup RAM bloat: chapters, translations & image Blobs live in separate ObjectStores and load on-demand.
  */
 (function (global) {
   "use strict";
 
   const DB_NAME = "lp_library_idb_v1";
-  const DB_VERSION = 2;
+  const DB_VERSION = 3;
   const STORE_BOOKS = "books";
   const STORE_CHAPTERS = "chapters";
   const STORE_ANNOTATIONS = "annotations";
   const STORE_ASSETS = "assets";
+  const STORE_COLLECTIONS = "collections";
+  const STORE_TRANSLATIONS = "translations";
   const META_SYNC_KEY = "lp_library_meta_v1";
 
   const VALID_GROUPS = { front: true, body: true, back: true };
   const VALID_IMAGE_MODES = { optimized: true, original: true, "text-only": true };
+  const VALID_READ_STATUS = { unread: true, reading: true, done: true };
   const textEnc = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
 
   let dbPromise = null;
@@ -27,6 +31,41 @@
 
   function isAssetsStoreReady(db) {
     return Boolean(db && db.objectStoreNames && db.objectStoreNames.contains(STORE_ASSETS));
+  }
+
+  function isCollectionsStoreReady(db) {
+    return Boolean(db && db.objectStoreNames && db.objectStoreNames.contains(STORE_COLLECTIONS));
+  }
+
+  function isTranslationsStoreReady(db) {
+    return Boolean(db && db.objectStoreNames && db.objectStoreNames.contains(STORE_TRANSLATIONS));
+  }
+
+  function inferReadStatus(book) {
+    if (!book) return "unread";
+    if (book.readStatus && VALID_READ_STATUS[book.readStatus]) return book.readStatus;
+    const pct = Number(book.progressPct || 0);
+    if (pct >= 98) return "done";
+    if (pct > 0 || Number(book.currentChapter || 0) > 0 || Number(book.scrollPct || 0) > 0) return "reading";
+    return "unread";
+  }
+
+  function normalizeBookV3(book) {
+    if (!book) return book;
+    const tags = Array.isArray(book.tags)
+      ? book.tags.map((t) => String(t || "").trim().slice(0, 32)).filter(Boolean).slice(0, 12)
+      : [];
+    const seriesId = book.seriesId ? String(book.seriesId).trim().slice(0, 80) : null;
+    const seriesOrder = Number.isFinite(Number(book.seriesOrder)) ? Math.max(0, Math.floor(Number(book.seriesOrder))) : 0;
+    const readStatusManual = book.readStatus && VALID_READ_STATUS[book.readStatus] ? book.readStatus : "";
+    return Object.assign({}, book, {
+      isFavorite: Boolean(book.isFavorite),
+      readStatus: readStatusManual || inferReadStatus(book),
+      readStatusManual: Boolean(book.readStatusManual),
+      seriesId,
+      seriesOrder,
+      tags
+    });
   }
 
   function notifyDbBlocked() {
@@ -39,7 +78,7 @@
     } catch (e) {}
     try {
       if (global.S4UI && typeof global.S4UI.toast === "function") {
-        global.S4UI.toast("warn", "Đang nâng cấp Tủ Sách v2 — vui lòng đóng hoặc tải lại các tab LinguaPath cũ đang mở.");
+        global.S4UI.toast("warn", "Đang nâng cấp Tủ Sách v3 — vui lòng đóng hoặc tải lại các tab LinguaPath cũ đang mở.");
       }
     } catch (e) {}
   }
@@ -116,6 +155,14 @@
         if (!db.objectStoreNames.contains(STORE_ASSETS)) {
           const as = db.createObjectStore(STORE_ASSETS, { keyPath: "key" });
           as.createIndex("bookId", "bookId", { unique: false });
+        }
+        if (!db.objectStoreNames.contains(STORE_COLLECTIONS)) {
+          const col = db.createObjectStore(STORE_COLLECTIONS, { keyPath: "id" });
+          col.createIndex("updatedAt", "updatedAt", { unique: false });
+        }
+        if (!db.objectStoreNames.contains(STORE_TRANSLATIONS)) {
+          const tr = db.createObjectStore(STORE_TRANSLATIONS, { keyPath: "key" });
+          tr.createIndex("bookId", "bookId", { unique: false });
         }
       };
       req.onsuccess = () => {
@@ -441,7 +488,7 @@
     const db = await openDb();
     const tx = db.transaction(STORE_BOOKS, "readonly");
     const all = await reqPromise(tx.objectStore(STORE_BOOKS).getAll());
-    const sorted = (all || []).sort((a, b) => Number(b.lastReadAt || b.createdAt || 0) - Number(a.lastReadAt || a.createdAt || 0));
+    const sorted = (all || []).map(normalizeBookV3).sort((a, b) => Number(b.lastReadAt || b.createdAt || 0) - Number(a.lastReadAt || a.createdAt || 0));
     syncLightMetaSummary(sorted);
     return sorted;
   }
@@ -450,7 +497,8 @@
     if (!bookId) return null;
     const db = await openDb();
     const tx = db.transaction(STORE_BOOKS, "readonly");
-    return (await reqPromise(tx.objectStore(STORE_BOOKS).get(bookId))) || null;
+    const rec = await reqPromise(tx.objectStore(STORE_BOOKS).get(bookId));
+    return rec ? normalizeBookV3(rec) : null;
   }
 
   async function getKeysForBook(db, storeName, bookId) {
@@ -669,6 +717,23 @@
     const cur = await getBook(bookId);
     if (!cur) return null;
     const next = Object.assign({}, cur, patch || {});
+    if (patch && Object.prototype.hasOwnProperty.call(patch, "tags")) {
+      next.tags = Array.isArray(patch.tags)
+        ? patch.tags.map((t) => String(t || "").trim().slice(0, 32)).filter(Boolean).slice(0, 12)
+        : [];
+    }
+    if (patch && Object.prototype.hasOwnProperty.call(patch, "isFavorite")) {
+      next.isFavorite = Boolean(patch.isFavorite);
+    }
+    if (patch && Object.prototype.hasOwnProperty.call(patch, "readStatus")) {
+      if (patch.readStatus && VALID_READ_STATUS[patch.readStatus]) {
+        next.readStatus = patch.readStatus;
+        next.readStatusManual = true;
+      } else {
+        next.readStatus = "";
+        next.readStatusManual = false;
+      }
+    }
     if (next.chapterCount > 0) {
       const chIdx = Math.max(0, Math.min(next.chapterCount - 1, Number(next.currentChapter || 0)));
       const sc = Math.max(0, Math.min(1, Number(next.scrollPct || 0)));
@@ -676,11 +741,14 @@
       next.scrollPct = sc;
       next.progressPct = Math.min(100, Math.round(((chIdx + sc) / next.chapterCount) * 100));
     }
+    if (!next.readStatusManual) {
+      next.readStatus = inferReadStatus(Object.assign({}, next, { readStatus: "" }));
+    }
     const tx = db.transaction(STORE_BOOKS, "readwrite");
     tx.objectStore(STORE_BOOKS).put(next);
     await txDone(tx);
     await listBooks();
-    return next;
+    return normalizeBookV3(next);
   }
 
   async function getChapter(bookId, index) {
@@ -889,13 +957,17 @@
   async function deleteBook(bookId) {
     const db = await openDb();
     const hasAssetsStore = isAssetsStoreReady(db);
-    const [chKeys, assetKeys] = await Promise.all([
+    const hasTrStore = isTranslationsStoreReady(db);
+    const hasColStore = isCollectionsStoreReady(db);
+    const [chKeys, assetKeys, trKeys] = await Promise.all([
       getKeysForBook(db, STORE_CHAPTERS, bookId),
-      hasAssetsStore ? getKeysForBook(db, STORE_ASSETS, bookId) : Promise.resolve([])
+      hasAssetsStore ? getKeysForBook(db, STORE_ASSETS, bookId) : Promise.resolve([]),
+      hasTrStore ? getKeysForBook(db, STORE_TRANSLATIONS, bookId) : Promise.resolve([])
     ]);
-    const txStores = hasAssetsStore
-      ? [STORE_BOOKS, STORE_CHAPTERS, STORE_ANNOTATIONS, STORE_ASSETS]
-      : [STORE_BOOKS, STORE_CHAPTERS, STORE_ANNOTATIONS];
+    const txStores = [STORE_BOOKS, STORE_CHAPTERS, STORE_ANNOTATIONS];
+    if (hasAssetsStore) txStores.push(STORE_ASSETS);
+    if (hasTrStore) txStores.push(STORE_TRANSLATIONS);
+    if (hasColStore) txStores.push(STORE_COLLECTIONS);
     const tx = db.transaction(txStores, "readwrite");
     tx.objectStore(STORE_BOOKS).delete(bookId);
     tx.objectStore(STORE_ANNOTATIONS).delete(bookId);
@@ -905,8 +977,178 @@
       const assetStore = tx.objectStore(STORE_ASSETS);
       for (let i = 0; i < assetKeys.length; i++) assetStore.delete(assetKeys[i]);
     }
+    if (hasTrStore) {
+      const trStore = tx.objectStore(STORE_TRANSLATIONS);
+      for (let i = 0; i < trKeys.length; i++) trStore.delete(trKeys[i]);
+    }
+    if (hasColStore) {
+      const colStore = tx.objectStore(STORE_COLLECTIONS);
+      const cols = await reqPromise(colStore.getAll());
+      for (let i = 0; i < (cols || []).length; i++) {
+        const c = cols[i];
+        if (c && Array.isArray(c.bookIds) && c.bookIds.includes(bookId)) {
+          colStore.put(Object.assign({}, c, {
+            bookIds: c.bookIds.filter((id) => id !== bookId),
+            updatedAt: Date.now()
+          }));
+        }
+      }
+    }
     await txDone(tx);
     await listBooks();
+    return true;
+  }
+
+  /* ---- v3: Collections / Series CRUD ---- */
+  function makeCollectionId() {
+    return "col_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  async function listCollections() {
+    const db = await openDb();
+    if (!isCollectionsStoreReady(db)) return [];
+    const tx = db.transaction(STORE_COLLECTIONS, "readonly");
+    const all = await reqPromise(tx.objectStore(STORE_COLLECTIONS).getAll());
+    return (all || []).sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
+  }
+
+  async function saveCollection(col) {
+    const db = await openDb();
+    if (!isCollectionsStoreReady(db)) throw new Error("Cơ sở dữ liệu chưa sẵn sàng cho Bộ sách (hãy tải lại trang).");
+    const now = Date.now();
+    const id = col && col.id ? String(col.id).trim().slice(0, 80) : makeCollectionId();
+    const validColors = { coal: true, navy: true, maroon: true, saddle: true, gold: true };
+    const color = col && validColors[col.color] ? col.color : "maroon";
+    const record = {
+      id,
+      name: String((col && col.name) || "Bộ sách mới").trim().slice(0, 100) || "Bộ sách mới",
+      description: String((col && col.description) || "").trim().slice(0, 320),
+      color,
+      bookIds: Array.isArray(col && col.bookIds)
+        ? Array.from(new Set(col.bookIds.map((x) => String(x || "").trim()).filter(Boolean)))
+        : [],
+      createdAt: Number((col && col.createdAt) || now),
+      updatedAt: now
+    };
+    const tx = db.transaction(STORE_COLLECTIONS, "readwrite");
+    tx.objectStore(STORE_COLLECTIONS).put(record);
+    await txDone(tx);
+    return record;
+  }
+
+  async function deleteCollection(collectionId) {
+    const db = await openDb();
+    if (!collectionId || !isCollectionsStoreReady(db)) return false;
+    const tx = db.transaction([STORE_COLLECTIONS, STORE_BOOKS], "readwrite");
+    tx.objectStore(STORE_COLLECTIONS).delete(String(collectionId));
+    const bookStore = tx.objectStore(STORE_BOOKS);
+    const books = await reqPromise(bookStore.getAll());
+    for (let i = 0; i < (books || []).length; i++) {
+      const b = books[i];
+      if (b && b.seriesId === collectionId) {
+        bookStore.put(Object.assign({}, b, { seriesId: null, seriesOrder: 0 }));
+      }
+    }
+    await txDone(tx);
+    await listBooks();
+    return true;
+  }
+
+  async function assignBooksToCollection(collectionId, orderedBookIds) {
+    const db = await openDb();
+    if (!isCollectionsStoreReady(db)) return false;
+    const cleanIds = Array.isArray(orderedBookIds)
+      ? Array.from(new Set(orderedBookIds.map((x) => String(x || "").trim()).filter(Boolean)))
+      : [];
+    const colTx = db.transaction([STORE_COLLECTIONS, STORE_BOOKS], "readwrite");
+    const colStore = colTx.objectStore(STORE_COLLECTIONS);
+    const bookStore = colTx.objectStore(STORE_BOOKS);
+    const col = await reqPromise(colStore.get(collectionId));
+    if (!col) return false;
+    const idSet = new Set(cleanIds);
+    const allCols = await reqPromise(colStore.getAll());
+    for (let i = 0; i < (allCols || []).length; i++) {
+      const other = allCols[i];
+      if (other && other.id !== collectionId && Array.isArray(other.bookIds) && other.bookIds.some((id) => idSet.has(id))) {
+        colStore.put(Object.assign({}, other, {
+          bookIds: other.bookIds.filter((id) => !idSet.has(id)),
+          updatedAt: Date.now()
+        }));
+      }
+    }
+    col.bookIds = cleanIds;
+    col.updatedAt = Date.now();
+    colStore.put(col);
+
+    const allBooks = await reqPromise(bookStore.getAll());
+    for (let i = 0; i < (allBooks || []).length; i++) {
+      const b = allBooks[i];
+      if (!b) continue;
+      if (idSet.has(b.id)) {
+        const order = cleanIds.indexOf(b.id) + 1;
+        bookStore.put(Object.assign({}, b, { seriesId: collectionId, seriesOrder: order }));
+      } else if (b.seriesId === collectionId) {
+        bookStore.put(Object.assign({}, b, { seriesId: null, seriesOrder: 0 }));
+      }
+    }
+    await txDone(colTx);
+    await listBooks();
+    return true;
+  }
+
+  /* ---- v3: Cached Chapter Translations CRUD ---- */
+  function makeTranslationKey(bookId, chapterIndex, targetLang) {
+    return `${String(bookId)}::${clampInt(chapterIndex, 0, 99999)}::${String(targetLang || "vi").toLowerCase().slice(0, 10)}`;
+  }
+
+  async function getChapterTranslation(bookId, chapterIndex, targetLang) {
+    if (!bookId) return null;
+    const db = await openDb();
+    if (!isTranslationsStoreReady(db)) return null;
+    const tx = db.transaction(STORE_TRANSLATIONS, "readonly");
+    return (await reqPromise(tx.objectStore(STORE_TRANSLATIONS).get(makeTranslationKey(bookId, chapterIndex, targetLang || "vi")))) || null;
+  }
+
+  async function getBookTranslations(bookId) {
+    if (!bookId) return [];
+    const db = await openDb();
+    if (!isTranslationsStoreReady(db)) return [];
+    const tx = db.transaction(STORE_TRANSLATIONS, "readonly");
+    const idx = tx.objectStore(STORE_TRANSLATIONS).index("bookId");
+    return (await reqPromise(idx.getAll(IDBKeyRange.only(String(bookId))))) || [];
+  }
+
+  async function saveChapterTranslation(record) {
+    if (!record || !record.bookId) return null;
+    const db = await openDb();
+    if (!isTranslationsStoreReady(db)) return null;
+    const lang = String(record.targetLang || "vi").toLowerCase().slice(0, 10);
+    const chapterIndex = clampInt(record.chapterIndex, 0, 99999);
+    const clean = {
+      key: makeTranslationKey(record.bookId, chapterIndex, lang),
+      bookId: String(record.bookId),
+      chapterIndex,
+      targetLang: lang,
+      source: String(record.source || "manual").slice(0, 40),
+      paragraphs: Array.isArray(record.paragraphs) ? record.paragraphs.map((p) => String(p || "")) : [],
+      updatedAt: Date.now()
+    };
+    const tx = db.transaction(STORE_TRANSLATIONS, "readwrite");
+    tx.objectStore(STORE_TRANSLATIONS).put(clean);
+    await txDone(tx);
+    return clean;
+  }
+
+  async function deleteBookTranslations(bookId) {
+    if (!bookId) return false;
+    const db = await openDb();
+    if (!isTranslationsStoreReady(db)) return false;
+    const keys = await getKeysForBook(db, STORE_TRANSLATIONS, String(bookId));
+    if (!keys.length) return true;
+    const tx = db.transaction(STORE_TRANSLATIONS, "readwrite");
+    const store = tx.objectStore(STORE_TRANSLATIONS);
+    for (let i = 0; i < keys.length; i++) store.delete(keys[i]);
+    await txDone(tx);
     return true;
   }
 
@@ -1192,6 +1434,15 @@
     saveBookAudio,
     removeBookAudio,
     deleteBook,
+    listCollections,
+    saveCollection,
+    deleteCollection,
+    assignBooksToCollection,
+    getChapterTranslation,
+    getBookTranslations,
+    saveChapterTranslation,
+    deleteBookTranslations,
+    inferReadStatus,
     estimateStorageUsage,
     measureLibraryBytes,
     measureDictCacheBytes,
