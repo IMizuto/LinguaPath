@@ -174,6 +174,7 @@
   .top-switch {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 5px;
     margin: 0 14px 8px;
     padding: 5px 8px;
@@ -1040,7 +1041,7 @@
     .lp-study-topbar .lp-back-pill, .menu-toggle-btn, .lp-study-pill-btn { height: 32px; padding: 0 9px; font-size: 12px; }
     .lp-study-pill-btn.donate { width: 32px; min-width: 32px; padding: 0; }
     .lp-study-topbar #topDarkBtn_read { width: 32px; min-width: 32px; height: 32px; padding: 0; }
-    .top-switch { margin: 0 8px 6px; padding: 4px 7px; max-width: calc(100% - 16px); gap: 4px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-padding-inline: 10px; }
+    .top-switch { margin: 0 8px 6px; padding: 4px 7px; max-width: calc(100% - 16px); gap: 4px; flex-wrap: wrap; }
     .top-switch::-webkit-scrollbar { display: none; }
     .top-switch-btn { padding: 5px 9px; font-size: 11.5px; flex-shrink: 0; white-space: nowrap; }
     .brand-title { font-size: 13.5px; }
@@ -1069,6 +1070,7 @@
   @media (max-width: 640px) {
     .brand-title { display: none !important; }
     .s4-hist-lbl, .s4-donate-lbl, #topProgText { display: none !important; }
+    .top-switch { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-padding-inline: 10px; }
   }
 
 </style>
@@ -1194,7 +1196,8 @@
 <script src="../../assets/s4-ui.js?v=72"></script>
 <script src="reading_tactics_data.js?v=1"></script>
 <script src="../../assets/s4-search-engine.js?v=1"></script>
-<script src="../../assets/s4-vocab-engine.js?v=69"></script>
+<script src="../../assets/lp-vocab-synonyms.js?v=1"></script>
+<script src="../../assets/s4-vocab-engine.js?v=70"></script>
 <script>
 const MANIFEST = window.STUDY4_READING_MANIFEST || { units: [] };
 const DATA = {

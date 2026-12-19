@@ -600,6 +600,7 @@
   <script src="../../assets/s4-ui.js?v=70"></script>
   <script src="../../assets/s4-word-dict.js?v=5"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
+  <script src="../../assets/lp-vocab-synonyms.js?v=1"></script>
   <script src="../../assets/s4-offline.js?v=2"></script>
   <script src="../../auth.js?v=42"></script>
   <script src="data/vocab_manifest.js?v=2"></script>
@@ -1050,6 +1051,7 @@
     let extraPracticeMode = false;
     let smartTick = 0, lastSmartWordId = "";
     let cardSerial = 0, cardCache = {}, lastPlayedSerial = -1;
+    let quizAdvanceTimer = null, quizHoldState = null;
     let lastStats = null;
 
     /* ---------- 4. Tiện ích ---------- */
@@ -1087,6 +1089,8 @@
     }
     function bumpCard() {
       stopVocabAudio();
+      if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+      quizHoldState = null;
       cardSerial++;
       cardCache = {};
       tapLockAt = Date.now();
@@ -2324,6 +2328,36 @@
       </div>`;
     }
 
+    function synContrastHtml(v, compact, showHold) {
+      if (!v || !window.LPVocabSynonyms || typeof window.LPVocabSynonyms.renderContrastBoxHtml !== "function") return "";
+      const pool = (WORDS_BY_LEVEL[v.level] && WORDS_BY_LEVEL[v.level].length >= 12) ? WORDS_BY_LEVEL[v.level] : LOADED_WORDS;
+      return window.LPVocabSynonyms.renderContrastBoxHtml(v, pool, {
+        course: "toeic",
+        lang: "en",
+        compact: !!compact,
+        showHoldBtn: !!showHold,
+        holdCallbackExpr: "holdQuizAdvance(event,this)",
+        continueCallbackExpr: "resumeQuizAdvance()",
+        enableDictTrigger: true
+      });
+    }
+    function holdQuizAdvance(ev, triggerEl) {
+      if (!quizHoldState) return;
+      const isDictTap = !!(ev && ev.target && ev.target.closest && ev.target.closest("[data-dict-term]"));
+      if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+      quizHoldState.held = true;
+      const host = document.getElementById("postAnsSynContrast");
+      const box = (host && host.querySelector(".lp-syn-box")) || (triggerEl && triggerEl.closest ? triggerEl.closest(".lp-syn-box") : null);
+      if (box) box.classList.add("is-held");
+      if (!isDictTap && ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+    }
+    function resumeQuizAdvance() {
+      if (!quizHoldState) return;
+      const { serial, ok } = quizHoldState;
+      if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+      quizHoldState = null;
+      if (serial === cardSerial) handleResult(ok);
+    }
     function backHtml(v) {
       return `<div class="fc-back">
         <div class="def-box">
@@ -2333,6 +2367,7 @@
         ${v.examples && v.examples.length ? `<div class="ex-box"><b>Ví dụ ngữ cảnh:</b><br>${exampleHtml(v.examples, v.word)}</div>` : ""}
         ${toeicAnalysisHtml(v)}
         ${trapBoxHtml(v)}
+        ${synContrastHtml(v, false, false)}
       </div>`;
     }
 
@@ -2395,6 +2430,9 @@
     /* ---------- 15. Quiz, Listen/Dictation, Cloze, Match, List ---------- */
     function pickDistractors(v) {
       const pool = (WORDS_BY_LEVEL[v.level] && WORDS_BY_LEVEL[v.level].length >= 12) ? WORDS_BY_LEVEL[v.level] : LOADED_WORDS;
+      if (window.LPVocabSynonyms && typeof window.LPVocabSynonyms.pickSafeDistractors === "function") {
+        return window.LPVocabSynonyms.pickSafeDistractors(v, pool, 3, { fallbackPool: LOADED_WORDS });
+      }
       const out = [], used = new Set([v.id]);
       const samePos = Math.random() < 0.7;
       let guard = 0;
@@ -2426,7 +2464,8 @@
             `<button type="button" class="mode-btn ${quizDirection === k ? "active" : ""}" onclick="setQuizDir('${k}')">${l}</button>`
           ).join("")
         : "";
-      return `<div class="quiz-box">${headerHtml(v, dirBtns)}${prompt}<div class="options-grid">${opts}</div></div>`;
+      const postSyn = synContrastHtml(v, true, true);
+      return `<div class="quiz-box">${headerHtml(v, dirBtns)}${prompt}<div class="options-grid">${opts}</div>${postSyn ? `<div id="postAnsSynContrast" style="display:none;margin-top:10px;">${postSyn}</div>` : ""}</div>`;
     }
     function setQuizDir(d) { quizDirection = d; cardCache = {}; renderMain(); }
     function setListenSub(d) { listenSubMode = d; cardCache = {}; renderMain(); }
@@ -2439,8 +2478,24 @@
       const ok = btn.dataset.correct === "true";
       btn.classList.add(ok ? "correct" : "wrong");
       if (!ok) { const r = grid.querySelector('[data-correct="true"]'); if (r) r.classList.add("correct"); }
+      const synEl = $("postAnsSynContrast");
+      if (synEl && synEl.innerHTML.trim()) synEl.style.display = "block";
+      const hasSyn = !!(synEl && synEl.querySelector(".lp-syn-box"));
+      if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
       const serial = cardSerial;
-      setTimeout(() => { if (serial === cardSerial) handleResult(ok); }, ok ? 1050 : 2100);
+      quizHoldState = { serial, ok, held: false };
+      const deferAdvance = () => {
+        if (serial !== cardSerial) return;
+        if (quizHoldState && quizHoldState.held) return;
+        if (window.S4Dict && window.S4Dict.isOpen()) {
+          quizAdvanceTimer = setTimeout(deferAdvance, 450);
+          return;
+        }
+        quizHoldState = null;
+        quizAdvanceTimer = null;
+        handleResult(ok);
+      };
+      quizAdvanceTimer = setTimeout(deferAdvance, hasSyn ? (ok ? 1700 : 2600) : (ok ? 1050 : 2100));
     }
 
     function normalizeAns(s) { return String(s || "").toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim(); }
@@ -2456,7 +2511,7 @@
     function onAnsInputEdit(inp) {
       if (!inp) return;
       inp.dataset.wrongWaiting = "0";
-      inp.classList.remove("correct", "wrong");
+      inp.classList.remove("correct", "wrong", "syn-hint");
     }
     function handleAnsKeydown(ev) {
       if (ev.key === "Enter") {
@@ -2470,7 +2525,22 @@
       const inp = $("ansInput");
       if (!inp || inp.dataset.locked === "1") return;
       const answers = cardCache.answers || [];
-      finishText(inp, answers.includes(normalizeAns(inp.value)), false);
+      const ok = answers.includes(normalizeAns(inp.value));
+      const cur = studyQueue[0];
+      const isCloze = currentMode === "cloze" || (currentMode === "smart" && cur && cur._task !== "dictation");
+      if (!ok && isCloze && cur && window.LPVocabSynonyms && typeof window.LPVocabSynonyms.checkClozeSynonym === "function") {
+        const synRes = window.LPVocabSynonyms.checkClozeSynonym(inp.value, cur, LOADED_WORDS, { lang: "en" });
+        if (synRes && synRes.isSynonym) {
+          inp.dataset.wrongWaiting = "0";
+          inp.classList.remove("correct", "wrong");
+          inp.classList.add("syn-hint");
+          const fb = $("ansFeedback");
+          if (fb) fb.innerHTML = window.LPVocabSynonyms.renderClozeHintHtml(synRes.hintText);
+          try { inp.focus(); inp.select(); } catch (e) {}
+          return;
+        }
+      }
+      finishText(inp, ok, false);
     }
     function giveUp() {
       const inp = $("ansInput");
@@ -2584,26 +2654,56 @@
     function matchHtml() {
       const tiles = cacheGet("tiles", () => {
         const t = [];
-        studyQueue.slice(0, 6).forEach(w => {
-          t.push({ id: w.id, html: `<b>${escHtml(w.word)}</b><br><span style="font-size:11.5px;color:var(--lg-ink-muted,var(--muted))">${escHtml(w.ipa)}</span>` });
-          t.push({ id: w.id, html: escHtml((w.defVi || "").slice(0, 72)) });
+        let batch;
+        if (window.LPVocabSynonyms && typeof window.LPVocabSynonyms.pickSafeMatchBatch === "function") {
+          batch = window.LPVocabSynonyms.pickSafeMatchBatch(studyQueue, 6, { lang: "en", maxDefLen: 72 });
+        } else {
+          const items = studyQueue.slice(0, 6);
+          batch = { items, cuesById: {}, defKeyById: {}, displayDefById: {} };
+          items.forEach(w => {
+            batch.displayDefById[w.id] = (w.defVi || "").slice(0, 72);
+            batch.defKeyById[w.id] = w.id;
+          });
+        }
+        batch.items.forEach(w => {
+          const defKey = batch.defKeyById[w.id] || w.id;
+          const defTxt = batch.displayDefById[w.id] || (w.defVi || "").slice(0, 72);
+          const cue = batch.cuesById[w.id] || "";
+          t.push({ id: w.id, side: "word", defKey, html: `<b>${escHtml(w.word)}</b><br><span style="font-size:11.5px;color:var(--lg-ink-muted,var(--muted))">${escHtml(w.ipa)}</span>` });
+          t.push({ id: w.id, side: "def", defKey, html: `${escHtml(defTxt)}${cue ? `<div class="lp-match-cue">${escHtml(cue)}</div>` : ""}` });
         });
         return shuffle(t);
       });
       return `<div class="quiz-box"><b class="v-chip" style="color:var(--primary);">${vIcon("grid", 15)} Ghép cặp 6 thẻ từ ↔ nghĩa</b>
-        <div class="match-grid" id="matchGrid">${tiles.map(t => `<div class="match-tile" data-pair="${escHtml(t.id)}" onclick="clickMatchTile(this)"><div>${t.html}</div></div>`).join("")}</div></div>`;
+        <div class="match-grid" id="matchGrid">${tiles.map(t => `<div class="match-tile" data-pair="${escHtml(t.id)}" data-side="${t.side}" data-def-key="${escHtml(t.defKey || t.id)}" onclick="clickMatchTile(this)"><div>${t.html}</div></div>`).join("")}</div></div>`;
     }
     let matchSelected = null;
     function clickMatchTile(el) {
       if (el.classList.contains("matched")) return;
       if (!matchSelected) { matchSelected = el; el.classList.add("selected"); return; }
       if (matchSelected === el) { el.classList.remove("selected"); matchSelected = null; return; }
+      if (matchSelected.dataset.side && el.dataset.side && matchSelected.dataset.side === el.dataset.side) {
+        matchSelected.classList.remove("selected");
+        matchSelected = el;
+        el.classList.add("selected");
+        return;
+      }
       const prev = matchSelected;
       matchSelected = null;
-      if (prev.dataset.pair === el.dataset.pair) {
+      const wordTile = prev.dataset.side === "word" ? prev : el;
+      const defTile = prev.dataset.side === "def" ? prev : el;
+      const exactMatch = wordTile.dataset.pair === defTile.dataset.pair;
+      const aliasMatch = !!(wordTile.dataset.defKey && defTile.dataset.defKey && wordTile.dataset.defKey === defTile.dataset.defKey);
+      if (exactMatch || aliasMatch) {
+        const wordId = wordTile.dataset.pair;
+        const defId = defTile.dataset.pair;
         prev.classList.remove("selected");
         prev.classList.add("matched"); el.classList.add("matched");
-        const idx = studyQueue.findIndex(x => x.id === el.dataset.pair);
+        if (!exactMatch && defId) {
+          const orphanDef = Array.from(document.querySelectorAll("#matchGrid .match-tile:not(.matched)")).find(t => t.dataset.side === "def" && t.dataset.pair === wordId);
+          if (orphanDef) orphanDef.dataset.pair = defId;
+        }
+        const idx = studyQueue.findIndex(x => x.id === wordId);
         if (idx !== -1) {
           const matchedId = studyQueue[idx].id;
           rateOnce(studyQueue[idx], 2);
@@ -3042,6 +3142,7 @@
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
       if (currentMode === "list" || currentMode === "confusables" || !studyQueue.length) return;
       const key = e.key.toLowerCase();
+      if (key === "enter" && quizHoldState && quizHoldState.held) { e.preventDefault(); resumeQuizAdvance(); return; }
       if (key === "x") { e.preventDefault(); ignoreCurrentWord(); return; }
       if (["1", "2", "3", "4"].includes(key)) {
         const opts = document.querySelectorAll("#cardHost .opt-btn");
@@ -3277,7 +3378,7 @@
       startFreePractice, exitPractice, startDueReview, restartSession,
       playVocab, playConfusableWord, flipCard, rateBtn, introDone, ignoreCurrentWord, unignoreWord, markKnown,
       setConfusablesCategory, onConfusablesSearch, clearConfusablesSearch, answerConfusableQuiz, retryConfusableQuiz,
-      setQuizDir, setListenSub, answerChoice, scrollInputIntoOptimalView, onAnsInputEdit,
+      setQuizDir, setListenSub, answerChoice, holdQuizAdvance, resumeQuizAdvance, scrollInputIntoOptimalView, onAnsInputEdit,
       handleAnsKeydown, checkText, giveUp, handleResult, clickMatchTile,
       exportProgress, importProgress, resetProgress, loadAllForSearch,
       setVocabListFilter: function (f) {

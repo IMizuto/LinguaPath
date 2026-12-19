@@ -97,6 +97,8 @@
   let tapLockAt = 0;
   let matchSelected = null;
   let ansToastTimer = null;
+  let quizAdvanceTimer = null;
+  let quizHoldState = null;
 
   function injectStyles() {
     if (document.getElementById("s4VocabEngineStyles")) return;
@@ -416,7 +418,13 @@
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
   }
-  function bumpCard() { stopAudio(); cardSerial++; cardCache = {}; }
+  function bumpCard() {
+    stopAudio();
+    if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+    quizHoldState = null;
+    cardSerial++;
+    cardCache = {};
+  }
   function cacheGet(key, fn) { return cardCache[key] || (cardCache[key] = fn()); }
   function tapTooSoon() {
     const now = Date.now();
@@ -1091,9 +1099,22 @@
     const safeId = escJsAttr(v.id);
     return `<div class="s4v-audio-row">${audioPillsHtml(safeId)}</div>`;
   }
+  function synContrastHtml(v, compact, showHold) {
+    if (!v || !window.LPVocabSynonyms || typeof window.LPVocabSynonyms.renderContrastBoxHtml !== "function") return "";
+    return window.LPVocabSynonyms.renderContrastBoxHtml(v, words, {
+      collocationsMap: window.LINGUAPATH_VOCAB_COLLOCATIONS || {},
+      course: "ielts",
+      lang: "en",
+      compact: !!compact,
+      showHoldBtn: !!showHold,
+      holdCallbackExpr: "window.S4VocabEngine.holdQuizAdvance(event,this)",
+      continueCallbackExpr: "window.S4VocabEngine.resumeQuizAdvance()",
+      enableDictTrigger: !!window.S4Dict
+    });
+  }
   function backHtml(v) {
     return `<div class="s4v-fc-back"><div class="s4v-def-box"><b>Định nghĩa:</b><br>${(v.defRaw || "").replace(/\n/g, "<br>")}</div>
-      ${v.examples && v.examples.length ? `<div class="s4v-ex-box"><b>Ví dụ:</b><br>${exampleHtml(v.examples)}</div>` : ""}</div>`;
+      ${v.examples && v.examples.length ? `<div class="s4v-ex-box"><b>Ví dụ:</b><br>${exampleHtml(v.examples)}</div>` : ""}${synContrastHtml(v, false, false)}</div>`;
   }
   function flashcardHtml(v, extraBody, actionFooter) {
     return `<div class="s4v-card-box">
@@ -1108,6 +1129,11 @@
   }
 
   function pickDistractors(v) {
+    if (window.LPVocabSynonyms && typeof window.LPVocabSynonyms.pickSafeDistractors === "function") {
+      return window.LPVocabSynonyms.pickSafeDistractors(v, words, 3, {
+        collocationsMap: window.LINGUAPATH_VOCAB_COLLOCATIONS || {}
+      });
+    }
     const out = [], used = new Set([v.id]);
     const samePos = Math.random() < 0.7;
     let guard = 0;
@@ -1164,7 +1190,8 @@
           return `<button class="s4v-mode-btn ${quizDirection === k ? "active" : ""}" onclick="window.S4VocabEngine.setQuizDir('${k}')">${l}</button>`;
         }).join("")
       : "";
-    return `<div class="s4v-card-box">${headerHtml(v, dirBtns)}${prompt}${gridHtml}</div>`;
+    const postSyn = synContrastHtml(v, true, true);
+    return `<div class="s4v-card-box">${headerHtml(v, dirBtns)}${prompt}${gridHtml}${postSyn ? `<div id="s4vPostAnsSyn" style="display:none;margin-top:10px;">${postSyn}</div>` : ""}</div>`;
   }
 
   function normalizeAns(s) { return (s || "").toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim(); }
@@ -1262,14 +1289,32 @@
   function matchHtml() {
     const tiles = cacheGet("tiles", () => {
       const t = [];
-      studyQueue.slice(0, 6).forEach(w => {
-        t.push({ id: w.id, html: `<b>${w.word}</b><br><span style="font-size:12px;color:var(--muted)">${w.ipa}</span>` });
-        t.push({ id: w.id, html: (w.defVi || w.defRaw || "").slice(0, 75) });
+      let batch;
+      if (window.LPVocabSynonyms && typeof window.LPVocabSynonyms.pickSafeMatchBatch === "function") {
+        batch = window.LPVocabSynonyms.pickSafeMatchBatch(studyQueue, 6, {
+          collocationsMap: window.LINGUAPATH_VOCAB_COLLOCATIONS || {},
+          lang: "en",
+          maxDefLen: 75
+        });
+      } else {
+        const items = studyQueue.slice(0, 6);
+        batch = { items, cuesById: {}, defKeyById: {}, displayDefById: {} };
+        items.forEach(w => {
+          batch.displayDefById[w.id] = (w.defVi || w.defRaw || "").slice(0, 75);
+          batch.defKeyById[w.id] = w.id;
+        });
+      }
+      batch.items.forEach(w => {
+        const defKey = batch.defKeyById[w.id] || w.id;
+        const defTxt = batch.displayDefById[w.id] || (w.defVi || w.defRaw || "").slice(0, 75);
+        const cue = batch.cuesById[w.id] || "";
+        t.push({ id: w.id, side: "word", defKey, html: `<b>${escHtml(w.word)}</b><br><span style="font-size:12px;color:var(--muted)">${escHtml(w.ipa || "")}</span>` });
+        t.push({ id: w.id, side: "def", defKey, html: `${escHtml(defTxt)}${cue ? `<div class="lp-match-cue">${escHtml(cue)}</div>` : ""}` });
       });
       return shuffle(t);
     });
     return `<div class="s4v-card-box"><b class="s4v-stat-chip" style="color:var(--primary);">${vIcon("grid", 15)} Ghép từ với nghĩa</b>
-      <div class="s4v-match-grid" id="s4vMatchGrid">${tiles.map(t => `<div class="s4v-match-tile" data-pair="${t.id.replace(/"/g, "&quot;")}" onclick="window.S4VocabEngine.clickMatchTile(this)"><div>${t.html}</div></div>`).join("")}</div></div>`;
+      <div class="s4v-match-grid" id="s4vMatchGrid">${tiles.map(t => `<div class="s4v-match-tile" data-pair="${escHtml(t.id)}" data-side="${t.side}" data-def-key="${escHtml(t.defKey || t.id)}" onclick="window.S4VocabEngine.clickMatchTile(this)"><div>${t.html}</div></div>`).join("")}</div></div>`;
   }
 
   function filterListWords() {
@@ -1655,6 +1700,23 @@
       renderAll();
     },
 
+    holdQuizAdvance(ev, triggerEl) {
+      if (!quizHoldState) return;
+      const isDictTap = !!(ev && ev.target && ev.target.closest && ev.target.closest("[data-dict-term]"));
+      if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+      quizHoldState.held = true;
+      const host = document.getElementById("s4vPostAnsSyn");
+      const box = (host && host.querySelector(".lp-syn-box")) || (triggerEl && triggerEl.closest ? triggerEl.closest(".lp-syn-box") : null);
+      if (box) box.classList.add("is-held");
+      if (!isDictTap && ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+    },
+    resumeQuizAdvance() {
+      if (!quizHoldState) return;
+      const { serial, ok } = quizHoldState;
+      if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+      quizHoldState = null;
+      if (serial === cardSerial) handleResult(ok);
+    },
     answerChoice(btn) {
       if (tapTooSoon()) return;
       const grid = btn.parentElement;
@@ -1667,8 +1729,19 @@
         if (r) r.classList.add("correct");
       }
       if (studyQueue[0]) playVocab(studyQueue[0].id, "uk");
+      const synEl = document.getElementById("s4vPostAnsSyn");
+      if (synEl && synEl.innerHTML.trim()) synEl.style.display = "block";
+      const hasSyn = !!(synEl && synEl.querySelector(".lp-syn-box"));
+      if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
       const serial = cardSerial;
-      setTimeout(() => { if (serial === cardSerial) handleResult(ok); }, ok ? 1100 : 2200);
+      quizHoldState = { serial, ok, held: false };
+      quizAdvanceTimer = setTimeout(() => {
+        if (serial !== cardSerial) return;
+        if (quizHoldState && quizHoldState.held) return;
+        quizHoldState = null;
+        quizAdvanceTimer = null;
+        handleResult(ok);
+      }, hasSyn ? (ok ? 1700 : 2600) : (ok ? 1100 : 2200));
     },
 
     scrollInput(el) {
@@ -1680,7 +1753,7 @@
     onInputEdit(inp) {
       if (!inp) return;
       inp.dataset.wrongWaiting = "0";
-      inp.classList.remove("correct", "wrong");
+      inp.classList.remove("correct", "wrong", "syn-hint");
     },
     onInputKey(ev) {
       if (ev.key === "Enter") {
@@ -1698,6 +1771,23 @@
       if (!inp || inp.dataset.locked === "1") return;
       const answers = cardCache.answers || [];
       const ok = answers.includes(normalizeAns(inp.value));
+      const cur = studyQueue[0];
+      const isCloze = currentMode === "cloze" || (currentMode === "smart" && cur && cur._task !== "dictation");
+      if (!ok && isCloze && cur && window.LPVocabSynonyms && typeof window.LPVocabSynonyms.checkClozeSynonym === "function") {
+        const synRes = window.LPVocabSynonyms.checkClozeSynonym(inp.value, cur, words, {
+          collocationsMap: window.LINGUAPATH_VOCAB_COLLOCATIONS || {},
+          lang: "en"
+        });
+        if (synRes && synRes.isSynonym) {
+          inp.dataset.wrongWaiting = "0";
+          inp.classList.remove("correct", "wrong");
+          inp.classList.add("syn-hint");
+          const fb = document.getElementById("s4vAnsFeedback");
+          if (fb) fb.innerHTML = window.LPVocabSynonyms.renderClozeHintHtml(synRes.hintText);
+          try { inp.focus(); inp.select(); } catch (e) {}
+          return;
+        }
+      }
       window.S4VocabEngine.finishText(inp, ok, false);
     },
     giveUp() {
@@ -1753,12 +1843,28 @@
       if (el.classList.contains("matched")) return;
       if (!matchSelected) { matchSelected = el; el.classList.add("selected"); return; }
       if (matchSelected === el) { el.classList.remove("selected"); matchSelected = null; return; }
+      if (matchSelected.dataset.side && el.dataset.side && matchSelected.dataset.side === el.dataset.side) {
+        matchSelected.classList.remove("selected");
+        matchSelected = el;
+        el.classList.add("selected");
+        return;
+      }
       const prev = matchSelected;
       matchSelected = null;
-      if (prev.dataset.pair === el.dataset.pair) {
+      const wordTile = prev.dataset.side === "word" ? prev : el;
+      const defTile = prev.dataset.side === "def" ? prev : el;
+      const exactMatch = wordTile.dataset.pair === defTile.dataset.pair;
+      const aliasMatch = !!(wordTile.dataset.defKey && defTile.dataset.defKey && wordTile.dataset.defKey === defTile.dataset.defKey);
+      if (exactMatch || aliasMatch) {
+        const wordId = wordTile.dataset.pair;
+        const defId = defTile.dataset.pair;
         prev.classList.remove("selected");
         prev.classList.add("matched"); el.classList.add("matched");
-        const idx = studyQueue.findIndex(x => x.id === el.dataset.pair);
+        if (!exactMatch && defId) {
+          const orphanDef = Array.from(document.querySelectorAll("#s4vMatchGrid .s4v-match-tile:not(.matched)")).find(t => t.dataset.side === "def" && t.dataset.pair === wordId);
+          if (orphanDef) orphanDef.dataset.pair = defId;
+        }
+        const idx = studyQueue.findIndex(x => x.id === wordId);
         if (idx !== -1) {
           const matchedId = studyQueue[idx].id;
           rateOnce(studyQueue[idx], 2);
@@ -1791,6 +1897,7 @@
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || (target && target.isContentEditable)) return;
     if (currentMode === "list" || !studyQueue.length) return;
     const key = (e.key || "").toLowerCase();
+    if (key === "enter" && quizHoldState && quizHoldState.held) { e.preventDefault(); window.S4VocabEngine.resumeQuizAdvance(); return; }
     if (key === "x") { e.preventDefault(); window.S4VocabEngine.ignoreCurrentWord(); return; }
     if (["1", "2", "3", "4"].includes(key)) {
       const opts = document.querySelectorAll("#s4vCardHost .opt-btn");

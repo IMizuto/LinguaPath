@@ -156,6 +156,7 @@
   .top-switch {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 5px;
     margin: 0 14px 8px;
     padding: 5px 8px;
@@ -667,11 +668,7 @@
       max-width: calc(100% - 16px);
       padding: 4px 6px;
       border-radius: 14px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      scroll-padding-inline: 10px;
+      flex-wrap: wrap;
     }
     .top-switch::-webkit-scrollbar { display: none; }
     .top-switch-btn { padding: 5px 9px; font-size: 11.5px; flex-shrink: 0; white-space: nowrap; }
@@ -697,6 +694,9 @@
     .dic-input { font-size: 16px; min-height: 40px; padding: 6px 8px; }
     .reading-grid { grid-template-columns: 1fr; }
     .lesson-header, .vocab-inspector { position: static; max-height: none; }
+  }
+  @media (max-width: 640px) {
+    .top-switch { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-padding-inline: 10px; }
   }
   @media (max-width: 640px) {
     .brand-title { display: none !important; }
@@ -815,7 +815,8 @@
 <script src="../../assets/s4-ui.js?v=72"></script>
 <script src="listening_tactics_data.js?v=1"></script>
 <script src="../../assets/s4-search-engine.js?v=1"></script>
-<script src="../../assets/s4-vocab-engine.js?v=69"></script>
+<script src="../../assets/lp-vocab-synonyms.js?v=1"></script>
+<script src="../../assets/s4-vocab-engine.js?v=70"></script>
 <script>
 const L_FALLBACK_SVG = {
   check: '<polyline points="20 6 9 17 4 12"/>',

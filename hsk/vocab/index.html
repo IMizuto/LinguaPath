@@ -505,6 +505,7 @@
   <script src="../hsk-tts.js?v=3"></script>
   <script src="../hanzi-writer.min.js"></script>
   <script src="../../assets/s4-search-engine.js?v=1"></script>
+  <script src="../../assets/lp-vocab-synonyms.js?v=1"></script>
   <script src="../../assets/s4-offline.js?v=2"></script>
   <script src="./vocab_data.js?v=4"></script>
   <script src="./vocab_hsk3_modern.js?v=1"></script>
@@ -744,6 +745,10 @@
     let quizPickedId = null;
     let textChecked = null; // null | { ok, rightAns }
     let matchState = null;
+    let quizAdvanceTimer = null;
+    let quizHoldPending = false;
+    let clozeSynHint = "";
+    let clozeSynPrevVal = "";
 
     let autoPlayTimer = null;
     function cancelAutoPlay() {
@@ -767,7 +772,17 @@
     function saveSrs() { try { localStorage.setItem(SRS_KEY, JSON.stringify(srsMap)); } catch (e) {} }
     function saveDays() { try { localStorage.setItem(DAYS_KEY, JSON.stringify(dayLog)); } catch (e) {} }
     function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(userSettings)); } catch (e) {} }
-    function bumpCard() { stopVocabAudio(); cardSerial++; cardCache = {}; quizPickedId = null; textChecked = null; }
+    function bumpCard() {
+      stopVocabAudio();
+      if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+      quizHoldPending = false;
+      clozeSynHint = "";
+      clozeSynPrevVal = "";
+      cardSerial++;
+      cardCache = {};
+      quizPickedId = null;
+      textChecked = null;
+    }
     function cacheGet(key, fn) { return cardCache[key] || (cardCache[key] = fn()); }
 
     function esc(s) {
@@ -1337,9 +1352,15 @@
       renderAll();
     }
 
-    function pickDistractors(target, count) {
+    function pickDistractors(target, count, opts) {
       const lvPool = WORDS_BY_LEVEL[currentLevel] || [];
       const pool = lvPool.length >= 12 ? lvPool : ALL_WORDS;
+      if (window.LPVocabSynonyms && typeof window.LPVocabSynonyms.pickSafeDistractors === "function") {
+        return window.LPVocabSynonyms.pickSafeDistractors(target, pool, count, {
+          excludeSamePinyin: !!(opts && opts.excludeSamePinyin),
+          fallbackPool: ALL_WORDS
+        });
+      }
       const out = [];
       const seen = new Set([target.id]);
       let guard = 0;
@@ -1351,6 +1372,26 @@
         }
       }
       return out;
+    }
+    function hskSynContrastHtml(w, compact, showHold) {
+      if (!w || !window.LPVocabSynonyms || typeof window.LPVocabSynonyms.renderContrastBoxHtml !== "function") return "";
+      return window.LPVocabSynonyms.renderContrastBoxHtml(w, ALL_WORDS, {
+        lang: "zh",
+        course: "hsk",
+        compact: !!compact,
+        showHoldBtn: !!showHold,
+        holdCallbackExpr: "holdHskQuizAdvance(event,this)",
+        continueCallbackExpr: "finishCurrentStep(true)",
+        enableDictTrigger: true
+      });
+    }
+    function holdHskQuizAdvance(ev, triggerEl) {
+      const isDictTap = !!(ev && ev.target && ev.target.closest && ev.target.closest("[data-dict-term]"));
+      if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+      quizHoldPending = true;
+      const box = triggerEl && triggerEl.closest ? triggerEl.closest(".lp-syn-box") : document.querySelector(".lp-syn-box");
+      if (box) box.classList.add("is-held");
+      if (!isDictTap && ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
     }
 
     /* ---------- UI Rendering ---------- */
@@ -1558,6 +1599,7 @@
           ${w.defEn ? `<div class="def-en-sub">${formatHskEnTappable(w.defEn, w.word)}</div>` : ""}
         </div>
         ${renderExamplesBlock(w)}
+        ${hskSynContrastHtml(w, false, false)}
       </div>`;
     }
 
@@ -1605,7 +1647,7 @@
 
     function renderQuizCard(w, forceDir) {
       const dir = forceDir || (quizDir === "mix" ? cacheGet("dir", () => ["zh2vi", "vi2zh", "zh2py"][rint(0, 2)]) : quizDir);
-      const choices = cacheGet("choices", () => shuffle([w, ...pickDistractors(w, 3)]));
+      const choices = cacheGet("choices", () => shuffle([w, ...pickDistractors(w, 3, { excludeSamePinyin: dir === "zh2py" })]));
 
       let promptHtml = "";
       let bannerText = "";
@@ -1658,13 +1700,14 @@
             <span style="font-weight:700;display:inline-flex;align-items:center;gap:5px;">${pickedOk ? `${vIcon("check", 14)} Chính xác! ${esc(w.word)} (${esc(w.pinyin)})` : `${vIcon("x", 14)} Đáp án: ${esc(w.word)} (${esc(w.pinyin)})${w.hanViet ? " · " + esc(w.hanViet) : ""} — ${esc(w.defVi)}`}</span>
             <button class="mode-btn active" onclick="finishCurrentStep(${pickedOk})">Câu tiếp theo →</button>
           </div>
+          ${hskSynContrastHtml(w, true, pickedOk && !quizHoldPending)}
         ` : ""}
       `;
     }
 
     function renderListenCard(w, forceSub) {
       const sub = forceSub || listenSub;
-      const choices = cacheGet("lchoices", () => shuffle([w, ...pickDistractors(w, 3)]));
+      const choices = cacheGet("lchoices", () => shuffle([w, ...pickDistractors(w, 3, { excludeSamePinyin: true })]));
       const subBtns = !forceSub
         ? `<div class="ctrl-group">
             <button class="pill-toggle ${listenSub==="choice"?"on":""}" onclick="listenSub='choice';bumpCard();renderStage();">Chọn từ</button>
@@ -1721,11 +1764,22 @@
       `;
     }
 
+    function onHskTextInput(inp) {
+      if (!inp) return;
+      if (clozeSynHint) {
+        clozeSynHint = "";
+        clozeSynPrevVal = "";
+        inp.classList.remove("syn-hint");
+        const h = document.getElementById("hskClozeSynHint");
+        if (h) h.remove();
+      }
+    }
     function renderTextInputBlock(w, placeholder) {
-      const cls = textChecked ? (textChecked.ok ? "spell-input is-ok" : "spell-input is-bad") : "spell-input";
-      const val = textChecked && textChecked.userVal ? esc(textChecked.userVal) : "";
+      const cls = textChecked ? (textChecked.ok ? "spell-input is-ok" : "spell-input is-bad") : (clozeSynHint ? "spell-input syn-hint" : "spell-input");
+      const val = textChecked && textChecked.userVal ? esc(textChecked.userVal) : (clozeSynHint && clozeSynPrevVal ? esc(clozeSynPrevVal) : "");
       return `<div style="text-align:center;margin-top:14px;">
-        <input type="text" id="ansTextInput" class="${cls}" value="${val}" placeholder="${esc(placeholder)}" autocomplete="off" ${textChecked ? "readonly" : ""} onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();if(textChecked)finishCurrentStep(textChecked.ok);else checkTextAnswer();}">
+        <input type="text" id="ansTextInput" class="${cls}" value="${val}" placeholder="${esc(placeholder)}" autocomplete="off" ${textChecked ? "readonly" : ""} oninput="onHskTextInput(this)" onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();if(textChecked)finishCurrentStep(textChecked.ok);else checkTextAnswer();}">
+        ${!textChecked && clozeSynHint && window.LPVocabSynonyms ? `<div id="hskClozeSynHint" style="margin-top:9px;display:flex;justify-content:center;">${window.LPVocabSynonyms.renderClozeHintHtml(clozeSynHint)}</div>` : ""}
         <div style="margin-top:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
           ${!textChecked ? `
             <button class="mode-btn active" onclick="checkTextAnswer()">${vIcon("check", 13)}<span>Kiểm tra</span></button>
@@ -1746,15 +1800,26 @@
       if (quizPickedId !== null) return;
       const w = studyQueue[0];
       quizPickedId = id;
+      quizHoldPending = false;
       const ok = id === w.id;
       if (ok && userSettings.autoAudio) speakWord(w, false);
       renderStage();
       if (ok) {
-        setTimeout(() => {
-          if (quizPickedId === id && studyQueue[0] && studyQueue[0].id === w.id) {
-            finishCurrentStep(true);
+        if (quizAdvanceTimer) { clearTimeout(quizAdvanceTimer); quizAdvanceTimer = null; }
+        const hasSyn = !!(window.LPVocabSynonyms && window.LPVocabSynonyms.findSynonymsInPool(w, ALL_WORDS, { maxPeers: 3 }).length);
+        const serial = cardSerial;
+        const waitMs = hasSyn ? 1800 : 650;
+        const deferStep = () => {
+          if (serial !== cardSerial || quizHoldPending) return;
+          if (quizPickedId !== id || !studyQueue[0] || studyQueue[0].id !== w.id) return;
+          if (window.S4Dict && window.S4Dict.isOpen()) {
+            quizAdvanceTimer = setTimeout(deferStep, 450);
+            return;
           }
-        }, 650);
+          quizAdvanceTimer = null;
+          finishCurrentStep(true);
+        };
+        quizAdvanceTimer = setTimeout(deferStep, waitMs);
       }
     }
 
@@ -1779,6 +1844,26 @@
           norm === pyNumNoTone || norm === pyNumNoToneU ||
           norm === pyNumFull || norm === pyNumFullU
         ));
+      const isCloze = currentMode === "cloze" || (currentMode === "smart" && w._task === "cloze");
+      if (!ok && isCloze && window.LPVocabSynonyms && typeof window.LPVocabSynonyms.checkClozeSynonym === "function") {
+        const synRes = window.LPVocabSynonyms.checkClozeSynonym(raw, w, ALL_WORDS, {
+          lang: "zh",
+          stripDiacriticsFn: stripDiacritics
+        });
+        if (synRes && synRes.isSynonym) {
+          textChecked = null;
+          clozeSynHint = synRes.hintText;
+          clozeSynPrevVal = raw;
+          renderStage();
+          setTimeout(() => {
+            const el = document.getElementById("ansTextInput");
+            if (el) { try { el.focus(); el.select(); } catch (e) {} }
+          }, 30);
+          return;
+        }
+      }
+      clozeSynHint = "";
+      clozeSynPrevVal = "";
       textChecked = { ok, userVal: raw };
       if (userSettings.autoAudio) speakWord(w, false);
       renderStage();
@@ -1799,19 +1884,31 @@
 
     function renderMatchCard() {
       if (!matchState) {
-        const src = (studyQueue.length >= 4 ? studyQueue : getActiveWords()).slice(0, 6);
+        const srcPool = studyQueue.length >= 4 ? studyQueue : getActiveWords();
+        let batch;
+        if (window.LPVocabSynonyms && typeof window.LPVocabSynonyms.pickSafeMatchBatch === "function") {
+          batch = window.LPVocabSynonyms.pickSafeMatchBatch(srcPool, 6, { lang: "zh", maxDefLen: 68 });
+        } else {
+          const items = srcPool.slice(0, 6);
+          batch = { items, cuesById: {}, defKeyById: {}, displayDefById: {} };
+          items.forEach((w) => {
+            batch.displayDefById[w.id] = String(w.defVi || "").slice(0, 68);
+            batch.defKeyById[w.id] = w.id;
+          });
+        }
         matchState = {
-          left: shuffle(src.map((w) => ({ id: w.id, word: w.word, py: w.pinyin }))),
-          right: shuffle(src.map((w) => ({ id: w.id, def: w.defVi }))),
+          left: shuffle(batch.items.map((w) => ({ id: w.id, word: w.word, py: w.pinyin, defKey: batch.defKeyById[w.id] || w.id }))),
+          right: shuffle(batch.items.map((w) => ({ id: w.id, def: batch.displayDefById[w.id] || w.defVi, cue: batch.cuesById[w.id] || "", defKey: batch.defKeyById[w.id] || w.id }))),
           selLeft: null,
-          matched: new Set(),
+          matchedLeft: new Set(),
+          matchedRight: new Set(),
           errId: ""
         };
       }
-      const allDone = matchState.matched.size >= matchState.left.length;
+      const allDone = matchState.matchedLeft.size >= matchState.left.length;
       return `
         <div class="card-hdr">
-          <b style="display:inline-flex;align-items:center;gap:6px;">${vIcon("grid", 14)}<span>Ghép Chữ Hán với Nghĩa Việt (${matchState.matched.size}/${matchState.left.length})</span></b>
+          <b style="display:inline-flex;align-items:center;gap:6px;">${vIcon("grid", 14)}<span>Ghép Chữ Hán với Nghĩa Việt (${matchState.matchedLeft.size}/${matchState.left.length})</span></b>
           <button class="pill-toggle" onclick="matchState=null;renderStage();">${vIcon("refresh", 12)}<span>Vòng mới</span></button>
         </div>
         ${allDone ? `<div class="finish-box">
@@ -1820,17 +1917,18 @@
           <button class="mode-btn active" onclick="matchState=null;renderStage();">Chơi vòng tiếp theo →</button>
         </div>` : `<div class="match-grid">
           <div style="display:flex;flex-direction:column;gap:8px;">
-            ${matchState.left.map((it) => `<div class="m-card ${matchState.selLeft===it.id?"sel":""} ${matchState.matched.has(it.id)?"matched":""}" onclick="pickMatchLeft('${escJsAttr(it.id)}','${escJsAttr(it.word)}')">
+            ${matchState.left.map((it) => `<div class="m-card ${matchState.selLeft===it.id?"sel":""} ${matchState.matchedLeft.has(it.id)?"matched":""}" onclick="pickMatchLeft('${escJsAttr(it.id)}','${escJsAttr(it.word)}')">
               <div><div style="font-size:22px;">${esc(it.word)}</div><div class="py-el" style="font-size:12px;color:var(--muted);">${esc(it.py)}</div></div>
             </div>`).join("")}
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            ${matchState.right.map((it) => `<div class="m-card ${matchState.matched.has(it.id)?"matched":""} ${matchState.errId===it.id?"err":""}" style="font-size:13px;line-height:1.35;" onclick="pickMatchRight('${it.id}')">${esc(it.def)}</div>`).join("")}
+            ${matchState.right.map((it) => `<div class="m-card ${matchState.matchedRight.has(it.id)?"matched":""} ${matchState.errId===it.id?"err":""}" style="font-size:13px;line-height:1.35;" onclick="pickMatchRight('${escJsAttr(it.id)}')"><div>${esc(it.def)}${it.cue ? `<div class="lp-match-cue">${esc(it.cue)}</div>` : ""}</div></div>`).join("")}
           </div>
         </div>`}
       `;
     }
     function pickMatchLeft(id, word) {
+      if (matchState.matchedLeft.has(id)) return;
       matchState.selLeft = id;
       matchState.errId = "";
       const w = resolveWordById(id);
@@ -1839,11 +1937,16 @@
       renderStage();
     }
     function pickMatchRight(id) {
-      if (!matchState.selLeft) return;
-      if (matchState.selLeft === id) {
-        matchState.matched.add(id);
+      if (!matchState.selLeft || matchState.matchedRight.has(id)) return;
+      const leftItem = matchState.left.find((it) => it.id === matchState.selLeft);
+      const rightItem = matchState.right.find((it) => it.id === id);
+      const exactMatch = leftItem && rightItem && leftItem.id === rightItem.id;
+      const aliasMatch = !!(leftItem && rightItem && leftItem.defKey && rightItem.defKey && leftItem.defKey === rightItem.defKey);
+      if (exactMatch || aliasMatch) {
+        matchState.matchedLeft.add(leftItem.id);
+        matchState.matchedRight.add(rightItem.id);
         matchState.selLeft = null;
-        if (!extraPracticeMode) rateWordSRS(id, 2);
+        if (!extraPracticeMode) rateWordSRS(leftItem.id, 2);
       } else {
         matchState.errId = id;
       }
