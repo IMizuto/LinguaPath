@@ -40,6 +40,7 @@ class BackNavigationPolicyTest {
             assertFalse(policy.isPortalRootUrl(origin + path + "?source=app#IELTS"))
         }
         assertFalse(policy.isPortalRootUrl(origin + "/LinguaPath/ielts/index.html"))
+        assertFalse(policy.isPortalRootUrl(origin + "/LinguaPath/vocab/index.html"))
         assertFalse(policy.isPortalRootUrl(origin + "/LinguaPath/library/index.html"))
         assertFalse(policy.isPortalRootUrl(origin + "/LinguaPath"))
         assertFalse(policy.isPortalRootUrl(null))
@@ -59,6 +60,8 @@ class BackNavigationPolicyTest {
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}toeic/index.html", base))
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}tedtalks/index.html", base))
         assertEquals("${prefix}ielts/roadmap/index.html", policy.resolveParentUrl("${prefix}tedtalks/index.html?from=roadmap", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}vocab/index.html", base))
+        assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}vocab/", base))
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}library/index.html", base))
         assertEquals("${prefix}index.html", policy.resolveParentUrl("${prefix}settings/index.html", base))
         assertEquals("${prefix}ielts/index.html", policy.resolveParentUrl("${prefix}ielts/roadmap/index.html", base))

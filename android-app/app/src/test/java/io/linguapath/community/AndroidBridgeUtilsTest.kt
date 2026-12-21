@@ -46,6 +46,14 @@ class AndroidBridgeUtilsTest {
     }
 
     @Test
+    fun resolvesCsvAndTsvVocabImport() {
+        assertEquals(
+            listOf("text/csv", "text/comma-separated-values", "text/plain", "text/tab-separated-values"),
+            AndroidBridgeUtils.resolveChooserMimeTypes(arrayOf(".csv,.tsv")).toList()
+        )
+    }
+
+    @Test
     fun preservesImageWildcard() {
         assertEquals(listOf("image/*"), AndroidBridgeUtils.resolveChooserMimeTypes(arrayOf("image/*")).toList())
     }

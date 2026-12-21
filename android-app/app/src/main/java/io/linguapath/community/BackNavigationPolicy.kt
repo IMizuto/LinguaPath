@@ -61,6 +61,7 @@ object BackNavigationPolicy {
         if (rel.equals("ielts/", ignoreCase = true) ||
             rel.equals("hsk/", ignoreCase = true) ||
             rel.equals("toeic/", ignoreCase = true) ||
+            rel.equals("vocab/", ignoreCase = true) ||
             rel.equals("library/", ignoreCase = true) ||
             rel.equals("settings/", ignoreCase = true)
         ) {

@@ -60,6 +60,7 @@ object AndroidBridgeUtils {
                     ".fb2" -> result.addAll(listOf("application/x-fictionbook+xml", "application/xml", "text/xml"))
                     ".rtf" -> result.addAll(listOf("application/rtf", "text/rtf"))
                     ".csv" -> result.addAll(listOf("text/csv", "text/comma-separated-values", "text/plain"))
+                    ".tsv" -> result.addAll(listOf("text/tab-separated-values", "text/plain"))
                     ".cbz" -> result.addAll(listOf("application/vnd.comicbook+zip", "application/x-cbz", "application/zip"))
                     ".zip" -> result.add("application/zip")
                     ".txt" -> result.add("text/plain")

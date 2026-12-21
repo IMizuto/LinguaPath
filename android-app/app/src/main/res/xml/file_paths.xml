@@ -2,4 +2,5 @@
 <paths>
     <cache-path name="updates" path="updates/" />
     <cache-path name="shared_docs" path="shared_docs/" />
+    <cache-path name="ocr_captures" path="ocr-captures/" />
 </paths>

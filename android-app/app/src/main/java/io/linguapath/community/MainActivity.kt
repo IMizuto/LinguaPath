@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -147,31 +148,65 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
     private var fileChooserSeq: Long = 0L
     private var activeFileChooserSeq: Long = 0L
     private var fileChooserLauncher: androidx.activity.result.ActivityResultLauncher<Intent>? = null
+    private var pendingCameraOutputUri: Uri? = null
+    private var pendingCameraFile: File? = null
     private val chooserKeyPrefix = "fileChooser-" + java.util.UUID.randomUUID()
+
+    private fun clearPendingCameraCapture() {
+        runCatching { pendingCameraFile?.delete() }
+        pendingCameraFile = null
+        pendingCameraOutputUri = null
+    }
+
+    private fun cleanupStaleOcrCaptures() {
+        val dir = File(cacheDir, "ocr-captures")
+        if (!dir.isDirectory) return
+        val cutoff = System.currentTimeMillis() - 15 * 60 * 1000L
+        dir.listFiles()?.forEach { file ->
+            if (file.isFile && file.lastModified() < cutoff) {
+                runCatching { file.delete() }
+            }
+        }
+    }
 
     private fun finishFileChooser(seq: Long, result: androidx.activity.result.ActivityResult) {
         if (seq != activeFileChooserSeq) return
         activeFileChooserSeq = 0L
         fileChooserLauncher?.unregister()
         fileChooserLauncher = null
+        val capturedUri = pendingCameraOutputUri
+        val capturedFile = pendingCameraFile
+        pendingCameraOutputUri = null
+        pendingCameraFile = null
         val callback = filePathCallback
         filePathCallback = null
-        if (callback == null) return
+        if (callback == null) {
+            runCatching { capturedFile?.delete() }
+            return
+        }
 
-        if (result.resultCode != Activity.RESULT_OK || result.data == null) {
+        if (result.resultCode != Activity.RESULT_OK) {
+            runCatching { capturedFile?.delete() }
             callback.onReceiveValue(null)
             return
         }
 
-        val data = result.data!!
         val uris = mutableListOf<Uri>()
-        val clip = data.clipData
+        val data = result.data
+        val clip = data?.clipData
         if (clip != null && clip.itemCount > 0) {
             for (i in 0 until clip.itemCount) {
                 clip.getItemAt(i)?.uri?.let { uris.add(it) }
             }
         } else {
-            data.data?.let { uris.add(it) }
+            data?.data?.let { uris.add(it) }
+        }
+        if (uris.isEmpty() && capturedUri != null && capturedFile != null && capturedFile.exists()) {
+            if (capturedFile.length() > 0L) {
+                uris.add(capturedUri)
+            } else {
+                runCatching { capturedFile.delete() }
+            }
         }
         callback.onReceiveValue(if (uris.isNotEmpty()) uris.toTypedArray() else null)
     }
@@ -436,19 +471,55 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
                     val seq = ++fileChooserSeq
                     activeFileChooserSeq = seq
                     fileChooserLauncher?.unregister()
+                    clearPendingCameraCapture()
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
                     val mimeTypes = AndroidBridgeUtils.resolveChooserMimeTypes(fileChooserParams?.acceptTypes)
 
-                    val allowMultiple =
-                        fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
-                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "*/*"
-                        if (mimeTypes.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        if (allowMultiple) {
-                            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    val wantsImageCapture = (fileChooserParams?.isCaptureEnabled == true) &&
+                        mimeTypes.any { it.startsWith("image/") }
+                    val launchIntent: Intent = if (wantsImageCapture) {
+                        var cameraReady: Intent? = null
+                        try {
+                            cleanupStaleOcrCaptures()
+                            val captureDir = File(cacheDir, "ocr-captures").apply { mkdirs() }
+                            val tmpFile = File(captureDir, "ocr_${System.currentTimeMillis()}.jpg")
+                            val outputUri = FileProvider.getUriForFile(
+                                this@MainActivity,
+                                "${BuildConfig.APPLICATION_ID}.fileprovider",
+                                tmpFile
+                            )
+                            val camIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                                putExtra(MediaStore.EXTRA_OUTPUT, outputUri)
+                                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            if (camIntent.resolveActivity(packageManager) != null) {
+                                pendingCameraOutputUri = outputUri
+                                pendingCameraFile = tmpFile
+                                cameraReady = camIntent
+                            } else {
+                                runCatching { tmpFile.delete() }
+                            }
+                        } catch (_: Exception) {
+                            clearPendingCameraCapture()
+                        }
+                        cameraReady ?: Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "*/*"
+                            if (mimeTypes.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                    } else {
+                        val allowMultiple =
+                            fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+                        Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "*/*"
+                            if (mimeTypes.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            if (allowMultiple) {
+                                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                            }
                         }
                     }
 
@@ -457,12 +528,13 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
                             "$chooserKeyPrefix-$seq", ActivityResultContracts.StartActivityForResult()
                         ) { result -> finishFileChooser(seq, result) }
                         fileChooserLauncher = launcher
-                        launcher.launch(intent)
+                        launcher.launch(launchIntent)
                         true
                     } catch (_: Exception) {
                         activeFileChooserSeq = 0L
                         fileChooserLauncher?.unregister()
                         fileChooserLauncher = null
+                        clearPendingCameraCapture()
                         this@MainActivity.filePathCallback = null
                         filePathCallback?.onReceiveValue(null)
                         true
@@ -1657,6 +1729,7 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
         activeFileChooserSeq = 0L
         fileChooserLauncher?.unregister()
         fileChooserLauncher = null
+        clearPendingCameraCapture()
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         if (::webView.isInitialized) {
