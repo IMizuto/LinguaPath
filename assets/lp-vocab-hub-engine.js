@@ -37,6 +37,12 @@
   };
 
   const ICONS = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
+    trash: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7"/>',
+    camera: '<path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/>',
     zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
     layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
     checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
@@ -141,7 +147,27 @@
   function el(id) { return document.getElementById(id); }
 
   function store() { return global.LPVocabStore; }
+  function customApi() { return global.LPVocabCustom; }
   function syn() { return global.LPVocabSynonyms; }
+
+  let toastTimer;
+  function showToast(msg, kind) {
+    const toast = el("lpVocabToast");
+    clearTimeout(toastTimer);
+    toast.textContent = msg;
+    toast.classList.toggle("is-error", kind === "error");
+    toast.hidden = false;
+    toastTimer = setTimeout(function () { toast.hidden = true; }, kind === "error" ? 5000 : 2800);
+  }
+
+  function language(id) {
+    return store().getLanguages().find(function (lang) { return lang.id === id; });
+  }
+
+  function customDecks() { return store().getCustomDecks(state.lang); }
+  function deckMeta(id) { return store().getDeckMeta(id) || customDecks().find(d => d.id === id); }
+  function isCustomWord(w) { return Boolean(w && !store().getDeckMeta(w.deckId)); }
+  function safeColor(value) { return /^#[0-9a-f]{6}$/i.test(value) ? value : "#0d9488"; }
 
   /* -------------------- Audio Management (Zero Overlap) -------------------- */
 
@@ -213,6 +239,17 @@
           global.speechSynthesis.speak(u);
         }
       } catch (e) {}
+      return;
+    }
+
+    if (word.lang !== "en") {
+      try {
+        const u = new SpeechSynthesisUtterance(word.word);
+        u.lang = language(word.lang)?.ttsLocale || word.lang;
+        global.speechSynthesis.speak(u);
+      } catch (e) {
+        showToast("Thiết bị chưa hỗ trợ đọc ngôn ngữ này.", "error");
+      }
       return;
     }
 
@@ -307,13 +344,10 @@
   }
 
   function currentDeckTitle() {
-    if (state.dueOnly && state.deckId === "all") {
-      return state.lang === "zh" ? "Ôn từ đến hạn — Tiếng Trung" : "Ôn từ đến hạn — Tiếng Anh";
-    }
     if (state.deckId === "all") {
-      return state.lang === "zh" ? "Tổng hợp Tiếng Trung" : "Tổng hợp Tiếng Anh";
+      return (state.dueOnly ? "Ôn từ đến hạn — " : "Kho Từ Vựng ") + language(state.lang).name;
     }
-    const meta = store().getDeckMeta(state.deckId);
+    const meta = deckMeta(state.deckId);
     return meta ? meta.title : "Bộ từ vựng";
   }
 
@@ -360,81 +394,76 @@
     }
   }
 
-  function renderSidebar() {
-    const langSwitch = el("langSwitch");
-    const enStat = store().computeLanguageStats("en");
-    const zhStat = store().computeLanguageStats("zh");
-    const statMap = { en: enStat, zh: zhStat };
-    if (langSwitch) {
-      langSwitch.innerHTML = store().LANGUAGES.map(function (l) {
-        const st = statMap[l.id] || { due: 0 };
-        return '<button type="button" role="tab" aria-selected="' + (state.lang === l.id ? "true" : "false") + '" class="lang-pill' + (state.lang === l.id ? " active" : "") + '" data-lang="' + esc(l.id) + '">' +
-          '<span>' + esc(l.name) + '</span>' +
-          '<span class="due-badge' + (st.due > 0 ? "" : " is-zero") + '">' + st.due + '</span>' +
-          '</button>';
-      }).join("");
-      langSwitch.querySelectorAll("[data-lang]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          switchLanguage(btn.getAttribute("data-lang"));
-        });
-      });
-    }
+  function iconAction(attr, id, label, icon) {
+    return '<button type="button" class="icon-btn' + (icon === "trash" ? " is-danger" : "") +
+      '" ' + attr + '="' + esc(id) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + svg(icon, 16) + '</button>';
+  }
 
-    const activeStat = statMap[state.lang] || enStat;
-    if (el("sumDue")) el("sumDue").textContent = activeStat.due.toLocaleString("en-US");
-    if (el("sumLearned")) el("sumLearned").textContent = activeStat.learned.toLocaleString("en-US");
-    if (el("sumMastered")) el("sumMastered").textContent = activeStat.mastered.toLocaleString("en-US");
-    if (el("btnReviewDueText")) {
-      el("btnReviewDueText").textContent = activeStat.due > 0
-        ? ("Ôn " + activeStat.due.toLocaleString("en-US") + " từ đến hạn")
-        : "Không có từ đến hạn";
+  function dueBadge(n) {
+    return '<span class="due-badge' + (n > 0 ? "" : " is-zero") + '">' + esc(n) + '</span>';
+  }
+
+  function renderDeckCard(d) {
+    const ds = store().computeDeckStats(d.id);
+    const pct = ds.totalCatalog ? Math.min(100, Math.round(ds.learned / ds.totalCatalog * 100)) : 0;
+    const card = '<button type="button" class="deck-card' + (state.deckId === d.id ? " active" : "") +
+      '" style="--deck-accent:' + esc(safeColor(d.accent)) + '" data-deck="' + esc(d.id) + '">' +
+      '<div class="deck-top"><span class="deck-name">' + esc(d.title) + '</span>' + dueBadge(ds.due) + '</div>' +
+      '<div class="deck-tag">' + esc(d.isCustom ? d.description : d.tag) + '</div>' +
+      '<div class="deck-meta"><span>' + ds.learned.toLocaleString("en-US") + '/' + ds.totalCatalog.toLocaleString("en-US") + ' từ (' + pct + '%)</span>' +
+      (ds.due ? '<span style="color:var(--danger)">' + ds.due + ' đến hạn</span>' : '<span>Ổn định</span>') + '</div>' +
+      '<div class="deck-bar"><div class="deck-bar-fill" style="width:' + pct + '%"></div></div></button>';
+    if (!d.isCustom) return card;
+    return '<div class="deck-entry">' + card + '<div class="deck-actions">' +
+      iconAction("data-deck-edit", d.id, "Sửa bộ từ", "edit") +
+      iconAction("data-deck-export", d.id, "Xuất CSV", "download") +
+      iconAction("data-deck-delete", d.id, "Xóa bộ từ", "trash") + '</div></div>';
+  }
+
+  function renderSidebar() {
+    const languages = store().getLanguages();
+    const stats = new Map(languages.map(l => [l.id, store().computeLanguageStats(l.id)]));
+    if (!stats.has(state.lang)) {
+      switchLanguage("en");
+      return;
     }
+    const active = stats.get(state.lang);
+    const lang = languages.find(l => l.id === state.lang);
+    el("langSwitch").innerHTML = languages.map(function (l) {
+      const selected = state.lang === l.id;
+      return '<button type="button" aria-pressed="' + selected + '" class="lang-pill' + (selected ? " active" : "") +
+        '" data-lang="' + esc(l.id) + '"><span>' + esc(l.name) + '</span>' + dueBadge(stats.get(l.id).due) + '</button>';
+    }).join("") + '<button type="button" id="btnAddLang" class="lang-pill" aria-label="Thêm ngôn ngữ khác">' + svg("plus", 18) + '</button>';
+
+    el("sumDue").textContent = active.due.toLocaleString("en-US");
+    el("sumLearned").textContent = active.learned.toLocaleString("en-US");
+    el("sumMastered").textContent = active.mastered.toLocaleString("en-US");
+    el("btnReviewDueText").textContent = active.due ? "Ôn " + active.due.toLocaleString("en-US") + " từ đến hạn" : "Không có từ đến hạn";
 
     const decks = store().getBuiltInDecks(state.lang);
-    if (el("deckCountLabel")) el("deckCountLabel").textContent = decks.length + " bộ";
-    const deckList = el("deckList");
-    if (deckList) {
-      const allActive = state.deckId === "all";
-      let html = '<button type="button" class="deck-card' + (allActive ? " active" : "") + '" style="--deck-accent:var(--lg-accent,var(--primary));" data-deck="all">' +
-        '<div class="deck-top"><span class="deck-name">Tất cả ' + (state.lang === "zh" ? "Tiếng Trung" : "Tiếng Anh") + '</span>' +
-        '<span class="due-badge' + (activeStat.due > 0 ? "" : " is-zero") + '">' + activeStat.due + '</span></div>' +
-        '<div class="deck-tag">Gom toàn bộ bộ từ cùng ngôn ngữ</div>' +
-        '<div class="deck-meta"><span>Đã học: ' + activeStat.learned.toLocaleString("en-US") + '</span><span>' + activeStat.totalCatalog.toLocaleString("en-US") + ' từ</span></div>' +
-        '</button>';
+    const personal = customDecks();
+    el("deckCountLabel").textContent = (decks.length + personal.length) + " bộ";
+    el("deckList").innerHTML = '<button type="button" class="deck-card' + (state.deckId === "all" ? " active" : "") +
+      '" style="--deck-accent:var(--lg-accent,var(--primary))" data-deck="all">' +
+      '<div class="deck-top"><span class="deck-name">Tất cả ' + esc(lang.name) + '</span>' + dueBadge(active.due) + '</div>' +
+      '<div class="deck-tag">Gom toàn bộ bộ từ cùng ngôn ngữ</div>' +
+      '<div class="deck-meta"><span>Đã học: ' + active.learned.toLocaleString("en-US") + '</span><span>' +
+      active.totalCatalog.toLocaleString("en-US") + ' từ</span></div></button>' + decks.map(renderDeckCard).join("") +
+      '<div class="deck-personal"><div class="sb-sec-title">Bộ từ cá nhân</div><div class="deck-actions">' +
+      '<button type="button" class="lp-btn is-sm" id="btnCreateDeck">' + svg("plus") + 'Tạo bộ</button>' +
+      '<button type="button" class="lp-btn is-sm" id="btnSidebarAdd">' + svg("plus") + 'Thêm từ</button></div></div>' +
+      personal.map(renderDeckCard).join("");
 
-      decks.forEach(function (d) {
-        const ds = store().computeDeckStats(d.id);
-        const pct = ds.totalCatalog > 0 ? Math.min(100, Math.round((ds.learned / ds.totalCatalog) * 100)) : 0;
-        const isActive = state.deckId === d.id;
-        html += '<button type="button" class="deck-card' + (isActive ? " active" : "") + '" style="--deck-accent:' + esc(d.accent) + ';" data-deck="' + esc(d.id) + '">' +
-          '<div class="deck-top"><span class="deck-name">' + esc(d.title) + '</span>' +
-          '<span class="due-badge' + (ds.due > 0 ? "" : " is-zero") + '">' + ds.due + '</span></div>' +
-          '<div class="deck-tag">' + esc(d.tag) + '</div>' +
-          '<div class="deck-meta"><span>' + ds.learned.toLocaleString("en-US") + '/' + ds.totalCatalog.toLocaleString("en-US") + ' từ (' + pct + '%)</span>' +
-          (ds.due > 0 ? ('<span style="color:var(--danger);">' + ds.due + ' đến hạn</span>') : '<span>Ổn định</span>') +
-          '</div>' +
-          '<div class="deck-bar"><div class="deck-bar-fill" style="width:' + pct + '%;background:' + esc(d.accent) + ';"></div></div>' +
-          '</button>';
-      });
-      deckList.innerHTML = html;
-      deckList.querySelectorAll("[data-deck]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          switchDeck(btn.getAttribute("data-deck"), false);
-          closeSidebar();
-        });
-      });
+    let note = "Dùng giọng đọc " + (lang.ttsLocale || lang.name) + " trên thiết bị.";
+    if (state.lang === "en") {
+      const lis = active.byDeck.ielts_listening;
+      const rd = active.byDeck.ielts_reading;
+      note = "Tổng tiến độ gồm cả Listening (" + lis.learned + " đã học, " + lis.due + " đến hạn) và Reading (" +
+        rd.learned + " đã học, " + rd.due + " đến hạn).";
+    } else if (state.lang === "zh") {
+      note = "Giữ nguyên tiến độ HSK 1–6, HSK 3.0 và Tủ Sách Trung.";
     }
-
-    const auxNote = el("auxNote");
-    if (auxNote) {
-      if (state.lang === "en") {
-        const lis = activeStat.byDeck.ielts_listening || { learned: 0, due: 0 };
-        const rd = activeStat.byDeck.ielts_reading || { learned: 0, due: 0 };
-        auxNote.innerHTML = 'Tổng Tiếng Anh đã bao gồm tiến độ từ kèm bài học: <b>Listening</b> (' + lis.learned + ' đã học, ' + lis.due + ' đến hạn) &amp; <b>Reading</b> (' + rd.learned + ' đã học, ' + rd.due + ' đến hạn).';
-      } else {
-        auxNote.innerHTML = 'Tiến độ HSK 1–6, HSK 3.0 &amp; Tủ Sách Trung được giữ nguyên 100% ở <code>lp_hsk_vocab_srs_v1</code>.';
-      }
-    }
+    el("auxNote").textContent = note + " Bộ từ cá nhân được lưu trên thiết bị. Đồng bộ mã hóa đầu cuối (E2EE) cho bộ cá nhân sẽ có sau.";
   }
 
   function renderModeBar() {
@@ -467,13 +496,24 @@
         const scoped = getScopedWords();
         const extra = state.lang === "en" && state.deckId === "all" && state.loadedDeckIds.length
           ? (" • Đã nạp: " + state.loadedDeckIds.map(function (id) {
-              const m = store().getDeckMeta(id);
+              const m = deckMeta(id);
               return m ? m.shortTitle : id;
             }).join(", "))
           : "";
         s.textContent = scoped.length.toLocaleString("en-US") + " từ trong phạm vi" + extra;
       }
     }
+  }
+
+  function mergeStudyWords(words) {
+    const unique = new Map();
+    words.forEach(function (w) {
+      const target = store().resolveWordSrsTarget(w);
+      const key = JSON.stringify([target.srs, target.recordId]);
+      const prev = unique.get(key);
+      if (!prev || (prev.linkedRef && !w.linkedRef)) unique.set(key, w);
+    });
+    return Array.from(unique.values());
   }
 
   async function loadScopeData() {
@@ -490,7 +530,7 @@
       if (state.deckId === "all") {
         if (state.lang === "zh") {
           targetDecks = ["hsk_core", "library_zh"];
-        } else {
+        } else if (state.lang === "en") {
           if (state.dueOnly) {
             const st = store().computeLanguageStats("en");
             ["ielts_core", "toeic_core", "ielts_speaking_vocab", "library_en"].forEach(function (id) {
@@ -499,29 +539,30 @@
           }
           if (!targetDecks.length) targetDecks = ["ielts_core", "library_en"];
         }
+        targetDecks.push(...customDecks().map(d => d.id));
       } else {
         targetDecks = [state.deckId];
       }
 
       const merged = [];
-      const seen = new Set();
       const loadedIds = [];
       for (let i = 0; i < targetDecks.length; i++) {
         const id = targetDecks[i];
-        const res = await store().loadDeck(id, { basePrefix: BASE_PREFIX });
+        let res;
+        try {
+          res = await store().loadDeck(id, { basePrefix: BASE_PREFIX });
+        } catch (err) {
+          if (state.deckId !== "all" || !store().getDeckMeta(id) || !customDecks().length) throw err;
+          continue;
+        }
         if (seq !== state.loadSeq) return;
         loadedIds.push(id);
-        (res.words || []).forEach(function (w) {
-          const uid = w.srsKey + "::" + w.id;
-          if (seen.has(uid)) return;
-          seen.add(uid);
-          merged.push(w);
-        });
+        (res.words || []).forEach(w => merged.push(w));
       }
 
       if (seq !== state.loadSeq) return;
       state.loadedDeckIds = loadedIds;
-      state.pool = merged;
+      state.pool = mergeStudyWords(merged);
       state.loading = false;
       refreshSidebarFilters();
       buildSessionQueue();
@@ -541,15 +582,13 @@
 
   async function appendDeckIntoPool(deckId) {
     if (state.loadedDeckIds.includes(deckId)) return;
+    const seq = ++state.loadSeq;
     state.loading = true;
     renderStage();
     try {
       const res = await store().loadDeck(deckId, { basePrefix: BASE_PREFIX });
-      const seen = new Set(state.pool.map(function (w) { return w.srsKey + "::" + w.id; }));
-      (res.words || []).forEach(function (w) {
-        const uid = w.srsKey + "::" + w.id;
-        if (!seen.has(uid)) { seen.add(uid); state.pool.push(w); }
-      });
+      if (seq !== state.loadSeq) return;
+      state.pool = mergeStudyWords(state.pool.concat(res.words || []));
       state.loadedDeckIds.push(deckId);
       state.loading = false;
       refreshSidebarFilters();
@@ -557,6 +596,7 @@
       updateTopbarMeta();
       renderStage();
     } catch (e) {
+      if (seq !== state.loadSeq) return;
       state.loading = false;
       state.loadError = "Không nạp thêm được bộ từ: " + deckId;
       renderStage();
@@ -839,9 +879,11 @@
   /* -------------------- Switching & Actions -------------------- */
 
   function switchLanguage(lang) {
-    if (!lang || (lang !== "en" && lang !== "zh")) return;
+    if (!language(lang)) return;
     if (state.lang === lang) return;
     state.lang = lang;
+    state.listQuery = "";
+    state.listFilter = "all";
     state.deckId = "all";
     state.dueOnly = false;
     state.levelFilter = "all";
@@ -1024,12 +1066,16 @@
   /* -------------------- Rendering -------------------- */
 
   function renderDeckBadge(w) {
-    const meta = store().getDeckMeta(w.deckId);
+    const meta = deckMeta(w.deckId);
     const label = meta ? meta.shortTitle : (w.deckId || "");
     return '<span class="chip is-accent">' + esc(label) + '</span>';
   }
 
   function renderAudioButtons(w) {
+    if (w.lang !== "en" && w.lang !== "zh") {
+      return '<div class="audio-row"><button type="button" class="lp-btn is-sm" data-act="speak" data-speak="auto">' +
+        svg("volume", 15) + '<span>Nghe</span></button></div>';
+    }
     if (w.lang === "zh") {
       return '<div class="audio-row">' +
         '<button type="button" class="lp-btn is-sm" data-act="speak" data-acc="zh">' + svg("volume", 15) + '<span>Nghe</span></button>' +
@@ -1045,13 +1091,20 @@
   function renderExamplesBlock(w) {
     if (!w.examples || !w.examples.length) return "";
     const html = w.examples.slice(0, 3).map(function (ex) {
-      return '<div class="ex-item">' + safeExampleHtml(ex) + '</div>';
+      return '<div class="ex-item">' + (isCustomWord(w) ? esc(ex) : safeExampleHtml(ex)) + '</div>';
     }).join("");
     return '<div class="info-block"><div class="info-label">Ví dụ ngữ cảnh</div>' + html + '</div>';
   }
 
+  function wordBadges(w) {
+    let badges = isCustomWord(w) ? '<span class="chip">Cá nhân</span>' : "";
+    if (w.linkedRef) badges += '<span class="chip is-accent">Liên kết SRS</span>';
+    if (Array.isArray(w.aiFields) && w.aiFields.length) badges += '<span class="chip is-accent av-ai">AI</span>';
+    return badges ? '<div class="chip-row">' + badges + '</div>' : "";
+  }
+
   function renderWordDetails(w) {
-    let out = '<div class="fc-meaning">' + esc(w.defVi || w.defEn || "(Chưa có nghĩa)") + '</div>';
+    let out = wordBadges(w) + '<div class="fc-meaning">' + esc(w.defVi || w.defEn || "(Chưa có nghĩa)") + '</div>';
     if (w.defEn) out += '<div class="fc-en-def">' + esc(w.defEn) + '</div>';
     if (w.col && w.col.length) {
       out += '<div class="info-block"><div class="info-label">Collocations</div><div class="chip-row">' +
@@ -1218,11 +1271,11 @@
     html += '<div class="fc-meaning" style="text-align:center;">' + esc(w.defVi || w.defEn) + '</div>';
     if (isZh && w.hanViet) html += '<div class="fc-hv" style="text-align:center;">Hán-Việt: ' + esc(w.hanViet) + '</div>';
     html += '<div style="text-align:center;font-size:12.5px;color:var(--lg-ink-muted,var(--muted));">Gợi ý độ dài: ' +
-      (isZh ? (w.word.length + " chữ Hán") : (w.word.length + " ký tự, bắt đầu «" + w.word[0] + "»")) + '</div>';
+      (isZh ? (w.word.length + " chữ Hán") : (w.word.length + " ký tự, bắt đầu «" + esc(w.word[0]) + "»")) + '</div>';
     html += renderAudioButtons(w);
 
     html += '<form id="clozeForm" style="display:flex;flex-direction:column;gap:10px;">' +
-      '<input type="text" class="cloze-input" id="clozeInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + (isZh ? "Gõ chữ Hán hoặc Pinyin..." : "Gõ từ tiếng Anh...") + '" value="' + esc(state.clozeInput) + '"' + (state.clozeAnswered ? " readonly" : "") + '>' +
+      '<input type="text" class="cloze-input" id="clozeInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + (isZh ? "Gõ chữ Hán hoặc Pinyin..." : w.lang === "en" ? "Gõ từ tiếng Anh..." : "Gõ từ cần điền...") + '" value="' + esc(state.clozeInput) + '"' + (state.clozeAnswered ? " readonly" : "") + '>' +
       (state.clozeHint ? ('<div class="feedback-box is-warn">' + syn().renderClozeHintHtml(state.clozeHint) + '</div>') : '') +
       (!state.clozeAnswered ? '<button type="submit" class="lp-btn is-primary" style="width:100%;">Kiểm tra</button>' : '') +
       '</form>';
@@ -1283,12 +1336,13 @@
         '<div class="word-row-hd">' +
         '<div><div class="word-row-term">' + esc(w.word) + '</div>' +
         '<div style="font-size:12px;color:var(--lg-accent,var(--primary));font-weight:700;">' + esc(w.lang === "zh" ? (w.pinyin + (w.hanViet ? " • " + w.hanViet : "")) : w.ipa) + '</div></div>' +
-        badge + '</div>' +
+        badge + '</div>' + wordBadges(w) +
         '<div class="word-row-def">' + esc(w.defVi || w.defEn) + '</div>' +
         '<div class="chip-row" style="margin-top:auto;padding-top:4px;">' +
         '<button type="button" class="lp-btn is-sm" data-lspeak="' + esc(w.id) + '">' + svg("volume", 13) + '<span>Nghe</span></button>' +
         (w.lang === "zh" ? ('<button type="button" class="lp-btn is-sm" data-lhanzi="' + esc(w.word) + '">' + svg("pen", 13) + '<span>Nét</span></button>') : '') +
         '<button type="button" class="lp-btn is-sm" data-ldict="' + esc(w.id) + '">' + svg("book", 13) + '<span>Tra</span></button>' +
+        (isCustomWord(w) ? iconAction("data-cedit", w.id, "Sửa thẻ", "edit") + iconAction("data-cdel", w.id, "Xóa thẻ", "trash") : "") +
         '</div></div>';
     });
     html += '</div>';
@@ -1444,6 +1498,19 @@
         if (w && global.S4Dict) global.S4Dict.open(w.word, { lang: w.lang });
       });
     });
+    root.querySelectorAll("[data-cedit], [data-cdel]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const w = state.pool.find(x => x.id === (b.dataset.cedit || b.dataset.cdel));
+        if (!isCustomWord(w)) return;
+        if (b.dataset.cedit) openAddVocab(w);
+        else if (global.confirm("Xóa thẻ “" + w.word + "” khỏi bộ từ cá nhân?")) {
+          store().deleteCustomWord(w.id);
+          renderSidebar();
+          loadScopeData();
+          showToast("Đã xóa thẻ.");
+        }
+      });
+    });
     root.querySelectorAll("[data-page]").forEach(function (b) {
       b.addEventListener("click", function () {
         const p = Number(b.getAttribute("data-page"));
@@ -1452,9 +1519,793 @@
     });
   }
 
+  /* -------------------- Personal decks and languages -------------------- */
+
+  const dialogs = [];
+  const deckColors = ["#0d9488", "#2563eb", "#7c3aed", "#db2777", "#dc2626", "#d97706", "#16a34a"];
+  let editingDeck = null;
+  let av = null;
+
+  function topDialog() { return dialogs[dialogs.length - 1]?.node; }
+
+  function showDialog(id, focus) {
+    const node = el(id);
+    if (topDialog()) topDialog().inert = true;
+    else {
+      stopVocabAudio();
+      cancelAutoAdvance();
+      el("sidebar").inert = true;
+      document.querySelector(".main-wrap").inert = true;
+    }
+    dialogs.push({ node, opener: document.activeElement });
+    node.classList.add("open");
+    node.querySelector(".av-body").scrollTop = 0;
+    (focus || node.querySelector("[data-close-dialog]")).focus({ preventScroll: true });
+    global.S4UI?.notifyBackState?.();
+  }
+
+  function closeDialog() {
+    if (!dialogs.length) return;
+    const { node, opener } = dialogs.pop();
+    node.classList.remove("open");
+    if (node.id === "addVocabModal") {
+      clearImage();
+      av = null;
+      el("avPreviewList").replaceChildren();
+      el("avManualFields").replaceChildren();
+      el("avBody").inert = false;
+      el("avBulkText").value = "";
+      resetFallback();
+    }
+    if (topDialog()) topDialog().inert = false;
+    else {
+      el("sidebar").inert = false;
+      document.querySelector(".main-wrap").inert = false;
+    }
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    global.S4UI?.notifyBackState?.();
+  }
+
+  function trapDialogFocus(ev) {
+    const nodes = Array.from(topDialog().querySelectorAll("button, input, textarea, select, a[href], summary"))
+      .filter(n => !n.disabled && n.tabIndex >= 0 && !n.closest("[inert]") && n.getClientRects().length);
+    const first = nodes[0], last = nodes[nodes.length - 1];
+    if (!nodes.includes(document.activeElement) || document.activeElement === (ev.shiftKey ? first : last)) {
+      ev.preventDefault();
+      (ev.shiftKey ? last : first)?.focus();
+    }
+  }
+
+  function openLanguageDialog() {
+    el("addLangForm").reset();
+    const current = store().getLanguages();
+    el("langPresets").innerHTML = store().LANGUAGE_PRESETS.map(function (l) {
+      return '<button type="button" class="lp-btn" style="--swatch:' + esc(safeColor(l.accent)) +
+        '" data-preset="' + esc(l.id) + '"' + (current.some(c => c.id === l.id) ? " disabled" : "") +
+        '><span>' + esc(l.name) + '<small>' + esc(l.nativeName) + '</small></span></button>';
+    }).join("");
+    showDialog("addLangModal");
+  }
+
+  function addLanguage(spec) {
+    try {
+      const result = store().ensureCustomLanguage(spec);
+      if (!language(result.lang.id)) throw new Error("Không thể lưu ngôn ngữ trên thiết bị.");
+      closeDialog();
+      closeSidebar();
+      switchLanguage(result.lang.id);
+      showToast(result.created ? "Đã thêm " + result.lang.name + "." : "Ngôn ngữ đã có trong kho.");
+    } catch (err) { showToast(err.message, "error"); }
+  }
+
+  function deckOptions(decks, prefix) {
+    return decks.map(d => '<option value="' + esc(d.id) + '">' + esc((prefix || "") + d.title) + '</option>').join("");
+  }
+
+  function openDeckDialog(deck, deleting) {
+    editingDeck = deck || null;
+    const lang = language(state.lang);
+    el("deckTitle").textContent = deck ? "Sửa bộ từ" : "Tạo bộ từ";
+    el("deckLang").textContent = lang.name;
+    el("deckName").value = deck?.title || "";
+    el("deckDescription").value = deck?.description || "";
+    const color = safeColor(deck?.accent || lang.accent);
+    const colors = deckColors.slice();
+    if (!colors.includes(color)) colors[0] = color;
+    el("deckSwatches").innerHTML = colors.map(c =>
+      '<input type="radio" name="color" aria-label="Màu ' + esc(c) + '" style="--swatch:' + esc(c) +
+      '" value="' + esc(c) + '"' + (color === c ? " checked" : "") + '>').join("");
+    el("deckDeleteSection").hidden = !deck;
+    el("deckDeleteSection").open = Boolean(deleting);
+    el("deckMoveTo").innerHTML = deckOptions(customDecks().filter(d => d.id !== deck?.id), "Chuyển sang ") +
+      '<option value="">Xóa tất cả thẻ trong bộ</option>';
+    showDialog("deckModal", deleting ? el("deckMoveTo") : el("deckName"));
+    if (deleting) el("deckDeleteSection").scrollIntoView({ block: "nearest" });
+  }
+
+  function createDeck(input) {
+    const lang = language(state.lang);
+    const deck = store().createCustomDeck({ lang: lang.id, langMeta: lang, color: lang.accent, ...input });
+    if (!customDecks().some(d => d.id === deck.id)) throw new Error("Không thể lưu bộ từ trên thiết bị.");
+    return deck;
+  }
+
+  function saveDeck(ev) {
+    ev.preventDefault();
+    try {
+      const input = {
+        name: el("deckName").value.trim(), description: el("deckDescription").value.trim(),
+        color: el("deckForm").elements.color.value
+      };
+      const deck = editingDeck ? store().updateCustomDeck(editingDeck.id, input) : createDeck(input);
+      if (!deck) throw new Error("Không tìm thấy bộ từ.");
+      closeDialog();
+      if (av) {
+        renderSidebar();
+        refreshDeckSelect(deck.id);
+        loadScopeData();
+      } else {
+        closeSidebar();
+        switchDeck(deck.id, false);
+      }
+      showToast("Đã lưu bộ từ.");
+    } catch (err) { showToast(err.message, "error"); }
+  }
+
+  function deleteDeck() {
+    if (!editingDeck) return;
+    const id = editingDeck.id;
+    const moveTo = el("deckMoveTo").value;
+    const target = customDecks().find(d => d.id === moveTo && d.id !== id);
+    if (moveTo && !target) return showToast("Hãy chọn lại bộ từ nhận thẻ.", "error");
+    const action = target ? "chuyển tất cả thẻ sang “" + target.title + "”" : "xóa tất cả thẻ trong bộ";
+    if (!global.confirm("Xóa bộ “" + editingDeck.title + "” và " + action + "?")) return;
+    const result = store().deleteCustomDeck(id, { moveWordsToDeckId: moveTo });
+    if (!result.ok) return showToast("Không thể xóa bộ từ.", "error");
+    closeDialog();
+    if (!language(state.lang)) switchLanguage("en");
+    else switchDeck(state.deckId === id ? moveTo || "all" : state.deckId, state.dueOnly);
+    showToast("Đã xóa bộ từ.");
+  }
+
+  function exportDeck(deck) {
+    const words = Object.values(store().readCustomVocabMap()).filter(w => w?.deckId === deck.id);
+    const csv = store().exportCustomDeckCsv(words);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = deck.title.replace(/[<>:"/\\|?*]/g, "_") + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function bindCustomUi() {
+    document.querySelectorAll(".vocab-dialog").forEach(function (node) {
+      const close = node.querySelector("[data-close-dialog]");
+      close.innerHTML = svg("close", 18);
+      close.addEventListener("click", closeDialog);
+      node.addEventListener("click", function (ev) { if (ev.target === node) closeDialog(); });
+    });
+    global.S4UI?.registerBackHandler?.("vocab-dialogs", {
+      priority: 100, isOpen: () => Boolean(topDialog()), close: closeDialog
+    });
+    el("langSwitch").addEventListener("click", function (ev) {
+      const button = ev.target.closest("button");
+      if (button?.id === "btnAddLang") openLanguageDialog();
+      else if (button?.dataset.lang) { switchLanguage(button.dataset.lang); closeSidebar(); }
+    });
+    el("langPresets").addEventListener("click", function (ev) {
+      const id = ev.target.closest("[data-preset]")?.dataset.preset;
+      if (id) addLanguage(store().LANGUAGE_PRESETS.find(l => l.id === id));
+    });
+    el("addLangForm").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      const name = el("langName").value.trim();
+      if (!name) return showToast("Nhập tên ngôn ngữ.", "error");
+      const ttsLocale = el("langLocale").value.trim();
+      if (ttsLocale && !/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(ttsLocale)) {
+        return showToast("Mã TTS không hợp lệ. Ví dụ fi-FI.", "error");
+      }
+      addLanguage({
+        name, code: ttsLocale.split("-")[0].toLowerCase(), ttsLocale,
+        nativeName: el("langNative").value.trim(), accent: el("langColor").value
+      });
+    });
+    el("deckList").addEventListener("click", function (ev) {
+      const button = ev.target.closest("button");
+      if (!button) return;
+      ev.stopPropagation();
+      const data = button.dataset;
+      if (data.deck) { switchDeck(data.deck, false); closeSidebar(); }
+      else if (button.id === "btnCreateDeck") openDeckDialog();
+      else if (button.id === "btnSidebarAdd") openAddVocab();
+      else {
+        const deck = customDecks().find(d => d.id === (data.deckEdit || data.deckDelete || data.deckExport));
+        if (!deck) return;
+        if (data.deckExport) exportDeck(deck);
+        else openDeckDialog(deck, Boolean(data.deckDelete));
+      }
+    });
+    el("deckForm").addEventListener("submit", saveDeck);
+    el("btnDeleteDeck").addEventListener("click", deleteDeck);
+    el("btnOpenAddVocab").addEventListener("click", function () { openAddVocab(); });
+    el("btnAvNewDeck").addEventListener("click", function () { openDeckDialog(); });
+    bindVocabEditor();
+  }
+
+  /* -------------------- Manual entry and import previews -------------------- */
+
+  const fieldLabels = {
+    term: "Từ / cụm từ", phonetic: "Phiên âm", pos: "Loại từ", meaningVi: "Nghĩa tiếng Việt",
+    meaningEn: "Nghĩa tiếng Anh", example: "Ví dụ", exampleVi: "Dịch ví dụ", note: "Ghi chú",
+    trad: "Phồn thể (Trad)", hanViet: "Hán–Việt"
+  };
+  const dupLabels = {
+    new: "Mới", builtin_match: "Liên kết SRS", same_deck: "Trùng trong bộ",
+    other_custom: "Trùng bộ khác", batch_dup: "Lặp trong lô", invalid: "Thiếu từ"
+  };
+
+  async function loadBuiltInPoolForLang(lang) {
+    const id = lang === "en" ? "ielts_core" : lang === "zh" ? "hsk_core" : "";
+    if (!id) return [];
+    try {
+      const result = await store().loadDeck(id, { basePrefix: BASE_PREFIX });
+      return result.words || [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function openAddVocab(word) {
+    const lang = language(state.lang);
+    const raw = word ? store().readCustomVocabMap()[word.id] : null;
+    if (word && !raw) return showToast("Thẻ này không còn trong bộ.", "error");
+    av = {
+      lang: lang.id, langName: lang.name, tab: "manual", mode: "list", image: null,
+      manual: raw || { lang: lang.id, source: "manual" }, originalTerm: raw?.term,
+      bulk: [], ocr: [], builtInWords: [], busy: false
+    };
+    el("avTitle").textContent = raw ? "Sửa thẻ từ vựng" : "Thêm từ vựng";
+    el("avDeckLabel").textContent = "Bộ từ · " + lang.name;
+    el("avTabs").hidden = Boolean(raw);
+    el("avBulkAutoEnrich").checked = true;
+    el("avProgress").textContent = "";
+    el("btnAvSaveManual").disabled = false;
+    renderManual();
+    setOcrMode("list");
+    setTab("manual", raw?.deckId || state.deckId);
+    showDialog("addVocabModal", el("avTerm"));
+  }
+
+  function refreshDeckSelect(preferred) {
+    const select = el("avDeckSelect");
+    const decks = customDecks();
+    const target = preferred || select.value;
+    select.innerHTML = decks.length ? deckOptions(decks) : '<option value="">Bộ từ cá nhân (tạo khi lưu)</option>';
+    if (decks.some(d => d.id === target)) select.value = target;
+    if (av.deckId !== select.value) {
+      av.deckId = select.value;
+      for (const tab of ["bulk", "ocr"]) {
+        if (av[tab].length) av[tab] = classifyRows(av[tab], true);
+      }
+      if (av.tab !== "manual") renderPreview();
+    }
+  }
+
+  function setTab(tab, preferred) {
+    av.tab = tab;
+    el("avTabs").querySelectorAll("[data-tab]").forEach(function (button) {
+      const selected = button.dataset.tab === tab;
+      button.setAttribute("aria-selected", selected);
+      button.tabIndex = selected ? 0 : -1;
+      el(button.getAttribute("aria-controls")).hidden = !selected;
+    });
+    el("avAiLabel").textContent = customApi().getAiAvailability().modeLabel;
+    refreshDeckSelect(preferred);
+    resetFallback();
+    renderPreview();
+  }
+
+  function fieldHtml(item, key, manual) {
+    const ai = item.aiFields?.includes(key);
+    const id = manual ? ' id="av' + key[0].toUpperCase() + key.slice(1) + '"' : "";
+    const name = esc(key);
+    const attrs = id + ' data-field="' + name + '" autocomplete="off"';
+    const value = esc(item[key]);
+    const long = ["example", "exampleVi", "note", "meaningVi", "meaningEn"].includes(key);
+    const control = long ? '<textarea rows="' + (manual ? 2 : 1) + '"' + attrs + '>' + value + '</textarea>' :
+      '<input type="text"' + attrs + ' value="' + value + '"' + (manual && key === "term" ? " required" : "") + '>';
+    const label = '<span>' + esc(fieldLabels[key]) + ' <span class="chip is-accent av-ai"' + (ai ? "" : " hidden") + '>AI</span></span>';
+    if (manual && key === "term") {
+      return '<div class="set-row av-wide"><label for="avTerm">' + label + '</label><div class="av-line">' +
+        '<div class="av-grow">' + control + '</div><button type="button" class="lp-btn" id="btnAvEnrich">' +
+        svg("zap") + 'Tự bổ sung</button></div></div>';
+    }
+    return '<label class="set-row">' + label + control + '</label>';
+  }
+
+  function fieldKeys() {
+    return Object.keys(fieldLabels).filter(k => av.lang === "zh" || (k !== "trad" && k !== "hanViet"));
+  }
+
+  function renderManual() {
+    el("avManualFields").innerHTML = fieldKeys().map(k => fieldHtml(av.manual, k, true)).join("");
+    el("avManualStatus").innerHTML = wordBadges(av.manual);
+  }
+
+  function rowControls(item, i) {
+    const status = item.dupStatus;
+    const merge = status === "same_deck";
+    const blocked = status === "batch_dup" || status === "invalid";
+    const tone = status === "new" ? "is-ok" : status === "builtin_match" ? "is-accent" : "is-warn";
+    return '<label class="set-check"><input type="checkbox" data-pick aria-label="Chọn dòng ' + (i + 1) +
+      '"' + (item.selected ? " checked" : "") + (blocked ? " disabled" : "") + '>' + (i + 1) + '</label>' +
+      '<span class="chip ' + tone + '">' + esc(dupLabels[status]) + '</span>' +
+      (item.aiFields?.length ? '<span class="chip is-accent av-ai">AI</span>' : "") +
+      (merge ? '<button type="button" class="lp-btn is-sm" data-merge aria-pressed="' + Boolean(item.selected) + '">Gộp ô trống</button>' : "");
+  }
+
+  function renderPreview() {
+    const rows = av.tab === "manual" ? [] : av[av.tab];
+    el("avPreviewSection").hidden = !rows.length;
+    el("avPreviewList").innerHTML = rows.map(function (item, i) {
+      const extra = fieldKeys().filter(k => k !== "term" && k !== "meaningVi");
+      return '<article class="av-box av-row" data-row="' + i + '">' +
+        '<div class="av-line av-tools">' + rowControls(item, i) + '</div>' +
+        '<div class="av-grid">' + fieldHtml(item, "term") + fieldHtml(item, "meaningVi") + '</div>' +
+        '<details><summary>Phiên âm, ví dụ và chi tiết</summary><div class="av-grid">' +
+        extra.map(k => fieldHtml(item, k)).join("") + '</div></details></article>';
+    }).join("");
+    updateSelection();
+  }
+
+  function updateSelection() {
+    const manual = av.tab === "manual";
+    const rows = manual ? [] : av[av.tab];
+    const count = rows.filter(row => row.selected).length;
+    el("avPreviewSummary").textContent = "Xem trước · " + rows.length + " dòng · Chọn " + count;
+    el("btnAvSaveManual").hidden = !manual;
+    el("btnAvSaveBatch").hidden = manual || !rows.length;
+    el("btnAvSaveBatch").textContent = "Lưu " + count + " từ";
+    el("btnAvSaveBatch").disabled = av.busy || !count;
+    el("btnAvReEnrich").disabled = !count;
+    el("avFooter").hidden = !av.busy && !manual && !rows.length;
+  }
+
+  function selectRow(item, selected) {
+    item.selected = selected && !["invalid", "batch_dup"].includes(item.dupStatus);
+    item.importAction = !item.selected ? "skip" : item.dupStatus === "same_deck" ? "merge" : "add";
+  }
+
+  function classifyRows(rows, reset) {
+    const candidates = rows.map(function (row) {
+      const item = { ...row, lang: av.lang, deckId: av.deckId };
+      delete item.existingWord;
+      delete item.existingId;
+      return item;
+    });
+    const checked = store().findDuplicatesForImport(candidates, {
+      lang: av.lang, deckId: av.deckId, builtInWords: av.builtInWords
+    });
+    checked.forEach(function (item, i) {
+      const prev = rows[i];
+      if (!reset && prev.dupStatus === item.dupStatus && prev.existingId === item.existingId) {
+        selectRow(item, prev.selected);
+      }
+    });
+    return checked;
+  }
+
+  function updateField(ev) {
+    const input = ev.target;
+    const key = input.dataset.field;
+    if (!key) return;
+    const manual = av.tab === "manual";
+    const row = manual ? av.manual : av[av.tab][input.closest("[data-row]").dataset.row];
+    row[key] = input.value;
+    if (key === "term") {
+      // A changed term must never keep the previous word's SRS target or audio.
+      row.linkedRef = null;
+      row.localUkAudio = row.localUsAudio = "";
+      row.col = [];
+      row.syn = [];
+      if (manual) resetFallback();
+    }
+    if (row.aiFields?.includes(key)) {
+      row.aiFields = row.aiFields.filter(k => k !== key);
+      input.closest(".set-row").querySelector(".av-ai").hidden = true;
+    }
+    if (manual) el("avManualStatus").innerHTML = wordBadges(row);
+    else {
+      if (key === "term") {
+        av[av.tab] = classifyRows(av[av.tab], false);
+        el("avPreviewList").querySelectorAll("[data-row]").forEach(function (node, i) {
+          const item = av[av.tab][i];
+          node.querySelector(".av-tools").innerHTML = rowControls(item, i);
+        });
+        updateSelection();
+      } else if (!row.aiFields?.length) input.closest("[data-row]").querySelector(".av-tools .av-ai")?.remove();
+    }
+  }
+
+  // Keep the editor usable after a failed import. Ignore late results from a closed dialog.
+  async function editorTask(message, work) {
+    if (!av || av.busy) return;
+    const session = av;
+    av.busy = true;
+    el("avBody").inert = true;
+    el("avProgress").textContent = message;
+    el("btnAvSaveManual").disabled = true;
+    updateSelection();
+    try {
+      await work(session);
+    } catch (err) {
+      if (av === session) showToast(err.message || "Không thể xử lý dữ liệu.", "error");
+    } finally {
+      if (av === session) {
+        av.busy = false;
+        el("avBody").inert = false;
+        el("avProgress").textContent = "";
+        el("btnAvSaveManual").disabled = false;
+        updateSelection();
+      }
+    }
+  }
+
+  function saveTarget() {
+    if (av.deckId) {
+      if (!customDecks().some(d => d.id === av.deckId)) throw new Error("Hãy chọn lại bộ từ.");
+      return av.deckId;
+    }
+    const deck = customDecks()[0] || createDeck({ name: "Bộ từ cá nhân" });
+    refreshDeckSelect(deck.id);
+    return deck.id;
+  }
+
+  function savedWords(deckId, message) {
+    closeDialog();
+    closeSidebar();
+    state.listQuery = "";
+    state.listFilter = "all";
+    switchDeck(deckId, false);
+    showToast(message);
+  }
+
+  function saveManual(ev) {
+    ev.preventDefault();
+    if (!av.manual.term?.trim()) return showToast("Nhập từ hoặc cụm từ.", "error");
+    editorTask("Đang kiểm tra thẻ…", async function (session) {
+      session.builtInWords = await loadBuiltInPoolForLang(session.lang);
+      if (av !== session) return;
+      const deckId = saveTarget();
+      const draft = av.manual;
+      const [checked] = classifyRows([draft], true);
+      const duplicate = checked.dupStatus === "same_deck" && checked.existingId !== draft.id;
+      if (duplicate && draft.id) throw new Error("Từ này đã có trong bộ. Hãy chọn bộ khác hoặc sửa từ.");
+      if (duplicate && !global.confirm("Từ này đã có trong bộ. Gộp các ô trống vào thẻ hiện có?")) return;
+      const item = { ...checked, deckId };
+      if (duplicate) item.id = checked.existingId;
+      if (draft.id && draft.term === av.originalTerm) {
+        // Keep deliberate clears and existing links when updating a card offline.
+        Object.assign(item, draft, { deckId });
+      }
+      const result = store().upsertCustomWord(item, { mergeEmptyOnly: duplicate });
+      const map = store().readCustomVocabMap();
+      if (map[result.raw.id]?.updatedAt !== result.raw.updatedAt) throw new Error("Không đủ bộ nhớ để lưu thẻ.");
+      // The store treats an empty array as missing on edit. Clear the last AI badge explicitly.
+      if (draft.id && !draft.aiFields?.length && result.raw.aiFields.length) {
+        map[draft.id].aiFields = [];
+        store().writeCustomVocabMap(map);
+      }
+      savedWords(deckId, duplicate ? "Đã gộp các ô trống." : "Đã lưu thẻ.");
+    });
+  }
+
+  function saveBatch() {
+    editorTask("Đang lưu…", function () {
+      const deckId = saveTarget();
+      const rows = av[av.tab];
+      const checked = classifyRows(rows, false);
+      if (checked.some((r, i) => r.dupStatus !== rows[i].dupStatus || r.existingId !== rows[i].existingId)) {
+        av[av.tab] = checked;
+        renderPreview();
+        throw new Error("Bộ từ đã thay đổi. Hãy kiểm tra lại các dòng trùng.");
+      }
+      const selected = checked.filter(r => r.selected);
+      if (!selected.length) return;
+      const result = store().upsertCustomWordsBatch(selected, { deckId, lang: av.lang });
+      const map = store().readCustomVocabMap();
+      if (result.words.some(w => map[w.id]?.updatedAt !== w.updatedAt)) throw new Error("Không đủ bộ nhớ để lưu các thẻ.");
+      savedWords(deckId, "Đã thêm " + result.added + " thẻ và gộp " + result.merged + " thẻ.");
+    });
+  }
+
+  /* -------------------- Enrichment, image OCR and JSON fallback -------------------- */
+
+  function aiOptions(session) {
+    const opts = { lang: session.lang, langName: session.langName, mode: session.mode };
+    // The custom API calls this only for an actual request, after offline enrichment.
+    if (customApi().getAiAvailability().canCallAi) {
+      opts.callLlm = async function (params) {
+        if (av !== session) throw new Error("Đã đóng hộp thoại.");
+        const verifier = await customApi().ensureAiVerifierLoaded(BASE_PREFIX);
+        if (av !== session || !verifier?.callLlmJson) throw new Error("Không tải được dịch vụ AI.");
+        return verifier.callLlmJson(params);
+      };
+    }
+    return opts;
+  }
+
+  function resetFallback(prompt) {
+    const details = el("avFallbackDetails");
+    if (av) av.enrichPrompt = prompt || "";
+    details.hidden = !av || (av.tab !== "ocr" && !prompt);
+    details.open = Boolean(prompt);
+    el("avPromptText").hidden = true;
+    el("avPromptText").value = "";
+    el("avFallbackJson").value = "";
+    el("avFallbackHint").textContent = prompt
+      ? "Sao chép yêu cầu sang công cụ AI rồi dán JSON trả về. Chỉ các ô trống của từ trùng khớp được bổ sung."
+      : "Sao chép yêu cầu, đính kèm ảnh trong công cụ AI bạn chọn rồi dán JSON trả về để xem trước.";
+  }
+
+  function showFallback(result, enrich) {
+    resetFallback(enrich ? result.fallbackPrompt : "");
+    const details = el("avFallbackDetails");
+    details.hidden = false;
+    details.open = true;
+    details.scrollIntoView({ block: "nearest" });
+    showToast(result.error || "Hãy dùng Copy Prompt để tiếp tục.", "error");
+  }
+
+  async function copyPrompt() {
+    const session = av;
+    const prompt = av.enrichPrompt || customApi().buildOcrPrompt(aiOptions(av)).copyablePrompt;
+    try {
+      await navigator.clipboard.writeText(prompt);
+      if (session === av) showToast("Đã sao chép yêu cầu.");
+    } catch (err) {
+      if (session !== av) return;
+      const box = el("avPromptText");
+      box.value = prompt;
+      box.hidden = false;
+      box.select();
+      showToast("Hãy sao chép phần văn bản đã chọn.");
+    }
+  }
+
+  function showRows(items) {
+    av[av.tab] = classifyRows(items, true);
+    renderPreview();
+    el("avPreviewSection").scrollIntoView({ block: "start" });
+  }
+
+  function applyEnriched(items) {
+    if (av.tab === "manual") {
+      av.manual = items[0];
+      renderManual();
+    } else {
+      let index = 0;
+      av[av.tab] = av[av.tab].map(row => row.selected ? items[index++] : row);
+      renderPreview();
+    }
+  }
+
+  function parseFallback() {
+    editorTask("Đang đọc JSON…", async function (session) {
+      const result = await customApi().parsePastedAiJson(el("avFallbackJson").value, { lang: session.lang });
+      if (av !== session) return;
+      if (!result.ok) throw new Error(result.error);
+      if (av.enrichPrompt) {
+        const key = item => store().normalizeTermKey(item.term, av.lang);
+        const byTerm = new Map(result.items.map(item => [key(item), item]));
+        const selected = av.tab === "manual" ? [av.manual] : av[av.tab].filter(r => r.selected);
+        if (!selected.some(item => byTerm.has(key(item)))) throw new Error("JSON không có từ trùng với các thẻ đang chọn.");
+        applyEnriched(selected.map(item => customApi().mergeAiIntoItem(item, byTerm.get(key(item))).item));
+        resetFallback();
+        showToast("Đã bổ sung các ô trống.");
+      } else {
+        session.builtInWords = await loadBuiltInPoolForLang(session.lang);
+        if (av !== session) return;
+        resetFallback();
+        showRows(result.items);
+      }
+    });
+  }
+
+  function enrichWords(parseBulk) {
+    editorTask("Đang kiểm tra và bổ sung…", async function (session) {
+      const manual = session.tab === "manual";
+      let items;
+      if (parseBulk) {
+        items = store().parseBulkVocabText(el("avBulkText").value, { lang: session.lang });
+        if (!items.length) throw new Error("Chưa đọc được từ nào. Kiểm tra nội dung hoặc tệp đã chọn.");
+        items.forEach(function (item) { item.lang = session.lang; item.source = "bulk"; });
+      } else if (manual) {
+        if (!session.manual.term?.trim()) throw new Error("Nhập từ hoặc cụm từ trước.");
+        items = [session.manual];
+      } else {
+        items = session[session.tab].filter(row => row.selected);
+      }
+      session.builtInWords = await loadBuiltInPoolForLang(session.lang);
+      if (av !== session) return;
+      resetFallback();
+      if (parseBulk && !el("avBulkAutoEnrich").checked) return showRows(items);
+      const result = await customApi().enrichBatchWithAi(items, {
+        ...aiOptions(session), builtInWords: session.builtInWords, strict: true,
+        onProgress: function (p) {
+          if (av === session) el("avProgress").textContent = "Bổ sung AI · " + p.done + "/" + p.total;
+        }
+      });
+      if (av !== session) return;
+      if (parseBulk) showRows(result.items);
+      else applyEnriched(result.items);
+      if (result.needsFallback || result.error) showFallback(result, true);
+      else if (!parseBulk) showToast("Đã kiểm tra các ô trống.");
+    });
+  }
+
+  function setOcrMode(mode) {
+    av.mode = mode;
+    el("avOcrModes").querySelectorAll("[data-ocr-mode]").forEach(function (button) {
+      button.setAttribute("aria-pressed", button.dataset.ocrMode === mode);
+    });
+    resetFallback();
+  }
+
+  function clearImage() {
+    av.image = null;
+    el("avOcrCameraInput").value = "";
+    el("avOcrFileInput").value = "";
+    el("avImage").removeAttribute("src");
+    el("avImageStrip").hidden = true;
+    el("avImageInfo").textContent = "";
+    el("btnAvRunOcr").disabled = true;
+    el("avDropzone").classList.remove("is-over");
+  }
+
+  function ocrActive() {
+    return topDialog() === el("addVocabModal") && av?.tab === "ocr" && !av.busy;
+  }
+
+  function chooseImage(file) {
+    if (!file || !ocrActive()) return;
+    clearImage();
+    editorTask("Đang nén ảnh trên thiết bị…", async function (session) {
+      const image = await customApi().compressImageToJpeg(file, { maxBytes: 400 * 1024 - 1 });
+      if (av !== session) return;
+      if (image.byteLength >= 400 * 1024) throw new Error("Ảnh quá lớn. Hãy cắt bớt viền và thử lại.");
+      session.image = image;
+      el("avImage").src = image.dataUrl;
+      el("avImageInfo").textContent = image.width + " × " + image.height + " px · " + (image.byteLength / 1024).toFixed(1) + " KB";
+      el("avImageStrip").hidden = false;
+      el("btnAvRunOcr").disabled = false;
+      resetFallback();
+    });
+  }
+
+  function handlePaste(ev) {
+    if (!ocrActive()) return;
+    const image = Array.from(ev.clipboardData?.items || []).find(item => item.type.startsWith("image/"));
+    if (!image) return;
+    ev.preventDefault();
+    chooseImage(image.getAsFile());
+  }
+
+  function runOcr() {
+    if (!av.image) return;
+    editorTask("Đang quét ảnh…", async function (session) {
+      session.builtInWords = await loadBuiltInPoolForLang(session.lang);
+      if (av !== session) return;
+      const result = await customApi().extractVocabFromImage(session.image, {
+        ...aiOptions(session), builtInWords: session.builtInWords, deckId: session.deckId
+      });
+      if (av !== session) return;
+      if (result.needsFallback) return showFallback(result, false);
+      if (!result.ok) throw new Error(result.error);
+      resetFallback();
+      showRows(result.items);
+    });
+  }
+
+  function bindVocabEditor() {
+    el("avDeckSelect").addEventListener("change", function () { refreshDeckSelect(); });
+    el("avTabs").addEventListener("click", function (ev) {
+      if (ev.target.dataset.tab && ev.target.dataset.tab !== av.tab) setTab(ev.target.dataset.tab);
+    });
+    el("avTabs").addEventListener("keydown", function (ev) {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(ev.key)) return;
+      ev.preventDefault();
+      const tabs = Array.from(el("avTabs").children);
+      const next = ev.key === "Home" ? 0 : ev.key === "End" ? 2 :
+        (tabs.indexOf(ev.target) + (ev.key === "ArrowLeft" ? 2 : 1)) % 3;
+      tabs[next].click();
+      tabs[next].focus();
+    });
+    el("avManual").addEventListener("submit", saveManual);
+    el("avManual").addEventListener("input", updateField);
+    el("avManual").addEventListener("click", function (ev) {
+      if (ev.target.closest("#btnAvEnrich")) enrichWords(false);
+    });
+    el("avBulkFile").addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) return;
+      this.value = "";
+      editorTask("Đang đọc tệp…", async function (session) {
+        const text = await file.text();
+        if (session === av) el("avBulkText").value = text;
+      });
+    });
+    el("btnAvParseBulk").addEventListener("click", function () { enrichWords(true); });
+    el("btnAvReEnrich").addEventListener("click", function () { enrichWords(false); });
+    el("avPreviewList").addEventListener("input", updateField);
+    el("avPreviewList").addEventListener("change", function (ev) {
+      const target = ev.target.closest("[data-pick]");
+      if (!target) return;
+      const node = target.closest("[data-row]");
+      const i = Number(node.dataset.row);
+      const row = av[av.tab][i];
+      if (!row || ["batch_dup", "invalid"].includes(row.dupStatus)) return;
+      selectRow(row, Boolean(target.checked));
+      node.querySelector(".av-tools").innerHTML = rowControls(row, i);
+      updateSelection();
+    });
+    el("avPreviewList").addEventListener("click", function (ev) {
+      const target = ev.target.closest("[data-merge]");
+      if (!target) return;
+      const node = target.closest("[data-row]");
+      const i = Number(node.dataset.row);
+      const row = av[av.tab][i];
+      if (!row) return;
+      selectRow(row, !row.selected);
+      node.querySelector(".av-tools").innerHTML = rowControls(row, i);
+      updateSelection();
+    });
+    function selectAll(selected) {
+      av[av.tab].forEach(row => selectRow(row, selected));
+      renderPreview();
+    }
+    el("btnAvSelectAll").addEventListener("click", function () { selectAll(true); });
+    el("btnAvDeselectAll").addEventListener("click", function () { selectAll(false); });
+    el("btnAvSaveBatch").addEventListener("click", saveBatch);
+    el("avOcrModes").addEventListener("click", function (ev) {
+      if (ev.target.dataset.ocrMode) setOcrMode(ev.target.dataset.ocrMode);
+    });
+    el("btnAvCamera").insertAdjacentHTML("afterbegin", svg("camera", 16));
+    el("btnAvChooseImage").insertAdjacentHTML("afterbegin", svg("image", 16));
+    el("btnAvCamera").addEventListener("click", function () { el("avOcrCameraInput").click(); });
+    el("btnAvChooseImage").addEventListener("click", function () { el("avOcrFileInput").click(); });
+    for (const id of ["avOcrCameraInput", "avOcrFileInput"]) {
+      el(id).addEventListener("change", function () { chooseImage(this.files[0]); });
+    }
+    const drop = el("avDropzone");
+    drop.addEventListener("dragover", function (ev) {
+      ev.preventDefault();
+      drop.classList.add("is-over");
+    });
+    drop.addEventListener("dragleave", function () { drop.classList.remove("is-over"); });
+    drop.addEventListener("drop", function (ev) {
+      ev.preventDefault();
+      drop.classList.remove("is-over");
+      chooseImage(ev.dataTransfer.files[0]);
+    });
+    document.addEventListener("paste", handlePaste);
+    el("btnAvClearImage").addEventListener("click", clearImage);
+    el("btnAvRunOcr").addEventListener("click", runOcr);
+    el("btnAvCopyPrompt").addEventListener("click", copyPrompt);
+    el("btnAvParseFallbackJson").addEventListener("click", parseFallback);
+  }
+
   /* -------------------- Keyboard Shortcuts -------------------- */
 
   function onKeyDown(ev) {
+    if (topDialog()) {
+      if (ev.key === "Escape") { ev.preventDefault(); closeDialog(); }
+      else if (ev.key === "Tab") trapDialogFocus(ev);
+      return;
+    }
     const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
     if (ev.key === "Escape") {
       closeSettingsModal();
@@ -1513,20 +2364,17 @@
 
     if (rawLevel && rawLevel !== "all") state.levelFilter = rawLevel;
 
-    if (rawLang === "en" || rawLang === "zh") state.lang = rawLang;
+    if (language(rawLang)) state.lang = rawLang;
     else if (rawDeck === "hsk" || rawDeck === "hsk_core" || rawDeck === "library_zh") state.lang = "zh";
-    else state.lang = (prefs.lang === "zh") ? "zh" : "en";
+    else state.lang = language(prefs.lang) ? prefs.lang : "en";
 
-    const mappedDeck = DECK_ALIAS[rawDeck] || "all";
+    const personal = store().getCustomDecks().find(d => d.id === params.get("deck"));
+    const mappedDeck = personal ? personal.id : (Object.hasOwn(DECK_ALIAS, rawDeck) ? DECK_ALIAS[rawDeck] : "all");
     if (mappedDeck === "library") state.deckId = state.lang === "zh" ? "library_zh" : "library_en";
     else state.deckId = mappedDeck;
 
-    if (state.lang === "zh" && ["ielts_core", "toeic_core", "ielts_speaking_vocab", "library_en"].includes(state.deckId)) {
-      state.lang = "en";
-    }
-    if (state.lang === "en" && ["hsk_core", "library_zh"].includes(state.deckId)) {
-      state.lang = "zh";
-    }
+    const deck = personal || store().getDeckMeta(state.deckId);
+    if (deck) state.lang = deck.lang;
 
     if (rawFilter === "due" || rawTopic === "ALL_DUE" || rawMode === "due") {
       state.dueOnly = true;
@@ -1543,6 +2391,7 @@
     }
 
     readInitialParams();
+    bindCustomUi();
     applyCourseAccent();
     syncThemeButton();
     renderSidebar();

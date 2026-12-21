@@ -322,3 +322,268 @@ test("unified EN & ZH words interoperate cleanly with LPVocabSynonyms", () => {
   assert.equal(zhDists.length, 3);
   assert.ok(zhDists.every(w => w.id !== zhTarget.id));
 });
+
+test("custom decks CRUD and extended languages (preset + custom-named)", () => {
+  const storage = createMemoryStorage();
+
+  // Preset language ja
+  const jaRes = LPVocabStore.ensureCustomLanguage("ja", storage);
+  assert.equal(jaRes.created, true);
+  assert.equal(jaRes.lang.code, "ja");
+  assert.equal(jaRes.lang.ttsLocale, "ja-JP");
+  assert.equal(jaRes.lang.nativeName, "日本語");
+  assert.ok(jaRes.deck.id.startsWith("cdeck_ja_"));
+
+  // Calling again does not duplicate default deck
+  const jaRes2 = LPVocabStore.ensureCustomLanguage("ja", storage);
+  assert.equal(jaRes2.created, false);
+  assert.equal(jaRes2.deck.id, jaRes.deck.id);
+
+  // Custom-named language without explicit code
+  const eoRes = LPVocabStore.ensureCustomLanguage({ name: "Tiếng Phần Lan", nativeName: "Suomi", ttsLocale: "fi-FI", accent: "#0ea5e9" }, storage);
+  assert.equal(eoRes.created, true);
+  assert.equal(eoRes.lang.ttsLocale, "fi-FI");
+
+  const langs = LPVocabStore.getLanguages(storage);
+  assert.ok(langs.some(l => l.id === "ja" && l.name === "Tiếng Nhật" && l.ttsLocale === "ja-JP"));
+  assert.ok(langs.some(l => l.id === eoRes.lang.code && l.nativeName === "Suomi" && l.ttsLocale === "fi-FI"));
+  assert.ok(langs.some(l => l.id === "en" && l.ttsLocale === "en-US"));
+  assert.ok(langs.some(l => l.id === "zh" && l.ttsLocale === "zh-CN"));
+
+  // Create / Update / Delete deck (with moveWordsToDeckId and full delete)
+  const d1 = LPVocabStore.createCustomDeck({ lang: "en", name: "IELTS Reading Notes", color: "#10b981" }, storage);
+  const d2 = LPVocabStore.createCustomDeck({ lang: "en", name: "Archive EN", color: "#64748b" }, storage);
+  const updated = LPVocabStore.updateCustomDeck(d1.id, { name: "Reading Gold", color: "#059669" }, storage);
+  assert.equal(updated.title, "Reading Gold");
+  assert.equal(updated.accent, "#059669");
+
+  const w1 = LPVocabStore.upsertCustomWord({ deckId: d1.id, lang: "en", term: "cogent", meaningVi: "thuyết phục" }, null, storage);
+  const w2 = LPVocabStore.upsertCustomWord({ deckId: d1.id, lang: "en", term: "lucid", meaningVi: "rõ ràng" }, null, storage);
+  LPVocabStore.recordReview(w1.word, 2, { storage, noFuzz: true });
+
+  // Move words from d1 to d2
+  const mv = LPVocabStore.deleteCustomDeck(d1.id, { moveWordsToDeckId: d2.id }, storage);
+  assert.equal(mv.ok, true);
+  assert.equal(mv.movedWordCount, 2);
+  assert.equal(LPVocabStore.getCustomDecks("en", storage).length, 1);
+  assert.equal(LPVocabStore.computeDeckStats(d2.id, Date.now(), storage).totalCatalog, 2);
+
+  // Full delete d2 removes custom words and their non-linked SRS
+  const del = LPVocabStore.deleteCustomDeck(d2.id, {}, storage);
+  assert.equal(del.ok, true);
+  assert.equal(del.removedWordCount, 2);
+  assert.equal(Object.keys(LPVocabStore.readCustomVocabMap(storage)).length, 0);
+  assert.equal(LPVocabStore.readSrsMap("lp_custom_vocab_srs_v1", storage)[w1.word.id], undefined);
+  assert.equal(LPVocabStore.readSrsMap("lp_custom_vocab_srs_v1", storage)[w2.word.id], undefined);
+
+  // Empty deck still infers lang correctly
+  const jaEmpty = LPVocabStore.computeDeckStats(jaRes.deck.id, Date.now(), storage);
+  assert.equal(jaEmpty.lang, "ja");
+  assert.equal(jaEmpty.totalCatalog, 0);
+});
+
+test("custom words CRUD, mergeEmptyOnly, batch upsert, and delete safety", () => {
+  const storage = createMemoryStorage({
+    s4_vocab_srs_v1: { w_0: { reps: 2, interval: 3, due: 1_700_000_000_000 } }
+  });
+  const deck = LPVocabStore.createCustomDeck({ lang: "en", name: "My Vocab" }, storage);
+
+  const created = LPVocabStore.upsertCustomWord({
+    deckId: deck.id,
+    lang: "en",
+    term: "ephemeral",
+    meaningVi: "ngắn ngủi",
+    source: "manual"
+  }, null, storage);
+  assert.equal(created.created, true);
+  assert.equal(created.word.defVi, "ngắn ngủi");
+
+  // mergeEmptyOnly fills empty fields without overwriting user's meaningVi
+  const merged = LPVocabStore.upsertCustomWord({
+    id: created.word.id,
+    deckId: deck.id,
+    lang: "en",
+    term: "ephemeral",
+    meaningVi: "phù du (should not overwrite)",
+    phonetic: "/ɪˈfem.ər.əl/",
+    pos: "adj",
+    example: "Fame is ephemeral.",
+    aiFields: ["phonetic", "pos", "example"]
+  }, { mergeEmptyOnly: true }, storage);
+  assert.equal(merged.updated, true);
+  assert.equal(merged.word.defVi, "ngắn ngủi");
+  assert.equal(merged.word.ipa, "/ɪˈfem.ər.əl/");
+  assert.equal(merged.word.pos, "adj");
+  assert.deepEqual(merged.word.aiFields, ["phonetic", "pos", "example"]);
+
+  // Batch upsert supports add, merge, skip in one pass
+  const batch = LPVocabStore.upsertCustomWordsBatch([
+    { term: "ubiquitous", meaningVi: "có mặt khắp nơi" },
+    { term: "ephemeral", importAction: "merge", existingId: created.word.id, meaningEn: "lasting for a very short time", aiFields: ["meaningEn"] },
+    { term: "skipme", selected: false }
+  ], { deckId: deck.id, lang: "en" }, storage);
+  assert.equal(batch.added, 1);
+  assert.equal(batch.merged, 1);
+  assert.equal(batch.skipped, 1);
+
+  // Linked word deletion MUST NOT delete built-in SRS record
+  const linked = LPVocabStore.upsertCustomWord({
+    deckId: deck.id,
+    lang: "en",
+    term: "abandon",
+    meaningVi: "từ bỏ",
+    linkedRef: { deckId: "ielts_core", wordId: "w_0", srsKey: "s4_vocab_srs_v1", daysKey: "s4_vocab_days_v2" }
+  }, null, storage);
+  assert.equal(LPVocabStore.deleteCustomWord(linked.word.id, storage), true);
+  assert.ok(LPVocabStore.readSrsMap("s4_vocab_srs_v1", storage).w_0, "Built-in SRS record preserved");
+});
+
+test("linkedRef shares SRS target, avoids double-counting stats, and deduplicates study queue", () => {
+  const now = new Date(2026, 11, 21, 10, 0, 0).getTime();
+  const storage = createMemoryStorage();
+  const wIelts = LPVocabStore.normalizeIeltsWord(ieltsRaw[0], { basePrefix: "../" });
+  const wHsk = LPVocabStore.normalizeHskWord(hskBaseRaw[0]);
+  const deckEn = LPVocabStore.createCustomDeck({ lang: "en", name: "Notes EN" }, storage);
+  const deckZh = LPVocabStore.createCustomDeck({ lang: "zh", name: "Notes ZH" }, storage);
+
+  const cwEn = LPVocabStore.upsertCustomWord({
+    deckId: deckEn.id,
+    lang: "en",
+    term: wIelts.word,
+    meaningVi: wIelts.defVi,
+    linkedRef: { deckId: "ielts_core", wordId: wIelts.id, srsKey: wIelts.srsKey, daysKey: wIelts.daysKey }
+  }, null, storage).word;
+
+  const cwZh = LPVocabStore.upsertCustomWord({
+    deckId: deckZh.id,
+    lang: "zh",
+    term: wHsk.word,
+    meaningVi: wHsk.defVi,
+    linkedRef: { deckId: "hsk_core", wordId: wHsk.id, srsKey: wHsk.srsKey, daysKey: wHsk.daysKey }
+  }, null, storage).word;
+
+  // Reviewing custom linked word writes directly to built-in SRS keys & day logs
+  LPVocabStore.recordReview(cwEn, 2, { nowMs: now, noFuzz: true, storage });
+  LPVocabStore.recordReview(cwZh, 3, { nowMs: now, noFuzz: true, storage });
+
+  assert.equal(LPVocabStore.getWordSrs(wIelts, storage).reps, 1);
+  assert.equal(LPVocabStore.getWordSrs(cwEn, storage).reps, 1);
+  assert.equal(LPVocabStore.readSrsMap("lp_custom_vocab_srs_v1", storage)[cwEn.id], undefined);
+  assert.ok(LPVocabStore.readJson("s4_vocab_days_v2", {}, storage)["2026-12-21"].includes(wIelts.id));
+  assert.equal(LPVocabStore.readSrsMap("lp_hsk_vocab_srs_v1", storage)[wHsk.id].interval, 4);
+
+  // setWordIgnored updates linked target too
+  LPVocabStore.setWordIgnored(cwZh, true, { nowMs: now, storage });
+  assert.equal(LPVocabStore.getWordSrs(wHsk, storage).ignored, true);
+
+  // Deck stats of custom deck reflects linked card's SRS
+  const dEnStats = LPVocabStore.computeDeckStats(deckEn.id, now + 86400000 * 2, storage);
+  assert.equal(dEnStats.totalCatalog, 1);
+  assert.equal(dEnStats.learned, 1);
+  assert.equal(dEnStats.due, 1);
+  assert.equal(dEnStats.linkedCount, 1);
+
+  // Language stats does NOT double-count linked cards
+  const enLangStats = LPVocabStore.computeLanguageStats("en", now + 86400000 * 2, storage);
+  assert.equal(enLangStats.byDeck.ielts_core.learned, 1);
+  assert.equal(enLangStats.byDeck.custom.learned, 0);
+  assert.equal(enLangStats.byDeck.custom.linkedCount, 1);
+  assert.equal(enLangStats.learned, 1);
+
+  // buildStudyQueue deduplicates linked card vs built-in original and prefers built-in original
+  const q = LPVocabStore.buildStudyQueue([cwEn, wIelts], { mode: "all", reviewCap: 10 }, now, storage);
+  assert.equal(q.length, 1);
+  assert.equal(q[0].id, wIelts.id);
+});
+
+test("findDuplicatesForImport detects batch_dup, same_deck, builtin_match, other_custom, and new", () => {
+  const storage = createMemoryStorage();
+  const deckA = LPVocabStore.createCustomDeck({ lang: "en", name: "Deck A" }, storage);
+  const deckB = LPVocabStore.createCustomDeck({ lang: "en", name: "Deck B" }, storage);
+  LPVocabStore.upsertCustomWord({ deckId: deckA.id, lang: "en", term: "serendipity", meaningVi: "tình cờ may mắn" }, null, storage);
+  LPVocabStore.upsertCustomWord({ deckId: deckB.id, lang: "en", term: "wanderlust", meaningVi: "đam mê xê dịch" }, null, storage);
+
+  const builtInSample = [LPVocabStore.normalizeIeltsWord(ieltsRaw[0], { basePrefix: "../" })];
+  const biTerm = builtInSample[0].word;
+
+  const out = LPVocabStore.findDuplicatesForImport([
+    { term: "Serendipity", meaningVi: "trùng trong bộ" },
+    { term: biTerm, meaningVi: "" },
+    { term: "wanderlust", meaningVi: "từ bộ khác" },
+    { term: "brandnewterm", meaningVi: "từ mới" },
+    { term: "brandnewterm", meaningVi: "lặp trong lô" }
+  ], { deckId: deckA.id, lang: "en", builtInWords: builtInSample }, storage);
+
+  assert.equal(out[0].dupStatus, "same_deck");
+  assert.equal(out[0].selected, false);
+  assert.equal(out[1].dupStatus, "builtin_match");
+  assert.equal(out[1].selected, true);
+  assert.equal(out[1].linkedRef.wordId, builtInSample[0].id);
+  assert.equal(out[1].localUkAudio, builtInSample[0].localUkAudio);
+  assert.ok(out[1].meaningVi.length > 0, "Empty meaningVi filled from built-in");
+  assert.equal(out[2].dupStatus, "other_custom");
+  assert.equal(out[2].selected, true);
+  assert.equal(out[3].dupStatus, "new");
+  assert.equal(out[3].selected, true);
+  assert.equal(out[4].dupStatus, "batch_dup");
+  assert.equal(out[4].selected, false);
+});
+
+test("parseBulkVocabText and exportCustomDeckCsv handle freeform, TSV, bare words, and RFC4180 round-trip", () => {
+  // Freeform numbered + pos + ipa + hyphen
+  const free = LPVocabStore.parseBulkVocabText([
+    "# Comment line",
+    "1. serendipity (n) /ˌser.ənˈdɪp.ə.ti/ - sự tình cờ may mắn",
+    "2) ephemeral\t/ɪˈfem.ər.əl/\tngắn ngủi, phù du\tFame is ephemeral.",
+    "well-being - hạnh phúc, sự an lành",
+    "resilient"
+  ].join("\n"), { lang: "en" });
+
+  assert.equal(free.length, 4);
+  assert.equal(free[0].term, "serendipity");
+  assert.equal(free[0].pos, "n");
+  assert.equal(free[0].phonetic, "/ˌser.ənˈdɪp.ə.ti/");
+  assert.equal(free[0].meaningVi, "sự tình cờ may mắn");
+  assert.equal(free[1].term, "ephemeral");
+  assert.equal(free[1].phonetic, "/ɪˈfem.ər.əl/");
+  assert.equal(free[1].meaningVi, "ngắn ngủi, phù du");
+  assert.equal(free[1].example, "Fame is ephemeral.");
+  assert.equal(free[2].term, "well-being");
+  assert.equal(free[2].meaningVi, "hạnh phúc, sự an lành");
+  assert.equal(free[3].term, "resilient");
+  assert.equal(free[3].meaningVi, "");
+
+  // RFC 4180 CSV round-trip with Vietnamese, Hanzi, commas and double quotes
+  const sampleWords = [
+    {
+      term: "mitigate",
+      phonetic: "/ˈmɪt.ɪ.ɡeɪt/",
+      pos: "v",
+      meaningVi: "giảm nhẹ, \"làm dịu\"",
+      meaningEn: "make less severe, serious, or painful",
+      example: "Trees help mitigate, not eliminate, urban heat.",
+      exampleVi: "Cây xanh giúp giảm nhẹ, chứ không xóa bỏ, nhiệt đô thị.",
+      note: "Hay đi với risk / impact",
+      topic: "Environment"
+    },
+    {
+      term: "突破",
+      phonetic: "tū pò",
+      pos: "v",
+      meaningVi: "đột phá, vượt qua",
+      trad: "突破",
+      hanViet: "đột phá",
+      example: "我们需要突破这个瓶颈。",
+      exampleVi: "Chúng ta cần đột phá nút thắt này."
+    }
+  ];
+  const csv = LPVocabStore.exportCustomDeckCsv(sampleWords);
+  assert.ok(csv.startsWith("\uFEFFterm,phonetic,pos,meaning_vi"));
+  const parsed = LPVocabStore.parseBulkVocabText(csv);
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].meaningVi, "giảm nhẹ, \"làm dịu\"");
+  assert.equal(parsed[0].example, "Trees help mitigate, not eliminate, urban heat.");
+  assert.equal(parsed[1].term, "突破");
+  assert.equal(parsed[1].hanViet, "đột phá");
+  assert.equal(parsed[1].lang, "zh");
+});

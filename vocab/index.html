@@ -511,6 +511,137 @@
       .srs-row { gap: 6px; }
       .srs-btn { min-height: 46px; font-size: 12.5px; }
     }
+    /* Personal decks and vocabulary editor */
+    [hidden] { display: none !important; }
+    .icon-btn, .vocab-home-btn, .mode-pill, .lp-btn.is-sm, .sb-select, .set-check { min-height: 40px; }
+    .icon-btn { width: 40px; flex-shrink: 0; }
+    .tb-title-wrap { min-width: 0; }
+    .sidebar-body > * { flex-shrink: 0; }
+    .lang-switch { display: flex; flex-wrap: wrap; border-radius: 22px; gap: 4px; }
+    .lang-pill { flex: 1 1 auto; min-width: 0; padding: 6px 7px; font-size: 12px; }
+    #btnAddLang { flex: 0 0 40px; color: var(--lg-accent, var(--primary)); background: var(--lg-accent-soft, var(--primary-soft)); }
+    .lang-pill, .deck-card, .stage-inner, .vocab-dialog, #lpVocabToast { overflow-wrap: anywhere; }
+    .deck-personal { display: grid; gap: 6px; margin-top: 10px; }
+    .deck-actions, .av-line, .av-footer { display: flex; align-items: center; gap: 8px; }
+    .deck-personal button, .av-grow { flex: 1; min-width: 0; }
+    .deck-entry { display: grid; gap: 4px; }
+    .deck-entry .deck-actions { justify-content: flex-end; gap: 4px; }
+    .deck-entry .icon-btn, .word-row-card .icon-btn { border-radius: 12px; }
+    .icon-btn.is-danger, .deck-delete summary, .lp-btn.is-danger { color: var(--lg-rose, var(--danger)); }
+    .deck-tag:empty, .av-hint:empty, .chip-row:empty { display: none; }
+    .deck-bar-fill { background: var(--deck-accent); }
+    .word-row-hd > div, .match-col, .word-row-card { min-width: 0; }
+    .word-row-hd .chip { flex-shrink: 0; }
+    html.dark :is(.lp-btn.is-primary, .mode-pill.active, .cta-due) { color: #091b18; }
+    .vocab-dialog { padding: 12px; height: 100dvh; }
+    #deckModal { z-index: 10110; }
+    .vocab-dialog .lp-modal-panel {
+      max-height: calc(100dvh - 24px); min-width: 0; padding: 0; gap: 0; overflow: hidden;
+      background: var(--lg-surface-strong, var(--card)), var(--card);
+      color: var(--lg-ink, var(--text)); --av-pad: 14px;
+    }
+    .lp-modal-panel.is-wide { max-width: 760px; }
+    .vocab-dialog .lp-modal-hd, .av-footer {
+      flex-shrink: 0; padding: 10px var(--av-pad);
+      border-bottom: 1px solid var(--lg-divider, var(--border));
+    }
+    .av-footer {
+      border: 0; border-top: 1px solid var(--lg-divider, var(--border));
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); justify-content: flex-end;
+    }
+    .av-footer button { flex: 1; }
+    .av-body {
+      overflow-y: auto; overscroll-behavior: contain; min-height: 0;
+      padding: var(--av-pad); display: flex; flex-direction: column; gap: 14px;
+    }
+    .av-body > * { flex-shrink: 0; }
+    .av-stack, .av-grid, .av-target { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .av-target { gap: 5px; }
+    .av-target .av-line { align-items: flex-end; }
+    .av-hint, .av-privacy { font-size: 12.5px; line-height: 1.5; color: var(--lg-ink-muted, var(--muted)); }
+    .av-hint a { display: inline-block; color: var(--lg-accent, var(--primary)); font-weight: 700; }
+    .vocab-dialog :is(label, fieldset) { min-width: 0; }
+    .vocab-dialog :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+      width: 100%; min-width: 0; min-height: 44px; padding: 9px 10px; border-radius: 11px;
+      font-family: inherit; font-size: 16px; line-height: 1.4;
+      background: var(--lg-wash, var(--surface, var(--card))); color: inherit;
+      border: 1px solid var(--lg-hairline, var(--border));
+    }
+    .vocab-dialog textarea { resize: vertical; }
+    .vocab-dialog input[type=color] { width: 68px; padding: 4px; cursor: pointer; }
+    .vocab-dialog input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--lg-accent, var(--primary)); flex-shrink: 0; }
+    .vocab-dialog :focus-visible { outline: 2px solid var(--lg-accent, var(--primary)); outline-offset: 2px; }
+    .vocab-dialog .set-row { gap: 6px; }
+    .vocab-dialog .lp-btn { min-height: 44px; }
+    .vocab-dialog button:disabled { opacity: .55; cursor: default; }
+    .av-segments { display: flex; gap: 3px; border-radius: 14px; padding: 4px; background: var(--lg-seg-track, var(--bg)); }
+    .av-segments button {
+      flex: 1; min-width: 0; min-height: 44px; padding: 6px 3px; font-weight: 700; font-size: 13px;
+      border: 0; border-radius: 11px; background: none; color: var(--lg-ink-muted, var(--muted)); cursor: pointer;
+    }
+    .av-segments :is([aria-selected=true], [aria-pressed=true]) {
+      background: var(--lg-seg-active, var(--card)); color: var(--lg-accent, var(--primary)); box-shadow: var(--lg-shadow);
+    }
+    .av-wide { grid-column: 1 / -1; }
+    #avManualStatus:not(:empty) { margin-top: 12px; }
+    .av-privacy, .av-drop, .av-box {
+      padding: 12px; border: 1px solid var(--lg-hairline, var(--border)); border-radius: 14px; background: var(--lg-wash, var(--card));
+    }
+    .av-privacy { border-color: var(--lg-amber, var(--warn)); background: var(--lg-amber-soft, var(--warn-soft)); color: inherit; }
+    .av-privacy strong { display: block; margin-bottom: 4px; }
+    .av-drop { text-align: center; border-style: dashed; }
+    .av-drop .av-line { justify-content: center; margin-bottom: 6px; flex-wrap: wrap; }
+    .av-drop.is-over { border-color: var(--lg-accent, var(--primary)); background: var(--lg-accent-soft, var(--primary-soft)); }
+    #avImage { object-fit: contain; border-radius: 8px; }
+    .vocab-dialog summary { min-height: 40px; line-height: 20px; padding: 10px 0; font-size: 13px; font-weight: 700; cursor: pointer; }
+    details.av-box { padding-block: 4px; }
+    details.av-box[open] { padding-bottom: 12px; }
+    .deck-delete[open] button { margin-top: 10px; width: 100%; background: var(--danger-soft); }
+    .av-tools { flex-wrap: wrap; gap: 5px; }
+    .av-tools button { padding-inline: 10px; }
+    .av-row { padding-block: 8px; }
+    .av-row .av-grid { gap: 8px; }
+    .av-row .av-tools { margin-bottom: 6px; }
+    .av-row .set-check { min-width: 42px; }
+    .av-row .chip.is-ok { color: var(--lg-green, var(--ok, var(--success))); }
+    .av-row .chip.is-warn { color: var(--lg-amber, var(--warn)); }
+    .av-row [aria-pressed=true] { border-color: var(--lg-accent, var(--primary)); color: var(--lg-accent, var(--primary)); }
+    .av-ai { padding: 2px 6px; font-size: 10px; letter-spacing: .03em; }
+    .lang-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .lang-presets button { justify-content: flex-start; padding: 10px; text-align: left; }
+    .lang-presets small { display: block; font-weight: 500; margin-top: 3px; }
+    .lang-presets button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--swatch); flex-shrink: 0; }
+    .deck-colors { padding: 0; margin: 0; border: 0; font-size: 13px; font-weight: 700; }
+    #deckSwatches { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 5px; }
+    #deckSwatches input {
+      appearance: none; width: 42px; height: 42px; margin: 0; cursor: pointer; border-radius: 50%;
+      background: radial-gradient(circle, var(--swatch) 46%, transparent 49%);
+    }
+    #deckSwatches input:checked { box-shadow: inset 0 0 0 2px var(--lg-ink, var(--text)); }
+    #lpVocabToast {
+      position: fixed; z-index: 10200; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      max-width: min(440px, 90vw); width: max-content; padding: 12px 16px; border-radius: 14px; box-shadow: var(--lg-shadow);
+      font-size: 14px; font-weight: 600; background: var(--card); color: var(--text); pointer-events: none;
+      border: 1px solid var(--lg-hairline, var(--border)); border-left: 4px solid var(--lg-green, var(--success));
+    }
+    #lpVocabToast.is-error { border-left-color: var(--lg-rose, var(--danger)); }
+    @media (min-width: 600px) {
+      .vocab-dialog .lp-modal-panel { --av-pad: 20px; }
+      .av-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .av-footer button { flex: 0 1 auto; min-width: 160px; }
+    }
+    @media (max-width: 540px) {
+      .topbar .vocab-home-btn { min-height: 40px; width: 40px; justify-content: center; }
+      .vocab-home-btn span { display: none; }
+      #btnOpenAddVocab { gap: 3px; padding: 6px 9px; }
+      .tb-title { font-size: 14px; }
+      .tb-sub { font-size: 11px; }
+      .av-line .lp-btn { padding-inline: 10px; }
+    }
+    @media (max-width: 359px) {
+      #btnOpenAddVocab span { display: none; }
+      #btnOpenAddVocab { width: 40px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
     }
@@ -534,7 +665,7 @@
     </div>
 
     <div class="sidebar-body">
-      <div class="lang-switch" id="langSwitch" role="tablist" aria-label="Ngôn ngữ"></div>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Ngôn ngữ"></div>
 
       <div class="lang-summary" id="langSummary">
         <div class="sum-grid">
@@ -566,7 +697,7 @@
 
   <div class="main-wrap">
     <header class="topbar">
-      <a class="lp-back-pill vocab-home-btn" id="btnBackHome" href="../index.html" title="Về trang chủ LinguaPath">
+      <a class="lp-back-pill vocab-home-btn" id="btnBackHome" href="../index.html" title="Về trang chủ LinguaPath" aria-label="Về trang chủ LinguaPath">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         <span>Trang chủ</span>
       </a>
@@ -578,6 +709,7 @@
         <div class="tb-sub" id="topbarSub">Đang khởi tạo...</div>
       </div>
       <div class="tb-actions">
+        <button type="button" class="lp-btn is-primary is-sm" id="btnOpenAddVocab" aria-label="Thêm từ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Thêm từ</span></button>
         <button type="button" class="icon-btn" id="btnOpenSettings" aria-label="Cài đặt phiên học" title="Cài đặt phiên học">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
@@ -594,6 +726,137 @@
       </div>
     </main>
   </div>
+
+  <div class="lp-modal-bg vocab-dialog" id="addLangModal" role="dialog" aria-modal="true" aria-labelledby="addLangTitle">
+    <form class="lp-modal-panel" id="addLangForm">
+      <div class="lp-modal-hd">
+        <h3 id="addLangTitle">Thêm ngôn ngữ</h3>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"></button>
+      </div>
+      <div class="av-body">
+        <div class="lang-presets" id="langPresets"></div>
+        <div class="sb-sec-title">Ngôn ngữ khác</div>
+        <label class="set-row">Tên ngôn ngữ<input id="langName" required maxlength="40" placeholder="Tiếng Phần Lan"></label>
+        <label class="set-row">Tên bản địa<input id="langNative" maxlength="40" placeholder="Suomi"></label>
+        <div class="av-line">
+          <label class="set-row av-grow">Mã TTS<input id="langLocale" maxlength="20" placeholder="fi-FI" autocapitalize="off" spellcheck="false"></label>
+          <label class="set-row">Màu sắc<input type="color" id="langColor" value="#0d9488"></label>
+        </div>
+      </div>
+      <div class="av-footer"><button class="lp-btn is-primary" type="submit">Thêm ngôn ngữ</button></div>
+    </form>
+  </div>
+
+  <div class="lp-modal-bg vocab-dialog" id="deckModal" role="dialog" aria-modal="true" aria-labelledby="deckTitle">
+    <form class="lp-modal-panel" id="deckForm">
+      <div class="lp-modal-hd">
+        <h3 id="deckTitle">Tạo bộ từ</h3>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"></button>
+      </div>
+      <div class="av-body">
+        <div class="av-hint">Ngôn ngữ học · <strong id="deckLang"></strong></div>
+        <label class="set-row">Tên bộ từ<input id="deckName" maxlength="80" required placeholder="Ví dụ: Giao tiếp khi đi du lịch"></label>
+        <label class="set-row">Mô tả<textarea id="deckDescription" rows="3" maxlength="240"></textarea></label>
+        <fieldset class="deck-colors">
+          <legend>Màu bộ từ</legend>
+          <div id="deckSwatches"></div>
+        </fieldset>
+        <details class="av-box deck-delete" id="deckDeleteSection">
+          <summary>Xóa bộ từ</summary>
+          <label class="set-row">Khi xóa bộ này<select id="deckMoveTo"></select></label>
+          <button type="button" class="lp-btn is-danger" id="btnDeleteDeck">Xóa bộ từ</button>
+        </details>
+      </div>
+      <div class="av-footer"><button class="lp-btn is-primary" type="submit">Lưu bộ từ</button></div>
+    </form>
+  </div>
+
+  <div class="lp-modal-bg vocab-dialog" id="addVocabModal" role="dialog" aria-modal="true" aria-labelledby="avTitle">
+    <div class="lp-modal-panel is-wide">
+      <div class="lp-modal-hd">
+        <h3 id="avTitle">Thêm từ vựng</h3>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"></button>
+      </div>
+      <div class="av-body" id="avBody">
+        <div class="av-target">
+          <div class="av-line">
+            <label class="set-row av-grow"><span id="avDeckLabel">Bộ từ</span><select id="avDeckSelect"></select></label>
+            <button class="lp-btn" type="button" id="btnAvNewDeck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Bộ mới</button>
+          </div>
+          <div class="av-hint" id="avAiStatus"><span id="avAiLabel"></span> · <a href="../settings/index.html" target="_blank" rel="noopener">Cài đặt AI</a></div>
+        </div>
+        <div class="av-segments" id="avTabs" role="tablist" aria-label="Cách thêm từ">
+          <button type="button" id="avTabManual" role="tab" data-tab="manual" aria-selected="true" aria-controls="avManual">Thêm tay</button>
+          <button type="button" id="avTabBulk" role="tab" data-tab="bulk" aria-selected="false" aria-controls="avBulk">Dán &amp; CSV</button>
+          <button type="button" id="avTabOcr" role="tab" data-tab="ocr" aria-selected="false" aria-controls="avOcr">Quét ảnh</button>
+        </div>
+        <form id="avManual" role="tabpanel" aria-labelledby="avTabManual" autocomplete="off">
+          <div class="av-grid" id="avManualFields"></div>
+          <div class="chip-row" id="avManualStatus"></div>
+        </form>
+        <section class="av-stack" id="avBulk" role="tabpanel" aria-labelledby="avTabBulk" hidden>
+          <label class="set-row">Mỗi dòng một từ, hoặc dán bảng TSV / CSV
+            <textarea id="avBulkText" rows="6" spellcheck="false" placeholder="journey — chuyến đi&#10;travel&#9;du lịch&#10;&#10;term,meaning_vi,example&#10;explore,khám phá,We explore the city."></textarea>
+          </label>
+          <label class="set-row">Nhập tệp CSV, TSV hoặc TXT
+            <input type="file" id="avBulkFile" accept=".csv,.tsv,.txt,text/csv,text/plain">
+          </label>
+          <label class="set-check"><input type="checkbox" id="avBulkAutoEnrich" checked> Tự bổ sung phần còn thiếu (Offline → AI)</label>
+          <button type="button" class="lp-btn" id="btnAvParseBulk">Phân tích &amp; Xem trước</button>
+        </section>
+        <section class="av-stack" id="avOcr" role="tabpanel" aria-labelledby="avTabOcr" hidden>
+          <div class="av-privacy" role="note">
+            <strong>Không chụp căn cước, giấy tờ tùy thân hoặc thông tin cá nhân nhạy cảm.</strong>
+            Ảnh được nén trên thiết bị xuống dưới 400 KB. Khi bạn bấm quét, ảnh được gửi đến dịch vụ AI. LinguaPath không lưu ảnh. (Luật 91/2025/QH15)
+          </div>
+          <div class="av-segments" id="avOcrModes" role="group" aria-label="Chế độ quét">
+            <button type="button" data-ocr-mode="list" aria-pressed="true">Danh sách / Bảng từ</button>
+            <button type="button" data-ocr-mode="passage" aria-pressed="false">Trang sách / Đoạn văn</button>
+          </div>
+          <div class="av-drop" id="avDropzone">
+            <div class="av-line">
+              <button type="button" class="lp-btn" id="btnAvCamera">Chụp ảnh</button>
+              <input type="file" id="avOcrCameraInput" accept="image/*" capture="environment" hidden>
+              <button type="button" class="lp-btn" id="btnAvChooseImage">Chọn ảnh</button>
+              <input type="file" id="avOcrFileInput" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+            <span class="av-hint">Hoặc kéo ảnh vào đây hay dán bằng Ctrl+V</span>
+          </div>
+          <div class="av-line" id="avImageStrip" hidden>
+            <img id="avImage" alt="Ảnh đã nén để quét" width="64" height="64">
+            <span class="av-hint av-grow" id="avImageInfo"></span>
+            <button type="button" class="lp-btn is-sm" id="btnAvClearImage">Bỏ ảnh</button>
+          </div>
+          <button type="button" class="lp-btn" id="btnAvRunOcr" disabled>Quét ảnh &amp; Tự bổ sung</button>
+        </section>
+        <details class="av-box" id="avFallbackDetails" hidden>
+          <summary>Copy Prompt &amp; Dán JSON</summary>
+          <div class="av-stack">
+            <span class="av-hint" id="avFallbackHint"></span>
+            <button type="button" class="lp-btn" id="btnAvCopyPrompt">Copy Prompt</button>
+            <textarea id="avPromptText" aria-label="Nội dung để sao chép" rows="3" readonly hidden></textarea>
+            <label class="set-row">Dán JSON từ AI<textarea id="avFallbackJson" rows="4" spellcheck="false" placeholder='{"items":[{"term":"...","meaningVi":"..."}]}'></textarea></label>
+            <button type="button" class="lp-btn" id="btnAvParseFallbackJson">Phân tích JSON</button>
+          </div>
+        </details>
+        <section class="av-stack" id="avPreviewSection" aria-labelledby="avPreviewSummary" hidden>
+          <strong id="avPreviewSummary"></strong>
+          <div class="av-line av-tools">
+            <button type="button" class="lp-btn is-sm" id="btnAvSelectAll">Chọn tất cả</button>
+            <button type="button" class="lp-btn is-sm" id="btnAvDeselectAll">Bỏ chọn tất cả</button>
+            <button type="button" class="lp-btn is-sm" id="btnAvReEnrich">Bổ sung AI lại</button>
+          </div>
+          <div class="av-stack" id="avPreviewList"></div>
+        </section>
+      </div>
+      <div class="av-footer" id="avFooter">
+        <span class="av-hint" role="status" id="avProgress"></span>
+        <button type="submit" form="avManual" class="lp-btn is-primary" id="btnAvSaveManual">Lưu thẻ</button>
+        <button type="button" class="lp-btn is-primary" id="btnAvSaveBatch" hidden>Lưu 0 từ</button>
+      </div>
+    </div>
+  </div>
+  <div id="lpVocabToast" role="status" aria-live="polite" hidden></div>
 
   <!-- Settings Modal -->
   <div class="lp-modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
@@ -657,8 +920,9 @@
   <script src="../assets/s4-ui.js?v=75"></script>
   <script src="../assets/s4-word-dict.js?v=5"></script>
   <script src="../assets/lp-vocab-synonyms.js?v=1"></script>
-  <script src="../assets/lp-vocab-store.js?v=1"></script>
-  <script src="../assets/lp-vocab-hub-engine.js?v=1"></script>
+  <script src="../assets/lp-vocab-store.js?v=2"></script>
+  <script src="../assets/lp-vocab-custom.js?v=1"></script>
+  <script src="../assets/lp-vocab-hub-engine.js?v=2"></script>
   <script src="../auth.js?v=42"></script>
   <script src="../assets/ghibli/ghibli-theme.js?v=29"></script>
   <script src="../assets/s4-offline.js?v=2"></script>

@@ -1249,3 +1249,100 @@ test('v1.5.4 tokenBudget: tracks upstream & estimated usage, Neurons budget, EMA
   assert.equal(est.completionTokens, 30);
   assert.equal(est.totalTokens, 130);
 });
+
+test('vocab_ocr validates chartImage, runs Gemini & Workers AI vision statelessly', async () => {
+  const jpegB64 = Buffer.from('fake-jpeg-bytes').toString('base64');
+
+  // Missing chartImage -> 400
+  const missingRes = await post({
+    action: 'vocab_ocr',
+    userPrompt: 'Extract words'
+  }, {
+    headers: { 'X-LP-Action': 'vocab_ocr' },
+    env: { GEMINI_API_KEY: 'AIzaFakeSecretKeyForUnitTest123456' },
+    clientIp: '203.0.113.41'
+  });
+  assert.equal(missingRes.status, 400);
+
+  // Valid Gemini Vision OCR -> 200, visionUsed=true, inlineData passed
+  const cache = mockCache();
+  try {
+    const geminiStub = mock.method(globalThis, 'fetch', async (_url, opts) => {
+      const body = JSON.parse(opts.body);
+      const parts = body.contents[0].parts;
+      assert.equal(parts.length, 2);
+      assert.equal(parts[1].inlineData.mimeType, 'image/jpeg');
+      assert.equal(parts[1].inlineData.data, jpegB64);
+      return Response.json({
+        candidates: [{ content: { parts: [{ text: '{"items":[{"term":"cogent","meaningVi":"thuyết phục"}]}' }] } }]
+      });
+    });
+    const gemRes = await post({
+      action: 'vocab_ocr',
+      userPrompt: 'OCR list',
+      chartImage: { mimeType: 'image/jpeg', base64: jpegB64 }
+    }, {
+      headers: { 'X-LP-Action': 'vocab_ocr' },
+      env: { GEMINI_API_KEY: 'AIzaFakeSecretKeyForUnitTest123456' },
+      clientIp: '203.0.113.42'
+    });
+    assert.equal(gemRes.status, 200);
+    const gemData = await gemRes.json();
+    assert.equal(gemData.visionUsed, true);
+    assert.equal(geminiStub.mock.callCount(), 1);
+    assert.equal(cache.put.mock.callCount(), 0); // Stateless: never cached
+  } finally {
+    cache.restore();
+  }
+
+  // Workers AI Vision fallback -> 200, visionUsed=true
+  const workersEnv = {
+    AI: {
+      run: async (_model, input) => {
+        if (Array.isArray(input?.messages?.[1]?.content)) {
+          return { response: '{"items":[{"term":"lucid","meaningVi":"rõ ràng"}]}' };
+        }
+        return { response: '{"items":[]}' };
+      }
+    }
+  };
+  const wRes = await post({
+    action: 'vocab_ocr',
+    userPrompt: 'OCR passage',
+    chartImage: { mimeType: 'image/jpeg', base64: jpegB64 }
+  }, {
+    headers: { 'X-LP-Action': 'vocab_ocr' },
+    env: workersEnv,
+    clientIp: '203.0.113.43'
+  });
+  assert.equal(wRes.status, 200);
+  assert.equal((await wRes.json()).visionUsed, true);
+});
+
+test('vocab_enrich accepts valid JSON (object or array) and rejects non-JSON with 502', async () => {
+  const okEnv = {
+    AI: { run: async () => ({ response: '[{"term":"nuance","meaningVi":"sắc thái"}]' }) }
+  };
+  const okRes = await post({
+    action: 'vocab_enrich',
+    userPrompt: 'Enrich nuance'
+  }, {
+    headers: { 'X-LP-Action': 'vocab_enrich' },
+    env: okEnv,
+    clientIp: '203.0.113.44'
+  });
+  assert.equal(okRes.status, 200);
+
+  const badEnv = {
+    AI: { run: async () => ({ response: 'Sorry, I cannot help with that.' }) }
+  };
+  const badRes = await post({
+    action: 'vocab_enrich',
+    userPrompt: 'Enrich nuance'
+  }, {
+    headers: { 'X-LP-Action': 'vocab_enrich' },
+    env: badEnv,
+    clientIp: '203.0.113.45'
+  });
+  assert.equal(badRes.status, 502);
+});

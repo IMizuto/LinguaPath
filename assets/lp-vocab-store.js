@@ -9,7 +9,7 @@
 (function (global) {
   "use strict";
 
-  const VERSION = "1.0.0";
+  const VERSION = "1.1.0";
 
   const STORAGE_KEYS = {
     libraryVocab: "lp_library_vocab_v1",
@@ -51,6 +51,7 @@
       name: "Tiếng Anh",
       shortName: "EN",
       nativeName: "English",
+      ttsLocale: "en-US",
       accent: "#2563eb",
       description: "IELTS Core, TOEIC, Speaking Idioms, Tủ sách & Từ tự tạo"
     },
@@ -60,10 +61,24 @@
       name: "Tiếng Trung",
       shortName: "ZH",
       nativeName: "中文",
+      ttsLocale: "zh-CN",
       accent: "#dc2626",
       description: "HSK 1–6 & HSK 3.0 Hiện đại, Tủ sách & Từ tự tạo"
     }
   ];
+
+  const LANGUAGE_PRESETS = [
+    { id: "ja", code: "ja", name: "Tiếng Nhật", shortName: "JA", nativeName: "日本語", ttsLocale: "ja-JP", accent: "#e11d48", description: "Bộ từ tiếng Nhật cá nhân" },
+    { id: "ko", code: "ko", name: "Tiếng Hàn", shortName: "KO", nativeName: "한국어", ttsLocale: "ko-KR", accent: "#7c3aed", description: "Bộ từ tiếng Hàn cá nhân" },
+    { id: "fr", code: "fr", name: "Tiếng Pháp", shortName: "FR", nativeName: "Français", ttsLocale: "fr-FR", accent: "#2563eb", description: "Bộ từ tiếng Pháp cá nhân" },
+    { id: "de", code: "de", name: "Tiếng Đức", shortName: "DE", nativeName: "Deutsch", ttsLocale: "de-DE", accent: "#ca8a04", description: "Bộ từ tiếng Đức cá nhân" },
+    { id: "es", code: "es", name: "Tiếng Tây Ban Nha", shortName: "ES", nativeName: "Español", ttsLocale: "es-ES", accent: "#ea580c", description: "Bộ từ tiếng Tây Ban Nha cá nhân" },
+    { id: "ru", code: "ru", name: "Tiếng Nga", shortName: "RU", nativeName: "Русский", ttsLocale: "ru-RU", accent: "#0284c7", description: "Bộ từ tiếng Nga cá nhân" },
+    { id: "th", code: "th", name: "Tiếng Thái", shortName: "TH", nativeName: "ไทย", ttsLocale: "th-TH", accent: "#0d9488", description: "Bộ từ tiếng Thái cá nhân" }
+  ];
+
+  const LANGUAGE_PRESET_MAP = {};
+  LANGUAGE_PRESETS.forEach(function (l) { LANGUAGE_PRESET_MAP[l.code] = l; });
 
   const BUILT_IN_DECKS = [
     {
@@ -299,54 +314,323 @@
     return BUILT_IN_DECKS.filter(function (d) { return d.lang === lang; });
   }
 
+  function slugifyCode(str, fallback) {
+    const s = String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "d")
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    return s || (fallback !== undefined ? fallback : "custom");
+  }
+
+  function normalizeLangCode(code) {
+    const raw = String(code || "").trim();
+    if (!raw) return "";
+    return slugifyCode(raw, "").replace(/_/g, "-").slice(0, 24);
+  }
+
+  function readCustomDecksMap(storage) {
+    const raw = readJson(STORAGE_KEYS.customDecks, {}, storage);
+    const out = {};
+    if (Array.isArray(raw)) {
+      for (let i = 0; i < raw.length; i++) {
+        const d = raw[i];
+        if (d && d.id) out[String(d.id)] = Object.assign({}, d);
+      }
+      return out;
+    }
+    if (raw && typeof raw === "object") {
+      Object.keys(raw).forEach(function (k) {
+        const d = raw[k];
+        if (d && typeof d === "object") {
+          const id = String(d.id || k);
+          if (id) out[id] = Object.assign({}, d, { id: id });
+        }
+      });
+    }
+    return out;
+  }
+
+  function writeCustomDecksMap(map, storage) {
+    return writeJson(STORAGE_KEYS.customDecks, (map && typeof map === "object" && !Array.isArray(map)) ? map : {}, storage);
+  }
+
+  function normalizeDeckOutput(d) {
+    const lang = String(d.lang || "en").toLowerCase();
+    const meta = (d.langMeta && typeof d.langMeta === "object") ? Object.assign({}, d.langMeta) : null;
+    const title = String(d.name || d.title || "Bộ từ cá nhân").trim() || "Bộ từ cá nhân";
+    return {
+      id: String(d.id),
+      lang: lang,
+      title: title,
+      shortTitle: String(d.shortTitle || title),
+      tag: String(d.tag || "Bộ từ cá nhân"),
+      description: String(d.description || ""),
+      srsKey: SRS_KEYS.custom.srs,
+      daysKey: SRS_KEYS.custom.days,
+      accent: String(d.color || d.accent || "#0ea5e9"),
+      langMeta: meta,
+      isCustom: true,
+      createdAt: Number(d.createdAt || 0),
+      updatedAt: Number(d.updatedAt || 0)
+    };
+  }
+
   function getCustomDecks(lang, storage) {
-    const raw = readJson(STORAGE_KEYS.customDecks, [], storage);
-    const list = Array.isArray(raw) ? raw : (raw && typeof raw === "object" ? Object.values(raw) : []);
-    return list.filter(function (d) {
+    const map = readCustomDecksMap(storage);
+    const filterLang = lang ? String(lang).toLowerCase() : "";
+    return Object.keys(map).map(function (k) {
+      return map[k];
+    }).filter(function (d) {
       if (!d || !d.id) return false;
-      if (lang && String(d.lang || "en") !== lang) return false;
+      if (filterLang && String(d.lang || "en").toLowerCase() !== filterLang) return false;
       return true;
-    }).map(function (d) {
-      return {
-        id: String(d.id),
-        lang: String(d.lang || "en"),
-        title: String(d.name || d.title || "Bộ từ cá nhân"),
-        shortTitle: String(d.name || d.title || "Tự tạo"),
-        tag: String(d.tag || "Bộ từ cá nhân"),
-        description: String(d.description || ""),
-        srsKey: SRS_KEYS.custom.srs,
-        daysKey: SRS_KEYS.custom.days,
-        accent: String(d.color || "#0ea5e9"),
-        isCustom: true,
-        createdAt: Number(d.createdAt || 0),
-        updatedAt: Number(d.updatedAt || 0)
-      };
+    }).map(normalizeDeckOutput).sort(function (a, b) {
+      if (a.createdAt && b.createdAt && a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
+      return a.title.localeCompare(b.title);
     });
   }
 
   function getLanguages(storage) {
-    const map = {};
+    const byId = {};
     const out = LANGUAGES.map(function (l) {
-      map[l.id] = true;
-      return Object.assign({}, l);
+      const copy = Object.assign({}, l);
+      byId[copy.id] = copy;
+      return copy;
     });
+
+    function registerLang(codeRaw, meta) {
+      const code = normalizeLangCode(codeRaw);
+      if (!code) return;
+      const preset = LANGUAGE_PRESET_MAP[code] || null;
+      const m = (meta && typeof meta === "object") ? meta : null;
+      if (byId[code]) {
+        if (byId[code].isCustom && m) {
+          if (m.name && byId[code].name === code.toUpperCase()) byId[code].name = String(m.name);
+          if (m.nativeName && byId[code].nativeName === code.toUpperCase()) byId[code].nativeName = String(m.nativeName);
+          if (m.shortName && byId[code].shortName === code.toUpperCase()) byId[code].shortName = String(m.shortName);
+          if (m.ttsLocale && !byId[code].ttsLocale) byId[code].ttsLocale = String(m.ttsLocale);
+          if (m.accent && byId[code].accent === "#0ea5e9") byId[code].accent = String(m.accent);
+        }
+        return;
+      }
+      const fallbackName = preset ? preset.name : code.toUpperCase();
+      const entry = {
+        id: code,
+        code: code,
+        name: String((m && m.name) || fallbackName),
+        shortName: String((m && m.shortName) || (preset ? preset.shortName : code.toUpperCase().slice(0, 3))),
+        nativeName: String((m && m.nativeName) || (preset ? preset.nativeName : fallbackName)),
+        ttsLocale: String((m && m.ttsLocale) || (preset ? preset.ttsLocale : code)),
+        accent: String((m && m.accent) || (preset ? preset.accent : "#0ea5e9")),
+        description: String((m && m.description) || (preset ? preset.description : "Bộ từ cá nhân")),
+        isCustom: true
+      };
+      byId[code] = entry;
+      out.push(entry);
+    }
+
     const customDecks = getCustomDecks(null, storage);
     customDecks.forEach(function (d) {
-      if (d.lang && !map[d.lang]) {
-        map[d.lang] = true;
-        out.push({
-          id: d.lang,
-          code: d.lang,
-          name: d.lang.toUpperCase(),
-          shortName: d.lang.toUpperCase(),
-          nativeName: d.lang.toUpperCase(),
-          accent: "#0ea5e9",
-          description: "Bộ từ cá nhân",
-          isCustom: true
-        });
+      if (d.lang) registerLang(d.lang, d.langMeta);
+    });
+
+    const customVocabMap = readCustomVocabMap(storage);
+    Object.keys(customVocabMap).forEach(function (k) {
+      const item = customVocabMap[k];
+      if (item && item.lang) registerLang(item.lang, null);
+    });
+
+    return out;
+  }
+
+  function createCustomDeck(input, storage) {
+    const src = (input && typeof input === "object") ? input : {};
+    const name = String(src.name || src.title || "").trim().slice(0, 80);
+    if (!name) throw new Error("Tên bộ từ không được để trống");
+    const lang = normalizeLangCode(src.lang || "en") || "en";
+    const preset = LANGUAGE_PRESET_MAP[lang] || null;
+    const now = typeof src.nowMs === "number" ? src.nowMs : Date.now();
+    const map = readCustomDecksMap(storage);
+
+    let id = String(src.id || "").trim();
+    if (!id) {
+      const slug = slugifyCode(name, "deck").slice(0, 24);
+      const rand = Math.random().toString(36).slice(2, 6);
+      id = "cdeck_" + lang + "_" + slug + "_" + now.toString(36).slice(-4) + rand;
+      while (map[id]) {
+        id = "cdeck_" + lang + "_" + slug + "_" + Math.random().toString(36).slice(2, 8);
+      }
+    }
+
+    const langMeta = (src.langMeta && typeof src.langMeta === "object")
+      ? Object.assign({}, src.langMeta)
+      : (preset ? {
+          name: preset.name,
+          shortName: preset.shortName,
+          nativeName: preset.nativeName,
+          ttsLocale: preset.ttsLocale,
+          accent: preset.accent
+        } : null);
+
+    const record = {
+      id: id,
+      lang: lang,
+      name: name,
+      title: name,
+      shortTitle: String(src.shortTitle || name).trim().slice(0, 40) || name,
+      tag: String(src.tag || "Bộ từ cá nhân").trim().slice(0, 60) || "Bộ từ cá nhân",
+      description: String(src.description || "").trim().slice(0, 240),
+      color: String(src.color || src.accent || (preset ? preset.accent : "#0ea5e9")).trim() || "#0ea5e9",
+      langMeta: langMeta,
+      createdAt: Number(src.createdAt || now),
+      updatedAt: now
+    };
+    map[id] = record;
+    writeCustomDecksMap(map, storage);
+    return normalizeDeckOutput(record);
+  }
+
+  function updateCustomDeck(deckId, patch, storage) {
+    const id = String(deckId || "").trim();
+    if (!id) return null;
+    const map = readCustomDecksMap(storage);
+    const existing = map[id];
+    if (!existing) return null;
+    const p = (patch && typeof patch === "object") ? patch : {};
+    const next = Object.assign({}, existing);
+    if (p.name !== undefined || p.title !== undefined) {
+      const nextName = String(p.name !== undefined ? p.name : p.title).trim().slice(0, 80);
+      if (!nextName) throw new Error("Tên bộ từ không được để trống");
+      next.name = nextName;
+      next.title = nextName;
+      if (p.shortTitle === undefined) next.shortTitle = nextName.slice(0, 40);
+    }
+    if (p.shortTitle !== undefined) next.shortTitle = String(p.shortTitle || next.name).trim().slice(0, 40);
+    if (p.color !== undefined || p.accent !== undefined) {
+      next.color = String(p.color !== undefined ? p.color : p.accent).trim() || "#0ea5e9";
+    }
+    if (p.description !== undefined) next.description = String(p.description || "").trim().slice(0, 240);
+    if (p.tag !== undefined) next.tag = String(p.tag || "Bộ từ cá nhân").trim().slice(0, 60);
+    if (p.langMeta !== undefined && p.langMeta && typeof p.langMeta === "object") {
+      next.langMeta = Object.assign({}, existing.langMeta || {}, p.langMeta);
+    }
+    next.updatedAt = typeof p.nowMs === "number" ? p.nowMs : Date.now();
+    map[id] = next;
+    writeCustomDecksMap(map, storage);
+    return normalizeDeckOutput(next);
+  }
+
+  function deleteCustomDeck(deckId, opts, storage) {
+    const id = String(deckId || "").trim();
+    if (!id) return { ok: false, deckId: "", removedWordCount: 0, movedWordCount: 0 };
+    const o = (opts && typeof opts === "object") ? opts : {};
+    const map = readCustomDecksMap(storage);
+    const existed = !!map[id];
+    if (existed) {
+      delete map[id];
+      writeCustomDecksMap(map, storage);
+    }
+
+    const moveTo = String(o.moveWordsToDeckId || "").trim();
+    const vocabMap = readCustomVocabMap(storage);
+    const customSrs = readSrsMap(SRS_KEYS.custom.srs, storage);
+    let removedWordCount = 0;
+    let movedWordCount = 0;
+    let vocabChanged = false;
+    let srsChanged = false;
+    const now = typeof o.nowMs === "number" ? o.nowMs : Date.now();
+
+    Object.keys(vocabMap).forEach(function (wid) {
+      const item = vocabMap[wid];
+      if (!item || String(item.deckId || "") !== id) return;
+      if (moveTo && moveTo !== id) {
+        vocabMap[wid] = Object.assign({}, item, { deckId: moveTo, updatedAt: now });
+        movedWordCount++;
+        vocabChanged = true;
+      } else {
+        const linked = normalizeLinkedRef(item.linkedRef);
+        delete vocabMap[wid];
+        removedWordCount++;
+        vocabChanged = true;
+        if (!linked && Object.prototype.hasOwnProperty.call(customSrs, wid)) {
+          delete customSrs[wid];
+          srsChanged = true;
+        }
       }
     });
-    return out;
+
+    if (vocabChanged) writeCustomVocabMap(vocabMap, storage);
+    if (srsChanged) writeSrsMap(SRS_KEYS.custom.srs, customSrs, storage);
+    return { ok: existed || removedWordCount > 0 || movedWordCount > 0, deckId: id, removedWordCount: removedWordCount, movedWordCount: movedWordCount };
+  }
+
+  function ensureCustomLanguage(langSpec, storage) {
+    let spec = {};
+    if (typeof langSpec === "string") {
+      spec = { code: langSpec };
+    } else if (langSpec && typeof langSpec === "object") {
+      spec = Object.assign({}, langSpec);
+    }
+    let code = normalizeLangCode(spec.code || spec.id || "");
+    if (!code && spec.name) {
+      code = slugifyCode(spec.name, "lang").replace(/_/g, "-").slice(0, 16);
+      if (code === "en" || code === "zh") code = "custom-" + code;
+    }
+    if (!code) throw new Error("Mã hoặc tên ngôn ngữ không hợp lệ");
+
+    const builtInLang = LANGUAGES.find(function (l) { return l.id === code; });
+    const preset = LANGUAGE_PRESET_MAP[code] || null;
+    const name = String(spec.name || (builtInLang ? builtInLang.name : (preset ? preset.name : code.toUpperCase()))).trim().slice(0, 40);
+    const shortName = String(spec.shortName || (builtInLang ? builtInLang.shortName : (preset ? preset.shortName : code.toUpperCase().slice(0, 3)))).trim().slice(0, 6);
+    const nativeName = String(spec.nativeName || (builtInLang ? builtInLang.nativeName : (preset ? preset.nativeName : name))).trim().slice(0, 40);
+    const ttsLocale = String(spec.ttsLocale || (builtInLang ? builtInLang.ttsLocale : (preset ? preset.ttsLocale : code))).trim().slice(0, 20);
+    const accent = String(spec.accent || (builtInLang ? builtInLang.accent : (preset ? preset.accent : "#0ea5e9"))).trim();
+
+    const langObj = {
+      id: code,
+      code: code,
+      name: name,
+      shortName: shortName,
+      nativeName: nativeName,
+      ttsLocale: ttsLocale,
+      accent: accent,
+      description: String(spec.description || (preset ? preset.description : ("Bộ từ " + name + " cá nhân"))).trim(),
+      isCustom: !builtInLang
+    };
+
+    const existing = getCustomDecks(code, storage);
+    if (existing.length > 0) {
+      return { lang: langObj, deck: existing[0], created: false };
+    }
+
+    const deck = createCustomDeck({
+      lang: code,
+      name: String(spec.defaultDeckName || ("Từ vựng " + name)),
+      color: accent,
+      description: langObj.description,
+      langMeta: {
+        name: name,
+        shortName: shortName,
+        nativeName: nativeName,
+        ttsLocale: ttsLocale,
+        accent: accent
+      }
+    }, storage);
+    return { lang: langObj, deck: deck, created: true };
+  }
+
+  function readCustomVocabMap(storage) {
+    const raw = readJson(STORAGE_KEYS.customVocab, {}, storage);
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) return raw;
+    return {};
+  }
+
+  function writeCustomVocabMap(map, storage) {
+    return writeJson(STORAGE_KEYS.customVocab, (map && typeof map === "object" && !Array.isArray(map)) ? map : {}, storage);
   }
 
   function readPrefs(storage) {
@@ -661,54 +945,711 @@
     return out;
   }
 
+  function normalizeLinkedRef(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const srsKey = String(raw.srsKey || "").trim();
+    const wordId = String(raw.wordId || "").trim();
+    if (!srsKey || !wordId) return null;
+    const deckId = String(raw.deckId || "").trim();
+    const meta = deckId ? BUILT_IN_DECK_MAP[deckId] : null;
+    const daysKey = String(raw.daysKey || (meta ? meta.daysKey : "") || "").trim();
+    return {
+      deckId: deckId,
+      wordId: wordId,
+      srsKey: srsKey,
+      daysKey: daysKey
+    };
+  }
+
+  function normalizeOneCustomWord(item) {
+    if (!item || !item.id) return null;
+    const word = String(item.term || item.word || "").trim();
+    if (!word) return null;
+    const lang = normalizeLangCode(item.lang || (hasHanzi(word) ? "zh" : "en")) || "en";
+    const linkedRef = normalizeLinkedRef(item.linkedRef);
+
+    let ex = [];
+    if (Array.isArray(item.examples) && item.examples.length) {
+      ex = ensureStringArray(item.examples);
+    } else if (item.example) {
+      const exStr = String(item.example).trim();
+      const exVi = String(item.exampleVi || "").trim();
+      ex = [exVi && exStr.indexOf("\n") === -1 ? (exStr + "\n" + exVi) : exStr];
+    }
+
+    const srsKey = linkedRef ? linkedRef.srsKey : SRS_KEYS.custom.srs;
+    const daysKey = linkedRef ? linkedRef.daysKey : SRS_KEYS.custom.days;
+
+    return {
+      id: String(item.id),
+      deckId: String(item.deckId || ("custom_" + lang)),
+      lang: lang,
+      srsKey: srsKey,
+      daysKey: daysKey,
+      topic: String(item.topic || "Bộ từ cá nhân"),
+      level: null,
+      word: word,
+      norm: normalizeTermKey(word, lang),
+      trad: String(item.trad || "").trim(),
+      pos: String(item.pos || "").trim(),
+      ipa: lang === "zh" ? "" : String(item.phonetic || item.ipa || "").trim(),
+      pinyin: lang === "zh" ? String(item.phonetic || item.pinyin || "").trim() : "",
+      pinyinNum: String(item.pinyinNum || "").trim(),
+      hanViet: String(item.hanViet || "").trim(),
+      radical: String(item.radical || "").trim(),
+      defVi: String(item.meaningVi || item.defVi || item.meaningEn || "").trim(),
+      defEn: String(item.meaningEn || item.defEn || "").trim(),
+      defRaw: String(item.meaningVi || item.defVi || item.meaningEn || "").trim(),
+      example: String(item.example || "").trim(),
+      exampleVi: String(item.exampleVi || "").trim(),
+      examples: ex,
+      col: ensureStringArray(item.col),
+      syn: ensureStringArray(item.syn),
+      wf: ensureStringArray(item.wf),
+      note: String(item.note || item.trap || "").trim(),
+      trap: String(item.note || item.trap || "").trim(),
+      books: [],
+      localUkAudio: String(item.localUkAudio || "").trim(),
+      localUsAudio: String(item.localUsAudio || "").trim(),
+      linkedRef: linkedRef,
+      aiFields: ensureStringArray(item.aiFields),
+      source: String(item.source || "manual"),
+      createdAt: Number(item.createdAt || 0),
+      updatedAt: Number(item.updatedAt || 0)
+    };
+  }
+
   function normalizeCustomWords(customMap, langFilter) {
     const map = (customMap && typeof customMap === "object" && !Array.isArray(customMap)) ? customMap : {};
+    const filter = langFilter ? normalizeLangCode(langFilter) : "";
     const out = [];
     Object.keys(map).forEach(function (k) {
-      const item = map[k];
-      if (!item || !item.id) return;
-      const word = String(item.term || item.word || "").trim();
-      if (!word) return;
-      const lang = String(item.lang || (hasHanzi(word) ? "zh" : "en"));
-      if (langFilter && lang !== langFilter) return;
-
-      const ex = item.example
-        ? [String(item.example).trim() + (item.exampleVi ? ("\n" + String(item.exampleVi).trim()) : "")]
-        : ensureStringArray(item.examples);
-
-      out.push({
-        id: String(item.id),
-        deckId: String(item.deckId || ("custom_" + lang)),
-        lang: lang,
-        srsKey: SRS_KEYS.custom.srs,
-        daysKey: SRS_KEYS.custom.days,
-        topic: String(item.topic || "Bộ từ cá nhân"),
-        level: null,
-        word: word,
-        norm: normalizeTermKey(word, lang),
-        trad: String(item.trad || "").trim(),
-        pos: String(item.pos || "").trim(),
-        ipa: lang === "zh" ? "" : String(item.phonetic || item.ipa || "").trim(),
-        pinyin: lang === "zh" ? String(item.phonetic || item.pinyin || "").trim() : "",
-        pinyinNum: String(item.pinyinNum || "").trim(),
-        hanViet: String(item.hanViet || "").trim(),
-        radical: String(item.radical || "").trim(),
-        defVi: String(item.meaningVi || item.defVi || item.meaningEn || "").trim(),
-        defEn: String(item.meaningEn || item.defEn || "").trim(),
-        defRaw: String(item.meaningVi || item.defVi || item.meaningEn || "").trim(),
-        examples: ex,
-        col: ensureStringArray(item.col),
-        syn: ensureStringArray(item.syn),
-        wf: ensureStringArray(item.wf),
-        trap: String(item.note || item.trap || "").trim(),
-        books: [],
-        localUkAudio: String(item.localUkAudio || "").trim(),
-        localUsAudio: String(item.localUsAudio || "").trim(),
-        linkedRef: item.linkedRef || null,
-        source: String(item.source || "manual")
-      });
+      const w = normalizeOneCustomWord(map[k]);
+      if (!w) return;
+      if (filter && w.lang !== filter) return;
+      out.push(w);
     });
     return out;
+  }
+
+  function buildCustomWordRaw(input, existing, nowMs) {
+    const src = (input && typeof input === "object") ? input : {};
+    const ex = existing && typeof existing === "object" ? existing : null;
+    const term = String(src.term !== undefined ? src.term : (src.word !== undefined ? src.word : (ex ? ex.term : ""))).trim();
+    if (!term) return null;
+    const lang = normalizeLangCode(src.lang || (ex && ex.lang) || (hasHanzi(term) ? "zh" : "en")) || "en";
+    const deckId = String(src.deckId || (ex && ex.deckId) || ("custom_" + lang)).trim();
+    const phoneticVal = src.phonetic !== undefined ? src.phonetic : (src.ipa !== undefined ? src.ipa : src.pinyin);
+    const meaningViVal = src.meaningVi !== undefined ? src.meaningVi : src.defVi;
+    const meaningEnVal = src.meaningEn !== undefined ? src.meaningEn : src.defEn;
+    const noteVal = src.note !== undefined ? src.note : src.trap;
+
+    const pickStr = function (nextVal, oldVal) {
+      if (nextVal === undefined || nextVal === null) return String(oldVal || "").trim();
+      return String(nextVal).trim();
+    };
+    const pickArr = function (nextVal, oldVal) {
+      if (nextVal === undefined || nextVal === null) return ensureStringArray(oldVal);
+      if (Array.isArray(nextVal)) return ensureStringArray(nextVal);
+      if (typeof nextVal === "string") {
+        return nextVal.split(/[,;\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
+      }
+      return ensureStringArray(oldVal);
+    };
+
+    const linked = src.linkedRef !== undefined
+      ? normalizeLinkedRef(src.linkedRef)
+      : (ex ? normalizeLinkedRef(ex.linkedRef) : null);
+
+    let aiFields = pickArr(src.aiFields, ex ? ex.aiFields : []);
+    if (!aiFields.length && ex && Array.isArray(ex.aiFields)) aiFields = ensureStringArray(ex.aiFields);
+
+    const id = String((ex && ex.id) || src.id || ("cw_" + lang + "_" + nowMs.toString(36) + "_" + Math.random().toString(36).slice(2, 7)));
+
+    const rec = {
+      id: id,
+      deckId: deckId,
+      lang: lang,
+      term: term,
+      phonetic: pickStr(phoneticVal, ex && ex.phonetic),
+      pos: pickStr(src.pos, ex && ex.pos),
+      meaningVi: pickStr(meaningViVal, ex && ex.meaningVi),
+      meaningEn: pickStr(meaningEnVal, ex && ex.meaningEn),
+      example: pickStr(src.example, ex && ex.example),
+      exampleVi: pickStr(src.exampleVi, ex && ex.exampleVi),
+      examples: Array.isArray(src.examples) ? ensureStringArray(src.examples) : (ex ? ensureStringArray(ex.examples) : []),
+      note: pickStr(noteVal, ex && ex.note),
+      trad: pickStr(src.trad, ex && ex.trad),
+      hanViet: pickStr(src.hanViet, ex && ex.hanViet),
+      radical: pickStr(src.radical, ex && ex.radical),
+      pinyinNum: pickStr(src.pinyinNum, ex && ex.pinyinNum),
+      topic: pickStr(src.topic, (ex && ex.topic) || "Bộ từ cá nhân") || "Bộ từ cá nhân",
+      col: pickArr(src.col, ex && ex.col),
+      syn: pickArr(src.syn, ex && ex.syn),
+      wf: pickArr(src.wf, ex && ex.wf),
+      localUkAudio: pickStr(src.localUkAudio, ex && ex.localUkAudio),
+      localUsAudio: pickStr(src.localUsAudio, ex && ex.localUsAudio),
+      linkedRef: linked,
+      aiFields: Array.from(new Set(aiFields)),
+      source: pickStr(src.source, (ex && ex.source) || "manual") || "manual",
+      createdAt: Number((ex && ex.createdAt) || src.createdAt || nowMs),
+      updatedAt: nowMs
+    };
+    return rec;
+  }
+
+  function mergeEmptyIntoRaw(existing, incoming, nowMs) {
+    const out = Object.assign({}, existing);
+    const strFields = ["phonetic", "pos", "meaningVi", "meaningEn", "example", "exampleVi", "note", "trad", "hanViet", "radical", "pinyinNum", "localUkAudio", "localUsAudio"];
+    const nextAi = new Set(ensureStringArray(existing.aiFields));
+    const inAi = new Set(ensureStringArray(incoming.aiFields));
+
+    strFields.forEach(function (f) {
+      const cur = String(existing[f] || "").trim();
+      const cand = String(incoming[f] || "").trim();
+      if (!cur && cand) {
+        out[f] = cand;
+        if (inAi.has(f)) nextAi.add(f);
+      }
+    });
+    if ((!out.topic || out.topic === "Bộ từ cá nhân") && incoming.topic && incoming.topic !== "Bộ từ cá nhân") {
+      out.topic = incoming.topic;
+    }
+    ["col", "syn", "wf", "examples"].forEach(function (f) {
+      const cur = ensureStringArray(existing[f]);
+      const cand = ensureStringArray(incoming[f]);
+      if (!cur.length && cand.length) {
+        out[f] = cand;
+        if (inAi.has(f)) nextAi.add(f);
+      }
+    });
+    if (!normalizeLinkedRef(existing.linkedRef) && normalizeLinkedRef(incoming.linkedRef)) {
+      out.linkedRef = normalizeLinkedRef(incoming.linkedRef);
+    }
+    out.aiFields = Array.from(nextAi);
+    out.updatedAt = nowMs;
+    return out;
+  }
+
+  function upsertCustomWord(input, opts, storage) {
+    const o = (opts && typeof opts === "object") ? opts : {};
+    const now = typeof o.nowMs === "number" ? o.nowMs : Date.now();
+    const vocabMap = readCustomVocabMap(storage);
+    const idHint = input && input.id ? String(input.id).trim() : "";
+    const existing = idHint && vocabMap[idHint] ? vocabMap[idHint] : null;
+    const built = buildCustomWordRaw(input, o.mergeEmptyOnly ? null : existing, now);
+    if (!built) throw new Error("Từ vựng không được để trống");
+
+    let saved;
+    let created = false;
+    let updated = false;
+    if (existing && o.mergeEmptyOnly) {
+      saved = mergeEmptyIntoRaw(existing, built, now);
+      updated = true;
+    } else if (existing) {
+      saved = built;
+      updated = true;
+    } else {
+      saved = built;
+      created = true;
+    }
+    vocabMap[saved.id] = saved;
+    writeCustomVocabMap(vocabMap, storage);
+    return {
+      word: normalizeOneCustomWord(saved),
+      raw: saved,
+      created: created,
+      updated: updated
+    };
+  }
+
+  function upsertCustomWordsBatch(items, opts, storage) {
+    const o = (opts && typeof opts === "object") ? opts : {};
+    const now = typeof o.nowMs === "number" ? o.nowMs : Date.now();
+    const list = Array.isArray(items) ? items : [];
+    const vocabMap = readCustomVocabMap(storage);
+    let added = 0;
+    let merged = 0;
+    let skipped = 0;
+    const words = [];
+    let dirty = false;
+
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      if (!item || typeof item !== "object") { skipped++; continue; }
+      if (item.selected === false || item.importAction === "skip") { skipped++; continue; }
+      const term = String(item.term || item.word || "").trim();
+      if (!term) { skipped++; continue; }
+
+      const action = item.importAction || (item.existingId && o.defaultMerge ? "merge" : "add");
+      const targetId = action === "merge" && item.existingId ? String(item.existingId).trim() : "";
+      const existing = targetId && vocabMap[targetId] ? vocabMap[targetId] : null;
+
+      if (action === "merge" && existing) {
+        const incoming = buildCustomWordRaw(Object.assign({}, item, { id: existing.id, deckId: existing.deckId }), null, now);
+        if (!incoming) { skipped++; continue; }
+        const saved = mergeEmptyIntoRaw(existing, incoming, now);
+        vocabMap[saved.id] = saved;
+        merged++;
+        dirty = true;
+        words.push(normalizeOneCustomWord(saved));
+      } else {
+        const deckId = String(item.deckId || o.deckId || ("custom_" + (normalizeLangCode(item.lang || o.lang || (hasHanzi(term) ? "zh" : "en")) || "en")));
+        const lang = normalizeLangCode(item.lang || o.lang || (hasHanzi(term) ? "zh" : "en")) || "en";
+        const newInput = Object.assign({}, item, { id: "", deckId: deckId, lang: lang });
+        const saved = buildCustomWordRaw(newInput, null, now);
+        if (!saved) { skipped++; continue; }
+        vocabMap[saved.id] = saved;
+        added++;
+        dirty = true;
+        words.push(normalizeOneCustomWord(saved));
+      }
+    }
+
+    if (dirty) writeCustomVocabMap(vocabMap, storage);
+    return { added: added, merged: merged, skipped: skipped, words: words };
+  }
+
+  function deleteCustomWord(wordId, storage) {
+    const id = String(wordId || "").trim();
+    if (!id) return false;
+    const vocabMap = readCustomVocabMap(storage);
+    if (!Object.prototype.hasOwnProperty.call(vocabMap, id)) return false;
+    delete vocabMap[id];
+    writeCustomVocabMap(vocabMap, storage);
+
+    // Only delete the card's own key inside lp_custom_vocab_srs_v1 (never touch built-in SRS)
+    const customSrs = readSrsMap(SRS_KEYS.custom.srs, storage);
+    if (Object.prototype.hasOwnProperty.call(customSrs, id)) {
+      delete customSrs[id];
+      writeSrsMap(SRS_KEYS.custom.srs, customSrs, storage);
+    }
+    return true;
+  }
+
+  /* -------------------- Duplicate Detection & Import Linking -------------------- */
+
+  function findDuplicatesForImport(candidates, opts, storage) {
+    const o = (opts && typeof opts === "object") ? opts : {};
+    const deckId = String(o.deckId || "").trim();
+    const defaultLang = normalizeLangCode(o.lang || "en") || "en";
+    const list = Array.isArray(candidates) ? candidates : [];
+
+    const allCustom = normalizeCustomWords(readCustomVocabMap(storage));
+    const sameDeckMap = {};
+    const otherCustomMap = {};
+    for (let i = 0; i < allCustom.length; i++) {
+      const w = allCustom[i];
+      if (w.lang !== defaultLang && !o.matchCrossLang) continue;
+      const k = w.norm || normalizeTermKey(w.word, w.lang);
+      if (!k) continue;
+      if (deckId && w.deckId === deckId) {
+        if (!sameDeckMap[k]) sameDeckMap[k] = w;
+      } else {
+        if (!otherCustomMap[k]) otherCustomMap[k] = w;
+      }
+    }
+
+    const builtInPriority = { ielts_core: 1, hsk_core: 1, toeic_core: 2, ielts_speaking_vocab: 3 };
+    const builtInMap = {};
+    const builtInWords = Array.isArray(o.builtInWords) ? o.builtInWords : [];
+    for (let i = 0; i < builtInWords.length; i++) {
+      const bw = builtInWords[i];
+      if (!bw || !bw.id || !bw.word) continue;
+      const lang = normalizeLangCode(bw.lang || defaultLang) || defaultLang;
+      if (lang !== defaultLang && !o.matchCrossLang) continue;
+      const k = bw.norm || normalizeTermKey(bw.word, lang);
+      if (!k) continue;
+      const cur = builtInMap[k];
+      if (!cur) {
+        builtInMap[k] = bw;
+      } else {
+        const curP = builtInPriority[cur.deckId] || 9;
+        const newP = builtInPriority[bw.deckId] || 9;
+        if (newP < curP) builtInMap[k] = bw;
+      }
+    }
+
+    const seenInBatch = new Set();
+    return list.map(function (rawItem) {
+      const item = Object.assign({}, rawItem);
+      const term = String(item.term || item.word || "").trim();
+      const lang = normalizeLangCode(item.lang || defaultLang) || defaultLang;
+      const key = normalizeTermKey(term, lang);
+      item.lang = lang;
+
+      if (!key) {
+        item.dupStatus = "invalid";
+        item.selected = false;
+        return item;
+      }
+
+      if (seenInBatch.has(key)) {
+        item.dupStatus = "batch_dup";
+        item.selected = false;
+        item.importAction = "skip";
+        return item;
+      }
+      seenInBatch.add(key);
+
+      if (sameDeckMap[key]) {
+        const existing = sameDeckMap[key];
+        item.dupStatus = "same_deck";
+        item.selected = false;
+        item.importAction = "skip";
+        item.existingId = existing.id;
+        item.existingWord = existing;
+        return item;
+      }
+
+      if (builtInMap[key]) {
+        const b = builtInMap[key];
+        item.dupStatus = "builtin_match";
+        item.selected = true;
+        item.importAction = "add";
+        item.linkedRef = {
+          deckId: b.deckId,
+          wordId: b.id,
+          srsKey: b.srsKey,
+          daysKey: b.daysKey || (BUILT_IN_DECK_MAP[b.deckId] ? BUILT_IN_DECK_MAP[b.deckId].daysKey : "")
+        };
+        if (!item.localUkAudio && b.localUkAudio) item.localUkAudio = b.localUkAudio;
+        if (!item.localUsAudio && b.localUsAudio) item.localUsAudio = b.localUsAudio;
+        if (!item.phonetic) item.phonetic = (lang === "zh" ? b.pinyin : b.ipa) || "";
+        if (!item.pos && b.pos) item.pos = b.pos;
+        if (!item.meaningVi && b.defVi) item.meaningVi = b.defVi;
+        if (!item.meaningEn && b.defEn) item.meaningEn = b.defEn;
+        if (!item.trad && b.trad) item.trad = b.trad;
+        if (!item.hanViet && b.hanViet) item.hanViet = b.hanViet;
+        if (!item.example && Array.isArray(b.examples) && b.examples.length) {
+          const exParts = String(b.examples[0] || "").split("\n");
+          item.example = (exParts[0] || "").trim();
+          if (!item.exampleVi && exParts[1]) item.exampleVi = exParts[1].trim();
+        }
+        if ((!Array.isArray(item.col) || !item.col.length) && Array.isArray(b.col) && b.col.length) item.col = b.col.slice();
+        if ((!Array.isArray(item.syn) || !item.syn.length) && Array.isArray(b.syn) && b.syn.length) item.syn = b.syn.slice();
+        item.matchedDeckId = b.deckId;
+        item.matchedDeckTitle = BUILT_IN_DECK_MAP[b.deckId] ? BUILT_IN_DECK_MAP[b.deckId].shortTitle : b.deckId;
+        return item;
+      }
+
+      if (otherCustomMap[key]) {
+        const oc = otherCustomMap[key];
+        item.dupStatus = "other_custom";
+        item.selected = true;
+        item.importAction = "add";
+        item.existingId = oc.id;
+        item.existingWord = oc;
+        return item;
+      }
+
+      item.dupStatus = "new";
+      item.selected = true;
+      item.importAction = "add";
+      return item;
+    });
+  }
+
+  /* -------------------- CSV & Bulk Text Parser / Exporter -------------------- */
+
+  function detectCsvDelimiter(text) {
+    const sample = String(text || "").split(/\r?\n/).slice(0, 5).join("\n");
+    const counts = { "\t": 0, ",": 0, ";": 0 };
+    let inQuotes = false;
+    for (let i = 0; i < sample.length; i++) {
+      const ch = sample[i];
+      if (ch === '"') {
+        if (inQuotes && sample[i + 1] === '"') { i++; continue; }
+        inQuotes = !inQuotes;
+      } else if (!inQuotes && Object.prototype.hasOwnProperty.call(counts, ch)) {
+        counts[ch]++;
+      }
+    }
+    if (counts["\t"] > 0 && counts["\t"] >= counts[","] && counts["\t"] >= counts[";"]) return "\t";
+    if (counts[";"] > counts[","] && counts[";"] > 0) return ";";
+    return ",";
+  }
+
+  function parseCsvRows(rawText, delimiter) {
+    const text = String(rawText || "").replace(/^\uFEFF/, "");
+    if (!text.trim()) return [];
+    const delim = delimiter || detectCsvDelimiter(text);
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cell += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === delim) {
+          row.push(cell);
+          cell = "";
+        } else if (ch === "\r") {
+          if (text[i + 1] === "\n") i++;
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = "";
+        } else if (ch === "\n") {
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+    }
+    if (cell.length > 0 || row.length > 0) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows.filter(function (r) {
+      return r.some(function (c) { return String(c || "").trim() !== ""; });
+    });
+  }
+
+  const HEADER_ALIASES = {
+    term: ["term", "word", "vocab", "vocabulary", "tu", "tu vung", "từ", "từ vựng", "hanzi", "kanji", "hangul", "front", "expression"],
+    phonetic: ["phonetic", "ipa", "pinyin", "pronunciation", "phien am", "phiên âm", "reading", "romaji"],
+    pos: ["pos", "type", "part_of_speech", "part of speech", "loai tu", "loại từ", "word_type"],
+    meaningVi: ["meaning_vi", "meaning", "def_vi", "def", "definition", "nghia", "nghĩa", "nghia tieng viet", "vietnamese", "back", "translation"],
+    meaningEn: ["meaning_en", "def_en", "english_meaning", "definition_en", "en_def"],
+    example: ["example", "examples", "vi du", "ví dụ", "sentence", "ex"],
+    exampleVi: ["example_vi", "vi du dich", "ví dụ dịch", "ex_vi", "example_translation"],
+    note: ["note", "notes", "ghi chu", "ghi chú", "trap", "memo", "hint"],
+    trad: ["trad", "traditional", "phon the", "phồn thể"],
+    hanViet: ["han_viet", "hanviet", "han viet", "hán việt", "sino_viet"],
+    topic: ["topic", "category", "tag", "chu de", "chủ đề"]
+  };
+
+  function matchHeaderField(headerCell) {
+    const norm = String(headerCell || "")
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .toLowerCase()
+      .replace(/[\s\-]+/g, "_");
+    const normSpace = norm.replace(/_/g, " ");
+    const fields = Object.keys(HEADER_ALIASES);
+    for (let i = 0; i < fields.length; i++) {
+      const f = fields[i];
+      const aliases = HEADER_ALIASES[f];
+      for (let j = 0; j < aliases.length; j++) {
+        if (norm === aliases[j] || normSpace === aliases[j]) return f;
+      }
+    }
+    return "";
+  }
+
+  function extractTermDecorations(rawTerm) {
+    let s = String(rawTerm || "").trim();
+    let phonetic = "";
+    let pos = "";
+    // Strip leading bullets / numbering: "1. ", "1) ", "- ", "• ", "* "
+    s = s.replace(/^\s*(?:\d+[.)]\s+|[-•*]\s+)/, "").trim();
+    // Extract /ipa/ or [phonetic]
+    const ipaMatch = s.match(/(\/[^\/\r\n]{1,64}\/|\[[^\[\]\r\n]{1,64}\])/);
+    if (ipaMatch) {
+      phonetic = ipaMatch[1].trim();
+      s = (s.slice(0, ipaMatch.index) + " " + s.slice(ipaMatch.index + ipaMatch[0].length)).trim();
+    }
+    // Extract (n), (v), (adj), (adv), (n.), (v.), (phr.), (idiom), etc.
+    const posMatch = s.match(/\((n|v|adj|adv|prep|conj|pron|interj|det|phr|idiom|n\.|v\.|adj\.|adv\.|phr\.|np|vp|noun|verb|adjective|adverb)(?:\s*\/\s*[a-z.]+)*\)/i);
+    if (posMatch) {
+      pos = posMatch[1].replace(/\.$/, "").toLowerCase();
+      s = (s.slice(0, posMatch.index) + " " + s.slice(posMatch.index + posMatch[0].length)).trim();
+    }
+    s = s.replace(/\s+/g, " ").trim();
+    return { term: s, phonetic: phonetic, pos: pos };
+  }
+
+  function parseBulkVocabText(rawText, opts) {
+    const o = (opts && typeof opts === "object") ? opts : {};
+    const defaultLang = normalizeLangCode(o.lang || "") || "";
+    const cleaned = String(rawText || "").replace(/^\uFEFF/, "");
+    if (!cleaned.trim()) return [];
+
+    const nonCommentLines = cleaned.split(/\r?\n/).filter(function (ln) {
+      const t = ln.trim();
+      return t && t.charAt(0) !== "#";
+    });
+    if (!nonCommentLines.length) return [];
+
+    // 1. Detect CSV/TSV with header row
+    const delim = detectCsvDelimiter(nonCommentLines.join("\n"));
+    const firstRowHasDelim = nonCommentLines[0].indexOf(delim) !== -1;
+    if (firstRowHasDelim) {
+      const rows = parseCsvRows(nonCommentLines.join("\n"), delim);
+      if (rows.length >= 1) {
+        const mapped = rows[0].map(matchHeaderField);
+        const recognizedCount = mapped.filter(Boolean).length;
+        if (recognizedCount >= 2 || (recognizedCount >= 1 && mapped.indexOf("term") !== -1 && rows.length > 1)) {
+          const out = [];
+          for (let r = 1; r < rows.length; r++) {
+            const cols = rows[r];
+            const rec = {
+              term: "", phonetic: "", pos: "", meaningVi: "", meaningEn: "",
+              example: "", exampleVi: "", note: "", trad: "", hanViet: "", topic: "", lang: defaultLang
+            };
+            for (let c = 0; c < cols.length; c++) {
+              const f = mapped[c];
+              if (!f) continue;
+              rec[f] = String(cols[c] || "").trim();
+            }
+            if (!rec.term) continue;
+            if (!rec.lang) rec.lang = hasHanzi(rec.term) ? "zh" : "en";
+            out.push(rec);
+          }
+          return out;
+        }
+      }
+    }
+
+    // 2. Check headerless quoted CSV (only if first line clearly uses commas/semicolons & quotes or consistent multi-col)
+    if (!o.forceFreeform && delim === "," && nonCommentLines[0].indexOf('"') !== -1) {
+      const rows = parseCsvRows(nonCommentLines.join("\n"), ",");
+      if (rows.length && rows[0].length >= 2) {
+        return rows.map(function (cols) {
+          const dec = extractTermDecorations(cols[0]);
+          const term = dec.term || String(cols[0] || "").trim();
+          if (!term) return null;
+          return {
+            term: term,
+            phonetic: dec.phonetic || "",
+            pos: dec.pos || "",
+            meaningVi: String(cols[1] || "").trim(),
+            meaningEn: String(cols[2] || "").trim(),
+            example: String(cols[3] || "").trim(),
+            exampleVi: String(cols[4] || "").trim(),
+            note: String(cols[5] || "").trim(),
+            trad: "", hanViet: "", topic: "",
+            lang: defaultLang || (hasHanzi(term) ? "zh" : "en")
+          };
+        }).filter(Boolean);
+      }
+    }
+
+    // 3. Freeform line-by-line parsing
+    const results = [];
+    for (let i = 0; i < nonCommentLines.length; i++) {
+      const line = nonCommentLines[i].trim();
+      if (!line) continue;
+
+      let term = "";
+      let phonetic = "";
+      let pos = "";
+      let meaningVi = "";
+      let example = "";
+      let note = "";
+
+      if (line.indexOf("\t") !== -1) {
+        const parts = line.split("\t").map(function (p) { return p.trim(); });
+        const dec = extractTermDecorations(parts[0]);
+        term = dec.term;
+        phonetic = dec.phonetic;
+        pos = dec.pos;
+        const rest = parts.slice(1).filter(Boolean);
+        for (let r = 0; r < rest.length; r++) {
+          const val = rest[r];
+          if (!phonetic && (/^\/[^\/]+\/$/.test(val) || /^\[[^\]]+\]$/.test(val))) {
+            phonetic = val;
+          } else if (!pos && /^\((n|v|adj|adv|prep|conj|pron|phr|idiom)\.?$/i.test(val.replace(/\)$/, ""))) {
+            pos = val.replace(/[().]/g, "").toLowerCase();
+          } else if (!meaningVi) {
+            meaningVi = val;
+          } else if (!example) {
+            example = val;
+          } else if (!note) {
+            note = val;
+          }
+        }
+      } else {
+        // Split by common separators (keep hyphenated words like "well-being" intact)
+        const sepMatch = line.match(/\s+(?:—|–|-|:|\||=)\s+|\s*[:|]\s+/);
+        if (sepMatch) {
+          const left = line.slice(0, sepMatch.index).trim();
+          const right = line.slice(sepMatch.index + sepMatch[0].length).trim();
+          const dec = extractTermDecorations(left);
+          term = dec.term;
+          phonetic = dec.phonetic;
+          pos = dec.pos;
+          meaningVi = right;
+        } else {
+          const dec = extractTermDecorations(line);
+          term = dec.term;
+          phonetic = dec.phonetic;
+          pos = dec.pos;
+        }
+      }
+
+      if (!term) continue;
+      results.push({
+        term: term,
+        phonetic: phonetic,
+        pos: pos,
+        meaningVi: meaningVi,
+        meaningEn: "",
+        example: example,
+        exampleVi: "",
+        note: note,
+        trad: "",
+        hanViet: "",
+        topic: "",
+        lang: defaultLang || (hasHanzi(term) ? "zh" : "en")
+      });
+    }
+    return results;
+  }
+
+  function csvEscape(val) {
+    const s = String(val == null ? "" : val);
+    if (/[",\r\n]/.test(s)) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function exportCustomDeckCsv(words, opts) {
+    const o = (opts && typeof opts === "object") ? opts : {};
+    const list = Array.isArray(words) ? words : [];
+    const header = ["term", "phonetic", "pos", "meaning_vi", "meaning_en", "example", "example_vi", "note", "trad", "han_viet", "topic"];
+    const lines = [header.join(",")];
+    for (let i = 0; i < list.length; i++) {
+      const w = list[i];
+      if (!w) continue;
+      const term = w.term || w.word || "";
+      const phonetic = w.phonetic || w.pinyin || w.ipa || "";
+      const meaningVi = w.meaningVi || w.defVi || "";
+      const meaningEn = w.meaningEn || w.defEn || "";
+      let example = w.example || "";
+      let exampleVi = w.exampleVi || "";
+      if (!example && Array.isArray(w.examples) && w.examples.length) {
+        const parts = String(w.examples[0] || "").split("\n");
+        example = (parts[0] || "").trim();
+        if (!exampleVi && parts[1]) exampleVi = parts[1].trim();
+      }
+      const row = [
+        term, phonetic, w.pos || "", meaningVi, meaningEn,
+        example, exampleVi, w.note || w.trap || "", w.trad || "", w.hanViet || "", w.topic || ""
+      ];
+      lines.push(row.map(csvEscape).join(","));
+    }
+    const body = lines.join("\r\n");
+    return o.bom === false ? body : ("\uFEFF" + body);
   }
 
   /* -------------------- SRS (SM-2 parity with existing engines) -------------------- */
@@ -807,20 +1748,50 @@
     return writeJson(srsKey, map || {}, storage);
   }
 
-  function resolveWordSrsKeys(word) {
+  function resolveWordSrsTarget(word) {
+    const linked = word && normalizeLinkedRef(word.linkedRef);
+    if (linked) {
+      return {
+        srs: linked.srsKey,
+        days: linked.daysKey,
+        recordId: linked.wordId,
+        isLinked: true
+      };
+    }
     if (word && word.srsKey) {
-      return { srs: word.srsKey, days: word.daysKey || "" };
+      return {
+        srs: word.srsKey,
+        days: word.daysKey || "",
+        recordId: String(word.id || ""),
+        isLinked: false
+      };
     }
     const meta = word && word.deckId ? BUILT_IN_DECK_MAP[word.deckId] : null;
-    if (meta) return { srs: meta.srsKey, days: meta.daysKey };
-    return { srs: SRS_KEYS.custom.srs, days: SRS_KEYS.custom.days };
+    if (meta) {
+      return {
+        srs: meta.srsKey,
+        days: meta.daysKey,
+        recordId: String(word.id || ""),
+        isLinked: false
+      };
+    }
+    return {
+      srs: SRS_KEYS.custom.srs,
+      days: SRS_KEYS.custom.days,
+      recordId: String((word && word.id) || ""),
+      isLinked: false
+    };
+  }
+
+  function resolveWordSrsKeys(word) {
+    return resolveWordSrsTarget(word);
   }
 
   function getWordSrs(word, storage) {
     if (!word || !word.id) return null;
-    const keys = resolveWordSrsKeys(word);
-    const map = readSrsMap(keys.srs, storage);
-    return map[word.id] || null;
+    const target = resolveWordSrsTarget(word);
+    const map = readSrsMap(target.srs, storage);
+    return map[target.recordId] || null;
   }
 
   function dispatchSrsEvent(detail) {
@@ -836,32 +1807,33 @@
     const o = opts || {};
     const storage = o.storage || defaultStorage();
     const now = typeof o.nowMs === "number" ? o.nowMs : Date.now();
-    const keys = resolveWordSrsKeys(word);
+    const target = resolveWordSrsTarget(word);
 
-    const map = readSrsMap(keys.srs, storage);
-    const next = computeNextSrs(map[word.id], quality, {
+    const map = readSrsMap(target.srs, storage);
+    const next = computeNextSrs(map[target.recordId], quality, {
       nowMs: now,
       relearned: o.relearned,
       noFuzz: o.noFuzz
     });
-    map[word.id] = next;
-    writeSrsMap(keys.srs, map, storage);
+    map[target.recordId] = next;
+    writeSrsMap(target.srs, map, storage);
 
-    if (keys.days) {
+    if (target.days) {
       const today = getTodayStr(now);
-      const days = readJson(keys.days, {}, storage);
+      const days = readJson(target.days, {}, storage);
       const safeDays = (days && typeof days === "object" && !Array.isArray(days)) ? days : {};
       const arr = Array.isArray(safeDays[today]) ? safeDays[today] : [];
-      if (!arr.includes(word.id)) arr.push(word.id);
+      if (!arr.includes(target.recordId)) arr.push(target.recordId);
       safeDays[today] = arr;
-      writeJson(keys.days, safeDays, storage);
+      writeJson(target.days, safeDays, storage);
     }
 
     dispatchSrsEvent({
       wordId: word.id,
+      srsRecordId: target.recordId,
       deckId: word.deckId || "",
       lang: word.lang || "",
-      srsKey: keys.srs,
+      srsKey: target.srs,
       quality: quality,
       record: next
     });
@@ -873,14 +1845,22 @@
     const o = opts || {};
     const storage = o.storage || defaultStorage();
     const now = typeof o.nowMs === "number" ? o.nowMs : Date.now();
-    const keys = resolveWordSrsKeys(word);
-    const map = readSrsMap(keys.srs, storage);
-    const prev = (map[word.id] && typeof map[word.id] === "object") ? Object.assign({}, map[word.id]) : { reps: 0, interval: 0, ease: 2.5, due: 0, lapses: 0 };
+    const target = resolveWordSrsTarget(word);
+    const map = readSrsMap(target.srs, storage);
+    const prev = (map[target.recordId] && typeof map[target.recordId] === "object")
+      ? Object.assign({}, map[target.recordId])
+      : { reps: 0, interval: 0, ease: 2.5, due: 0, lapses: 0 };
     prev.ignored = Boolean(ignored);
     prev.updatedAt = now;
-    map[word.id] = prev;
-    writeSrsMap(keys.srs, map, storage);
-    dispatchSrsEvent({ wordId: word.id, deckId: word.deckId || "", srsKey: keys.srs, ignored: prev.ignored });
+    map[target.recordId] = prev;
+    writeSrsMap(target.srs, map, storage);
+    dispatchSrsEvent({
+      wordId: word.id,
+      srsRecordId: target.recordId,
+      deckId: word.deckId || "",
+      srsKey: target.srs,
+      ignored: prev.ignored
+    });
     return prev;
   }
 
@@ -984,22 +1964,49 @@
       };
     }
 
-    // Custom deck
-    const customMap = readJson(STORAGE_KEYS.customVocab, {}, st);
-    const customSrs = readSrsMap(SRS_KEYS.custom.srs, st);
+    // Custom deck (resolves linkedRef targets directly)
+    const customMap = readCustomVocabMap(st);
     const words = normalizeCustomWords(customMap).filter(function (w) { return w.deckId === deckId; });
-    const idSet = new Set(words.map(function (w) { return w.id; }));
-    const c = countSrsMap(customSrs, now, { includeIdSet: idSet });
-    const lang = words[0] ? words[0].lang : "en";
-    return Object.assign({ deckId: deckId, lang: lang, totalCatalog: words.length }, c);
+    const srsCache = {};
+    let learned = 0, due = 0, mastered = 0, ignored = 0, linkedCount = 0;
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      const target = resolveWordSrsTarget(w);
+      if (target.isLinked) linkedCount++;
+      if (!Object.prototype.hasOwnProperty.call(srsCache, target.srs)) {
+        srsCache[target.srs] = readSrsMap(target.srs, st);
+      }
+      const rec = srsCache[target.srs][target.recordId];
+      if (!rec || typeof rec !== "object") continue;
+      if (rec.ignored) { ignored++; continue; }
+      if (isLearnedRecord(rec)) {
+        learned++;
+        if (isDueRecord(rec, now)) due++;
+        else if (isMasteredRecord(rec, now)) mastered++;
+      }
+    }
+    let lang = words[0] ? words[0].lang : "";
+    if (!lang) {
+      const deckRec = readCustomDecksMap(st)[deckId];
+      lang = deckRec && deckRec.lang ? String(deckRec.lang).toLowerCase() : "en";
+    }
+    return {
+      deckId: deckId,
+      lang: lang,
+      totalCatalog: words.length,
+      learned: learned,
+      due: due,
+      mastered: mastered,
+      ignored: ignored,
+      linkedCount: linkedCount
+    };
   }
 
   function computeLanguageStats(lang, nowMs, storage) {
     const now = typeof nowMs === "number" ? nowMs : Date.now();
     const st = storage || defaultStorage();
     const libMap = readJson(STORAGE_KEYS.libraryVocab, {}, st);
-    const customMap = readJson(STORAGE_KEYS.customVocab, {}, st);
-    const customSrs = readSrsMap(SRS_KEYS.custom.srs, st);
+    const customMap = readCustomVocabMap(st);
     const byDeck = {};
 
     let learned = 0;
@@ -1045,10 +2052,41 @@
 
     const customWords = normalizeCustomWords(customMap, lang);
     if (customWords.length) {
-      const idSet = new Set(customWords.map(function (w) { return w.id; }));
-      addDeckStat("custom", Object.assign({ totalCatalog: customWords.length }, countSrsMap(customSrs, now, { includeIdSet: idSet })));
+      const srsCache = {};
+      let cLearned = 0, cDue = 0, cMastered = 0, cIgnored = 0, linkedCount = 0;
+      let nonLinkedCatalog = 0;
+      for (let i = 0; i < customWords.length; i++) {
+        const w = customWords[i];
+        const target = resolveWordSrsTarget(w);
+        const linkedMeta = w.linkedRef && w.linkedRef.deckId ? BUILT_IN_DECK_MAP[w.linkedRef.deckId] : null;
+        const linkedToSameLangBuiltIn = Boolean(target.isLinked && linkedMeta && linkedMeta.lang === lang);
+        if (linkedToSameLangBuiltIn) {
+          linkedCount++;
+          continue; // Avoid double-counting with built-in deck of same language
+        }
+        nonLinkedCatalog++;
+        if (!Object.prototype.hasOwnProperty.call(srsCache, target.srs)) {
+          srsCache[target.srs] = readSrsMap(target.srs, st);
+        }
+        const rec = srsCache[target.srs][target.recordId];
+        if (!rec || typeof rec !== "object") continue;
+        if (rec.ignored) { cIgnored++; continue; }
+        if (isLearnedRecord(rec)) {
+          cLearned++;
+          if (isDueRecord(rec, now)) cDue++;
+          else if (isMasteredRecord(rec, now)) cMastered++;
+        }
+      }
+      addDeckStat("custom", {
+        totalCatalog: nonLinkedCatalog,
+        learned: cLearned,
+        due: cDue,
+        mastered: cMastered,
+        ignored: cIgnored,
+        linkedCount: linkedCount
+      });
     } else {
-      byDeck.custom = { totalCatalog: 0, learned: 0, due: 0, mastered: 0, ignored: 0 };
+      byDeck.custom = { totalCatalog: 0, learned: 0, due: 0, mastered: 0, ignored: 0, linkedCount: 0 };
     }
 
     return {
@@ -1125,16 +2163,31 @@
       filtered.push(w);
     }
 
+    // Deduplicate by resolved SRS target (preferring built-in / non-linked original)
+    const deduped = [];
+    const targetIdx = {};
+    for (let i = 0; i < filtered.length; i++) {
+      const w = filtered[i];
+      const target = resolveWordSrsTarget(w);
+      const tKey = target.srs + "::" + target.recordId;
+      if (!Object.prototype.hasOwnProperty.call(targetIdx, tKey)) {
+        targetIdx[tKey] = deduped.length;
+        deduped.push({ word: w, target: target });
+      } else if (!target.isLinked && deduped[targetIdx[tKey]].target.isLinked) {
+        deduped[targetIdx[tKey]] = { word: w, target: target };
+      }
+    }
+
     if (mode === "all") {
-      return filtered.slice(0, Number(o.limit) || reviewCap);
+      return deduped.map(function (x) { return x.word; }).slice(0, Number(o.limit) || reviewCap);
     }
 
     const dueList = [];
     const newList = [];
-    for (let i = 0; i < filtered.length; i++) {
-      const w = filtered[i];
-      const keys = resolveWordSrsKeys(w);
-      const rec = getMap(keys.srs)[w.id];
+    for (let i = 0; i < deduped.length; i++) {
+      const w = deduped[i].word;
+      const target = deduped[i].target;
+      const rec = getMap(target.srs)[target.recordId];
       if (rec && rec.ignored) continue;
       if (!rec || !Number(rec.reps || 0)) {
         newList.push({ word: w, due: 0 });
@@ -1313,11 +2366,12 @@
     }
 
     // Fallback: custom deck stored locally
-    const customWords = normalizeCustomWords(readJson(STORAGE_KEYS.customVocab, {}, o.storage))
+    const customWords = normalizeCustomWords(readCustomVocabMap(o.storage))
       .filter(function (w) { return w.deckId === deckId; });
+    const deckRec = readCustomDecksMap(o.storage)[deckId];
     return {
       deckId: deckId,
-      lang: customWords[0] ? customWords[0].lang : "en",
+      lang: customWords[0] ? customWords[0].lang : (deckRec && deckRec.lang ? String(deckRec.lang).toLowerCase() : "en"),
       words: customWords
     };
   }
@@ -1331,6 +2385,7 @@
     STORAGE_KEYS: STORAGE_KEYS,
     SRS_KEYS: SRS_KEYS,
     LANGUAGES: LANGUAGES,
+    LANGUAGE_PRESETS: LANGUAGE_PRESETS,
     BUILT_IN_DECKS: BUILT_IN_DECKS,
     DEFAULT_PREFS: DEFAULT_PREFS,
     hasHanzi: hasHanzi,
@@ -1342,10 +2397,25 @@
     normalizeTermKey: normalizeTermKey,
     getDeckMeta: getDeckMeta,
     getBuiltInDecks: getBuiltInDecks,
+    readCustomDecksMap: readCustomDecksMap,
+    writeCustomDecksMap: writeCustomDecksMap,
     getCustomDecks: getCustomDecks,
+    createCustomDeck: createCustomDeck,
+    updateCustomDeck: updateCustomDeck,
+    deleteCustomDeck: deleteCustomDeck,
+    ensureCustomLanguage: ensureCustomLanguage,
     getLanguages: getLanguages,
     readPrefs: readPrefs,
     writePrefs: writePrefs,
+    readCustomVocabMap: readCustomVocabMap,
+    writeCustomVocabMap: writeCustomVocabMap,
+    upsertCustomWord: upsertCustomWord,
+    upsertCustomWordsBatch: upsertCustomWordsBatch,
+    deleteCustomWord: deleteCustomWord,
+    findDuplicatesForImport: findDuplicatesForImport,
+    parseCsvRows: parseCsvRows,
+    parseBulkVocabText: parseBulkVocabText,
+    exportCustomDeckCsv: exportCustomDeckCsv,
     normalizeIeltsWord: normalizeIeltsWord,
     normalizeToeicWord: normalizeToeicWord,
     normalizeHskWord: normalizeHskWord,
@@ -1358,6 +2428,7 @@
     isLearnedRecord: isLearnedRecord,
     isDueRecord: isDueRecord,
     isMasteredRecord: isMasteredRecord,
+    resolveWordSrsTarget: resolveWordSrsTarget,
     readSrsMap: readSrsMap,
     writeSrsMap: writeSrsMap,
     getWordSrs: getWordSrs,

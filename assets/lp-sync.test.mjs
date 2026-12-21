@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
 import worker, { resetState } from '../cloudflare-worker-sync/sync-worker.js';
 
 const require = createRequire(import.meta.url);
@@ -187,6 +189,57 @@ function makeDeviceAuthBridge(storage) {
 }
 
 describe('LPSync E2EE & QR & Engine', () => {
+  it('collects and merges custom vocabulary progress without reviving deleted decks or words', () => {
+    const source = readFileSync(new URL('../auth.js', import.meta.url), 'utf8');
+    function makeDevice(initial) {
+      // Give each device its own Storage prototype for the auth.js deletion hooks.
+      class Storage {}
+      Object.assign(Storage.prototype, makeMemoryStorage(initial));
+      const localStorage = new Storage();
+      const window = {
+        addEventListener() {},
+        LPSync: {
+          createSyncEngine() {},
+          getDefaultEngine: ({ auth }) => ({ auth, schedulePush() {} })
+        }
+      };
+      const document = { readyState: 'loading', addEventListener() {} };
+      runInNewContext(source, { window, document, Storage, localStorage }, { filename: 'auth.js' });
+      return { storage: localStorage, auth: window.LPAuth.getSyncEngine().auth };
+    }
+
+    const decks = 'lp_custom_decks_v1', words = 'lp_custom_vocab_v1';
+    const srs = 'lp_custom_vocab_srs_v1', days = 'lp_custom_vocab_days_v1';
+    const deckA = { id: 'a' }, deckB = { id: 'b' };
+    const renamed = { id: 'shared', name: 'New', updatedAt: 20 };
+    const edited = { id: 'shared', word: 'new', updatedAt: 20 };
+    const removed = { id: 'removed', updatedAt: 10 };
+    const a = makeDevice({
+      [decks]: JSON.stringify([removed, deckA, renamed]),
+      [words]: JSON.stringify({ removed, a: { id: 'a' }, shared: { id: 'shared', updatedAt: 10 } }),
+      [srs]: JSON.stringify({ a: { reps: 1 }, shared: { lastReview: 20 } }),
+      [days]: JSON.stringify({ '2026-01-01': ['a', 'shared'] })
+    });
+    const b = makeDevice({
+      [decks]: JSON.stringify({ removed, b: deckB, shared: { id: 'shared', updatedAt: 10 } }),
+      [words]: JSON.stringify({ removed, b: { id: 'b' }, shared: edited }),
+      [srs]: JSON.stringify({ b: { reps: 2 }, shared: { lastReview: 10 } }),
+      [days]: JSON.stringify({ '2026-01-01': ['shared', 'b'] })
+    });
+
+    a.storage.setItem(decks, JSON.stringify([deckA, renamed]));
+    a.storage.setItem(words, JSON.stringify({ a: { id: 'a' }, shared: { id: 'shared', updatedAt: 10 } }));
+    const tombs = a.auth.getTombstones();
+    assert.deepEqual(Object.keys(tombs.maps[decks]), ['removed']);
+    assert.deepEqual(Object.keys(tombs.maps[words]), ['removed']);
+
+    const merged = a.auth.mergeProgress(a.auth.readProgress(), b.auth.readProgress(), {}, 0, tombs, b.auth.getTombstones());
+    assert.deepEqual(JSON.parse(merged[decks]), { a: deckA, b: deckB, shared: renamed });
+    assert.deepEqual(JSON.parse(merged[words]), { a: { id: 'a' }, b: { id: 'b' }, shared: edited });
+    assert.deepEqual(JSON.parse(merged[srs]), { a: { reps: 1 }, b: { reps: 2 }, shared: { lastReview: 20 } });
+    assert.deepEqual(JSON.parse(merged[days]), { '2026-01-01': ['a', 'shared', 'b'] });
+  });
+
   it('generates and normalizes Crockford Base32 sync codes and URL hashes', () => {
     const code = LPSync.generateSyncCode();
     assert.match(code, /^LP-[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){5}-[0-9A-HJKMNP-TV-Z]{2}$/);

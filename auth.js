@@ -53,6 +53,7 @@
   const P_TMOCKSUBS = "lp_toeic_mock_submissions_v1";
   const P_TSWDONE = "lp_toeic_sw_done_v1", P_TSWLAST = "lp_toeic_sw_last_v1", P_TSWDRAFTS = "lp_toeic_sw_drafts_v1", P_TSWSUBS = "lp_toeic_sw_submissions_v1";
   const P_LIBVOCAB = "lp_library_vocab_v1", P_LIBMETA = "lp_library_meta_v1";
+  const P_CDECKS = "lp_custom_decks_v1", P_CVOCAB = "lp_custom_vocab_v1", P_CSRS = "lp_custom_vocab_srs_v1", P_CDAYS = "lp_custom_vocab_days_v1";
   const PROGRESS_KEYS = [
     P_SRS, P_DAYS, P_SET, P_VSES,
     P_GDONE, P_GLAST,
@@ -69,12 +70,13 @@
     P_TVSRS, P_TVDAYS, P_TVSET, P_TVSES, P_TVCONF,
     P_TGDONE, P_TGLAST, P_TLISDONE, P_TLISLAST, P_TRDONE, P_TRLAST,
     P_TMOCKSUBS, P_TSWDONE, P_TSWLAST, P_TSWDRAFTS, P_TSWSUBS,
-    P_LIBVOCAB, P_LIBMETA
+    P_LIBVOCAB, P_LIBMETA,
+    P_CDECKS, P_CVOCAB, P_CSRS, P_CDAYS
   ];
   const SUBMISSION_KEYS = [P_SSUBS, P_WSUBS, P_RSUBS, P_LSUBS, P_TMOCKSUBS, P_TSWSUBS];
   const DONE_MAP_KEYS = [P_GDONE, P_TDONE, P_HLDONE, P_HWBDONE, P_HGDONE, P_HLISDONE, P_HRDONE, P_HSDONE, P_HMWDONE, P_FND_DONE, P_TVCONF, P_TGDONE, P_TLISDONE, P_TRDONE, P_TSWDONE];
   const DONE_ARR_KEYS = [P_LDONE, P_RDONE, P_WDONE, P_SDONE];
-  const DELETABLE_MAP_KEYS = [P_WESSAYS, P_HWDRAFTS, P_TSWDRAFTS, P_SNOTES, P_LNOTES, P_RNOTES, P_WNOTES, P_RPZANS, P_LPZANS, P_PZFLAGS, P_LIBVOCAB];
+  const DELETABLE_MAP_KEYS = [P_WESSAYS, P_HWDRAFTS, P_TSWDRAFTS, P_SNOTES, P_LNOTES, P_RNOTES, P_WNOTES, P_RPZANS, P_LPZANS, P_PZFLAGS, P_LIBVOCAB, P_CDECKS, P_CVOCAB];
   const isPzDraftKey = k => typeof k === "string" && /^lp_pz_draft_[A-Za-z0-9_-]+$/.test(k);
   const isToeicMockDraftKey = k => typeof k === "string" && /^lp_toeic_mock_draft_v1:[A-Za-z0-9_-]+$/.test(k);
   const isTrackedDraftKey = k => isPzDraftKey(k) || isToeicMockDraftKey(k);
@@ -564,6 +566,13 @@
     else if (parsed && typeof parsed === "object") Object.keys(parsed).forEach(k => { if (parsed[k]) set.add(String(k)); });
     return set;
   }
+  function toCustomDeckMap(raw) {
+    const decks = typeof raw === "string" ? parseJ(raw, {}) : raw;
+    if (!Array.isArray(decks)) return decks && typeof decks === "object" ? { ...decks } : {};
+    const map = Object.create(null);
+    decks.forEach(d => { if (d && d.id != null) map[String(d.id)] = d; });
+    return map;
+  }
   function recordLocalDeletionDelta(uname, k, prevVal, nextVal) {
     if (!uname) return;
     const now = Date.now();
@@ -631,7 +640,8 @@
         }
       });
     } else if (DELETABLE_MAP_KEYS.indexOf(k) >= 0) {
-      const prevObj = parseJ(prevVal, {}), nextObj = parseJ(nextVal, {});
+      const prevObj = k === P_CDECKS ? toCustomDeckMap(parseJ(prevVal, {})) : parseJ(prevVal, {});
+      const nextObj = k === P_CDECKS ? toCustomDeckMap(parseJ(nextVal, {})) : parseJ(nextVal, {});
       const b = ensureBucket("maps", k);
       Object.keys(prevObj || {}).forEach(sk => {
         if (isNonEmptyMapVal(prevObj[sk]) && !isNonEmptyMapVal(nextObj[sk])) {
@@ -1112,6 +1122,10 @@
     });
     return JSON.stringify(out);
   }
+  function mergeCustomDecksMap(localStr, remoteStr, localTombs, remoteTombs, localTs, preferLocal) {
+    const l = toCustomDeckMap(localStr), r = toCustomDeckMap(remoteStr);
+    return mergeLibraryVocabMap(JSON.stringify(l), JSON.stringify(r), localTombs, remoteTombs, localTs, preferLocal);
+  }
   function mergeLibraryMeta(localStr, remoteStr, localTombs, remoteTombs, localTs, preferLocal) {
     const lObj = parseJ(localStr, null), rObj = parseJ(remoteStr, null);
     const lBooks = lObj && Array.isArray(lObj.books) ? lObj.books : [];
@@ -1156,11 +1170,11 @@
     const lT = normalizeTombs(localTombsRaw);
     const rT = normalizeTombs(remoteTombsRaw);
     // 1. SRS Maps (Vocab, Listening, Reading, Speaking, HSK Vocab, IELTS Foundation, TOEIC Vocab)
-    [P_SRS, P_LSRS, P_RSRS, P_SSRS, P_HVSRS, P_FND_SRS, P_TVSRS].forEach(k => {
+    [P_SRS, P_LSRS, P_RSRS, P_SSRS, P_HVSRS, P_FND_SRS, P_TVSRS, P_CSRS].forEach(k => {
       if (local[k] !== undefined || remote[k] !== undefined) out[k] = mergeSrsMap(local[k], remote[k]);
     });
     // 2. Study Days Maps (Vocab, Listening, Reading, Speaking, HSK Vocab, TOEIC)
-    [P_DAYS, P_LDAYS, P_RDAYS, P_SDAYS, P_HVDAYS, P_TVDAYS].forEach(k => {
+    [P_DAYS, P_LDAYS, P_RDAYS, P_SDAYS, P_HVDAYS, P_TVDAYS, P_CDAYS].forEach(k => {
       if (local[k] !== undefined || remote[k] !== undefined) out[k] = mergeDaysMap(local[k], remote[k]);
     });
     // 3. Done Maps / Lists (respecting tombstones)
@@ -1290,6 +1304,13 @@
     }
     if (local[P_LIBMETA] !== undefined || remote[P_LIBMETA] !== undefined) {
       out[P_LIBMETA] = mergeLibraryMeta(local[P_LIBMETA], remote[P_LIBMETA], lT.maps[P_LIBMETA], rT.maps[P_LIBMETA], localTs, preferLocalScalar);
+    }
+    // 8c. Custom decks and vocabulary
+    if (local[P_CDECKS] !== undefined || remote[P_CDECKS] !== undefined) {
+      out[P_CDECKS] = mergeCustomDecksMap(local[P_CDECKS], remote[P_CDECKS], lT.maps[P_CDECKS], rT.maps[P_CDECKS], localTs, preferLocalScalar);
+    }
+    if (local[P_CVOCAB] !== undefined || remote[P_CVOCAB] !== undefined) {
+      out[P_CVOCAB] = mergeLibraryVocabMap(local[P_CVOCAB], remote[P_CVOCAB], lT.maps[P_CVOCAB], rT.maps[P_CVOCAB], localTs, preferLocalScalar);
     }
     // 9. Safety net: never silently drop any registered PROGRESS_KEYS entry during merge
     PROGRESS_KEYS.forEach(k => {
