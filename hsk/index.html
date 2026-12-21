@@ -247,7 +247,27 @@
     html.dark .tag-speaking { background: rgba(244, 63, 94, 0.20); color: #fda4af; }
     html.dark .tag-mock { background: rgba(168, 85, 247, 0.20); color: #d8b4fe; }
 
+    .lp-vocab-shortcut {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 14px; border-radius: 14px; text-decoration: none;
+      margin: 10px 0 12px; min-height: 48px; color: inherit;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .lp-vocab-shortcut:hover { transform: translateY(-1px); border-color: rgba(220, 38, 38, 0.45); }
+    .lp-vs-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lp-vs-ico {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #fee2e2; color: #dc2626;
+    }
+    html.dark .lp-vs-ico { background: rgba(248, 113, 113, 0.22); color: #fca5a5; }
+    .lp-vs-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+    .lp-vs-text strong { font-size: 13.5px; font-weight: 800; }
+    .lp-vs-text span { font-size: 12px; color: var(--lg-ink-muted, #64748b); }
+    .lp-vs-cta { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; color: #dc2626; white-space: nowrap; flex-shrink: 0; }
+    html.dark .lp-vs-cta { color: #fca5a5; }
     @media (max-width: 640px) {
+      .lp-vocab-shortcut { flex-wrap: wrap; gap: 8px; }
       .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       .course-card { padding: 15px; border-radius: 20px; }
       .card-icon { width: 42px; height: 42px; border-radius: 12px; }
@@ -290,7 +310,7 @@
         <div class="lp-sum-num" id="hskStatVocab">0 / 5,212</div>
         <div class="lp-sum-lbl" id="hskStatVocabLabel">Từ vựng HSK</div>
       </div>
-      <a class="lp-sum-cell clickable" id="hskDueLink" href="vocab/index.html?filter=due" title="Mở ôn từ vựng HSK đến hạn">
+      <a class="lp-sum-cell clickable" id="hskDueLink" href="../vocab/index.html?lang=zh&amp;deck=hsk_core&amp;filter=due" title="Mở ôn từ vựng HSK đến hạn">
         <div class="lp-sum-num is-due" id="hskStatDue">0</div>
         <div class="lp-sum-lbl">Cần ôn hôm nay</div>
       </a>
@@ -299,6 +319,22 @@
         <div class="lp-sum-lbl">Tổng mục hoàn thành</div>
       </div>
     </section>
+
+    <a class="lp-vocab-shortcut lp-glass" id="linkVocab" href="../vocab/index.html?lang=zh&amp;deck=hsk_core">
+      <span class="lp-vs-left">
+        <span class="lp-vs-ico" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <span class="lp-vs-text">
+          <strong>Kho Từ Vựng Tiếng Trung (HSK 1–6 &amp; 3.0 • 5,212 từ)</strong>
+          <span id="vocabProgText">Đã học: 0/5,212 từ (0%)</span>
+        </span>
+      </span>
+      <span class="lp-vs-cta">
+        <span>Mở Kho Từ Vựng</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </span>
+    </a>
 
     <div class="level-bar" id="levelBar" role="tablist" aria-label="Lọc theo cấp độ HSK">
       <button type="button" class="lp-pill lv-pill active" data-lv="all">Tất cả (5,212 từ)</button>
@@ -341,7 +377,7 @@
 
     <div class="sec-title">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-      <span>9 Phân hệ HSK 1–6 &amp; HSKK</span>
+      <span>8 Phân hệ HSK 1–6 &amp; HSKK</span>
     </div>
 
     <div class="grid">
@@ -365,29 +401,6 @@
             </span>
           </div>
           <div class="lp-prog-bar"><div class="lp-prog-fill" id="lessonsProgFill" style="width:0%;background:#dc2626;"></div></div>
-        </div>
-      </a>
-
-      <a class="course-card lp-glass" id="linkVocab" href="vocab/index.html">
-        <div class="card-top">
-          <div class="card-icon ico-vocab" aria-hidden="true">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
-          </div>
-          <div>
-            <span class="card-tag tag-vocab">5,112 + 100 HSK 3.0 • SRS 4 BƯỚC</span>
-            <h3 class="card-title">Từ vựng</h3>
-            <p class="card-desc">Ôn SRS 5,212 từ kèm ví dụ tiếng Việt, âm Hán-Việt và bộ thủ.</p>
-          </div>
-        </div>
-        <div class="card-footer">
-          <div class="prog-row">
-            <span id="vocabProgText">Đã học: 0/5,212 từ (0%)</span>
-            <span class="card-cta-lbl" style="color:#2563eb;">
-              <span>Vào học</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </span>
-          </div>
-          <div class="lp-prog-bar"><div class="lp-prog-fill" id="vocabProgFill" style="width:0%;background:#2563eb;"></div></div>
         </div>
       </a>
 
@@ -646,11 +659,16 @@
         document.getElementById("hskStatVocab").textContent = learned.toLocaleString("en-US") + " / " + totalPool.toLocaleString("en-US");
         document.getElementById("hskStatVocabLabel").textContent = "Từ vựng " + lvLabel;
         document.getElementById("hskStatDue").textContent = due.toLocaleString("en-US");
-        document.getElementById("hskDueLink").href = selectedLevel === "all"
-          ? "vocab/index.html?filter=due"
-          : ("vocab/index.html?level=" + selectedLevel + "&filter=due");
-        document.getElementById("vocabProgText").textContent = "Đã học (" + lvLabel + "): " + learned.toLocaleString("en-US") + "/" + totalPool.toLocaleString("en-US") + " từ (" + pct + "%)";
-        document.getElementById("vocabProgFill").style.width = pct + "%";
+        var hskDueEl = document.getElementById("hskDueLink");
+        if (hskDueEl) {
+          hskDueEl.href = selectedLevel === "all"
+            ? "../vocab/index.html?lang=zh&deck=hsk_core&filter=due"
+            : ("../vocab/index.html?lang=zh&deck=hsk_core&level=" + selectedLevel + "&filter=due");
+        }
+        var vtEl = document.getElementById("vocabProgText");
+        if (vtEl) vtEl.textContent = "Đã học (" + lvLabel + "): " + learned.toLocaleString("en-US") + "/" + totalPool.toLocaleString("en-US") + " từ (" + pct + "%)";
+        var vfEl = document.getElementById("vocabProgFill");
+        if (vfEl) vfEl.style.width = pct + "%";
 
         var lDone = safeJson("lp_hsk_lessons_done_v1", {});
         var lCount = Object.values(lDone).filter(Boolean).length;
@@ -730,7 +748,12 @@
 
         var qsVocab = selectedLevel === "all" ? "" : ("?level=" + selectedLevel);
         var qsOther = (selectedLevel === "all" || selectedLevel === "3m") ? "" : ("?level=" + selectedLevel);
-        document.getElementById("linkVocab").href = "vocab/index.html" + qsVocab;
+        var linkVocabEl = document.getElementById("linkVocab");
+        if (linkVocabEl) {
+          linkVocabEl.href = selectedLevel === "all"
+            ? "../vocab/index.html?lang=zh&deck=hsk_core"
+            : ("../vocab/index.html?lang=zh&deck=hsk_core&level=" + selectedLevel);
+        }
         var shooterLinkEl = document.getElementById("linkShooter");
         if (shooterLinkEl) shooterLinkEl.href = "shooter/index.html" + qsVocab;
         document.getElementById("linkLessons").href = "lessons/index.html" + qsOther;

@@ -236,7 +236,27 @@
     html.dark .tag-mock { background: rgba(168, 85, 247, 0.20); color: #d8b4fe; }
     html.dark .tag-sw { background: rgba(244, 63, 94, 0.20); color: #fda4af; }
 
+    .lp-vocab-shortcut {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 14px; border-radius: 14px; text-decoration: none;
+      margin: 10px 0 12px; min-height: 48px; color: inherit;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .lp-vocab-shortcut:hover { transform: translateY(-1px); border-color: rgba(217, 119, 6, 0.45); }
+    .lp-vs-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lp-vs-ico {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #dbeafe; color: #1d4ed8;
+    }
+    html.dark .lp-vs-ico { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+    .lp-vs-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+    .lp-vs-text strong { font-size: 13.5px; font-weight: 800; }
+    .lp-vs-text span { font-size: 12px; color: var(--lg-ink-muted, #64748b); }
+    .lp-vs-cta { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; color: #2563eb; white-space: nowrap; flex-shrink: 0; }
+    html.dark .lp-vs-cta { color: #93c5fd; }
     @media (max-width: 640px) {
+      .lp-vocab-shortcut { flex-wrap: wrap; gap: 8px; }
       .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       .course-card { padding: 15px; border-radius: 20px; }
       .card-icon { width: 42px; height: 42px; border-radius: 12px; }
@@ -279,7 +299,7 @@
         <div class="lp-sum-num" id="toeicStatVocab">0 / 3,470</div>
         <div class="lp-sum-lbl" id="toeicStatVocabLabel">Từ vựng TOEIC</div>
       </div>
-      <a class="lp-sum-cell clickable" id="toeicDueLink" href="vocab/index.html?filter=due" title="Mở ôn từ vựng TOEIC đến hạn">
+      <a class="lp-sum-cell clickable" id="toeicDueLink" href="../vocab/index.html?lang=en&amp;deck=toeic_core&amp;filter=due" title="Mở ôn từ vựng TOEIC đến hạn">
         <div class="lp-sum-num is-due" id="toeicStatDue">0</div>
         <div class="lp-sum-lbl">Cần ôn hôm nay</div>
       </a>
@@ -288,6 +308,22 @@
         <div class="lp-sum-lbl">Tổng mục hoàn thành</div>
       </div>
     </section>
+
+    <a class="lp-vocab-shortcut lp-glass" id="linkVocab" href="../vocab/index.html?lang=en&amp;deck=toeic_core">
+      <span class="lp-vs-left">
+        <span class="lp-vs-ico" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <span class="lp-vs-text">
+          <strong>Kho Từ Vựng Tiếng Anh (TOEIC • 3,470 từ)</strong>
+          <span id="vocabProgText">Đã học: 0/3,470 từ (0%)</span>
+        </span>
+      </span>
+      <span class="lp-vs-cta">
+        <span>Mở Kho Từ Vựng</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </span>
+    </a>
 
     <div class="level-bar" id="levelBar" role="tablist" aria-label="Lọc theo chặng điểm mục tiêu TOEIC">
       <button type="button" class="lp-pill lv-pill active" data-lv="all">Tất cả (0–990)</button>
@@ -331,29 +367,6 @@
     </div>
 
     <div class="grid">
-      <a class="course-card lp-glass" id="linkVocab" href="vocab/index.html">
-        <div class="card-top">
-          <div class="card-icon ico-vocab" aria-hidden="true">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
-          </div>
-          <div>
-            <span class="card-tag tag-vocab">3,470 TỪ • 40 CẶP DỄ NHẦM • US/UK/AU</span>
-            <h3 class="card-title">Từ vựng</h3>
-            <p class="card-desc">Ôn SRS 4 bước kèm ảnh minh họa, Word Family, Collocations và cặp Paraphrase.</p>
-          </div>
-        </div>
-        <div class="card-footer">
-          <div class="prog-row">
-            <span id="vocabProgText">Đã học: 0/3,470 từ (0%)</span>
-            <span class="card-cta-lbl" style="color:#2563eb;">
-              <span>Vào học</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </span>
-          </div>
-          <div class="lp-prog-bar"><div class="lp-prog-fill" id="vocabProgFill" style="width:0%;background:#2563eb;"></div></div>
-        </div>
-      </a>
-
       <a class="course-card lp-glass" id="linkGrammar" href="grammar/index.html">
         <div class="card-top">
           <div class="card-icon ico-grammar" aria-hidden="true">
@@ -586,11 +599,16 @@
         document.getElementById("toeicStatVocab").textContent = learned.toLocaleString("en-US") + " / " + totalPool.toLocaleString("en-US");
         document.getElementById("toeicStatVocabLabel").textContent = "Từ vựng " + lvLabel;
         document.getElementById("toeicStatDue").textContent = due.toLocaleString("en-US");
-        document.getElementById("toeicDueLink").href = selectedLevel === "all"
-          ? "vocab/index.html?filter=due"
-          : ("vocab/index.html?level=" + selectedLevel + "&filter=due");
-        document.getElementById("vocabProgText").textContent = "Đã học (" + lvLabel + "): " + learned.toLocaleString("en-US") + "/" + totalPool.toLocaleString("en-US") + " từ (" + pct + "%)";
-        document.getElementById("vocabProgFill").style.width = pct + "%";
+        var toeicDueEl = document.getElementById("toeicDueLink");
+        if (toeicDueEl) {
+          toeicDueEl.href = selectedLevel === "all"
+            ? "../vocab/index.html?lang=en&deck=toeic_core&filter=due"
+            : ("../vocab/index.html?lang=en&deck=toeic_core&level=" + selectedLevel + "&filter=due");
+        }
+        var vtEl = document.getElementById("vocabProgText");
+        if (vtEl) vtEl.textContent = "Đã học (" + lvLabel + "): " + learned.toLocaleString("en-US") + "/" + totalPool.toLocaleString("en-US") + " từ (" + pct + "%)";
+        var vfEl = document.getElementById("vocabProgFill");
+        if (vfEl) vfEl.style.width = pct + "%";
 
         var gCount = Math.min(TOTAL_GRAMMAR_COUNT, Object.values(safeJson("lp_toeic_grammar_done_v1", {})).filter(Boolean).length);
         var gPct = Math.min(100, Math.round((gCount / TOTAL_GRAMMAR_COUNT) * 100));
@@ -623,7 +641,12 @@
         document.getElementById("toeicStatLessons").textContent = totalDone + " / " + TOTAL_ALL_ITEMS;
 
         var qs = selectedLevel === "all" ? "" : ("?level=" + selectedLevel);
-        document.getElementById("linkVocab").href = "vocab/index.html" + qs;
+        var linkVocabEl = document.getElementById("linkVocab");
+        if (linkVocabEl) {
+          linkVocabEl.href = selectedLevel === "all"
+            ? "../vocab/index.html?lang=en&deck=toeic_core"
+            : ("../vocab/index.html?lang=en&deck=toeic_core&level=" + selectedLevel);
+        }
         document.getElementById("linkGrammar").href = "grammar/index.html" + qs;
         document.getElementById("linkListening").href = "listening/index.html" + qs;
         document.getElementById("linkReading").href = "reading/index.html" + qs;
