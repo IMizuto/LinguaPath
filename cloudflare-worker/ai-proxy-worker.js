@@ -1695,9 +1695,9 @@ async function handlePost(request, env, ctx, headers, requestId, rawIp, rateIp) 
     const clNum = Number(cl);
     const maxCl = actionHint === 'stt'
       ? MAX_STT_BODY_BYTES
-      : ((actionHint === 'writing_grade' || actionHint === 'writing_sample')
+      : ((actionHint === 'writing_grade' || actionHint === 'writing_sample' || actionHint === 'vocab_ocr')
         ? MAX_WRITING_BODY_BYTES
-        : ((actionHint === 'speaking_grade' || actionHint === 'exam_grade')
+        : ((actionHint === 'speaking_grade' || actionHint === 'exam_grade' || actionHint === 'vocab_enrich')
           ? MAX_EXAM_BODY_BYTES
           : (actionHint !== null ? MAX_BODY_BYTES : MAX_STT_BODY_BYTES)));
     if (clNum > maxCl) {

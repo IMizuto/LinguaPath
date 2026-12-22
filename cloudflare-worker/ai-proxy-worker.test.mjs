@@ -1346,3 +1346,65 @@ test('vocab_enrich accepts valid JSON (object or array) and rejects non-JSON wit
   });
   assert.equal(badRes.status, 502);
 });
+
+test('vocab_ocr and vocab_enrich honor Content-Length limits matching action tiers', async () => {
+  const aiEnv = {
+    AI: { run: async () => ({ response: '{"items":[{"term":"lucid","meaningVi":"rõ ràng"}]}' }) }
+  };
+
+  // ~240 KB binary image -> ~320 KB base64 (> MAX_BODY_BYTES 24 KB, < MAX_WRITING_BODY_BYTES 600 KB)
+  const bigJpegB64 = Buffer.alloc(240 * 1024, 0x41).toString('base64');
+  const ocrBody = JSON.stringify({
+    action: 'vocab_ocr',
+    userPrompt: 'OCR list',
+    chartImage: { mimeType: 'image/jpeg', base64: bigJpegB64 }
+  });
+  const ocrRes = await post(null, {
+    stream: ocrBody,
+    headers: {
+      'X-LP-Action': 'vocab_ocr',
+      'Content-Length': String(Buffer.byteLength(ocrBody, 'utf8'))
+    },
+    env: aiEnv,
+    clientIp: '203.0.113.46'
+  });
+  assert.equal(ocrRes.status, 200);
+
+  // Oversized Content-Length for vocab_ocr (> 600 KB) -> 413
+  const ocrTooBig = await post({ action: 'vocab_ocr', userPrompt: 'x' }, {
+    headers: {
+      'X-LP-Action': 'vocab_ocr',
+      'Content-Length': String(600 * 1024 + 1)
+    },
+    env: aiEnv,
+    clientIp: '203.0.113.47'
+  });
+  assert.equal(ocrTooBig.status, 413);
+
+  // ~40 KB vocab_enrich (> MAX_BODY_BYTES 24 KB, < MAX_EXAM_BODY_BYTES 128 KB)
+  const enrichBody = JSON.stringify({
+    action: 'vocab_enrich',
+    userPrompt: 'a'.repeat(40 * 1024)
+  });
+  const enrichRes = await post(null, {
+    stream: enrichBody,
+    headers: {
+      'X-LP-Action': 'vocab_enrich',
+      'Content-Length': String(Buffer.byteLength(enrichBody, 'utf8'))
+    },
+    env: aiEnv,
+    clientIp: '203.0.113.48'
+  });
+  assert.equal(enrichRes.status, 200);
+
+  // Oversized Content-Length for vocab_enrich (> 128 KB) -> 413
+  const enrichTooBig = await post({ action: 'vocab_enrich', userPrompt: 'x' }, {
+    headers: {
+      'X-LP-Action': 'vocab_enrich',
+      'Content-Length': String(128 * 1024 + 1)
+    },
+    env: aiEnv,
+    clientIp: '203.0.113.49'
+  });
+  assert.equal(enrichTooBig.status, 413);
+});
