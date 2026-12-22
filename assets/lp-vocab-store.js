@@ -2436,6 +2436,7 @@
     setWordIgnored: setWordIgnored,
     computeDeckStats: computeDeckStats,
     computeLanguageStats: computeLanguageStats,
+    countNewLearnedToday: countNewLearnedToday,
     buildStudyQueue: buildStudyQueue,
     searchWords: searchWords,
     loadScriptOnce: loadScriptOnce,
