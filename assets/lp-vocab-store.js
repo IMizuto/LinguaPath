@@ -1729,9 +1729,9 @@
   }
 
   function isDueRecord(st, nowMs) {
-    if (!st || typeof st !== "object" || Array.isArray(st) || st.ignored) return false;
+    if (!isLearnedRecord(st)) return false;
     const now = typeof nowMs === "number" ? nowMs : Date.now();
-    return Number(st.reps || 0) > 0 && (!st.due || now >= Number(st.due));
+    return !st.due || now >= Number(st.due);
   }
 
   function isMasteredRecord(st, nowMs) {
@@ -2189,7 +2189,7 @@
       const target = deduped[i].target;
       const rec = getMap(target.srs)[target.recordId];
       if (rec && rec.ignored) continue;
-      if (!rec || !Number(rec.reps || 0)) {
+      if (!isLearnedRecord(rec)) {
         newList.push({ word: w, due: 0 });
       } else if (isDueRecord(rec, now)) {
         dueList.push({ word: w, due: Number(rec.due || 0) });
@@ -2233,7 +2233,8 @@
       if (!w) continue;
       const hay = [
         w.word, w.trad, w.pinyin, w.pinyinNum, w.hanViet,
-        w.defVi, w.defEn, w.topic, (w.col || []).join(" ")
+        w.defVi, w.defEn, w.topic, (w.col || []).join(" "),
+        Array.isArray(w.examples) ? w.examples.map(stripHtml).join(" ") : ""
       ].join(" ").toLowerCase();
       if (hay.includes(q)) out.push(w);
     }

@@ -138,15 +138,22 @@
     queue: [],
     cursor: 0,
     doneCount: 0,
+    sessionTotal: 0,
+    lastSmartWordId: "",
+    cardSerial: 0,
+    lastTapAt: 0,
     flipped: false,
     quizOptions: [],
     quizAnswered: false,
     quizPickedId: "",
-    quizDir: "en2vi",
+    quizDir: "mix",
     quizIsEnToVi: true,
     listenSub: "choice",
     clozeAnswered: false,
     clozeCorrect: false,
+    clozeLocked: false,
+    clozeHadWrong: false,
+    clozeWrongWaiting: false,
     clozeHint: "",
     clozeInput: "",
     clozeAnswers: [],
@@ -177,6 +184,19 @@
   function store() { return global.LPVocabStore; }
   function customApi() { return global.LPVocabCustom; }
   function syn() { return global.LPVocabSynonyms; }
+  function deckCourse(deckId) {
+    if (deckId === "ielts_core" || deckId === "ielts_speaking_vocab") return "ielts";
+    if (deckId === "toeic_core") return "toeic";
+    if (deckId === "hsk_core") return "hsk";
+    return "";
+  }
+  function synOpts(w, extra) {
+    return Object.assign({
+      lang: (w && w.lang) || state.lang,
+      course: deckCourse(w && w.deckId),
+      collocationsMap: global.LINGUAPATH_VOCAB_COLLOCATIONS || {}
+    }, extra || {});
+  }
 
   let toastTimer;
   function showToast(msg, kind) {
@@ -228,8 +248,16 @@
     }
   }
 
-  function scheduleAutoPlay(word) {
+  function shouldAutoPlayActiveStep() {
+    const step = activeStepMode();
+    if (step === "list" || step === "match" || step === "cloze") return false;
+    if (step === "quiz" && state.quizIsEnToVi === false) return false;
+    return true;
+  }
+
+  function scheduleAutoPlay(word, force) {
     if (!word || !state.prefs.autoAudio) return;
+    if (!force && !shouldAutoPlayActiveStep()) return;
     if (state.autoPlayTimer) clearTimeout(state.autoPlayTimer);
     state.autoPlayTimer = setTimeout(function () {
       state.autoPlayTimer = null;
@@ -333,9 +361,15 @@
   }
 
   function toggleTheme() {
+    if (typeof global.toggleDarkModeOnly === "function") {
+      global.toggleDarkModeOnly();
+      syncThemeButton();
+      return;
+    }
     const isDark = document.documentElement.classList.contains("dark");
     const next = !isDark;
     document.documentElement.classList.toggle("dark", next);
+    if (document.body) document.body.classList.toggle("dark", next);
     try {
       localStorage.setItem("s4_vocab_dark", next ? "1" : "0");
       localStorage.setItem("s4_theme_mode", next ? "dark" : "light");
@@ -655,7 +689,7 @@
         '<span><b>' + activeDays + '</b> ngày học</span>' +
         '<span><b>' + monthTotal.toLocaleString("en-US") + '</b> lượt</span>' +
         '<span>Chuỗi: <b>' + streak + '</b> ngày</span>' +
-        '<span class="cal-legend"><i style="background:rgba(22,163,74,.30)"></i><i style="background:rgba(22,163,74,.55)"></i><i style="background:rgba(22,163,74,.78)"></i><i style="background:#15803d"></i></span>' +
+        '<span class="cal-legend"><span>Ít</span><i style="background:rgba(22,163,74,.30)"></i><i style="background:rgba(22,163,74,.55)"></i><i style="background:rgba(22,163,74,.78)"></i><i style="background:#15803d"></i><span>Nhiều</span></span>' +
       '</div></div>';
   }
 
@@ -754,8 +788,8 @@
       '<div class="stats-top">' +
         '<div class="stats-mini-inline">' +
           '<span class="quota-pill">' + svg("sparkle", 12) + ' <span class="v-stat-lbl">Hôm nay </span>' + todayCount + '/' + (target >= 9000 ? "∞" : target) + '</span>' +
-          '<span class="v-chip"><span class="v-stat-lbl">Đã học: </span><span class="v-stat-short">Học </span><b style="color:var(--lg-accent,var(--primary));">' + (langStat.learned || 0).toLocaleString("en-US") + '</b></span>' +
-          '<span class="v-chip"><span class="v-stat-lbl">Ôn: </span><span class="v-stat-short">Ôn </span><b style="color:var(--danger);">' + (langStat.due || 0).toLocaleString("en-US") + '</b></span>' +
+          '<span class="v-chip">' + svg("book", 12) + '<span class="v-stat-lbl">Đã học: </span><span class="v-stat-short">Học </span><b style="color:var(--lg-accent,var(--primary));">' + (langStat.learned || 0).toLocaleString("en-US") + '</b></span>' +
+          '<span class="v-chip">' + svg("refresh", 12) + '<span class="v-stat-lbl">Ôn: </span><span class="v-stat-short">Ôn </span><b style="color:var(--danger);">' + (langStat.due || 0).toLocaleString("en-US") + '</b></span>' +
         '</div>' +
         '<div class="stats-btns">' +
           '<button type="button" class="stats-btn' + (state.panel === "stats" ? " active" : "") + '" data-panel="stats" title="Thống kê chi tiết">' + svg("chart", 13) + '<span class="v-cal-lbl"> Chi tiết</span></button>' +
@@ -898,10 +932,44 @@
 
   /* -------------------- Session & Queue -------------------- */
 
+  function rint(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  function tapTooSoon() {
+    const now = Date.now();
+    if (now - state.lastTapAt < 350) return true;
+    state.lastTapAt = now;
+    return false;
+  }
+
+  function isListenChoiceStep(w) {
+    if (state.mode === "smart") return Boolean(w && w._task === "listen_choice");
+    return state.listenSub === "choice";
+  }
+
+  function scheduleDeferredAdvance(delayMs, serial, shouldCancelFn, onRun) {
+    cancelAutoAdvance();
+    const tick = function () {
+      state.autoAdvanceTimer = null;
+      if (serial !== state.cardSerial) return;
+      if (typeof shouldCancelFn === "function" && shouldCancelFn()) return;
+      if (global.S4Dict && typeof global.S4Dict.isOpen === "function" && global.S4Dict.isOpen()) {
+        state.autoAdvanceTimer = setTimeout(tick, 450);
+        return;
+      }
+      onRun();
+    };
+    state.autoAdvanceTimer = setTimeout(tick, delayMs);
+  }
+
   function buildSessionQueue() {
     const scoped = getScopedWords();
     state.cursor = 0;
     state.doneCount = 0;
+    state.sessionTotal = 0;
+    state.lastSmartWordId = "";
+    state.lastTapAt = 0;
     state.matchOffset = 0;
     resetCardState();
 
@@ -922,25 +990,35 @@
       built = scoped.slice(0, Math.min(20, scoped.length));
     }
 
+    state.sessionTotal = built.length;
     state.queue = built.map(function (w) {
       const rec = store().getWordSrs(w);
-      const isNew = !rec || !Number(rec.reps || 0);
-      const startStep = isNew ? "flashcard" : "quiz";
+      const isNew = !(typeof store().isLearnedRecord === "function"
+        ? store().isLearnedRecord(rec)
+        : (rec && !rec.ignored && (Number(rec.reps || 0) > 0 || rec.due || rec.lastReview)));
+      const startStage = isNew ? 0 : 1;
       return Object.assign({}, w, {
         _isNew: isNew,
-        _step: startStep,
-        _stage: SMART_STEP_INDEX[startStep] || 0,
-        _lapsed: false,
-        _relearned: false,
-        _rated: false
+        _stage: startStage,
+        _task: null,
+        _lastTask: null,
+        _mistakes: 0,
+        _resume: null,
+        _relearn: false,
+        _lapsed: false
       });
     });
 
-    if (state.mode === "match") prepareMatchBatch();
-    else prepareActiveCardInteractive();
+    if (state.mode === "match") {
+      prepareMatchBatch();
+    } else {
+      if (state.mode === "smart" && state.queue.length) pickNextSmartItem(true);
+      prepareActiveCardInteractive();
+    }
   }
 
   function resetCardState() {
+    state.cardSerial++;
     cancelAutoAdvance();
     state.flipped = false;
     state.quizOptions = [];
@@ -949,6 +1027,9 @@
     state.quizIsEnToVi = true;
     state.clozeAnswered = false;
     state.clozeCorrect = false;
+    state.clozeLocked = false;
+    state.clozeHadWrong = false;
+    state.clozeWrongWaiting = false;
     state.clozeHint = "";
     state.clozeInput = "";
     state.clozeAnswers = [];
@@ -956,14 +1037,156 @@
   }
 
   function currentWord() {
+    if (state.mode === "smart") return state.queue[0] || null;
     return state.queue[state.cursor] || null;
   }
 
   function activeStepMode() {
     const w = currentWord();
     if (!w) return state.mode;
-    if (state.mode === "smart") return w._step || "flashcard";
-    return state.mode;
+    if (state.mode !== "smart") return state.mode;
+    if (w._task === "intro") return "flashcard";
+    if (w._task === "mcq_en2vi" || w._task === "mcq_vi2en") return "quiz";
+    if (w._task === "listen_choice" || w._task === "dictation") return "listen";
+    if (w._task === "cloze") return "cloze";
+    return (Number(w._stage) || 0) === 0 ? "flashcard" : "quiz";
+  }
+
+  function pickNextSmartItem(preserveFront) {
+    if (!state.queue.length) return;
+    for (let i = 0; i < state.queue.length; i++) {
+      const item = state.queue[i];
+      if (typeof item._stage !== "number") {
+        item._stage = item._isNew ? 0 : 1;
+        item._mistakes = 0;
+      }
+      if (typeof item._mistakes !== "number") item._mistakes = 0;
+    }
+
+    let pickIdx = 0;
+    if (!preserveFront && state.queue.length > 1) {
+      const frontCount = Math.min(4, state.queue.length);
+      const candidates = [];
+      for (let i = 0; i < frontCount; i++) {
+        if (state.queue[i].id !== state.lastSmartWordId) candidates.push(i);
+      }
+      pickIdx = candidates.length ? candidates[rint(0, candidates.length - 1)] : 0;
+    }
+    if (pickIdx > 0) {
+      const picked = state.queue.splice(pickIdx, 1)[0];
+      state.queue.unshift(picked);
+    }
+
+    const pick = state.queue[0];
+    state.lastSmartWordId = pick.id;
+    const exclude = pick._lastTask;
+    const choose = function (list) {
+      const filtered = list.filter(function (t) { return t !== exclude; });
+      const src = filtered.length ? filtered : list;
+      return src[rint(0, src.length - 1)];
+    };
+    const stg = Number(pick._stage) || 0;
+    if (stg === 0) pick._task = "intro";
+    else if (stg === 1) pick._task = choose(["mcq_en2vi", "mcq_vi2en", "listen_choice"]);
+    else if (stg === 2) pick._task = choose(["mcq_vi2en", "listen_choice", "mcq_en2vi"]);
+    else pick._task = choose(makeClozeSentence(pick) ? ["cloze", "dictation"] : ["dictation"]);
+    pick._lastTask = pick._task;
+  }
+
+  function graduateSmartWord(w) {
+    state.queue.shift();
+    const m = w._mistakes || 0;
+    if (w._isNew) {
+      store().recordReview(w, m >= 2 ? 1 : 2);
+    } else if (m === 0) {
+      store().recordReview(w, 3);
+    } else if (m === 1) {
+      store().recordReview(w, 1);
+    } else {
+      store().recordReview(w, 0, { relearned: true });
+    }
+    state.doneCount++;
+    resetCardState();
+    if (state.queue.length) {
+      pickNextSmartItem(false);
+      prepareActiveCardInteractive();
+    }
+    renderSidebar();
+    renderStage();
+    const next = currentWord();
+    if (next) scheduleAutoPlay(next);
+  }
+
+  function completeSmartStep(ok) {
+    cancelAutoAdvance();
+    stopVocabAudio();
+    if (!state.queue.length) return;
+    const w = state.queue[0];
+    const s = Number(w._stage) || 0;
+
+    if (s === 0) {
+      w._stage = w._resume || 1;
+      w._resume = null;
+      w._relearn = false;
+    } else if (ok) {
+      if (s >= 3) {
+        graduateSmartWord(w);
+        return;
+      }
+      w._stage = s + 1;
+    } else {
+      w._mistakes = (w._mistakes || 0) + 1;
+      w._resume = Math.max(1, s - 1);
+      w._stage = 0;
+      w._relearn = true;
+    }
+    w._task = null;
+    state.queue.shift();
+
+    const qLen = state.queue.length;
+    let insertPos = qLen;
+    if (qLen > 3) {
+      if (ok || s === 0) {
+        const minGap = Math.min(qLen, Math.max(4, Math.floor(qLen * 0.35)));
+        insertPos = rint(minGap, qLen);
+      } else {
+        const minGap = Math.min(qLen, Math.max(3, Math.floor(qLen * 0.20)));
+        const maxGap = Math.min(qLen, Math.max(6, Math.floor(qLen * 0.60)));
+        insertPos = rint(minGap, maxGap);
+      }
+    }
+    state.queue.splice(insertPos, 0, w);
+
+    resetCardState();
+    pickNextSmartItem(false);
+    prepareActiveCardInteractive();
+    renderSidebar();
+    renderStage();
+    const next = currentWord();
+    if (next) scheduleAutoPlay(next);
+  }
+
+  function ignoreCurrentWord() {
+    const w = currentWord();
+    if (!w) return;
+    cancelAutoAdvance();
+    stopVocabAudio();
+    store().setWordIgnored(w, true);
+    if (state.mode === "smart") {
+      state.queue.shift();
+      state.doneCount++;
+      resetCardState();
+      if (state.queue.length) {
+        pickNextSmartItem(false);
+        prepareActiveCardInteractive();
+      }
+      renderSidebar();
+      renderStage();
+      const next = currentWord();
+      if (next) scheduleAutoPlay(next);
+    } else {
+      advanceCard(false);
+    }
   }
 
   function normalizeAns(s) {
@@ -972,6 +1195,10 @@
 
   function escapeRegex(s) {
     return String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function stripPinyinTones(s) {
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "");
   }
 
   function makeClozeSentence(w) {
@@ -985,7 +1212,7 @@
           if (clean && !answers.includes(clean)) answers.push(clean);
           return "\u0001BLANK\u0002";
         });
-        return { html: esc(marked).replace(/\u0001BLANK\u0002/g, '<span class="blank">_____</span>'), answers: answers };
+        return { html: esc(marked).replace(/\r?\n/g, "<br>").replace(/\u0001BLANK\u0002/g, '<span class="blank">_____</span>'), answers: answers };
       }
     }
     const target = String((w && w.word) || "").trim();
@@ -993,11 +1220,36 @@
       const re = w.lang === "zh"
         ? new RegExp(escapeRegex(target), "g")
         : new RegExp("\\b" + escapeRegex(target) + "\\b", "gi");
+      const targetPinyinFlat = (w.lang === "zh" && w.pinyin) ? stripPinyinTones(w.pinyin) : "";
       for (let i = 0; i < examples.length; i++) {
-        const raw = stripTags(examples[i]);
-        if (raw && re.test(raw)) {
-          const marked = raw.replace(re, "\u0001BLANK\u0002");
-          return { html: esc(marked).replace(/\u0001BLANK\u0002/g, '<span class="blank">_____</span>'), answers: answers };
+        const rawFull = String(examples[i] || "").replace(/<[^>]+>/g, "");
+        if (!rawFull.trim()) continue;
+        if (w.lang === "zh") {
+          const rawLines = rawFull.split(/\r?\n/).map(function (ln) { return ln.trim(); }).filter(Boolean);
+          const filteredLines = rawLines.filter(function (ln, idx) {
+            if (idx === 1 && !/[\u4e00-\u9fff]/.test(ln)) {
+              if (rawLines.length >= 3) return false;
+              if (rawLines.length === 2 && (/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/i.test(ln) || (targetPinyinFlat && stripPinyinTones(ln).includes(targetPinyinFlat)))) {
+                return false;
+              }
+            }
+            return true;
+          });
+          if (filteredLines.some(function (ln) { return ln.includes(target); })) {
+            const clozeHtml = filteredLines.map(function (ln) {
+              if (!/[\u4e00-\u9fff]/.test(ln)) return esc(ln);
+              re.lastIndex = 0;
+              return esc(ln.replace(re, "\u0001BLANK\u0002")).replace(/\u0001BLANK\u0002/g, '<span class="blank">_____</span>');
+            }).join("<br>");
+            return { html: clozeHtml, answers: answers };
+          }
+        } else {
+          re.lastIndex = 0;
+          if (re.test(rawFull)) {
+            re.lastIndex = 0;
+            const marked = rawFull.trim().replace(re, "\u0001BLANK\u0002");
+            return { html: esc(marked).replace(/\r?\n/g, "<br>").replace(/\u0001BLANK\u0002/g, '<span class="blank">_____</span>'), answers: answers };
+          }
         }
       }
     }
@@ -1008,15 +1260,18 @@
     const w = currentWord();
     if (!w) return;
     const step = activeStepMode();
-    if (step === "quiz" || (step === "listen" && (state.mode === "smart" || state.listenSub === "choice"))) {
-      const dists = syn().pickSafeDistractors(w, getScopedWords(), 3, {
-        lang: w.lang,
+    if (step === "quiz" || (step === "listen" && isListenChoiceStep(w))) {
+      let distPool = getScopedWords();
+      if (distPool.length < 4 && state.pool.length >= 4) {
+        distPool = state.pool.filter(function (x) { return x && x.lang === w.lang; });
+      }
+      const dists = syn().pickSafeDistractors(w, distPool, 3, synOpts(w, {
         excludeSamePinyin: w.lang === "zh"
-      });
+      }));
       state.quizOptions = shuffle([w].concat(dists));
       if (step === "quiz") {
         state.quizIsEnToVi = state.mode === "smart"
-          ? true
+          ? (w._task !== "mcq_vi2en")
           : (state.quizDir === "en2vi" || (state.quizDir === "mix" && Math.random() < 0.5));
       } else {
         state.quizIsEnToVi = false;
@@ -1028,17 +1283,18 @@
     const scoped = getScopedWords();
     const start = state.matchOffset % Math.max(1, scoped.length || 1);
     const slice = scoped.slice(start).concat(scoped.slice(0, start));
-    const batch = syn().pickSafeMatchBatch(slice, Math.min(6, scoped.length), {
+    const batch = syn().pickSafeMatchBatch(slice, Math.min(6, scoped.length), synOpts(slice[0], {
       lang: state.lang,
       maxDefLen: 72
-    });
+    }));
     const tiles = [];
     batch.items.forEach(function (w) {
       const sub = w.lang === "zh" ? w.pinyin : w.ipa;
       const cue = batch.cuesById[w.id] || "";
       const txt = batch.displayDefById[w.id] || w.defVi || w.defEn;
-      tiles.push({ id: w.id, side: "L", word: w.word, sub: sub || "" });
-      tiles.push({ id: w.id, side: "R", def: txt, cue: cue });
+      const defKey = batch.defKeyById[w.id] || "";
+      tiles.push({ id: w.id, side: "L", word: w.word, sub: sub || "", defKey: defKey, matched: false });
+      tiles.push({ id: w.id, side: "R", def: txt, cue: cue, defKey: defKey, matched: false });
     });
     state.matchBatch = {
       items: batch.items,
@@ -1070,14 +1326,60 @@
   }
 
   function rateCurrent(quality) {
+    if (tapTooSoon()) return;
     const w = currentWord();
     if (!w) return;
     const q = Number(quality);
-    const relearned = Boolean(w._lapsed && q >= 1);
-    store().recordReview(w, q, { relearned: relearned });
     if (q === 0) {
-      advanceCard(true);
+      cancelAutoAdvance();
+      stopVocabAudio();
+      if (!w._lapsed && !w._rated) {
+        store().recordReview(w, 0);
+      }
+      const copy = Object.assign({}, w, { _lapsed: true, _rated: true, _hardRequeued: false });
+      const remain = state.queue.length - state.cursor - 1;
+      if (remain > 1) {
+        const minPos = state.cursor + 1 + Math.max(1, Math.floor(remain * 0.25));
+        const maxPos = state.cursor + 1 + Math.max(1, Math.floor(remain * 0.75));
+        state.queue.splice(rint(Math.min(minPos, state.queue.length), Math.min(maxPos, state.queue.length)), 0, copy);
+      } else {
+        state.queue.push(copy);
+      }
+      state.cursor++;
+      resetCardState();
+      prepareActiveCardInteractive();
+      renderSidebar();
+      renderStage();
+      const next = currentWord();
+      if (next && activeStepMode() !== "match") scheduleAutoPlay(next);
+    } else if (q === 1 && !w._hardRequeued && !w._lapsed) {
+      cancelAutoAdvance();
+      stopVocabAudio();
+      if (!w._rated) {
+        store().recordReview(w, 1);
+      }
+      const copy = Object.assign({}, w, { _hardRequeued: true, _rated: true });
+      const remain = state.queue.length - state.cursor - 1;
+      if (remain > 1) {
+        const minPos = state.cursor + 1 + Math.max(1, Math.floor(remain * 0.45));
+        const maxPos = state.queue.length;
+        state.queue.splice(rint(Math.min(minPos, state.queue.length), maxPos), 0, copy);
+      } else {
+        state.queue.push(copy);
+      }
+      state.cursor++;
+      resetCardState();
+      prepareActiveCardInteractive();
+      renderSidebar();
+      renderStage();
+      const next = currentWord();
+      if (next && activeStepMode() !== "match") scheduleAutoPlay(next);
     } else {
+      if (!w._rated) {
+        const relearned = Boolean(w._lapsed && q >= 1);
+        store().recordReview(w, q, { relearned: relearned });
+        w._rated = true;
+      }
       advanceCard(false);
     }
   }
@@ -1085,6 +1387,9 @@
   function holdContrast() {
     cancelAutoAdvance();
     state.contrastHeld = true;
+    document.querySelectorAll(".lp-syn-box").forEach(function (box) {
+      box.classList.add("is-held");
+    });
     const btn = document.querySelector(".lp-syn-hold-btn");
     if (btn) btn.innerHTML = '<span>Đang giữ xem</span>';
   }
@@ -1093,81 +1398,168 @@
     cancelAutoAdvance();
     const w = currentWord();
     if (!w) return;
-    if (state.mode === "smart" && w._isNew && !w._lapsed && w._step === "quiz") {
-      w._step = "listen";
-      w._stage = 2;
-      resetCardState();
-      prepareActiveCardInteractive();
-      renderStage();
-      scheduleAutoPlay(w);
+    const ok = String(state.quizPickedId) === String(w.id);
+    if (state.mode === "smart") {
+      completeSmartStep(ok);
       return;
     }
-    if (state.mode === "smart" && w._isNew && !w._lapsed && w._step === "listen") {
-      w._step = "cloze";
-      w._stage = 3;
-      resetCardState();
-      renderStage();
-      scheduleAutoPlay(w);
-      return;
-    }
-    advanceCard(Boolean(w._lapsed && state.mode === "smart" && w._isNew));
+    advanceCard(false);
   }
 
   function continueAfterCloze() {
     cancelAutoAdvance();
     const w = currentWord();
     if (!w) return;
-    advanceCard(Boolean(!state.clozeCorrect && state.mode === "smart" && w._isNew));
+    const passSrs = Boolean(state.clozeCorrect && !state.clozeHadWrong);
+    if (state.mode === "smart") {
+      completeSmartStep(passSrs);
+      return;
+    }
+    if (!state.clozeLocked) {
+      store().recordReview(w, 0);
+      renderSidebar();
+    }
+    advanceCard(false);
+  }
+
+  let ansToastTimer = null;
+  function showAnsToast(ok, rightAns) {
+    if (global.S4UI && typeof global.S4UI.toast === "function") {
+      global.S4UI.toast(
+        ok ? "success" : "error",
+        ok ? "Chính xác" : ("Đáp án: " + rightAns),
+        { duration: ok ? 1300 : 2400 }
+      );
+      return;
+    }
+    if (typeof document === "undefined" || !document.body) return;
+    let t = document.getElementById("s4AnsToast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "s4AnsToast";
+      document.body.appendChild(t);
+    }
+    if (ansToastTimer) clearTimeout(ansToastTimer);
+    t.className = "s4-ans-toast " + (ok ? "correct" : "wrong");
+    t.textContent = ok ? "Chính xác" : ("Đáp án: " + rightAns);
+    if (typeof global.requestAnimationFrame === "function") {
+      global.requestAnimationFrame(function () { t.classList.add("show"); });
+    } else {
+      t.classList.add("show");
+    }
+    ansToastTimer = setTimeout(function () { t.classList.remove("show"); }, ok ? 1300 : 2400);
+  }
+
+  function finishTextExercise(w, ok, isGiveUp) {
+    const inp = el("clozeInput");
+    const fb = el("ansFeedback");
+    const nextBtn = el("nextAfterWrongBtn");
+    const pac = el("postAnsColloc");
+    if (isGiveUp) {
+      state.clozeInput = w.word;
+      if (inp) inp.value = w.word;
+    }
+    if (inp && inp.classList) {
+      inp.classList.remove("correct", "wrong", "syn-hint");
+      inp.classList.add(ok ? "correct" : "wrong");
+    }
+    const root = el("stageRoot");
+    if (root && typeof root.querySelectorAll === "function") {
+      root.querySelectorAll(".blank").forEach(function (b) {
+        if (b.classList) {
+          b.classList.remove("correct", "wrong");
+          b.classList.add(ok ? "correct" : "wrong");
+        }
+        b.textContent = w.word;
+      });
+    }
+    if (pac && pac.innerHTML && pac.innerHTML.trim()) pac.style.display = "block";
+
+    if (ok) {
+      state.clozeAnswered = true;
+      state.clozeCorrect = true;
+      state.clozeLocked = true;
+      state.clozeWrongWaiting = false;
+      state.clozeHint = "";
+      if (inp) inp.readOnly = true;
+      if (fb) {
+        if (fb.style) fb.style.color = "var(--success)";
+        fb.innerHTML = svg("check", 15) + '<span>Chính xác: <b>' + esc(w.word) + '</b></span>';
+      }
+      if (nextBtn && nextBtn.style) nextBtn.style.display = "none";
+      showAnsToast(true, w.word);
+      const passSrs = !state.clozeHadWrong;
+      if (state.mode !== "smart") {
+        store().recordReview(w, passSrs ? 2 : 0, { relearned: Boolean(w._lapsed && passSrs) });
+        renderSidebar();
+      }
+      speakWord(w);
+      scheduleDeferredAdvance(1100, state.cardSerial, function () { return !state.clozeLocked; }, continueAfterCloze);
+    } else {
+      state.clozeAnswered = true;
+      state.clozeCorrect = false;
+      state.clozeHadWrong = true;
+      state.clozeWrongWaiting = true;
+      state.clozeHint = "";
+      // Giữ input mở để học viên gõ sửa lại trực tiếp không mất con trỏ
+      if (inp) inp.readOnly = false;
+      if (fb) {
+        if (fb.style) fb.style.color = "var(--danger)";
+        fb.innerHTML = svg("close", 15) + '<span>Chưa đúng — Đáp án đúng:</span><span class="dic-ans-hint">' +
+          esc(w.word) + (w.pinyin ? (" (" + esc(w.pinyin) + ")") : "") + '</span>';
+      }
+      if (nextBtn && nextBtn.style) nextBtn.style.display = "inline-flex";
+      speakWord(w);
+    }
   }
 
   function handleClozeGiveUp() {
     const w = currentWord();
-    if (!w || state.clozeAnswered) return;
+    if (!w || state.clozeLocked) return;
     cancelAutoAdvance();
-    state.clozeInput = w.word;
-    state.clozeAnswered = true;
-    state.clozeCorrect = false;
-    state.clozeHint = "";
-    store().recordReview(w, 0);
-    w._lapsed = true;
-    renderSidebar();
-    renderStage();
-    speakWord(w);
+    finishTextExercise(w, false, true);
   }
 
   function handleQuizPick(pickedId) {
-    if (state.quizAnswered) return;
+    if (state.quizAnswered || tapTooSoon()) return;
     const w = currentWord();
     if (!w) return;
     state.quizAnswered = true;
     state.quizPickedId = pickedId;
     const isCorrect = String(pickedId) === String(w.id);
 
-    if (state.mode === "smart") {
-      if (isCorrect) {
-        if (!w._isNew || w._lapsed) {
-          store().recordReview(w, 2, { relearned: w._lapsed });
-        }
-      } else {
-        store().recordReview(w, 0);
-        w._lapsed = true;
-      }
-      renderSidebar();
-    } else {
+    // Tô màu xanh/đỏ trực tiếp lên các ô đáp án tại chỗ (giống khóa IELTS gốc, không re-render giật thẻ)
+    const root = el("stageRoot");
+    if (root && typeof root.querySelectorAll === "function") {
+      root.querySelectorAll(".quiz-opt").forEach(function (btn) {
+        btn.disabled = true;
+        const bid = btn.getAttribute("data-quiz");
+        if (String(bid) === String(w.id)) btn.classList.add("correct");
+        else if (String(bid) === String(pickedId)) btn.classList.add("wrong");
+      });
+    }
+    const pac = el("postAnsColloc");
+    if (pac && pac.innerHTML && pac.innerHTML.trim()) pac.style.display = "block";
+    const synEl = el("postAnsSynContrast");
+    if (synEl && synEl.innerHTML && synEl.innerHTML.trim()) synEl.style.display = "block";
+
+    if (state.mode !== "smart") {
       store().recordReview(w, isCorrect ? 2 : 0);
       renderSidebar();
     }
 
-    renderStage();
-    if (isCorrect && !state.contrastHeld) {
-      const hasSyn = syn().findSynonymsInPool(w, getScopedWords(), { maxPeers: 1 }).length > 0;
-      state.autoAdvanceTimer = setTimeout(function () {
-        if (!state.contrastHeld) continueAfterQuiz();
-      }, hasSyn ? 2200 : 1200);
-    }
+    const hasSyn = Boolean(synEl && typeof synEl.querySelector === "function" && synEl.querySelector(".lp-syn-box")) ||
+      ((activeStepMode() === "quiz") && syn().findSynonymsInPool(w, getScopedWords(), synOpts(w, { maxPeers: 1 })).length > 0);
+    const delay = hasSyn ? (isCorrect ? 1700 : 2600) : (isCorrect ? 1100 : 2200);
+    scheduleDeferredAdvance(delay, state.cardSerial, function () { return state.contrastHeld; }, continueAfterQuiz);
   }
 
   function handleClozeSubmit(rawVal) {
+    if (state.clozeLocked) return;
+    if (state.clozeWrongWaiting) {
+      continueAfterCloze();
+      return;
+    }
     const w = currentWord();
     if (!w) return;
     const val = String(rawVal || "").trim();
@@ -1182,41 +1574,38 @@
       (w.lang === "zh" && w.pinyin && cleanInput === w.pinyin.toLowerCase().replace(/\s+/g, ""));
 
     if (exactOk) {
-      state.clozeAnswered = true;
-      state.clozeCorrect = true;
-      state.clozeHint = "";
-      store().recordReview(w, 2, { relearned: w._lapsed });
-      renderSidebar();
-      renderStage();
-      speakWord(w);
-      state.autoAdvanceTimer = setTimeout(function () {
-        if (state.clozeAnswered && state.clozeCorrect) continueAfterCloze();
-      }, 1100);
+      finishTextExercise(w, true, false);
       return;
     }
 
-    // Synonym Guard: soft hint without deducting SRS
-    const synRes = syn().checkClozeSynonym(val, w, getScopedWords(), { lang: w.lang });
-    if (synRes && synRes.isSynonym) {
-      state.clozeAnswered = false;
-      state.clozeCorrect = false;
-      state.clozeHint = synRes.hintText;
-      renderStage();
-      return;
+    // Synonym Guard: chỉ bật cho Cloze (giống IELTS gốc), không bật ở Dictation
+    const isDictation = activeStepMode() === "listen" && !isListenChoiceStep(w);
+    if (!isDictation) {
+      const synRes = syn().checkClozeSynonym(val, w, getScopedWords(), synOpts(w));
+      if (synRes && synRes.isSynonym) {
+        state.clozeLocked = false;
+        state.clozeWrongWaiting = false;
+        state.clozeHint = synRes.hintText;
+        const inp = el("clozeInput");
+        const fb = el("ansFeedback");
+        if (inp && inp.classList) {
+          inp.classList.remove("correct", "wrong");
+          inp.classList.add("syn-hint");
+          try { inp.focus(); if (typeof inp.select === "function") inp.select(); } catch (e) {}
+        }
+        if (fb) fb.innerHTML = syn().renderClozeHintHtml(synRes.hintText);
+        return;
+      }
     }
 
-    state.clozeAnswered = true;
-    state.clozeCorrect = false;
-    state.clozeHint = "";
-    store().recordReview(w, 0);
-    w._lapsed = true;
-    renderSidebar();
-    renderStage();
+    finishTextExercise(w, false, false);
   }
 
   function handleMatchTap(side, id) {
     const batch = state.matchBatch;
-    if (!batch || state.matchMatchedIds.has(id)) return;
+    if (!batch) return;
+    const tapped = batch.tiles.find(function (t) { return t.side === side && t.id === id && !t.matched; });
+    if (!tapped) return;
     if (!state.matchSelected) {
       state.matchSelected = { side: side, id: id };
       renderStage();
@@ -1233,31 +1622,70 @@
       return;
     }
 
+    const aSide = state.matchSelected.side;
     const aId = state.matchSelected.id;
+    const bSide = side;
     const bId = id;
-    const sameId = aId === bId;
-    // Allow cross-match if two rendered definitions collided identically
-    const sameDisplayKey = batch.defKeyById[aId] && batch.defKeyById[aId] === batch.defKeyById[bId];
+    const wordTile = aSide === "L"
+      ? batch.tiles.find(function (t) { return t.side === "L" && !t.matched && t.id === aId; })
+      : batch.tiles.find(function (t) { return t.side === "L" && !t.matched && t.id === bId; });
+    const defTile = aSide === "R"
+      ? batch.tiles.find(function (t) { return t.side === "R" && !t.matched && t.id === aId; })
+      : batch.tiles.find(function (t) { return t.side === "R" && !t.matched && t.id === bId; });
+    if (!wordTile || !defTile) {
+      state.matchSelected = null;
+      renderStage();
+      return;
+    }
 
-    if (sameId || sameDisplayKey) {
-      const targetWord = batch.items.find(function (x) { return x.id === aId; });
-      if (sameId) {
-        state.matchMatchedIds.add(aId);
-      } else {
-        state.matchMatchedIds.add(aId);
-        state.matchMatchedIds.add(bId);
+    const wordId = wordTile.id;
+    const defId = defTile.id;
+    const exactMatch = wordId === defId;
+    const aKey = wordTile.defKey || batch.defKeyById[wordId];
+    const bKey = defTile.defKey || batch.defKeyById[defId];
+    // Allow cross-match if two rendered definitions collided identically, reassigning orphan def
+    const aliasMatch = Boolean(aKey && bKey && aKey === bKey);
+
+    if (exactMatch || aliasMatch) {
+      wordTile.matched = true;
+      defTile.matched = true;
+      state.matchMatchedIds.add(wordId);
+      if (!exactMatch) {
+        const orphanDef = batch.tiles.find(function (t) { return t.side === "R" && !t.matched && t.id === wordId; });
+        if (orphanDef) {
+          orphanDef.id = defId;
+          orphanDef.defKey = bKey || orphanDef.defKey;
+        }
       }
-      if (targetWord) speakWord(targetWord);
+      const targetWord = batch.items.find(function (x) { return x.id === wordId; });
+      if (targetWord) {
+        store().recordReview(targetWord, 2);
+        renderSidebar();
+        speakWord(targetWord);
+      }
       state.matchSelected = null;
       state.matchWrongPair = null;
       renderStage();
+      if (state.matchMatchedIds.size >= batch.items.length) {
+        const serial = state.cardSerial;
+        setTimeout(function () {
+          if (serial === state.cardSerial && state.mode === "match") {
+            state.matchOffset += batch.items.length;
+            prepareMatchBatch();
+            renderStage();
+          }
+        }, 450);
+      }
     } else {
-      state.matchWrongPair = [aId, bId];
+      state.matchWrongPair = [{ side: aSide, id: aId }, { side: bSide, id: bId }];
       state.matchSelected = null;
       renderStage();
+      const wrongSerial = state.cardSerial;
       setTimeout(function () {
-        state.matchWrongPair = null;
-        renderStage();
+        if (wrongSerial === state.cardSerial && state.mode === "match") {
+          state.matchWrongPair = null;
+          renderStage();
+        }
       }, 480);
     }
   }
@@ -1313,10 +1741,12 @@
   function openSidebar() {
     el("sidebar")?.classList.add("open");
     el("sidebarBackdrop")?.classList.add("open");
+    if (document.body) document.body.classList.add("sidebar-open");
   }
   function closeSidebar() {
     el("sidebar")?.classList.remove("open");
     el("sidebarBackdrop")?.classList.remove("open");
+    if (document.body) document.body.classList.remove("sidebar-open");
   }
 
   function openHskShooter() {
@@ -1423,33 +1853,21 @@
     state.hwWriter = null;
   }
 
-  /* -------------------- Settings Modal -------------------- */
-
-  function openSettingsModal() {
-    el("setDailyNew").value = state.prefs.dailyNewLimit;
-    el("setReviewCap").value = state.prefs.reviewCap;
-    el("setQueueOrder").value = state.prefs.queueOrder;
-    el("setAccent").value = state.prefs.accent || "uk";
-    el("setAutoAudio").checked = state.prefs.autoAudio !== false;
-    el("settingsModal")?.classList.add("open");
-  }
-  function closeSettingsModal() {
-    el("settingsModal")?.classList.remove("open");
-  }
-  function saveSettings() {
-    state.prefs = store().writePrefs({
-      dailyNewLimit: Math.max(1, Math.min(200, Number(el("setDailyNew").value) || 20)),
-      reviewCap: Math.max(5, Math.min(500, Number(el("setReviewCap").value) || 100)),
-      queueOrder: el("setQueueOrder").value || "mix",
-      accent: el("setAccent").value || "uk",
-      autoAudio: Boolean(el("setAutoAudio").checked)
-    });
-    closeSettingsModal();
-    buildSessionQueue();
-    renderStage();
-  }
-
   /* -------------------- Rendering -------------------- */
+
+  function shortTopicLabel(topic) {
+    return String(topic || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  }
+
+  function highlightMatch(text, query) {
+    const raw = String(text || "");
+    const q = String(query || "").trim();
+    if (!q) return esc(raw);
+    const re = new RegExp("(" + escapeRegex(q) + ")", "gi");
+    return raw.split(re).map(function (part, idx) {
+      return idx % 2 === 1 ? ('<mark class="lp-hl">' + esc(part) + '</mark>') : esc(part);
+    }).join("");
+  }
 
   function renderDeckBadge(w) {
     const meta = deckMeta(w.deckId);
@@ -1459,30 +1877,67 @@
 
   function renderAudioButtons(w, opts) {
     const o = opts || {};
+    const sizeCls = o.largeListen ? " is-listen" : "";
     const dictBtn = o.hideDict
       ? ""
       : ('<button type="button" class="audio-pill is-dict" data-act="dict" title="Xem gốc từ, nghĩa &amp; ví dụ trong Từ điển">' +
           svg("layers", 13) + '<span>Gốc từ</span></button>');
     if (w.lang !== "en" && w.lang !== "zh") {
-      return '<div class="audio-row"><button type="button" class="audio-pill" data-act="speak" data-speak="auto">' +
-        svg("volume", 14) + '<span>Nghe</span></button>' + dictBtn + '</div>';
+      return '<div class="audio-row"><button type="button" class="audio-pill' + sizeCls + '" data-act="speak" data-speak="auto">' +
+        svg("volume", o.largeListen ? 15 : 14) + '<span>Nghe</span></button>' + dictBtn + '</div>';
     }
     if (w.lang === "zh") {
       return '<div class="audio-row">' +
-        '<button type="button" class="audio-pill" data-act="speak" data-acc="zh">' + svg("volume", 14) + '<span>Nghe</span></button>' +
+        '<button type="button" class="audio-pill' + sizeCls + '" data-act="speak" data-acc="zh">' + svg("volume", o.largeListen ? 15 : 14) + '<span>Nghe</span></button>' +
         '<button type="button" class="audio-pill" data-act="hanzi">' + svg("pen", 13) + '<span>Viết nét</span></button>' +
         dictBtn + '</div>';
     }
     return '<div class="audio-row">' +
-      '<button type="button" class="audio-pill" data-act="speak" data-acc="uk">' + svg("volume", 14) + '<span>UK</span></button>' +
-      '<button type="button" class="audio-pill" data-act="speak" data-acc="us">' + svg("volume", 14) + '<span>US</span></button>' +
+      '<button type="button" class="audio-pill' + sizeCls + '" data-act="speak" data-acc="uk">' + svg("volume", o.largeListen ? 15 : 14) + '<span>UK</span></button>' +
+      '<button type="button" class="audio-pill' + sizeCls + '" data-act="speak" data-acc="us">' + svg("volume", o.largeListen ? 15 : 14) + '<span>US</span></button>' +
       dictBtn + '</div>';
+  }
+
+  function renderAcademicUsageHtml(w, compact) {
+    if (!w || !w.word) return "";
+    const cmap = global.LINGUAPATH_VOCAB_COLLOCATIONS || {};
+    const info = cmap[String(w.word).trim().toLowerCase()] || {};
+    const syns = Array.isArray(info.synonyms) && info.synonyms.length ? info.synonyms : (Array.isArray(w.syn) ? w.syn : []);
+    const cols = Array.isArray(info.collocations) && info.collocations.length ? info.collocations : (Array.isArray(w.col) ? w.col : []);
+    const wf = Array.isArray(info.wordFamily) && info.wordFamily.length ? info.wordFamily : (Array.isArray(w.wf) ? w.wf : []);
+    const conf = info.confusable ? String(info.confusable) : String(w.trap || "").trim();
+    if (!syns.length && !cols.length && !wf.length && !conf) return "";
+    const pWord = esc(w.word);
+    const pVi = esc(String(w.defVi || w.defEn || "").split(/\r?\n/)[0].slice(0, 80));
+    const course = deckCourse(w.deckId) || "ielts";
+    const pillBtn = function (cls, term, kind) {
+      return '<button type="button" class="' + cls + ' lp-dict-trigger" data-dict-term="' + esc(term) +
+        '" data-dict-kind="' + kind + '" data-parent-word="' + pWord + '" data-parent-vi="' + pVi +
+        '" data-dict-course="' + esc(course) + '" title="Chạm để tra gốc từ, nghĩa &amp; ví dụ">' + esc(term) + '</button>';
+    };
+    const synRow = syns.length ? ('<div class="fc-colloc-row"><span class="fc-colloc-lbl">Đồng nghĩa:</span>' + syns.map(function (s) { return pillBtn("fc-pill-syn", s, "syn"); }).join("") + '</div>') : "";
+    const colRow = cols.length ? ('<div class="fc-colloc-row"><span class="fc-colloc-lbl">Collocations:</span>' + cols.map(function (c) { return pillBtn("fc-pill-col", c, "col"); }).join("") + '</div>') : "";
+    const wfRow = wf.length ? ('<div class="fc-colloc-row"><span class="fc-colloc-lbl">Word Family:</span>' + wf.map(function (x) { return pillBtn("fc-pill-wf", x, "wf"); }).join("") + '</div>') : "";
+    const confBtn = global.LP_VOCAB_CONFUSABLES_MODAL
+      ? '<button type="button" class="fc-conf-link" data-act="open-confusables">Xem 32 cặp</button>'
+      : "";
+    const confRow = conf ? ('<div class="fc-colloc-row"><span class="fc-colloc-lbl">Dễ nhầm:</span><span class="fc-pill-conf">' + esc(conf) + '</span>' + confBtn + '</div>') : "";
+    const title = course === "ielts" ? "Band 7.0+ Academic Usage" : "Mở rộng học thuật";
+    return '<div class="fc-colloc-box' + (compact ? " is-compact" : "") + '">' +
+      '<div class="fc-colloc-hd">' + svg("sparkle", 13) + '<span>' + title + '</span>' +
+      '<span class="lp-dict-hint-lbl">Chạm từ để tra</span></div>' +
+      synRow + colRow + wfRow + confRow + '</div>';
   }
 
   function renderExamplesBlock(w) {
     if (!w.examples || !w.examples.length) return "";
+    const canTap = w.lang === "en" && !isCustomWord(w) && global.S4Dict && typeof global.S4Dict.formatTappableEnglishHtml === "function";
+    const course = deckCourse(w.deckId) || "ielts";
     const html = w.examples.slice(0, 3).map(function (ex) {
-      return '<div class="ex-item">• ' + (isCustomWord(w) ? esc(ex) : safeExampleHtml(ex)) + '</div>';
+      const inner = isCustomWord(w)
+        ? esc(ex)
+        : (canTap ? global.S4Dict.formatTappableEnglishHtml(safeExampleHtml(ex), { excludeWord: w.word, course: course }) : safeExampleHtml(ex));
+      return '<div class="ex-item">• ' + inner + '</div>';
     }).join("");
     return '<div class="ex-box"><b>Ví dụ:</b><br>' + html + '</div>';
   }
@@ -1500,30 +1955,19 @@
     if (w.defEn) out += '<div class="fc-en-def" style="margin-top:3px;">' + esc(w.defEn) + '</div>';
     out += '</div>';
     out += renderExamplesBlock(w);
-    if (w.col && w.col.length) {
-      out += '<div class="info-block"><div class="info-label">Collocations</div><div class="chip-row">' +
-        w.col.slice(0, 6).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join("") + '</div></div>';
-    }
-    if (w.wf && w.wf.length) {
-      out += '<div class="info-block"><div class="info-label">Word Family</div><div class="chip-row">' +
-        w.wf.slice(0, 6).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join("") + '</div></div>';
-    }
-    if (w.trap) {
-      out += '<div class="info-block is-trap"><div class="info-label">Lưu ý / Bẫy thường gặp</div>' + esc(w.trap) + '</div>';
-    }
-    const contrast = syn().renderContrastBoxHtml(w, getScopedWords(), {
-      lang: w.lang,
-      compact: true,
-      maxPeers: 3
-    });
+    out += renderAcademicUsageHtml(w, false);
+    const contrast = syn().renderContrastBoxHtml(w, getScopedWords(), synOpts(w, {
+      compact: false,
+      maxPeers: 3,
+      enableDictTrigger: true
+    }));
     if (contrast) out += contrast;
     return out;
   }
 
   function renderStepDots(w) {
     if (state.mode !== "smart" || !w) return "";
-    const stepKey = w._step || "flashcard";
-    const stageIdx = typeof SMART_STEP_INDEX[stepKey] === "number" ? SMART_STEP_INDEX[stepKey] : 0;
+    const stageIdx = Math.max(0, Math.min(3, Number(w._stage) || 0));
     const stepNum = stageIdx + 1;
     let dots = "";
     for (let i = 0; i < 4; i++) {
@@ -1545,17 +1989,20 @@
     const tag = w._isNew
       ? ('<span class="tag new">' + svg("sparkle", 12) + ' Từ mới</span>')
       : ('<span class="tag rev">' + svg("refresh", 12) + ' Ôn lại</span>');
-    const levelChip = w.level
+    const deckBadge = state.deckId === "all" ? renderDeckBadge(w) : "";
+    const levelChip = (state.deckId === "all" && w.level)
       ? ('<span class="chip">' + esc(w.level === "3m" ? "HSK 3.0" : (isZh ? "HSK " + w.level : "Chặng " + w.level)) + '</span>')
       : "";
-    const topicSpan = w.topic ? ('<span class="chip">' + esc(w.topic) + '</span>') : "";
+    const topicSpan = w.topic
+      ? ('<span class="fc-topic-text" title="' + esc(w.topic) + '">' + esc(shortTopicLabel(w.topic)) + '</span>')
+      : "";
     const actions = o.hideActions
       ? ""
       : ('<div class="chip-row">' + (o.extraHtml || "") +
           '<button type="button" class="skip-known-btn" data-act="ignore" title="Đánh dấu đã biết / bỏ qua">' + svg("check", 12) + '<span>Đã biết</span></button>' +
         '</div>');
     return '<div class="fc-top-bar">' +
-      '<div class="fc-top-meta">' + tag + renderDeckBadge(w) + levelChip + topicSpan + renderStepDots(w) + '</div>' +
+      '<div class="fc-top-meta">' + tag + deckBadge + levelChip + topicSpan + renderStepDots(w) + '</div>' +
       actions + '</div>';
   }
 
@@ -1563,36 +2010,39 @@
     return '<div class="srs-row">' +
       '<button type="button" class="srs-btn q0" data-rate="0"><span class="lp-srs-dot"></span><span>Quên</span><span class="lp-srs-kbd">1</span></button>' +
       '<button type="button" class="srs-btn q1" data-rate="1"><span class="lp-srs-dot"></span><span>Khó</span><span class="lp-srs-kbd">2</span></button>' +
-      '<button type="button" class="srs-btn q2" data-rate="2"><span class="lp-srs-dot"></span><span>Tốt</span><span class="lp-srs-kbd">3</span></button>' +
-      '<button type="button" class="srs-btn q3" data-rate="3"><span class="lp-srs-dot"></span><span>Dễ</span><span class="lp-srs-kbd">4</span></button>' +
+      '<button type="button" class="srs-btn q2" data-rate="2"><span class="lp-srs-dot"></span><span>Nhớ</span><span class="lp-srs-kbd">3</span></button>' +
+      '<button type="button" class="srs-btn q3" data-rate="3"><span class="lp-srs-dot"></span><span>Rất dễ</span><span class="lp-srs-kbd">4</span></button>' +
       '</div>';
   }
 
   function renderSessionHeader() {
-    const total = state.queue.length;
-    const cur = Math.min(state.cursor + 1, total);
-    const pct = total ? Math.min(100, Math.round((Math.min(state.cursor, total) / total) * 100)) : 0;
-    const stepKey = activeStepMode();
+    const total = state.sessionTotal || state.queue.length;
+    const done = Math.min(state.doneCount, total);
+    const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    const w = currentWord();
+    const stepIdx = w ? Math.max(0, Math.min(3, Number(w._stage) || 0)) : 0;
     const stepLbl = state.mode === "smart"
-      ? ("Smart Learn • " + (SMART_STEP_NAMES[SMART_STEP_INDEX[stepKey] || 0] || stepKey))
+      ? ("Smart Learn • " + (SMART_STEP_NAMES[stepIdx] || "Học"))
       : ((MODES.find(function (m) { return m.id === state.mode; }) || { label: state.mode }).label);
-    return '<div class="sess-row"><span>' + esc(stepLbl) + '</span><span>' + esc(currentDeckTitle()) + ' • ' + cur + '/' + total + '</span></div>' +
+    const restartBtn = '<button type="button" class="sess-restart-btn" data-act="restart-session" title="Bắt đầu lại phiên học mới">' +
+      svg("refresh", 12) + '<span>Phiên mới</span></button>';
+    return '<div class="sess-row"><span class="sess-left"><span>' + esc(stepLbl) + '</span>' + restartBtn + '</span>' +
+      '<span>' + esc(currentDeckTitle()) + ' • ' + done + '/' + total + '</span></div>' +
       '<div class="sess-bar"><i style="width:' + pct + '%;"></i></div>';
   }
 
   function renderFlashcard(w) {
     const isZh = w.lang === "zh";
-    const isSmartIntro = state.mode === "smart" && w._step === "flashcard";
+    const isSmartIntro = state.mode === "smart" && (Number(w._stage) || 0) === 0;
     const isFlipped = isSmartIntro || state.flipped;
 
     let body = '<div class="fc-front"' + (isSmartIntro ? ' style="cursor:default;"' : ' data-act="flip"') + '>' +
-      '<div class="fc-word-line"><span class="fc-word' + (isZh ? " is-zh" : "") + '">' + esc(w.word) + '</span>' +
+      '<div class="fc-word-line"><span class="fc-word lp-headword-tap' + (isZh ? " is-zh" : "") + '" role="button" tabindex="0" data-dict-term="' + esc(w.word) + '" data-dict-kind="headword" data-dict-course="' + esc(deckCourse(w.deckId) || "ielts") + '" title="Chạm để mở Từ điển &amp; Gốc từ">' + esc(w.word) + '</span>' +
       (w.pos ? ('<span class="fc-pos">' + esc(w.pos) + '</span>') : '') + '</div>' +
       (isZh && w.trad && w.trad !== w.word ? ('<div class="fc-trad">Phồn thể: ' + esc(w.trad) + '</div>') : '') +
       (isZh && w.pinyin ? ('<div class="fc-phon">' + esc(w.pinyin) + '</div>') : '') +
       (!isZh && w.ipa ? ('<div class="fc-phon">' + esc(w.ipa) + '</div>') : '') +
       (isZh && w.hanViet ? ('<div class="fc-hv">Hán-Việt: ' + esc(w.hanViet) + (w.radical ? (" • Bộ " + esc(w.radical)) : "") + '</div>') : '') +
-      (!isFlipped ? '<div class="chip" style="margin-top:4px;">Chạm để lật xem nghĩa (Space)</div>' : '') +
       '</div>';
     body += renderAudioButtons(w);
     if (isFlipped) {
@@ -1601,9 +2051,9 @@
 
     let footer = "";
     if (!isFlipped) {
-      footer = '<button type="button" class="lp-btn is-primary" data-act="flip" style="width:100%;">Hiện đáp án</button>';
+      footer = '<button type="button" class="lp-btn is-primary" data-act="flip" style="width:100%;">Hiện nghĩa</button>';
     } else if (isSmartIntro) {
-      const lbl = w._lapsed ? "Đã xem lại" : "Đã hiểu";
+      const lbl = w._relearn ? "Đã xem lại" : "Đã hiểu";
       footer = '<button type="button" class="lp-btn is-green" data-act="to-quiz" style="width:100%;">' + lbl + ' ' + svg("arrowRight", 16) + '</button>';
     } else {
       footer = renderSrsButtonsHtml();
@@ -1637,48 +2087,48 @@
       : ('<div class="prompt-box"><b>Định nghĩa:</b><br>' + esc(w.defVi || w.defEn || "(Chưa có nghĩa)") + '</div>');
 
     body += '<div class="quiz-grid">';
-    state.quizOptions.forEach(function (opt, idx) {
-      let cls = "quiz-opt";
-      if (state.quizAnswered) {
-        if (String(opt.id) === String(w.id)) cls += " is-correct";
-        else if (String(opt.id) === String(state.quizPickedId)) cls += " is-wrong";
-      }
+    state.quizOptions.forEach(function (opt) {
       const label = enToVi
         ? esc(opt.defVi || opt.defEn || opt.word)
         : ('<b>' + esc(opt.word) + '</b>' + (opt.pos ? (' <span class="fc-pos" style="font-size:12.5px;">' + esc(opt.pos) + '</span>') : ''));
-      body += '<button type="button" class="' + cls + '" data-quiz="' + esc(opt.id) + '"' + (state.quizAnswered ? " disabled" : "") + '>' +
-        '<span class="chip" style="margin-right:7px;">' + (idx + 1) + '</span>' + label + '</button>';
+      body += '<button type="button" class="quiz-opt" data-quiz="' + esc(opt.id) + '">' + label + '</button>';
     });
     body += '</div>';
 
-    let footer = '<div style="text-align:center;font-size:12px;color:var(--lg-ink-muted,var(--muted));">Chạm một đáp án hoặc nhấn phím 1–4</div>';
-    if (state.quizAnswered) {
-      const ok = String(state.quizPickedId) === String(w.id);
-      body += '<div class="feedback-box ' + (ok ? "is-ok" : "is-bad") + '">' +
-        (ok ? "Chính xác!" : ("Chưa đúng. Đáp án: " + esc(enToVi ? (w.defVi || w.defEn) : w.word))) + '</div>';
-      const contrast = syn().renderContrastBoxHtml(w, getScopedWords(), {
-        lang: w.lang,
-        compact: true,
-        showHoldBtn: true,
-        holdCallbackExpr: "window.LPVocabHubEngine.holdContrast()",
-        continueCallbackExpr: "window.LPVocabHubEngine.continueAfterQuiz()"
-      });
-      if (contrast) body += contrast;
-      const nextLabel = (state.mode === "smart" && w._isNew && !w._lapsed && w._step === "quiz") ? "Tiếp sang Nghe & Nhớ" : "Tiếp tục";
-      footer = '<button type="button" class="lp-btn is-primary" data-act="quiz-next" style="width:100%;">' + nextLabel + ' ' + svg("arrowRight", 16) + '</button>';
-    }
+    const contrast = syn().renderContrastBoxHtml(w, getScopedWords(), synOpts(w, {
+      compact: true,
+      showHoldBtn: true,
+      enableDictTrigger: true,
+      holdCallbackExpr: "window.LPVocabHubEngine.holdContrast()",
+      continueCallbackExpr: "window.LPVocabHubEngine.continueAfterQuiz()"
+    }));
+    const colloc = renderAcademicUsageHtml(w, true);
+    if (contrast) body += '<div id="postAnsSynContrast" style="display:none;margin-top:8px;">' + contrast + '</div>';
+    if (colloc) body += '<div id="postAnsColloc" style="display:none;margin-top:8px;">' + colloc + '</div>';
 
     return renderSessionHeader() +
       '<div class="flashcard-wrap">' +
         renderFcTopBar(w, { extraHtml: dirBtns }) +
         '<div class="fc-scroll-body">' + body + '</div>' +
-        '<div class="fc-action-dock">' + footer + '</div>' +
       '</div>';
+  }
+
+  function renderTextExerciseHtml(w, placeholder) {
+    const colloc = renderAcademicUsageHtml(w, true);
+    return '<form id="clozeForm" style="display:flex;flex-direction:column;gap:8px;width:100%;">' +
+      '<input type="text" class="cloze-input" id="clozeInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(placeholder) + '" value="' + esc(state.clozeInput) + '">' +
+      '<div id="ansFeedback" class="ans-feedback"></div>' +
+      '<div class="cloze-btn-row">' +
+        '<button type="submit" class="lp-btn is-sm is-primary">' + svg("check", 14) + '<span>Kiểm tra</span></button>' +
+        '<button type="button" class="lp-btn is-sm" data-act="cloze-giveup">' + svg("lightbulb", 14) + '<span>Hiện đáp án</span></button>' +
+        '<button type="button" class="lp-btn is-sm is-primary" id="nextAfterWrongBtn" data-act="cloze-next" style="display:none;"><span>Câu tiếp theo</span> ' + svg("arrowRight", 14) + '</button>' +
+      '</div></form>' +
+      (colloc ? ('<div id="postAnsColloc" style="display:none;margin-top:8px;">' + colloc + '</div>') : '');
   }
 
   function renderListen(w) {
     const isZh = w.lang === "zh";
-    const sub = state.mode === "smart" ? "choice" : state.listenSub;
+    const sub = state.mode === "smart" ? (w._task === "dictation" ? "dictation" : "choice") : state.listenSub;
     const subBtns = state.mode === "listen"
       ? ('<div class="sub-pill-row">' +
           [["choice", "Chọn từ"], ["dictation", "Chính tả"]].map(function (pair) {
@@ -1686,55 +2136,29 @@
           }).join("") + '</div>')
       : "";
 
-    let body = '<div style="text-align:center;padding:8px 0 2px;">' +
-      '<div class="chip is-accent" style="margin-bottom:8px;">Nghe phát âm rồi chọn / gõ từ đúng</div>' +
-      renderAudioButtons(w, { hideDict: true }) + '</div>';
+    let body = '<div style="text-align:center;padding:10px 0 4px;">' +
+      renderAudioButtons(w, { hideDict: true, largeListen: true }) + '</div>';
 
-    let footer = "";
     if (sub === "choice") {
       body += '<div class="quiz-grid">';
-      state.quizOptions.forEach(function (opt, idx) {
-        let cls = "quiz-opt";
-        if (state.quizAnswered) {
-          if (String(opt.id) === String(w.id)) cls += " is-correct";
-          else if (String(opt.id) === String(state.quizPickedId)) cls += " is-wrong";
-        }
-        body += '<button type="button" class="' + cls + '" data-quiz="' + esc(opt.id) + '"' + (state.quizAnswered ? " disabled" : "") + '>' +
-          '<span class="chip" style="margin-right:7px;">' + (idx + 1) + '</span><b>' + esc(opt.word) + '</b>' +
+      state.quizOptions.forEach(function (opt) {
+        body += '<button type="button" class="quiz-opt" data-quiz="' + esc(opt.id) + '">' +
+          '<b>' + esc(opt.word) + '</b>' +
           (opt.pos ? (' <span class="fc-pos" style="font-size:12.5px;">' + esc(opt.pos) + '</span>') : '') + '</button>';
       });
       body += '</div>';
-      footer = '<div style="text-align:center;font-size:12px;color:var(--lg-ink-muted,var(--muted));">Nghe và chọn từ đúng (Phím 1–4)</div>';
-      if (state.quizAnswered) {
-        const ok = String(state.quizPickedId) === String(w.id);
-        body += '<div class="feedback-box ' + (ok ? "is-ok" : "is-bad") + '">' +
-          (ok ? ("Chính xác: " + esc(w.word)) : ("Đáp án đúng: " + esc(w.word) + (w.defVi ? (" — " + esc(w.defVi)) : ""))) + '</div>';
-        const nextLabel = (state.mode === "smart" && w._isNew && !w._lapsed && w._step === "listen") ? "Tiếp sang Điền từ" : "Tiếp tục";
-        footer = '<button type="button" class="lp-btn is-primary" data-act="quiz-next" style="width:100%;">' + nextLabel + ' ' + svg("arrowRight", 16) + '</button>';
-      }
+      const colloc = renderAcademicUsageHtml(w, true);
+      if (colloc) body += '<div id="postAnsColloc" style="display:none;margin-top:8px;">' + colloc + '</div>';
     } else {
       state.clozeAnswers = [normalizeAns(w.word)];
-      const inputCls = "cloze-input" + (state.clozeAnswered ? (state.clozeCorrect ? " correct" : " wrong") : "");
       body += '<div style="text-align:center;font-size:13.5px;color:var(--lg-ink-muted,var(--muted));">Nghĩa: <b style="color:var(--lg-ink,var(--text));">' + esc(w.defVi || w.defEn) + '</b>' + (w.pos ? (" " + esc(w.pos)) : "") + '</div>' +
-        '<form id="clozeForm" style="display:flex;flex-direction:column;gap:10px;">' +
-        '<input type="text" class="' + inputCls + '" id="clozeInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + (isZh ? "Gõ chữ Hán hoặc Pinyin..." : "Gõ từ bạn nghe được...") + '" value="' + esc(state.clozeInput) + '"' + (state.clozeAnswered ? " readonly" : "") + '>' +
-        '</form>';
-      footer = '<div class="dock-btn-row">' +
-        '<button type="submit" form="clozeForm" class="lp-btn is-primary">' + svg("check", 15) + '<span>Kiểm tra</span></button>' +
-        '<button type="button" class="lp-btn" data-act="cloze-giveup">' + svg("lightbulb", 15) + '<span>Hiện đáp án</span></button>' +
-      '</div>';
-      if (state.clozeAnswered) {
-        body += '<div class="feedback-box ' + (state.clozeCorrect ? "is-ok" : "is-bad") + '">' +
-          (state.clozeCorrect ? ("Chính xác: " + esc(w.word)) : ("Đáp án đúng: " + esc(w.word) + (w.pinyin ? (" (" + esc(w.pinyin) + ")") : ""))) + '</div>';
-        footer = '<button type="button" class="lp-btn is-primary" data-act="cloze-next" style="width:100%;">Tiếp tục ' + svg("arrowRight", 16) + '</button>';
-      }
+        renderTextExerciseHtml(w, isZh ? "Gõ chữ Hán hoặc Pinyin..." : "Gõ từ bạn nghe được...");
     }
 
     return renderSessionHeader() +
       '<div class="flashcard-wrap">' +
         renderFcTopBar(w, { extraHtml: subBtns }) +
         '<div class="fc-scroll-body">' + body + '</div>' +
-        '<div class="fc-action-dock">' + footer + '</div>' +
       '</div>';
   }
 
@@ -1747,13 +2171,13 @@
     const list = Array.isArray(batch.tiles) ? batch.tiles : [];
     let body = '<div class="match-grid">';
     list.forEach(function (t) {
-      const isMatched = state.matchMatchedIds.has(t.id);
-      const isSel = state.matchSelected && state.matchSelected.side === t.side && state.matchSelected.id === t.id;
-      const isWrong = state.matchWrongPair && state.matchWrongPair.includes(t.id);
+      const isMatched = Boolean(t.matched);
+      const isSel = !isMatched && state.matchSelected && state.matchSelected.side === t.side && state.matchSelected.id === t.id;
+      const isWrong = !isMatched && state.matchWrongPair && state.matchWrongPair.some(function (p) { return p.side === t.side && p.id === t.id; });
       const cls = "match-tile" + (isMatched ? " matched" : "") + (isSel ? " selected" : "") + (isWrong ? " wrong" : "");
       const inner = t.side === "L"
         ? ('<b>' + esc(t.word) + '</b>' + (t.sub ? ('<div style="font-size:11.5px;color:var(--lg-ink-muted,var(--muted));font-weight:500;">' + esc(t.sub) + '</div>') : ''))
-        : (esc(t.def) + (t.cue ? ('<div class="lp-match-cue">' + esc(t.cue) + '</div>') : ''));
+        : ('<span class="match-tile-def">' + esc(t.def) + '</span>' + (t.cue ? ('<div class="lp-match-cue">' + esc(t.cue) + '</div>') : ''));
       body += '<button type="button" class="' + cls + '" data-mside="' + t.side + '" data-mid="' + esc(t.id) + '"' + (isMatched ? " disabled" : "") + '>' + inner + '</button>';
     });
     body += '</div>';
@@ -1778,42 +2202,19 @@
     const hintText = isZh
       ? (w.word.length + " chữ Hán")
       : (esc(w.word[0]) + "… (" + w.word.length + " ký tự)");
-    const blankClass = state.clozeAnswered ? (state.clozeCorrect ? " correct" : " wrong") : "";
-    const promptHtml = cloze
-      ? cloze.html.replace(/<span class="blank">_____<\/span>/g,
-          state.clozeAnswered
-            ? ('<span class="blank' + blankClass + '">' + esc(w.word) + '</span>')
-            : '<span class="blank">_____</span>')
-      : esc(w.defVi || w.defEn || "(Chưa có nghĩa)");
-    const inputCls = "cloze-input" + blankClass;
+    const hintHtml = '<span style="font-size:12px;color:var(--lg-ink-muted,var(--muted));white-space:nowrap;">Gợi ý: <b>' + hintText + '</b></span>';
+    const promptHtml = cloze ? cloze.html : esc(w.defVi || w.defEn || "(Chưa có nghĩa)");
 
-    let body = '<div class="prompt-box">' + promptHtml + '</div>' +
+    let body = '<div class="prompt-box" style="font-size:17.5px;">' + promptHtml + '</div>' +
       '<div style="text-align:center;font-size:13.5px;color:var(--lg-ink-muted,var(--muted));">Nghĩa: <b style="color:var(--lg-ink,var(--text));">' + esc(w.defVi || w.defEn) + '</b>' +
-        (w.pos ? (" " + esc(w.pos)) : "") + ' • Gợi ý: <b>' + hintText + '</b></div>' +
+        (w.pos ? (" " + esc(w.pos)) : "") + '</div>' +
       (isZh && w.hanViet ? ('<div class="fc-hv" style="text-align:center;">Hán-Việt: ' + esc(w.hanViet) + '</div>') : '') +
-      renderAudioButtons(w, { hideDict: true });
-
-    body += '<form id="clozeForm" style="display:flex;flex-direction:column;gap:10px;">' +
-      '<input type="text" class="' + inputCls + '" id="clozeInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + (isZh ? "Gõ chữ Hán hoặc Pinyin..." : w.lang === "en" ? "Nhập từ vựng..." : "Gõ từ cần điền...") + '" value="' + esc(state.clozeInput) + '"' + (state.clozeAnswered ? " readonly" : "") + '>' +
-      (state.clozeHint ? ('<div class="feedback-box is-warn">' + syn().renderClozeHintHtml(state.clozeHint) + '</div>') : '') +
-      '</form>';
-
-    let footer = '<div class="dock-btn-row">' +
-      '<button type="submit" form="clozeForm" class="lp-btn is-primary">' + svg("check", 15) + '<span>Kiểm tra</span></button>' +
-      '<button type="button" class="lp-btn" data-act="cloze-giveup">' + svg("lightbulb", 15) + '<span>Hiện đáp án</span></button>' +
-    '</div>';
-    if (state.clozeAnswered) {
-      body += '<div class="feedback-box ' + (state.clozeCorrect ? "is-ok" : "is-bad") + '">' +
-        (state.clozeCorrect ? ("Chính xác: " + esc(w.word)) : ("Đáp án đúng: " + esc(w.word) + (w.pinyin ? (" (" + esc(w.pinyin) + ")") : ""))) +
-        '</div>';
-      footer = '<button type="button" class="lp-btn is-primary" data-act="cloze-next" style="width:100%;">Câu tiếp theo ' + svg("arrowRight", 16) + '</button>';
-    }
+      renderTextExerciseHtml(w, isZh ? "Gõ chữ Hán hoặc Pinyin..." : (w.lang === "en" ? "Nhập từ vựng..." : "Gõ từ cần điền..."));
 
     return renderSessionHeader() +
       '<div class="flashcard-wrap">' +
-        renderFcTopBar(w) +
+        renderFcTopBar(w, { extraHtml: hintHtml }) +
         '<div class="fc-scroll-body">' + body + '</div>' +
-        '<div class="fc-action-dock">' + footer + '</div>' +
       '</div>';
   }
 
@@ -1823,7 +2224,7 @@
       if (state.listFilter === "all") return true;
       const st = store().getWordSrs(w);
       if (state.listFilter === "ignored") return Boolean(st && st.ignored);
-      if (state.listFilter === "new") return !st || (!st.ignored && !Number(st.reps || 0));
+      if (state.listFilter === "new") return !(st && st.ignored) && !store().isLearnedRecord(st);
       if (state.listFilter === "due") return store().isDueRecord(st);
       if (state.listFilter === "learned") return store().isLearnedRecord(st);
       if (state.listFilter === "mastered") return store().isMasteredRecord(st);
@@ -1859,16 +2260,29 @@
       else if (store().isMasteredRecord(st)) badge = '<span class="chip is-ok">Thành thạo</span>';
       else if (store().isLearnedRecord(st)) badge = '<span class="chip is-accent">Đang ôn</span>';
 
+      const qTrim = String(state.listQuery || "").trim().toLowerCase();
+      let exMatchHtml = "";
+      if (qTrim && Array.isArray(w.examples) && w.examples.length) {
+        const hitEx = w.examples.find(function (ex) { return stripTags(ex).toLowerCase().includes(qTrim); });
+        if (hitEx) exMatchHtml = '<div class="word-row-ex">' + highlightMatch(stripTags(hitEx), state.listQuery) + '</div>';
+      }
+      const isIgnored = Boolean(st && st.ignored);
+      const audioBtns = w.lang === "en"
+        ? ('<button type="button" class="lp-btn is-sm" data-lspeak-acc="uk" data-lspeak="' + esc(w.id) + '">' + svg("volume", 13) + '<span>UK</span></button>' +
+           '<button type="button" class="lp-btn is-sm" data-lspeak-acc="us" data-lspeak="' + esc(w.id) + '">' + svg("volume", 13) + '<span>US</span></button>')
+        : ('<button type="button" class="lp-btn is-sm" data-lspeak="' + esc(w.id) + '">' + svg("volume", 13) + '<span>Nghe</span></button>' +
+           (w.lang === "zh" ? ('<button type="button" class="lp-btn is-sm" data-lhanzi="' + esc(w.word) + '">' + svg("pen", 13) + '<span>Nét</span></button>') : ''));
+
       html += '<div class="word-row-card">' +
         '<div class="word-row-hd">' +
-        '<div><div class="word-row-term">' + esc(w.word) + '</div>' +
+        '<div><div class="word-row-term">' + highlightMatch(w.word, state.listQuery) + '</div>' +
         '<div style="font-size:12px;color:var(--lg-accent,var(--primary));font-weight:700;">' + esc(w.lang === "zh" ? (w.pinyin + (w.hanViet ? " • " + w.hanViet : "")) : w.ipa) + '</div></div>' +
         badge + '</div>' + wordBadges(w) +
-        '<div class="word-row-def">' + esc(w.defVi || w.defEn) + '</div>' +
-        '<div class="chip-row" style="margin-top:auto;padding-top:4px;">' +
-        '<button type="button" class="lp-btn is-sm" data-lspeak="' + esc(w.id) + '">' + svg("volume", 13) + '<span>Nghe</span></button>' +
-        (w.lang === "zh" ? ('<button type="button" class="lp-btn is-sm" data-lhanzi="' + esc(w.word) + '">' + svg("pen", 13) + '<span>Nét</span></button>') : '') +
-        '<button type="button" class="lp-btn is-sm" data-ldict="' + esc(w.id) + '">' + svg("book", 13) + '<span>Tra</span></button>' +
+        '<div class="word-row-def">' + highlightMatch(w.defVi || w.defEn, state.listQuery) + '</div>' +
+        exMatchHtml +
+        '<div class="word-card-actions">' + audioBtns +
+        '<button type="button" class="lp-btn is-sm" data-ldict="' + esc(w.id) + '">' + svg("layers", 13) + '<span>Gốc từ</span></button>' +
+        '<button type="button" class="lp-btn is-sm" data-lignore="' + esc(w.id) + '">' + svg("check", 13) + '<span>' + (isIgnored ? "Học lại" : "Đã biết") + '</span></button>' +
         (isCustomWord(w) ? iconAction("data-cedit", w.id, "Sửa thẻ", "edit") + iconAction("data-cdel", w.id, "Xóa thẻ", "trash") : "") +
         '</div></div>';
     });
@@ -1922,10 +2336,10 @@
     } else {
       const w = currentWord();
       if (!w) {
-        const hasMore = state.queue.length > 0;
+        const completed = state.doneCount > 0 || state.sessionTotal > 0;
         html = '<div class="state-box">' +
-          '<h3>' + (hasMore ? "Hoàn thành phiên học!" : (state.dueOnly ? "Tuyệt vời — không còn từ đến hạn" : "Chưa có từ nào trong bộ này")) + '</h3>' +
-          '<p>' + (hasMore ? ("Bạn đã hoàn thành " + state.doneCount + " lượt ôn tập trong phiên này.") : (state.deckId.startsWith("library_") ? "Hãy chạm tra và lưu từ khi đọc trong Tủ Sách & Tài Liệu." : "Chọn bộ từ khác hoặc nạp thêm từ bên dưới.")) + '</p>' +
+          '<h3>' + (completed ? "Hoàn thành phiên học!" : (state.dueOnly ? "Tuyệt vời — không còn từ đến hạn" : "Chưa có từ nào trong bộ này")) + '</h3>' +
+          '<p>' + (completed ? ("Bạn đã hoàn thành " + state.doneCount + " lượt ôn tập trong phiên này.") : (state.deckId.startsWith("library_") ? "Hãy chạm tra và lưu từ khi đọc trong Tủ Sách & Tài Liệu." : "Chọn bộ từ khác hoặc nạp thêm từ bên dưới.")) + '</p>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">' +
           '<button type="button" class="lp-btn is-primary" data-act="rebuild">' + svg("refresh", 15) + '<span>Học phiên mới</span></button>' +
           (state.deckId.startsWith("library_") ? ('<a class="lp-btn" href="../library/index.html">' + svg("book", 15) + '<span>Mở Tủ Sách</span></a>') : '') +
@@ -1953,12 +2367,16 @@
         const w = currentWord();
         if (act === "retry") loadScopeData();
         else if (act === "rebuild") { state.dueOnly = false; buildSessionQueue(); renderStage(); }
+        else if (act === "restart-session") { stopVocabAudio(); cancelAutoAdvance(); buildSessionQueue(); renderSidebar(); renderStage(); const next = currentWord(); if (next) scheduleAutoPlay(next); }
         else if (act === "flip") { state.flipped = !state.flipped; renderStage(); }
         else if (act === "speak" && w) speakWord(w, node.getAttribute("data-acc"));
         else if (act === "hanzi" && w) openHanziModal(w.word);
         else if (act === "dict" && w && global.S4Dict) global.S4Dict.open(w.word, { lang: w.lang });
-        else if (act === "ignore" && w) { store().setWordIgnored(w, true); advanceCard(false); }
-        else if (act === "to-quiz" && w) { w._step = "quiz"; w._stage = 1; resetCardState(); prepareActiveCardInteractive(); renderStage(); }
+        else if (act === "ignore") ignoreCurrentWord();
+        else if (act === "open-confusables" && global.S4UI && global.LP_VOCAB_CONFUSABLES_MODAL) {
+          global.S4UI.openTacticsModal(global.LP_VOCAB_CONFUSABLES_MODAL);
+        }
+        else if (act === "to-quiz" && w) { if (!tapTooSoon()) completeSmartStep(true); }
         else if (act === "quiz-next") continueAfterQuiz();
         else if (act === "cloze-next") continueAfterCloze();
         else if (act === "cloze-giveup") handleClozeGiveUp();
@@ -2008,7 +2426,15 @@
         ev.preventDefault();
         handleClozeSubmit(el("clozeInput")?.value || "");
       });
-      if (!state.clozeAnswered) {
+      const cInp = el("clozeInput");
+      if (cInp) {
+        cInp.addEventListener("input", function () {
+          state.clozeInput = cInp.value;
+          state.clozeWrongWaiting = false;
+          cInp.classList.remove("correct", "wrong", "syn-hint");
+        });
+      }
+      if (!state.clozeLocked) {
         setTimeout(function () { el("clozeInput")?.focus(); }, 60);
       }
     }
@@ -2034,7 +2460,17 @@
     root.querySelectorAll("[data-lspeak]").forEach(function (b) {
       b.addEventListener("click", function () {
         const w = state.pool.find(function (x) { return x.id === b.getAttribute("data-lspeak"); });
-        if (w) speakWord(w);
+        if (w) speakWord(w, b.getAttribute("data-lspeak-acc") || undefined);
+      });
+    });
+    root.querySelectorAll("[data-lignore]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        const w = state.pool.find(function (x) { return x.id === b.getAttribute("data-lignore"); });
+        if (!w) return;
+        const st = store().getWordSrs(w);
+        store().setWordIgnored(w, !(st && st.ignored));
+        renderSidebar();
+        renderStage();
       });
     });
     root.querySelectorAll("[data-lhanzi]").forEach(function (b) {
@@ -2857,13 +3293,13 @@
     const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
       if (ev.key === "Escape") {
       closeModeMenu();
-      closeSettingsModal();
       closeHanziModal();
       closeSidebar();
       return;
     }
     if (tag === "input" || tag === "textarea" || tag === "select") return;
-    if (el("settingsModal")?.classList.contains("open") || el("hanziModal")?.classList.contains("open")) return;
+    if (el("hanziModal")?.classList.contains("open")) return;
+    if (global.S4Dict && typeof global.S4Dict.isOpen === "function" && global.S4Dict.isOpen()) return;
     const w = currentWord();
     if (!w || state.mode === "list" || state.mode === "match") return;
     const step = activeStepMode();
@@ -2873,11 +3309,16 @@
       speakWord(w);
       return;
     }
+    if (ev.key === "x" || ev.key === "X") {
+      ev.preventDefault();
+      ignoreCurrentWord();
+      return;
+    }
     if (step === "flashcard") {
-      const isSmartIntro = state.mode === "smart" && w._step === "flashcard";
+      const isSmartIntro = state.mode === "smart" && (Number(w._stage) || 0) === 0;
       if (isSmartIntro && (ev.key === " " || ev.key === "Enter")) {
         ev.preventDefault();
-        w._step = "quiz"; w._stage = 1; resetCardState(); prepareActiveCardInteractive(); renderStage();
+        if (!tapTooSoon()) completeSmartStep(true);
       } else if (!isSmartIntro && ev.key === " ") {
         ev.preventDefault();
         state.flipped = !state.flipped;
@@ -2886,7 +3327,7 @@
         ev.preventDefault();
         rateCurrent(Number(ev.key) - 1);
       }
-    } else if (step === "quiz" || (step === "listen" && (state.mode === "smart" || state.listenSub === "choice"))) {
+    } else if (step === "quiz" || (step === "listen" && isListenChoiceStep(w))) {
       if (!state.quizAnswered && ["1", "2", "3", "4"].includes(ev.key)) {
         const opt = state.quizOptions[Number(ev.key) - 1];
         if (opt) { ev.preventDefault(); handleQuizPick(opt.id); }
@@ -2894,7 +3335,7 @@
         ev.preventDefault();
         continueAfterQuiz();
       }
-    } else if ((step === "cloze" || (step === "listen" && state.listenSub === "dictation")) && state.clozeAnswered && ev.key === "Enter") {
+    } else if ((step === "cloze" || (step === "listen" && !isListenChoiceStep(w))) && (state.clozeLocked || state.clozeWrongWaiting) && ev.key === "Enter") {
       ev.preventDefault();
       continueAfterCloze();
     }
@@ -2945,6 +3386,7 @@
     readInitialParams();
     bindCustomUi();
     applyCourseAccent();
+    if (document.body) document.body.classList.toggle("dark", document.documentElement.classList.contains("dark"));
     syncThemeButton();
     renderSidebar();
     renderModeBar();
@@ -2964,10 +3406,6 @@
     el("btnCloseSidebar")?.addEventListener("click", closeSidebar);
     el("sidebarBackdrop")?.addEventListener("click", closeSidebar);
     el("btnReviewDue")?.addEventListener("click", function () { switchDeck("all", true); closeSidebar(); });
-    el("btnOpenSettings")?.addEventListener("click", openSettingsModal);
-    el("btnCloseSettings")?.addEventListener("click", closeSettingsModal);
-    el("btnSaveSettings")?.addEventListener("click", saveSettings);
-    el("settingsModal")?.addEventListener("click", function (e) { if (e.target === e.currentTarget) closeSettingsModal(); });
     el("btnCloseHanzi")?.addEventListener("click", closeHanziModal);
     el("hanziModal")?.addEventListener("click", function (e) { if (e.target === e.currentTarget) closeHanziModal(); });
     el("btnHwAnimate")?.addEventListener("click", function () {
@@ -2996,6 +3434,46 @@
 
     document.addEventListener("keydown", onKeyDown);
     global.addEventListener("lp-vocab-srs-updated", renderSidebar);
+    const stageHost = el("stageRoot");
+    if (stageHost) {
+      const openDictTrigger = function (trigger) {
+        if (!trigger || !global.S4Dict) return;
+        const term = trigger.getAttribute("data-dict-term");
+        if (!term) return;
+        const kind = trigger.getAttribute("data-dict-kind") || "";
+        const holder = (kind === "example" || (trigger.classList && trigger.classList.contains("lp-ex-tap-word")))
+          ? (trigger.closest && trigger.closest("li, .ex-item, .example-item, .ex-row, p, div"))
+          : null;
+        const contextSentence = holder && holder.textContent
+          ? holder.textContent.replace(/^[\s•·\-]+/, "").replace(/\s+/g, " ").trim().slice(0, 360)
+          : "";
+        global.S4Dict.open(term, {
+          kind: kind,
+          contextSentence: contextSentence,
+          parentWord: trigger.getAttribute("data-parent-word") || "",
+          parentDefVi: trigger.getAttribute("data-parent-vi") || "",
+          course: trigger.getAttribute("data-dict-course") || "ielts",
+          lang: state.lang === "zh" ? "zh" : "en"
+        });
+      };
+      stageHost.addEventListener("click", function (ev) {
+        const trigger = ev.target && ev.target.closest ? ev.target.closest("[data-dict-term]") : null;
+        if (!trigger) return;
+        const sel = global.getSelection && global.getSelection();
+        if (sel && !sel.isCollapsed && sel.toString().trim().length >= 2) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        openDictTrigger(trigger);
+      });
+      stageHost.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        const trigger = ev.target && ev.target.closest ? ev.target.closest("[data-dict-term]") : null;
+        if (!trigger || trigger.tagName === "BUTTON") return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        openDictTrigger(trigger);
+      });
+    }
     loadScopeData();
   }
 
