@@ -1,25 +1,24 @@
-# Spec 07c: Giao diện học từ kiểu cũ trong `/vocab/`
+# Spec 07c: Khôi phục giao diện học từ gốc trong 3 khóa & đồng bộ 7 chế độ cổ điển ở `/vocab/` (PA1)
 
-- **Mục tiêu:** Dựng lại bố cục học thẻ/SRS kiểu cũ (như `ielts/vocab`, `toeic/vocab`, `hsk/vocab`) ngay bên trong `/vocab/` mà vẫn giữ trọn tính năng mới (gộp ngôn ngữ EN/ZH/mở rộng, bộ từ cá nhân, Auto-Enrich 2 tầng, OCR, E2EE Sync).
-- **Phạm vi / Không làm:**
-  - *Làm:* Topbar 1 hàng gọn (dropdown mobile / tab ngang desktop), dải `stats-card` (`Hôm nay X/limit`, `Đã học`, `Ôn` + 4 panel `Chi tiết`, `Lịch`, `Âm thanh` offline, `Cài đặt`), Smart Learn 4 bước với 4 chấm `Bước 1/4` (`Flashcard → Trắc nghiệm → Điền từ → Chấm điểm SRS`), khung thẻ cũ (`fc-top-bar` + `fc-scroll-body` + `.fc-action-dock` ghim đáy) cho **Flashcard**, **Trắc nghiệm**, **Ghép cặp**, **Điền từ**, nâng `sw.js` (`lp-free-shell-v216`).
-  - *Không làm:* Không thêm tab `Nghe & Chính tả` riêng; không refactor thêm `lp-dict-trigger`; không đổi định dạng/key SRS cũ; không đụng tới dữ liệu hay hộp thoại OCR/bộ từ cá nhân; không tự `git commit`/`push` tại `D:\LinguaPath`.
+- **Mục tiêu:**
+  1. Khôi phục **100% nguyên bản** thẻ **`Từ vựng`** trong lưới cả 3 khóa (`IELTS` 7 phân hệ, `TOEIC` 6 phân hệ, `HSK` 9 phân hệ), gỡ `.lp-vocab-shortcut` thừa & gỡ `#lpVocabHubBanner` ở cả 3 trang từ vựng gốc (`ielts/vocab`, `toeic/vocab`, `hsk/vocab`).
+  2. Giữ thẻ **`Từ Vựng`** ở trang chủ (`index.html` → `vocab/index.html`) cho bộ từ cá nhân, OCR, Auto-Enrich, ngôn ngữ mở rộng & E2EE Sync — và nâng `/vocab/` lên đủ **7 chế độ** khớp luồng học gốc (`Học` mở sẵn + nút xanh `Đã hiểu →` → `Trắc nghiệm` 1 cột → `Nghe` → `Điền từ` câu có `_____`, `Ghép cặp` lưới trộn, nút `Gốc từ`, chuyển `Nạp thêm` vào Sidebar).
 - **Ràng buộc kỹ thuật:**
-  - Vanilla JS/CSS/HTML thuần, 0% emoji (inline `<svg>` only), Mobile-First `100dvh`, vùng chạm `>= 44px` trên nút hành động chính, tôn trọng `prefers-reduced-motion`.
-  - Tương thích theme Sáng/Tối/Ghibli và màu nhấn theo khóa (IELTS xanh dương / HSK đỏ).
-  - Bảo toàn 100% key SRS/day-log cũ (`s4_vocab_days_v2`, `lp_toeic_vocab_days_v1`, `lp_speaking_vocab_days_v1`, `lp_hsk_vocab_days_v1`, `lp_custom_vocab_days_v1`).
+  - Vanilla JS/CSS/HTML thuần, 0% emoji, Mobile-First `100dvh`, vùng chạm `>= 44px` trên nút chính, tôn trọng `prefers-reduced-motion`, bảo toàn 100% key SRS/day-log cũ.
+  - Không tự `git commit` / `git push` tại `D:\LinguaPath`.
 
 ## Bảng 4 bước & Tiêu chí nghiệm thu
-| Bước | Nội dung thực hiện | Tệp dự kiến | Tiêu chí kiểm chứng | Trạng thái |
-| :-: | :--- | :--- | :--- | :---: |
-| 1 | Tạo spec `07c-vocab-classic-card-ui.md` và cập nhật CSS/HTML khung `/vocab/` (topbar 1 hàng + dropdown mobile, slot `#statsHost`, khung `.flashcard-wrap` / `.fc-top-bar` / `.fc-scroll-body` / `.fc-action-dock` ghim đáy, `.steps`, `.stats-card`, `.cal-*`). | `docs/specs/07c-vocab-classic-card-ui.md`, `vocab/index.html` | `fast_check(js-syntax)`, HTML sạch, không tràn ngang ở `390×844`. | `[x]` |
-| 2 | Nâng `assets/lp-vocab-hub-engine.js`: `stats-card` + 4 panel (`Chi tiết`, `Lịch`, `Âm thanh`, `Cài đặt` đồng bộ `state.prefs`), dropdown chế độ mobile đồng bộ `#modeBar`, Smart Learn 4 bước + 4 chấm `Bước X/4`. Export `countNewLearnedToday` ở `assets/lp-vocab-store.js`. | `assets/lp-vocab-hub-engine.js`, `assets/lp-vocab-store.js` | `fast_check(js-syntax)`, đủ luồng 4 bước Smart Learn, giữ nguyên key SRS/day-log cũ. | `[x]` |
-| 3 | Dựng lại render 4 chế độ theo khung thẻ cũ (`fc-top-bar` + `fc-scroll-body` + `.fc-action-dock` ghim đáy): **Flashcard** (`def-box`/`ex-box`), **Trắc nghiệm**, **Ghép cặp**, **Điền từ**; giữ nguyên **Danh sách** và hộp thoại Thêm từ/OCR/bộ từ cá nhân. | `assets/lp-vocab-hub-engine.js` | Lật thẻ/chấm SRS/bộ từ cá nhân/OCR hoạt động trơn tru trên đủ 6 chế độ. | `[x]` |
-| 4 | Nâng `sw.js` (`lp-free-shell-v216`), chạy toàn bộ unit test (`node --test`), `fast_check(js-syntax, sw-audit)`, Browser QA Desktop `1280×800` + Mobile `390×844`, `ui-audit` → `verify-evidence` → `step-review` → chốt Converge `[x]`. | `sw.js`, `docs/specs/07c-vocab-classic-card-ui.md` | 0 lỗi console / HTTP `>= 400`, 0 tràn ngang Mobile, toàn bộ test & `sw-audit` PASS. | `[x]` |
+| Bước | Nội dung thực hiện | Tệp tác động | Trạng thái |
+| :-: | :--- | :--- | :---: |
+| 1 | Khôi phục thẻ `Từ vựng` trong lưới ở 3 khóa (`ielts`, `toeic`, `hsk`), khôi phục nhãn số phân hệ trên `index.html`, gỡ `.lp-vocab-shortcut` & `#lpVocabHubBanner` ở 3 trang từ vựng gốc. | `index.html`, `ielts/index.html`, `toeic/index.html`, `hsk/index.html`, `ielts/vocab/index.html`, `toeic/vocab/index.html`, `hsk/vocab/index.html` | `[x]` |
+| 2 | Cập nhật CSS/HTML `/vocab/index.html`: `.quiz-grid` 1 cột, `.match-grid` lưới trộn auto-fill, `.prompt-box`/`.blank`/`.cloze-input.{correct,wrong}`, `.sub-pill-row`, `.dock-btn-row`, slot `#sidebarLoadMore`, script `?v=4`. | `vocab/index.html` | `[x]` |
+| 3 | Nâng `assets/lp-vocab-hub-engine.js`: đủ 7 chế độ (`Học`, `Flashcard`, `Trắc nghiệm`, `Nghe`, `Ghép cặp`, `Điền từ`, `Danh sách`), Smart Learn 4 bước mở sẵn + nút xanh `Đã hiểu →`, `makeClozeSentence`, đổi chiều Trắc nghiệm, `Nghe` (`Chọn từ / Chính tả`), `Ghép cặp` lưới trộn, nút `Gốc từ`, chuyển `Nạp thêm` vào Sidebar. | `assets/lp-vocab-hub-engine.js` | `[x]` |
+| 4 | Nâng `sw.js` (`lp-free-shell-v217`), chạy toàn bộ kiểm tra tự động (107/107 unit test, `js-syntax`, `sw-audit`, inline JS, 0% emoji, 9 HTTP 200 + 24 DOM assertions). | `sw.js`, `docs/specs/07c-vocab-classic-card-ui.md` | `[x]` |
 
-## Đối chiếu lệch (Converge khi hoàn tất)
-- [x] Khớp đủ 4 bước trên code thực tế, bảo toàn 100% dữ liệu SRS/day-log cũ và bộ từ cá nhân/OCR (`+ Thêm từ` 3 tab, đóng bằng `Escape`, đổi EN ↔ ZH có `HSK Shooter`).
-- [x] Đã vá 2 lỗi thật do Browser QA phát hiện: export `countNewLearnedToday` trong `assets/lp-vocab-store.js` (`?v=3`) và override `html body header.topbar.lp-vocab-hub-topbar` để không tràn 8px ở `<= 960px`.
-- [x] Đã tinh chỉnh 3 chi tiết thị giác từ ảnh chụp Mobile `390×844`: scrollbar mảnh trên `.fc-scroll-body`, nhãn ngắn `Học 0 / Ôn 0` trong `#statsHost`, và nền kính mờ cho `.load-more-strip`.
-- [x] Đã kiểm tra tĩnh XSS/0% emoji, inline JS OK, `ui-audit` (`44px` SRS buttons, dark/light contrast, `prefers-reduced-motion`).
-- [x] **107/107 unit test PASS**, `fast_check(js-syntax, sw-audit)` PASS (`lp-free-shell-v216`, `precache_refs=34, missing=0`), Browser QA Desktop `1280×800` + Mobile `390×844` PASS (0 console error, 0 HTTP `>= 400`, 0 tràn ngang); không tự `git commit`/`push` tại `D:\LinguaPath`.
+## Đối chiếu lệch (Converge)
+- [x] **107/107** unit test PASS (`lp-vocab-store`, `lp-vocab-custom`, `lp-sync`, `lp-vocab-synonyms`, `lp-ai-verifier`, `ai-proxy-worker`, `sync-worker`).
+- [x] `fast_check(js-syntax, sw-audit)` PASS (`lp-free-shell-v217`, `precache_refs=34, missing=0`); inline `<script>` của cả 9 tệp `OK`; **0** emoji.
+- [x] **9/9 HTTP `200`** trên `127.0.0.1:8899` + **24/24 assertions** DOM/link/code PA1 PASS + **0** link lệch `../vocab/index.html` trong cả 3 khóa/roadmap.
+- [x] **13/13 E2E engine assertions PASS** (VM + toàn bộ ID thật từ `vocab/index.html` + `lp-vocab-synonyms.js` + `lp-vocab-store.js` + `lp-vocab-custom.js` + `lp-vocab-hub-engine.js`): đủ 7 chế độ ở `#modeBar` & `#modeDdMenu`, `Nạp thêm` chuyển sang `#sidebarLoadMore`, Smart Learn Bước 1 mở sẵn + nút xanh `Đã hiểu` + `Gốc từ` → Bước 2 `Trắc nghiệm` → Bước 3 `Nghe & Nhớ` → Bước 4 `Điền từ` có `_____`, `Flashcard` úp mặc định, `Trắc nghiệm` 3 nút hướng, `Nghe` 2 sub-mode, `Ghép cặp` lưới trộn 12 ô (`6 L + 6 R`), chuyển `ZH` hiện `HSK Shooter` & `data-course="hsk"`.
+- [ ] *Hạn chế môi trường (chưa chụp live Chrome):* `chrome_devtools` MCP không tìm thấy `DevToolsActivePort` (Chrome chưa bật `chrome://inspect/#remote-debugging`). Cần người dùng mở trực tiếp trên trình duyệt hoặc bật remote debugging nếu muốn chụp đối chiếu Desktop/Mobile.
+- [x] Chưa `git commit`/`push` tại `D:\LinguaPath` (đang chờ lệnh rõ từ bạn).

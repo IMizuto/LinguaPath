@@ -565,46 +565,80 @@
     html.dark .srs-btn.q2 { background: rgba(34,197,94,.20); border-color: rgba(74,222,128,.42); color: #86efac; }
     html.dark .srs-btn.q3 { background: rgba(59,130,246,.20); border-color: rgba(96,165,250,.42); color: #93c5fd; }
 
-    /* Quiz */
-    .quiz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    /* Quiz (classic 1-column options) */
+    .quiz-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
     .quiz-opt {
-      min-height: 58px; padding: 12px 14px; border-radius: 14px; text-align: left;
-      border: 1.5px solid var(--lg-hairline, var(--border));
+      min-height: 52px; padding: 12px 15px; border-radius: 12px; text-align: left;
+      border: 2px solid var(--lg-hairline, var(--border));
       background: var(--lg-surface, var(--card));
       color: var(--lg-ink, var(--text));
-      font-size: 14px; font-weight: 700; line-height: 1.35; cursor: pointer;
+      font-size: 14.5px; font-weight: 500; line-height: 1.45; cursor: pointer;
+      overflow-wrap: anywhere; word-break: break-word;
       transition: border-color .15s ease, background .15s ease, transform .1s ease;
     }
     .quiz-opt:hover:not(:disabled) { border-color: var(--lg-accent, var(--primary)); }
-    .quiz-opt:active:not(:disabled) { transform: scale(0.98); }
+    .quiz-opt:active:not(:disabled) { transform: scale(0.99); }
     .quiz-opt:disabled { cursor: default; }
-    .quiz-opt.is-correct { border-color: var(--success); background: var(--success-soft); color: var(--lg-ink, var(--text)); }
-    .quiz-opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--lg-ink, var(--text)); }
+    .quiz-opt.is-correct { border-color: var(--success) !important; background: var(--success-soft) !important; color: var(--lg-ink, var(--text)); font-weight: 700; }
+    .quiz-opt.is-wrong { border-color: var(--danger) !important; background: var(--danger-soft) !important; color: var(--lg-ink, var(--text)); }
 
-    /* Match */
-    .match-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    /* Sub-mode pill bar (Quiz dir / Listen sub) */
+    .sub-pill-row { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .sub-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-height: 30px; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-wash, var(--card)); color: var(--lg-ink, var(--text));
+      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .sub-pill:hover { border-color: var(--lg-accent, var(--primary)); }
+    .sub-pill.active { background: var(--lg-accent, var(--primary)); color: #fff; border-color: transparent; }
+    html.dark .sub-pill.active { color: #091b18; }
+
+    /* Match (classic single mixed grid) */
+    .match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 9px; }
     .match-tile {
-      min-height: 54px; padding: 10px 12px; border-radius: 12px; text-align: left;
-      border: 1.5px solid var(--lg-hairline, var(--border));
+      min-height: 70px; padding: 11px 10px; border-radius: 12px; text-align: center;
+      border: 2px solid var(--lg-hairline, var(--border));
       background: var(--lg-surface, var(--card));
-      color: var(--lg-ink, var(--text)); font-size: 13.5px; line-height: 1.35;
-      cursor: pointer; transition: border-color .15s ease, background .15s ease, opacity .2s ease;
+      color: var(--lg-ink, var(--text)); font-size: 13.5px; font-weight: 600; line-height: 1.35;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; user-select: none; overflow-wrap: anywhere;
+      transition: border-color .15s ease, background .15s ease, opacity .2s ease;
     }
     .match-tile.selected { border-color: var(--lg-accent, var(--primary)); background: var(--primary-soft); }
-    .match-tile.matched { border-color: var(--success); background: var(--success-soft); opacity: 0.55; cursor: default; }
+    .match-tile.matched { border-color: var(--success); background: var(--success-soft); opacity: 0.22; pointer-events: none; cursor: default; }
     .match-tile.wrong { border-color: var(--danger); background: var(--danger-soft); }
-    .lp-match-cue { font-size: 11.5px; font-weight: 700; color: var(--warn); margin-top: 3px; }
+    .lp-match-cue { font-size: 11px; font-weight: 700; color: var(--warn); margin-top: 2px; }
 
-    /* Cloze */
+    /* Cloze / Dictation (classic sentence prompt & blank) */
+    .prompt-box {
+      font-size: 16px; line-height: 1.55; padding: 13px 14px; border-radius: 12px;
+      background: var(--lg-wash, var(--bg)); border: 1px solid var(--lg-hairline, var(--border));
+      color: var(--lg-ink, var(--text)); max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
+    }
+    .blank {
+      color: var(--lg-accent, var(--primary)); font-weight: 800;
+      border-bottom: 2px solid currentColor; padding: 0 7px;
+    }
+    .blank.correct { color: var(--success); border-bottom-color: var(--success); }
+    .blank.wrong { color: var(--danger); border-bottom-color: var(--danger); }
     .cloze-input {
       width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 12px;
       border: 2px solid var(--lg-hairline, var(--border));
       background: var(--lg-surface, var(--card));
       color: var(--lg-ink, var(--text)); font-size: 17px; font-weight: 700; text-align: center;
-      outline: none;
+      outline: none; transition: border-color .15s ease, background .15s ease, color .15s ease;
     }
     .cloze-input:focus { border-color: var(--lg-accent, var(--primary)); }
+    .cloze-input.correct { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.16) !important; color: var(--success) !important; }
+    .cloze-input.wrong { border-color: #ef4444 !important; background: rgba(239, 68, 68, 0.15) !important; color: var(--danger) !important; }
+    .dock-btn-row { display: flex; gap: 8px; width: 100%; }
+    .dock-btn-row > .lp-btn { flex: 1; min-width: 0; }
+    .audio-pill.is-dict { color: var(--lg-accent, var(--primary)); border-color: rgba(37, 99, 235, 0.28); }
+    html[data-course="hsk"] .audio-pill.is-dict { border-color: rgba(220, 38, 38, 0.30); }
+    .sb-load-more { display: flex; flex-direction: column; gap: 6px; }
+    .sb-load-more:empty { display: none; }
     .feedback-box {
       padding: 11px 13px; border-radius: 12px; font-size: 13.5px; font-weight: 700; line-height: 1.45;
     }
@@ -931,6 +965,7 @@
         <select class="sb-select" id="topicSelect" aria-label="Lọc theo chủ đề" style="display:none;"></select>
       </div>
 
+      <div class="sb-load-more" id="sidebarLoadMore"></div>
       <div class="aux-note" id="auxNote"></div>
     </div>
   </aside>
@@ -1169,7 +1204,7 @@
   <script src="../assets/lp-vocab-synonyms.js?v=1"></script>
   <script src="../assets/lp-vocab-store.js?v=3"></script>
   <script src="../assets/lp-vocab-custom.js?v=1"></script>
-  <script src="../assets/lp-vocab-hub-engine.js?v=3"></script>
+  <script src="../assets/lp-vocab-hub-engine.js?v=4"></script>
   <script src="../auth.js?v=42"></script>
   <script src="../assets/ghibli/ghibli-theme.js?v=29"></script>
   <script src="../assets/s4-offline.js?v=2"></script>
