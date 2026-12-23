@@ -45,4 +45,6 @@
       ]
     }
   }
+  // Optional edge rate limiter to protect D1 under distributed traffic.
+  // ,"ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }]
 }

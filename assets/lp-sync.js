@@ -18,7 +18,7 @@
   const SYNC_CHANNEL_NAME = "lp_e2ee_sync_bus_v1";
   const DEFAULT_SYNC_URL = "https://linguapath-sync.hoangtheanh398.workers.dev";
   const MAX_VAULT_BYTES = 512 * 1024;
-  const KEEPALIVE_MAX_BODY_BYTES = 56 * 1024;
+  const KEEPALIVE_MAX_BODY_BYTES = 60 * 1024;
   const PUSH_DEBOUNCE_MS = 4000;
   const PULL_MIN_INTERVAL_MS = 25000;
   const MAX_CONFLICT_RETRIES = 3;
@@ -721,6 +721,7 @@
     let cachedKeysCode = "";
     let pushTimer = null;
     let inFlightSync = null;
+    let inFlightPush = null;
     let lastPullAttemptAt = 0;
     let channel = null;
     let initialized = false;
@@ -870,10 +871,16 @@
       return cachedKeys;
     }
 
+    function getSyncPrefKeys() {
+      return (auth && Array.isArray(auth.syncPrefKeys) && auth.syncPrefKeys.length)
+        ? auth.syncPrefKeys
+        : SYNC_PREF_KEYS;
+    }
+
     function readLocalPrefs() {
       if (auth && typeof auth.readSyncPrefs === "function") return auth.readSyncPrefs();
       const prefs = {};
-      SYNC_PREF_KEYS.forEach(k => {
+      getSyncPrefKeys().forEach(k => {
         const v = safeGet(k);
         if (v !== null) prefs[k] = v;
       });
@@ -886,7 +893,7 @@
         return;
       }
       if (!prefs || typeof prefs !== "object") return;
-      SYNC_PREF_KEYS.forEach(k => {
+      getSyncPrefKeys().forEach(k => {
         if (prefs[k] !== undefined && prefs[k] !== null) safeSet(k, String(prefs[k]));
         else safeRemove(k);
       });
@@ -905,7 +912,7 @@
     function mergePrefs(localPrefs, remotePrefs, preferLocal) {
       const out = Object.assign({}, preferLocal ? remotePrefs : localPrefs, preferLocal ? localPrefs : remotePrefs);
       const clean = {};
-      SYNC_PREF_KEYS.forEach(k => {
+      getSyncPrefKeys().forEach(k => {
         if (out[k] !== undefined && out[k] !== null) clean[k] = String(out[k]);
       });
       return clean;
@@ -954,11 +961,11 @@
       const prefsChanged = !sameFlatMap(localPrefs, mergedPrefs);
       const tombsChanged = JSON.stringify(localTombs || {}) !== JSON.stringify(mergedTombs || {});
 
-      if (tombsChanged && auth && typeof auth.setTombstones === "function") {
-        auth.setTombstones(mergedTombs);
-      }
       if (progressChanged && auth && typeof auth.writeProgress === "function") {
         auth.writeProgress(mergedProgress);
+      }
+      if (tombsChanged && auth && typeof auth.setTombstones === "function") {
+        auth.setTombstones(mergedTombs);
       }
       if (prefsChanged) {
         writeLocalPrefs(mergedPrefs);
@@ -1080,16 +1087,15 @@
 
         const remoteRev = Number(data.rev || 0);
         const remoteSnapshot = await decryptSnapshot(keys, data.payloadB64, remoteRev);
-        const updatedMeta = writeMeta({
+        // Apply merged progress BEFORE advancing meta.rev so storage failures never skip a remote revision.
+        const applied = applyMergedSnapshot(remoteSnapshot, Object.assign({}, meta, { rev: remoteRev }));
+        const needPushBack = applied.remoteNeedsUpdate || meta.dirty;
+        writeMeta({
           rev: remoteRev,
           lastSyncAt: Date.now(),
           lastError: "",
           remoteDeleted: false,
-          lastSizeBytes: Number(data.sizeBytes || 0)
-        });
-        const applied = applyMergedSnapshot(remoteSnapshot, updatedMeta);
-        const needPushBack = applied.remoteNeedsUpdate || updatedMeta.dirty;
-        writeMeta({
+          lastSizeBytes: Number(data.sizeBytes || 0),
           status: needPushBack ? "pending" : "synced",
           dirty: needPushBack
         });
@@ -1112,101 +1118,121 @@
     }
 
     async function pushNow(opts) {
-      const o = opts || {};
-      const keys = await getDerivedKeys();
-      if (!keys) return { ok: false, disabled: true };
+      if (inFlightPush) return inFlightPush;
+      inFlightPush = (async () => {
+        const o = opts || {};
+        const keys = await getDerivedKeys();
+        if (!keys) return { ok: false, disabled: true };
 
-      if (typeof root.navigator !== "undefined" && root.navigator.onLine === false) {
-        writeMeta({ status: "offline", lastError: "Thiết bị đang ngoại tuyến." });
-        return { ok: false, offline: true };
-      }
-
-      let meta = readMeta();
-      if (meta.remoteDeleted && !o.forceRecreate) {
-        return { ok: false, remoteDeleted: true };
-      }
-      if (!meta.dirty && !o.force) {
-        return { ok: true, skipped: true, rev: meta.rev };
-      }
-
-      writeMeta({ status: "syncing", lastError: "" });
-
-      for (let attempt = 0; attempt <= MAX_CONFLICT_RETRIES; attempt++) {
-        meta = readMeta();
-        const expectedRev = Number(meta.rev || 0);
-        const targetRev = expectedRev + 1;
-        const snapshot = buildSnapshotPayload(meta.localTs || Date.now());
-        let packed;
-        try {
-          packed = await encryptSnapshot(keys, snapshot, targetRev);
-        } catch (err) {
-          const msg = err && err.message ? err.message : "Lỗi mã hóa dữ liệu đồng bộ.";
-          writeMeta({ status: "error", lastError: msg });
-          return { ok: false, error: msg };
+        if (typeof root.navigator !== "undefined" && root.navigator.onLine === false) {
+          writeMeta({ status: "offline", lastError: "Thiết bị đang ngoại tuyến." });
+          return { ok: false, offline: true };
         }
 
-        if (o.keepalive && packed.sizeBytes > KEEPALIVE_MAX_BODY_BYTES) {
-          return { ok: false, skippedKeepalive: true };
+        let meta = readMeta();
+        if (meta.remoteDeleted && !o.forceRecreate) {
+          return { ok: false, remoteDeleted: true };
+        }
+        if (!meta.dirty && !o.force) {
+          return { ok: true, skipped: true, rev: meta.rev };
         }
 
-        try {
-          const res = await apiRequest(keys, "PUT", {
-            body: { expectedRev, payloadB64: packed.payloadB64 },
-            keepalive: Boolean(o.keepalive)
-          });
-          const data = await res.json().catch(() => ({}));
+        let markedSyncing = false;
+        const markSyncing = () => {
+          if (markedSyncing) return;
+          markedSyncing = true;
+          writeMeta({ status: "syncing", lastError: "" });
+        };
+        const te = new TextEncoder();
 
-          if (res.ok) {
-            const nextRev = Number(data.rev || targetRev);
-            const now = Date.now();
-            writeMeta({
-              rev: nextRev,
-              dirty: false,
-              status: "synced",
-              lastPushAt: now,
-              lastSyncAt: now,
-              lastError: "",
-              remoteDeleted: false,
-              lastSizeBytes: Number(data.sizeBytes || packed.sizeBytes)
+        for (let attempt = 0; attempt <= MAX_CONFLICT_RETRIES; attempt++) {
+          meta = readMeta();
+          const expectedRev = Number(meta.rev || 0);
+          const targetRev = expectedRev + 1;
+          const snapshot = buildSnapshotPayload(meta.localTs || Date.now());
+          let packed;
+          try {
+            packed = await encryptSnapshot(keys, snapshot, targetRev);
+          } catch (err) {
+            const msg = err && err.message ? err.message : "Lỗi mã hóa dữ liệu đồng bộ.";
+            writeMeta({ status: "error", lastError: msg });
+            return { ok: false, error: msg };
+          }
+
+          const reqBodyObj = { expectedRev, payloadB64: packed.payloadB64 };
+          if (o.keepalive) {
+            const jsonBytes = te.encode(JSON.stringify(reqBodyObj)).byteLength;
+            if (jsonBytes > KEEPALIVE_MAX_BODY_BYTES) {
+              return { ok: false, skippedKeepalive: true };
+            }
+          }
+
+          markSyncing();
+
+          try {
+            const res = await apiRequest(keys, "PUT", {
+              body: reqBodyObj,
+              keepalive: Boolean(o.keepalive)
             });
-            postBus({ type: "meta-updated", rev: nextRev });
-            return { ok: true, rev: nextRev, sizeBytes: Number(data.sizeBytes || packed.sizeBytes) };
-          }
+            const data = await res.json().catch(() => ({}));
 
-          if (res.status === 409 && data && data.payloadB64) {
-            const conflictRev = Number(data.rev || 0);
-            const remoteSnap = await decryptSnapshot(keys, data.payloadB64, conflictRev);
-            const mAfterRev = writeMeta({ rev: conflictRev, dirty: true });
-            applyMergedSnapshot(remoteSnap, mAfterRev);
-            continue;
-          }
+            if (res.ok) {
+              const nextRev = Number(data.rev || targetRev);
+              const now = Date.now();
+              writeMeta({
+                rev: nextRev,
+                dirty: false,
+                status: "synced",
+                lastPushAt: now,
+                lastSyncAt: now,
+                lastError: "",
+                remoteDeleted: false,
+                lastSizeBytes: Number(data.sizeBytes || packed.sizeBytes)
+              });
+              postBus({ type: "meta-updated", rev: nextRev });
+              return { ok: true, rev: nextRev, sizeBytes: Number(data.sizeBytes || packed.sizeBytes) };
+            }
 
-          if (res.status === 404 && expectedRev > 0 && !o.forceRecreate) {
+            if (res.status === 409 && data && data.payloadB64) {
+              const conflictRev = Number(data.rev || 0);
+              const remoteSnap = await decryptSnapshot(keys, data.payloadB64, conflictRev);
+              applyMergedSnapshot(remoteSnap, Object.assign({}, meta, { rev: conflictRev, dirty: true }));
+              writeMeta({ rev: conflictRev, dirty: true });
+              continue;
+            }
+
+            if (res.status === 404 && expectedRev > 0 && !o.forceRecreate) {
+              writeMeta({
+                status: "error",
+                remoteDeleted: true,
+                dirty: false,
+                lastError: "Hòm dữ liệu trên mây đã bị xóa từ thiết bị khác."
+              });
+              return { ok: false, remoteDeleted: true };
+            }
+
+            const msg = friendlySyncError(res.status, data.code, data.error);
+            writeMeta({ status: "error", lastError: msg });
+            return { ok: false, status: res.status, error: msg };
+          } catch (err) {
+            const msg = err && err.message ? err.message : "Lỗi mạng khi đẩy dữ liệu đồng bộ.";
             writeMeta({
-              status: "error",
-              remoteDeleted: true,
-              dirty: false,
-              lastError: "Hòm dữ liệu trên mây đã bị xóa từ thiết bị khác."
+              status: (typeof root.navigator !== "undefined" && root.navigator.onLine === false) ? "offline" : "error",
+              lastError: msg
             });
-            return { ok: false, remoteDeleted: true };
+            return { ok: false, error: msg };
           }
-
-          const msg = friendlySyncError(res.status, data.code, data.error);
-          writeMeta({ status: "error", lastError: msg });
-          return { ok: false, status: res.status, error: msg };
-        } catch (err) {
-          const msg = err && err.message ? err.message : "Lỗi mạng khi đẩy dữ liệu đồng bộ.";
-          writeMeta({
-            status: (typeof root.navigator !== "undefined" && root.navigator.onLine === false) ? "offline" : "error",
-            lastError: msg
-          });
-          return { ok: false, error: msg };
         }
-      }
 
-      const conflictMsg = "Xung đột đồng bộ liên tiếp, vui lòng bấm Đồng bộ ngay để thử lại.";
-      writeMeta({ status: "error", lastError: conflictMsg });
-      return { ok: false, error: conflictMsg };
+        const conflictMsg = "Xung đột đồng bộ liên tiếp, vui lòng bấm Đồng bộ ngay để thử lại.";
+        writeMeta({ status: "error", lastError: conflictMsg });
+        return { ok: false, error: conflictMsg };
+      })();
+      try {
+        return await inFlightPush;
+      } finally {
+        inFlightPush = null;
+      }
     }
 
     async function syncNow(opts) {

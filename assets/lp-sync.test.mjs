@@ -410,4 +410,187 @@ describe('LPSync E2EE & QR & Engine', () => {
     engine.init();
     assert.equal(emitCount, 1);
   });
+
+  it('exposes single-source progress keys, rolls back writeProgress on quota failure, and short-circuits sameProgress', () => {
+    const source = readFileSync(new URL('../auth.js', import.meta.url), 'utf8');
+    let failOnKey = '';
+    const backing = new Map([
+      ['lp_custom_decks_v1', JSON.stringify([{ id: 'd1', name: 'My Deck' }])],
+      ['lp_custom_vocab_v1', JSON.stringify({ w1: { id: 'w1', word: 'serendipity' } })],
+      ['lp_custom_vocab_srs_v1', JSON.stringify({ w1: { reps: 2 } })],
+      ['lp_custom_vocab_days_v1', JSON.stringify({ '2026-12-23': ['w1'] })],
+      ['s4_grammar_done', JSON.stringify({ g1: true })]
+    ]);
+    class Storage {
+      get length() { return backing.size; }
+      key(i) { return Array.from(backing.keys())[i] ?? null; }
+      getItem(k) { return backing.has(k) ? backing.get(k) : null; }
+      setItem(k, v) {
+        if (failOnKey && k === failOnKey) {
+          const err = new Error('QuotaExceededError');
+          err.name = 'QuotaExceededError';
+          throw err;
+        }
+        backing.set(String(k), String(v));
+      }
+      removeItem(k) { backing.delete(String(k)); }
+    }
+    const localStorage = new Storage();
+    const window = {
+      addEventListener() {},
+      LPSync: {
+        createSyncEngine() {},
+        getDefaultEngine: ({ auth }) => ({ auth, schedulePush() {} })
+      }
+    };
+    const document = { readyState: 'loading', addEventListener() {} };
+    runInNewContext(source, { window, document, Storage, localStorage }, { filename: 'auth.js' });
+
+    const api = window.S4Auth;
+    for (const k of ['lp_custom_decks_v1', 'lp_custom_vocab_v1', 'lp_custom_vocab_srs_v1', 'lp_custom_vocab_days_v1']) {
+      assert.equal(api.isProgressKey(k), true, `expected ${k} to be tracked`);
+    }
+    assert.equal(api.isProgressKey('lp_e2ee_sync_code_v1'), false);
+    const snap = api.readProgress();
+    assert.ok(snap.lp_custom_decks_v1 && snap.lp_custom_vocab_v1 && snap.lp_custom_vocab_srs_v1 && snap.lp_custom_vocab_days_v1);
+
+    const adapter = api.getSyncEngine().auth;
+    assert.equal(Array.isArray(adapter.syncPrefKeys), true);
+    assert.deepEqual(adapter.syncPrefKeys, api.SYNC_PREF_KEYS);
+    assert.equal(adapter.sameProgress(snap, { ...snap }), true);
+    assert.equal(adapter.sameProgress(snap, { ...snap, s4_grammar_done: '{}' }), false);
+
+    // Simulate QuotaExceededError mid-way through writeProgress -> all previous keys stay intact
+    const before = api.readProgress();
+    failOnKey = 'lp_custom_vocab_srs_v1';
+    assert.throws(() => adapter.writeProgress({
+      s4_grammar_done: JSON.stringify({ g1: true, g2: true }),
+      lp_custom_decks_v1: JSON.stringify([]),
+      lp_custom_vocab_srs_v1: JSON.stringify({ w1: { reps: 99 } })
+    }), /QuotaExceededError/);
+    failOnKey = '';
+    assert.deepEqual(api.readProgress(), before);
+  });
+
+  it('keeps meta.rev unchanged when applyMergedSnapshot throws during pullNow()', async () => {
+    resetState();
+    const db = createMockD1();
+    const fetchFn = makeWorkerFetch(db);
+    const storeA = makeMemoryStorage({ s4_vocab_srs_v1: JSON.stringify({ alpha: { rep: 1 } }) });
+    const engineA = LPSync.createSyncEngine({ storage: storeA, fetch: fetchFn, auth: makeDeviceAuthBridge(storeA) });
+    const created = await engineA.enableNewVault();
+    assert.equal(created.rev, 1);
+
+    const storeB = makeMemoryStorage({
+      [LPSync.SYNC_CODE_KEY]: created.syncCode,
+      [LPSync.SYNC_META_KEY]: JSON.stringify({ rev: 0, dirty: false, status: 'idle', deviceId: 'dev-b' })
+    });
+    const baseAuthB = makeDeviceAuthBridge(storeB);
+    baseAuthB.writeProgress = () => {
+      throw new Error('QuotaExceededError');
+    };
+    const engineB = LPSync.createSyncEngine({ storage: storeB, fetch: fetchFn, auth: baseAuthB });
+    const res = await engineB.pullNow();
+    assert.equal(res.ok, false);
+    assert.match(res.error, /QuotaExceededError/);
+    assert.equal(engineB.getStatus().rev, 0);
+    assert.equal(engineB.getStatus().status, 'error');
+  });
+
+  it('skips oversized keepalive JSON payloads without sticking status to syncing', async () => {
+    // 65,000 random base62 chars (~5.95 bits/char) gzip to ~48-50 KB (<60 KB binary),
+    // yet base64 JSON expands by ~33% to ~65-67 KB (>60 KB keepalive limit).
+    let seed = 0x12345678;
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let randomBlob = '';
+    for (let i = 0; i < 65000; i++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      randomBlob += chars[seed % chars.length];
+    }
+    const code = LPSync.generateSyncCode();
+    let fetchCalls = 0;
+    const store = makeMemoryStorage({
+      [LPSync.SYNC_CODE_KEY]: code,
+      [LPSync.SYNC_META_KEY]: JSON.stringify({ rev: 1, dirty: true, status: 'pending', deviceId: 'dev-k' }),
+      s4_vocab_srs_v1: JSON.stringify({ big: randomBlob })
+    });
+    const engine = LPSync.createSyncEngine({
+      storage: store,
+      fetch: async () => {
+        fetchCalls += 1;
+        return new Response(JSON.stringify({ ok: true, rev: 2 }), { status: 200 });
+      },
+      auth: makeDeviceAuthBridge(store)
+    });
+
+    const res = await engine.pushNow({ keepalive: true });
+    assert.equal(res.ok, false);
+    assert.equal(res.skippedKeepalive, true);
+    assert.equal(fetchCalls, 0);
+    assert.equal(engine.getStatus().status, 'pending');
+    assert.equal(engine.getStatus().dirty, true);
+  });
+
+  it('coalesces concurrent pushNow() calls into a single PUT request', async () => {
+    resetState();
+    const db = createMockD1();
+    const baseFetch = makeWorkerFetch(db);
+    let putCount = 0;
+    const store = makeMemoryStorage({
+      [LPSync.SYNC_CODE_KEY]: LPSync.generateSyncCode(),
+      [LPSync.SYNC_META_KEY]: JSON.stringify({ rev: 0, dirty: true, status: 'pending', deviceId: 'dev-c' }),
+      s4_vocab_srs_v1: JSON.stringify({ word: { rep: 2 } })
+    });
+    const engine = LPSync.createSyncEngine({
+      storage: store,
+      fetch: async (url, init = {}) => {
+        if ((init.method || 'GET') === 'PUT') {
+          putCount += 1;
+          await new Promise(r => setTimeout(r, 25));
+        }
+        return baseFetch(url, init);
+      },
+      auth: makeDeviceAuthBridge(store)
+    });
+
+    const [r1, r2] = await Promise.all([engine.pushNow(), engine.pushNow()]);
+    assert.equal(r1.ok, true);
+    assert.equal(r2.ok, true);
+    assert.equal(r1.rev, 1);
+    assert.equal(r2.rev, 1);
+    assert.equal(putCount, 1);
+  });
+
+  it('keeps meta.rev unchanged and avoids writing tombstones when applyMergedSnapshot throws during pushNow() 409 conflict', async () => {
+    resetState();
+    const db = createMockD1();
+    const fetchFn = makeWorkerFetch(db);
+    const storeA = makeMemoryStorage({
+      s4_vocab_srs_v1: JSON.stringify({ alpha: { rep: 2 } })
+    });
+    const authA = makeDeviceAuthBridge(storeA);
+    authA.getTombstones = () => ({ done: { g1: 1700000000000 }, maps: {}, subs: {}, drafts: {} });
+    const engineA = LPSync.createSyncEngine({ storage: storeA, fetch: fetchFn, auth: authA });
+    const created = await engineA.enableNewVault();
+    assert.equal(created.rev, 1);
+
+    const storeB = makeMemoryStorage({
+      [LPSync.SYNC_CODE_KEY]: created.syncCode,
+      [LPSync.SYNC_META_KEY]: JSON.stringify({ rev: 0, dirty: true, status: 'pending', deviceId: 'dev-b' }),
+      s4_vocab_srs_v1: JSON.stringify({ beta: { rep: 1 } })
+    });
+    const authB = makeDeviceAuthBridge(storeB);
+    let tombstonesWritten = false;
+    authB.setTombstones = () => { tombstonesWritten = true; };
+    authB.writeProgress = () => {
+      throw new Error('QuotaExceededError');
+    };
+    const engineB = LPSync.createSyncEngine({ storage: storeB, fetch: fetchFn, auth: authB });
+
+    const res = await engineB.pushNow();
+    assert.equal(res.ok, false);
+    assert.match(res.error, /QuotaExceededError/);
+    assert.equal(engineB.getStatus().rev, 0);
+    assert.equal(tombstonesWritten, false);
+  });
 });

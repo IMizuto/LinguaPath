@@ -302,4 +302,20 @@ describe('linguapath-sync worker', () => {
     assert.equal(db.rows.has('b'.repeat(64)), false);
     assert.equal(db.rows.has('c'.repeat(64)), true);
   });
+
+  it('enforces optional RATE_LIMITER binding and fails open on limiter errors', async () => {
+    const blockedEnv = makeEnv(db, {
+      RATE_LIMITER: { limit: async () => ({ success: false }) }
+    });
+    const blockedRes = await worker.fetch(makeReq(`/v1/vault/${VAULT_A}`), blockedEnv);
+    assert.equal(blockedRes.status, 429);
+    const blockedBody = await blockedRes.json();
+    assert.equal(blockedBody.code, 'RATE_LIMITED');
+
+    const brokenEnv = makeEnv(db, {
+      RATE_LIMITER: { limit: async () => { throw new Error('limiter down'); } }
+    });
+    const okRes = await worker.fetch(makeReq(`/v1/vault/${VAULT_A}`), brokenEnv);
+    assert.equal(okRes.status, 404);
+  });
 });

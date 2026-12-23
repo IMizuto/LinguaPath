@@ -1002,34 +1002,18 @@
   <script src="../assets/s4-ui.js?v=71"></script>
   <script src="../assets/s4-offline.js"></script>
   <script src="../assets/lp-ai-verifier.js?v=13"></script>
-  <script src="../assets/lp-sync.js?v=2"></script>
-  <script src="../auth.js?v=47"></script>
+  <script src="../assets/lp-sync.js?v=3"></script>
+  <script src="../auth.js?v=48"></script>
   <script src="../assets/ghibli/ghibli-theme.js?v=30"></script>
   <script>
   (function () {
-    const EXTRA_BACKUP_KEYS = [
-      "lp_submissions_history", "lp_reading_submissions_v1", "lp_listening_submissions_v1",
-      "lp_speaking_done_v1", "lp_speaking_last_v1", "lp_speaking_notes_v1",
-      "lp_speaking_submissions_v1", "lp_speaking_prefs_v1",
-      "lp_speaking_vocab_srs_v1", "lp_speaking_vocab_days_v1",
-      "lp_speaking_vocab_settings_v1", "lp_speaking_vocab_session_v1",
-      "lp_hsk_vocab_srs_v1", "lp_hsk_vocab_days_v1",
-      "lp_hsk_vocab_settings_v1", "lp_hsk_vocab_session_v1",
-      "lp_library_vocab_v1", "lp_library_meta_v1",
-      "lp_hsk_lessons_done_v1", "lp_hsk_lessons_last_v1", "lp_hsk_workbook_done_v1",
-      "lp_hsk_grammar_done_v1", "lp_hsk_grammar_last_v1", "lp_hsk_mw_done_v1",
-      "lp_hsk_writing_done_v1", "lp_hsk_writing_drafts_v1",
-      "lp_hsk_listening_done_v1", "lp_hsk_listening_last_v1",
-      "lp_hsk_reading_done_v1", "lp_hsk_reading_last_v1",
-      "lp_hsk_speaking_done_v1", "lp_hsk_mock_results_v1", "lp_hskk_mock_results_v1",
-      "lp_hsk_shooter_best_v1", "lp_hsk_shooter_prefs_v1",
-      "lp_hsk_roadmap_v1", "lp_ted_shadow_lang",
-      "lp_ielts_roadmap_v1", "lp_ielts_foundation_done_v1", "lp_ielts_foundation_srs_v1"
-    ];
-    const HTML_CACHE_KEYS = [
+    const FALLBACK_HTML_CACHE_KEYS = [
       "s4_listen_last_rendered_html", "s4_listen_last_sidebar_html", "s4_listen_last_lesson_cache",
       "s4_read_last_rendered_html", "s4_read_last_sidebar_html", "s4_read_last_lesson_cache"
     ];
+    const HTML_CACHE_KEYS = (window.S4Auth && Array.isArray(window.S4Auth.HTML_CACHE_KEYS))
+      ? window.S4Auth.HTML_CACHE_KEYS
+      : FALLBACK_HTML_CACHE_KEYS;
     const SENSITIVE_KEYS = [
       "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "lp_ai_proxy_url_v1", "lp_ai_judge_passkey_v1", "lp_ai_verifier_model_v1", "lp_local_profile_v1", "s4_fb_admin_auth_v1",
       "lp_e2ee_sync_code_v1", "lp_e2ee_sync_meta_v1", "lp_e2ee_sync_url_v1", "lp_e2ee_sync_tombs_v1"
@@ -1037,8 +1021,11 @@
 
     function isProgressKey(k) {
       if (!k) return false;
+      if (window.S4Auth && typeof window.S4Auth.isProgressKey === "function") {
+        return window.S4Auth.isProgressKey(k);
+      }
       if (k.startsWith("lp_e2ee_sync_")) return false;
-      if (EXTRA_BACKUP_KEYS.includes(k) || k.startsWith("lp_pz_draft_") || k.startsWith("lp_toeic_")) return true;
+      if (k.startsWith("lp_custom_") || k.startsWith("lp_pz_draft_") || k.startsWith("lp_toeic_")) return true;
       if (!k.startsWith("s4_") || k.startsWith("s4_auth_") || k === "s4_fb_admin_auth_v1") return false;
       if (k === "s4_vocab_dark" || k === "s4_theme_style" || k === "s4_theme_mode" || k === "s4_dock_min" || k === "s4_dock_hidden" || k.startsWith("s4_ghibli_")) return false;
       if (k.endsWith("_last_rendered_html") || k.endsWith("_last_sidebar_html") || k.endsWith("_last_lesson_cache")) return false;
@@ -1469,10 +1456,9 @@
 
     // Export / Import JSON Backup
     document.getElementById("btnExportBackup")?.addEventListener("click", () => {
-      const items = {};
-      Object.keys(localStorage).filter(isProgressKey).forEach(k => {
-        items[k] = localStorage.getItem(k);
-      });
+      const items = (window.S4Auth && typeof window.S4Auth.readProgress === "function")
+        ? window.S4Auth.readProgress()
+        : Object.fromEntries(Object.keys(localStorage).filter(isProgressKey).map(k => [k, localStorage.getItem(k)]));
       const fileName = "LinguaPath_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
       const payload = JSON.stringify({ app: "study4-all", version: 1, exportedAt: new Date().toISOString(), items });
       if (window.AndroidBridge && typeof window.AndroidBridge.saveTextFile === "function") {
@@ -1551,22 +1537,27 @@
             })
           : confirm("Xác nhận lần cuối: Xóa TOÀN BỘ tiến độ học?");
         if (!ok) return;
+        const eng = window.S4Auth?.getSyncEngine?.();
+        if (eng && typeof eng.disconnectLocal === "function") {
+          try { eng.disconnectLocal(); } catch (e) {}
+        }
+        SENSITIVE_KEYS.forEach(k => {
+          try { localStorage.removeItem(k); } catch (e) {}
+          try { sessionStorage.removeItem(k); } catch (e) {}
+        });
         if (window.S4Auth?.replaceLocalProgress) {
-          await window.S4Auth.replaceLocalProgress({}, { resetTombstones: true, syncNow: true });
+          await window.S4Auth.replaceLocalProgress({}, { resetTombstones: true, syncNow: false });
         } else {
           Object.keys(localStorage).filter(isProgressKey).forEach(k => localStorage.removeItem(k));
         }
         HTML_CACHE_KEYS.forEach(k => {
           try { localStorage.removeItem(k); } catch (e) {}
         });
-        SENSITIVE_KEYS.forEach(k => {
-          try { localStorage.removeItem(k); } catch (e) {}
-          try { sessionStorage.removeItem(k); } catch (e) {}
-        });
         chkReset.checked = false;
         btnReset.disabled = true;
         syncGoalsUi();
         renderProfileAndAccount();
+        if (typeof renderSyncSection === "function") renderSyncSection();
         flashSaved("account");
         window.S4UI?.toast?.("success", "Đã đặt lại tiến độ học tập.");
       });

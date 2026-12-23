@@ -2202,7 +2202,7 @@
         }
         assets.push({ assetId: aid, blob, mime, size: blob.size, origPath: path });
         assetsUsed.push(aid);
-        illustrations.push({ assetId: aid, chapterIndex: chapters.length, caption: "Trang " + (i + 1) });
+        illustrations.push({ assetId: aid, chapterIdx: chapters.length, pageLabel: String(i + 1), alt: "Trang " + (i + 1) });
         htmlParts.push(`<figure class="ps-cbz-page"><img data-lp-asset="${aid}" alt="Trang ${i + 1}" loading="lazy"></figure>`);
       }
       if (htmlParts.length) {
@@ -2448,4 +2448,4 @@
     probeImageDimensions,
     STARTER_SAMPLES
   };
-})(window);
+})(typeof window !== "undefined" ? window : globalThis);

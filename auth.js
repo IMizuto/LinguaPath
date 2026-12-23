@@ -477,22 +477,48 @@
       } catch (e) {}
     } finally { hookSuspended = false; }
   }
+  function isProgressKey(k) {
+    return typeof k === "string" && (PROGRESS_KEY_SET.has(k) || isTrackedDraftKey(k));
+  }
   function writeProgress(map) {
+    const safeMap = map && typeof map === "object" ? map : {};
+    const existingDraftKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (isTrackedDraftKey(k)) existingDraftKeys.push(k);
+    }
+    const keysToTouch = new Set(PROGRESS_KEYS);
+    existingDraftKeys.forEach(k => keysToTouch.add(k));
+    Object.keys(safeMap).forEach(k => {
+      if (isTrackedDraftKey(k)) keysToTouch.add(k);
+    });
+    const prevValues = new Map();
+    keysToTouch.forEach(k => {
+      try { prevValues.set(k, localStorage.getItem(k)); } catch (e) { prevValues.set(k, null); }
+    });
     hookSuspended = true;
     try {
-      PROGRESS_KEYS.forEach(k => { if (map[k] !== undefined && map[k] !== null) rawSet(k, map[k]); else rawRemove(k); });
-      const existingDraftKeys = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (isTrackedDraftKey(k)) existingDraftKeys.push(k);
-      }
-      existingDraftKeys.forEach(k => {
-        if (!map || map[k] === undefined || map[k] === null || map[k] === "") rawRemove(k);
+      PROGRESS_KEYS.forEach(k => {
+        if (safeMap[k] !== undefined && safeMap[k] !== null) rawSet(k, safeMap[k]);
+        else rawRemove(k);
       });
-      Object.keys(map || {}).forEach(k => {
-        if (isTrackedDraftKey(k) && map[k] !== undefined && map[k] !== null && map[k] !== "") rawSet(k, String(map[k]));
+      existingDraftKeys.forEach(k => {
+        if (safeMap[k] === undefined || safeMap[k] === null || safeMap[k] === "") rawRemove(k);
+      });
+      Object.keys(safeMap).forEach(k => {
+        if (isTrackedDraftKey(k) && safeMap[k] !== undefined && safeMap[k] !== null && safeMap[k] !== "") {
+          rawSet(k, String(safeMap[k]));
+        }
       });
       HTML_CACHE_KEYS.forEach(k => rawRemove(k));
+    } catch (err) {
+      prevValues.forEach((v, k) => {
+        try {
+          if (v === null || v === undefined) rawRemove(k);
+          else rawSet(k, v);
+        } catch (e2) {}
+      });
+      throw err;
     } finally { hookSuspended = false; }
   }
   function parseJ(s, fb) { try { const o = JSON.parse(s); return o && typeof o === "object" ? o : fb; } catch (e) { return fb; } }
@@ -684,7 +710,8 @@
     Object.keys(b || {}).forEach(k => { if (isTrackedDraftKey(k)) allKeys.add(k); });
     return Array.from(allKeys).every(k => {
       const x = a[k], y = b[k];
-      if (x === undefined || y === undefined) return x === y;
+      if (x === y) return true;
+      if (x === undefined || y === undefined) return false;
       if (isPzDraftKey(k)) return String(x) === String(y);
       return canon(parseJ(x, x)) === canon(parseJ(y, y));
     });
@@ -2139,31 +2166,7 @@
     render();
   }
 
-  /* ---------- Chế độ Zero-PII & Sứ mệnh Cộng đồng ---------- */
-  function openLoginModal() {
-    const { box } = newModal();
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <img src="${getLogoPath()}" alt="Logo" style="width:34px;height:34px;border-radius:9px;">
-          <h3 style="margin:0;font-size:18px;font-weight:800;">LinguaPath — Không cần tài khoản</h3>
-        </div>
-        <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>
-      </div>
-      <div class="s4-info" style="margin-top:12px;line-height:1.55;">
-        Để tuân thủ <strong>Luật Bảo vệ Dữ liệu Cá nhân 91/2025/QH15 (Zero-PII)</strong>, LinguaPath mở khóa miễn phí 100% bài học ngay lập tức mà <strong>không thu thập email hay tài khoản</strong> trên máy chủ.
-      </div>
-      <p style="font-size:13px;line-height:1.55;margin:0 0 14px 0;color:var(--lg-ink-sub,#475569);">
-        Tiến độ học và tủ sách của bạn được lưu an toàn ngay trên thiết bị này. Khi muốn đồng bộ giữa máy tính và điện thoại không cần xuất file, bạn có thể bật <strong>Đồng bộ Tự động E2EE</strong> (mã hóa đầu-cuối, không tài khoản) hoặc <strong>Xuất / Nhập JSON</strong>.
-      </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="s4-btn" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="text-decoration:none;flex:1;">${uiIcon("refresh", 15)} Mở Đồng bộ &amp; Sao lưu</a>
-        <button type="button" class="s4-top-btn" id="s4CloseBtn" style="padding:10px 16px;">Đóng</button>
-      </div>`;
-    box.querySelector("#s4Close").onclick = closeModals;
-    box.querySelector("#s4CloseBtn").onclick = closeModals;
-  }
-
+  /* ---------- Sứ mệnh Phi lợi nhuận & Quyền riêng tư ---------- */
   function openDonateModal() {
     const { box } = newModal();
     box.innerHTML = `
@@ -2187,12 +2190,6 @@
       </div>`;
     box.querySelector("#s4Close").onclick = closeModals;
     box.querySelector("#s4CloseBottom").onclick = closeModals;
-  }
-
-  function openAdminModal() {
-    if (window.S4UI && typeof window.S4UI.toast === "function") {
-      window.S4UI.toast("info", "Chế độ Zero-PII lưu cục bộ không sử dụng quản trị đám mây.");
-    }
   }
 /* ---------- Cài app ---------- */
   let deferredPrompt = null;
@@ -2580,6 +2577,7 @@
       mergeTombstones,
       readSyncPrefs,
       writeSyncPrefs,
+      syncPrefKeys: SYNC_PREF_KEYS.slice(),
       refreshAfterDataChange: reason => {
         refreshAfterDataChange(reason || "progress");
         renderTopBar();
@@ -2615,7 +2613,7 @@
         return;
       }
       const sc = document.createElement("script");
-      sc.src = resolveFromRoot("assets/lp-sync.js?v=2", isHomePage() ? "./assets/lp-sync.js?v=2" : "../assets/lp-sync.js?v=2");
+      sc.src = resolveFromRoot("assets/lp-sync.js?v=3", isHomePage() ? "./assets/lp-sync.js?v=3" : "../assets/lp-sync.js?v=3");
       sc.async = true;
       sc.onload = () => resolve(window.LPSync || null);
       sc.onerror = () => resolve(null);
@@ -2640,7 +2638,12 @@
   const AUTH_API = {
     getCurrentUser, getUser: getCurrentUser, isFullAccess, isAdmin, daysRemaining,
     canAccessVocabTopic, canAccessGrammarSection,
-    openLoginModal, openProfileModal, openDonateModal, openAdminModal, openInstallModal, closeModals,
+    openProfileModal, openDonateModal, openInstallModal, closeModals,
+    PROGRESS_KEYS: PROGRESS_KEYS.slice(),
+    SYNC_PREF_KEYS: SYNC_PREF_KEYS.slice(),
+    HTML_CACHE_KEYS: HTML_CACHE_KEYS.slice(),
+    isProgressKey,
+    readProgress,
     shouldShowApkPromo,
     markApkDownloaded: () => setApkPromoState("downloaded", false),
     dismissApkPromo: () => setApkPromoState("dismissed", false),

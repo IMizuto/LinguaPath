@@ -161,6 +161,16 @@ function recordBucketHit(key, windowMs, now) {
   rateBuckets.set(key, fresh);
 }
 
+async function checkEdgeRateLimit(env, key) {
+  if (typeof env?.RATE_LIMITER?.limit === 'function') {
+    try {
+      const { success } = await env.RATE_LIMITER.limit({ key });
+      if (!success) return { allowed: false, retryAfterSec: 60 };
+    } catch {}
+  }
+  return { allowed: true, retryAfterSec: 0 };
+}
+
 function rateLimitedResp(retryAfterSec, headers) {
   return jsonResp(
     { error: 'Too many sync requests. Please retry later.', code: 'RATE_LIMITED', retryAfterSec },
@@ -450,6 +460,8 @@ export default {
     const ipHash = await hashClientIp(request);
     const ipGate = checkBucket(`ip:${ipHash}`, IP_PRE_LIMIT_PER_WINDOW, RATE_WINDOW_MS, now, true);
     if (!ipGate.allowed) return rateLimitedResp(ipGate.retryAfterSec, headers);
+    const edgeGate = await checkEdgeRateLimit(env, `sync:${ipHash}`);
+    if (!edgeGate.allowed) return rateLimitedResp(edgeGate.retryAfterSec, headers);
 
     const authFailGate = checkBucket(`authfail:${vaultId}`, AUTH_FAIL_LIMIT_PER_WINDOW, RATE_WINDOW_MS, now, false);
     if (!authFailGate.allowed) return rateLimitedResp(authFailGate.retryAfterSec, headers);

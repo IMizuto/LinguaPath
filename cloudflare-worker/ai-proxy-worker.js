@@ -455,33 +455,38 @@ function checkRateLimit(key, limit, windowMs = WINDOW_MS) {
   return { ok, remaining: remaining - 1, retryAfterSec };
 }
 
-async function readRollingWindowQuota(env, kvKey, memKey, limit, windowMs, now, requestId) {
+async function readRollingWindowQuota(env, kvKeys, memKey, limit, windowMs, now, requestId) {
   const memFresh = filterFreshTimestamps(ipHits.get(memKey)?.times || [], windowMs, now);
   let kvFresh = [];
-  if (typeof env?.LP_QUOTA?.get === 'function') {
-    try {
-      const raw = await env.LP_QUOTA.get(kvKey);
-      if (raw) {
-        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        kvFresh = filterFreshTimestamps(Array.isArray(parsed) ? parsed : parsed?.times, windowMs, now);
+  const keys = Array.from(new Set((Array.isArray(kvKeys) ? kvKeys : [kvKeys]).filter(Boolean)));
+  if (typeof env?.LP_QUOTA?.get === 'function' && keys.length) {
+    for (const key of keys) {
+      try {
+        const raw = await env.LP_QUOTA.get(key);
+        if (raw) {
+          const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          const items = filterFreshTimestamps(Array.isArray(parsed) ? parsed : parsed?.times, windowMs, now);
+          if (items.length) kvFresh = mergeFreshTimestamps(kvFresh, items);
+        }
+      } catch (err) {
+        logError('quota_kv_error', requestId, err, env);
       }
-    } catch (err) {
-      logError('quota_kv_error', requestId, err, env);
     }
   }
   const merged = mergeFreshTimestamps(kvFresh, memFresh);
   return formatWindowStatus(merged, limit, windowMs, now);
 }
 
-async function consumeRollingWindowQuota(env, kvKey, memKey, limit, windowMs, now, requestId, ctx) {
-  const current = await readRollingWindowQuota(env, kvKey, memKey, limit, windowMs, now, requestId);
+// shortcut: KV quota & daily usage counters use read-modify-write (ceiling: personal/small community traffic); upgrade: Durable Object or RATE_LIMITER binding when concurrent public traffic grows.
+async function consumeRollingWindowQuota(env, writeKvKey, readKvKeys, memKey, limit, windowMs, now, requestId, ctx) {
+  const current = await readRollingWindowQuota(env, readKvKeys || writeKvKey, memKey, limit, windowMs, now, requestId);
   const updated = current.times.concat(now);
   if (!ipHits.has(memKey)) makeRoom(ipHits, entry => entry.expiresAt <= now);
   ipHits.set(memKey, { times: updated, expiresAt: now + windowMs });
   if (typeof env?.LP_QUOTA?.put === 'function') {
     const ttlSec = Math.max(60, Math.ceil(windowMs / 1000));
     const putTask = Promise.resolve()
-      .then(() => env.LP_QUOTA.put(kvKey, JSON.stringify({ times: updated }), { expirationTtl: ttlSec }))
+      .then(() => env.LP_QUOTA.put(writeKvKey, JSON.stringify({ times: updated }), { expirationTtl: ttlSec }))
       .catch(err => logError('quota_kv_error', requestId, err, env));
     if (typeof ctx?.waitUntil === 'function') ctx.waitUntil(putTask);
     else await putTask;
@@ -497,9 +502,13 @@ async function getQuotaBucketHash(env, rateIp, now) {
 
 async function getWritingQuotaSpec(env, isJudge, rateIp, now) {
   const tier = isJudge ? 'judge' : 'pub';
-  const bucketHash = await getQuotaBucketHash(env, rateIp, now);
+  const [bucketHash, prevBucketHash] = await Promise.all([
+    getQuotaBucketHash(env, rateIp, now),
+    getQuotaBucketHash(env, rateIp, now - DAY_WINDOW_MS)
+  ]);
   return {
     dayKvKey: `quota:writing_day:${tier}:${bucketHash}`,
+    prevDayKvKey: `quota:writing_day:${tier}:${prevBucketHash}`,
     dayMemKey: `writing_day:${tier}:${rateIp}`,
     dayLimit: isJudge ? WRITING_JUDGE_LIMIT_PER_DAY : WRITING_PUBLIC_LIMIT_PER_DAY,
     hourMemKey: `writing_hr:${tier}:${rateIp}`,
@@ -531,7 +540,7 @@ function formatWritingQuota(dayInfo, hourInfo) {
 async function buildWritingQuotaCheck(env, isJudge, rateIp, now, requestId) {
   const spec = await getWritingQuotaSpec(env, isJudge, rateIp, now);
   const dayInfo = await readRollingWindowQuota(
-    env, spec.dayKvKey, spec.dayMemKey, spec.dayLimit, DAY_WINDOW_MS, now, requestId
+    env, [spec.dayKvKey, spec.prevDayKvKey], spec.dayMemKey, spec.dayLimit, DAY_WINDOW_MS, now, requestId
   );
   const hourInfo = readRateLimit(spec.hourMemKey, spec.hourLimit, WINDOW_MS, now);
   return formatWritingQuota(dayInfo, hourInfo);
@@ -540,7 +549,7 @@ async function buildWritingQuotaCheck(env, isJudge, rateIp, now, requestId) {
 async function consumeWritingQuota(env, isJudge, rateIp, now, requestId, ctx) {
   const spec = await getWritingQuotaSpec(env, isJudge, rateIp, now);
   const dayAfter = await consumeRollingWindowQuota(
-    env, spec.dayKvKey, spec.dayMemKey, spec.dayLimit, DAY_WINDOW_MS, now, requestId, ctx
+    env, spec.dayKvKey, [spec.dayKvKey, spec.prevDayKvKey], spec.dayMemKey, spec.dayLimit, DAY_WINDOW_MS, now, requestId, ctx
   );
   const hourAfter = recordRateLimitHit(spec.hourMemKey, spec.hourLimit, WINDOW_MS, now);
   return formatWritingQuota(dayAfter, hourAfter);

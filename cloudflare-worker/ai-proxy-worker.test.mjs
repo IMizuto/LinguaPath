@@ -1408,3 +1408,56 @@ test('vocab_ocr and vocab_enrich honor Content-Length limits matching action tie
   });
   assert.equal(enrichTooBig.status, 413);
 });
+
+test('writing_grade rolling 24h KV quota persists across UTC midnight in a fresh isolate', async () => {
+  const realNow = Date.now;
+  const store = new Map();
+  const kvEnv = {
+    AI: { run: async () => ({ response: '{"scores":{"tr":7}}' }) },
+    LP_QUOTA: {
+      get: mock.fn(async k => store.get(k) ?? null),
+      put: mock.fn(async (k, v) => { store.set(k, v); })
+    }
+  };
+  try {
+    // 23:55 UTC on 2026-12-23
+    Date.now = () => Date.parse('2026-12-23T23:55:00Z');
+    const first = await post({ action: 'writing_grade', userPrompt: 'Midnight essay' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(first.status, 200);
+    assert.equal((await first.json()).quota.used, 1);
+
+    // Simulate cold isolate 10 minutes later after UTC midnight (00:05 UTC = 07:05 VN)
+    __internals.resetState();
+    Date.now = () => Date.parse('2026-12-24T00:05:00Z');
+    const status = await post({ action: 'quota_status' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(status.status, 200);
+    const body = await status.json();
+    assert.equal(body.quotas.writing.used, 1);
+    assert.equal(body.quotas.writing.remaining, 4);
+
+    // Grade a second essay after UTC midnight (writes merged timestamps into today's KV key)
+    Date.now = () => Date.parse('2026-12-24T00:06:00Z');
+    const second = await post({ action: 'writing_grade', userPrompt: 'Morning essay' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(second.status, 200);
+    const secondBody = await second.json();
+    assert.equal(secondBody.quota.used, 2);
+    assert.equal(secondBody.quota.remaining, 3);
+
+    // Cold isolate again at 00:10 UTC: yesterday's timestamp must NOT be double-counted (2, not 3)
+    __internals.resetState();
+    Date.now = () => Date.parse('2026-12-24T00:10:00Z');
+    const statusAfter = await post({ action: 'quota_status' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(statusAfter.status, 200);
+    const afterBody = await statusAfter.json();
+    assert.equal(afterBody.quotas.writing.used, 2);
+    assert.equal(afterBody.quotas.writing.remaining, 3);
+
+    const third = await post({ action: 'writing_grade', userPrompt: 'Third essay' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(third.status, 200);
+    const thirdBody = await third.json();
+    assert.equal(thirdBody.quota.used, 3);
+    assert.equal(thirdBody.quota.remaining, 2);
+  } finally {
+    Date.now = realNow;
+  }
+});

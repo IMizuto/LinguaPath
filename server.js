@@ -25,7 +25,11 @@ const BLOCKED_TOP_ENTRIES = new Set([
   'node_modules',
   'rust-core',
   'cloudflare-worker',
+  'cloudflare-worker-sync',
+  'android-app',
+  'tools',
   'docs',
+  'agents.md',
   'server.js',
   'package.json',
   'package-lock.json',
@@ -74,6 +78,7 @@ function isBlockedPathname(pathname) {
     if (seg.startsWith('.')) return true;
     if (i === 0 && BLOCKED_TOP_ENTRIES.has(seg.toLowerCase())) return true;
     if (/^backup-rtdb.*\.json$/i.test(seg)) return true;
+    if (/\.(?:properties|jks|keystore|p12|pfx|pem|key|env)$/i.test(seg)) return true;
   }
   return false;
 }
