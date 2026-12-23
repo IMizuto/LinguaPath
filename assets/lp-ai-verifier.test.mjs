@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { afterEach, mock, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const LPAIVerifier = require('./lp-ai-verifier.js');
@@ -1259,5 +1261,169 @@ test('v1.5.4 client tokenBudget: tracks BYOK & Proxy usage, EMA, UTC reset, cust
   } finally {
     if (prevLs) Object.defineProperty(globalThis, 'localStorage', prevLs);
     else delete globalThis.localStorage;
+  }
+});
+
+test('#12b modular split: full Node require preserves 100% public API without undefined keys', () => {
+  const expectedKeys = [
+    'version', 'STORAGE_KEYS', 'DEFAULT_GEMINI_MODEL', 'DEFAULT_OPENAI_MODEL', 'MODEL_PRESETS',
+    'normalizeGeminiModel', 'canUseProxy', 'isSafeAiBaseUrl', 'getAiConnectionMode',
+    'formatFriendlyErrorVi', 'testAiConnection', 'parseJsonLenient', 'stripThinkingTags',
+    'cleanSummaryVi', 'normalizeForMatch', 'locateQuoteInSource', 'verifyQuoteInSource',
+    'callLlmJson', 'compressChartImageToBase64', 'fetchProxyQuotaStatus', 'getCachedQuotaStatus',
+    'extractClientUsage', 'getByokDailyUsage', 'recordByokTokenUsage', 'updateByokActionAvg',
+    'resetByokDailyUsage', 'getTokenBudgetSummary', 'getConfig', 'saveConfig',
+    'renderQuoteBadgeHtml', 'injectSharedStyles',
+    'OFFICIAL_WRITING_DESCRIPTORS', 'OFFICIAL_SPEAKING_DESCRIPTORS', 'getOfficialBandDescriptor',
+    'getOfficialSpeakingBandDescriptor', 'roundIeltsBand', 'roundIeltsOverallBand',
+    'roundWritingCriterionBand', 'floorHalfBand', 'computeWritingTaskBand', 'computeFullWritingBand',
+    'analyzeDeterministicMetrics', 'applyWritingBandSanityGuard', 'buildDeterministicWritingReport',
+    'buildWritingGraderSystemPrompt', 'buildWritingChartPrompt', 'buildWritingScorePrompt',
+    'buildWritingUpgradePrompt', 'buildWritingCopyPrompt', 'verifyLlmRubricResponse',
+    'verifyPastedFeedbackText', 'evaluateWritingHybrid', 'renderVerificationStripHtml',
+    'renderWritingReportHtml',
+    'WRITING_SAMPLE_CACHE_KEY', 'WRITING_SAMPLE_CACHE_MAX', 'resolveWritingSampleTaskType',
+    'getWritingSampleMinWords', 'buildWritingSampleCacheKey', 'getCachedWritingSample',
+    'removeCachedWritingSample', 'saveCachedWritingSample', 'buildWritingSampleSystemPrompt',
+    'buildWritingSampleExpandSystemPrompt', 'buildWritingSampleCopyPrompt',
+    'parseWritingSampleResult', 'generateWritingSample',
+    'buildDeterministicToeicSwReport', 'buildToeicSwCopyPrompt', 'evaluateToeicSwHybrid',
+    'buildDeterministicHskWritingReport', 'buildHskWritingCopyPrompt', 'evaluateHskWritingHybrid',
+    'buildDeterministicHskSpeakingReport', 'buildHskSpeakingCopyPrompt', 'evaluateHskSpeakingHybrid',
+    'renderUnifiedExamReportHtml', '_switchUnifiedTab', '_toggleUnifiedCompare',
+    '_copyUnifiedSample', '_speakUnifiedText', '_saveUnifiedVocab'
+  ];
+
+  assert.deepEqual([...LPAIVerifier._loadedModules].sort(), ['exams', 'ielts', 'writing-sample']);
+  assert.equal(expectedKeys.length, 82);
+  for (const key of expectedKeys) {
+    assert.ok(Object.hasOwn(LPAIVerifier, key), `Missing public export: ${key}`);
+    assert.notEqual(LPAIVerifier[key], undefined, `Public export is undefined: ${key}`);
+  }
+});
+
+test('#12b modular split: browser Core & each submodule load independently with zero cross-submodule coupling and SW parity', async () => {
+  const loadSrc = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+  const coreCode = loadSrc('./lp-ai-verifier.js');
+  const ieltsCode = loadSrc('./lp-ai-ielts.js');
+  const sampleCode = loadSrc('./lp-ai-writing-sample.js');
+  const examsCode = loadSrc('./lp-ai-exams.js');
+
+  function makeBrowserCtx() {
+    const ctx = {
+      URL, console, setTimeout, clearTimeout,
+      TextEncoder, TextDecoder, Date, Math, JSON, Object, Array, String, Number, Boolean, RegExp, Error, Promise, Map, Set,
+      isFinite, isNaN, parseInt, parseFloat, encodeURIComponent, decodeURIComponent
+    };
+    ctx.self = ctx;
+    ctx.window = ctx;
+    ctx.globalThis = ctx;
+    return ctx;
+  }
+
+  // 1. Core only: no submodule exports, no leaked globals
+  const coreCtx = makeBrowserCtx();
+  const baseKeys = new Set(Object.keys(coreCtx));
+  runInNewContext(coreCode, coreCtx, { filename: 'lp-ai-verifier.js' });
+  const addedGlobals = Object.keys(coreCtx).filter(k => !baseKeys.has(k));
+  assert.deepEqual(addedGlobals, ['LPAIVerifier']);
+  assert.equal(typeof coreCtx.LPAIVerifier.getConfig, 'function');
+  assert.equal(typeof coreCtx.LPAIVerifier.callLlmJson, 'function');
+  assert.equal(coreCtx.LPAIVerifier.locateQuoteInSource('hello world', 'say hello world!').verified, true);
+  assert.match(coreCtx.LPAIVerifier.renderQuoteBadgeHtml({ verified: true, matchType: 'exact' }), /lp-v-ok/);
+  assert.equal(typeof coreCtx.LPAIVerifier.getTokenBudgetSummary(), 'object');
+  assert.equal(coreCtx.LPAIVerifier.evaluateWritingHybrid, undefined);
+  assert.equal(coreCtx.LPAIVerifier.generateWritingSample, undefined);
+  assert.equal(coreCtx.LPAIVerifier.evaluateToeicSwHybrid, undefined);
+
+  // 2. Core + exams (without ielts / writing-sample)
+  const examsCtx = makeBrowserCtx();
+  runInNewContext(coreCode, examsCtx, { filename: 'lp-ai-verifier.js' });
+  runInNewContext(examsCode, examsCtx, { filename: 'lp-ai-exams.js' });
+  assert.deepEqual(examsCtx.LPAIVerifier._loadedModules, ['exams']);
+  const toeicRep = await examsCtx.LPAIVerifier.evaluateToeicSwHybrid({
+    skill: 'writing',
+    taskType: 'wr_q8',
+    title: 'Essay Test',
+    items: [{ code: 'Q8', prompt: 'Do you agree?', userText: 'I strongly agree because remote work saves commuting time and improves focus.' }],
+    localScore200: 120
+  }, { mode: 'local' });
+  assert.equal(toeicRep.exam, 'toeic_sw');
+  assert.ok(toeicRep.scoreNumeric >= 20);
+  const hskWRep = await examsCtx.LPAIVerifier.evaluateHskWritingHybrid({
+    level: 5,
+    title: '公园散步',
+    targetChars: 80,
+    essayText: '今天天气很好，我和朋友一起去公园散步，感觉非常愉快。'
+  }, { mode: 'local' });
+  assert.equal(hskWRep.exam, 'hsk_writing');
+  assert.ok(hskWRep.scoreNumeric >= 0);
+  assert.match(examsCtx.LPAIVerifier.renderUnifiedExamReportHtml(hskWRep, { panelId: 'iso_hsk_w' }), /lp-u-/);
+  const hskkRep = await examsCtx.LPAIVerifier.evaluateHskSpeakingHybrid({
+    level: 'Trung cấp',
+    part: 'p3_talk',
+    title: 'Sport',
+    promptZh: '你喜欢什么运动？',
+    transcriptZh: '我最喜欢跑步，因为跑步可以让身体健康。'
+  }, { mode: 'local' });
+  assert.equal(hskkRep.exam, 'hsk_speaking');
+  assert.ok(hskkRep.scoreNumeric >= 0);
+
+  // 3. Core + writing-sample (without ielts / exams)
+  const sampleCtx = makeBrowserCtx();
+  runInNewContext(coreCode, sampleCtx, { filename: 'lp-ai-verifier.js' });
+  runInNewContext(sampleCode, sampleCtx, { filename: 'lp-ai-writing-sample.js' });
+  assert.deepEqual(sampleCtx.LPAIVerifier._loadedModules, ['writing-sample']);
+  assert.match(sampleCtx.LPAIVerifier.buildWritingSampleCopyPrompt({ taskType: 'task2', prompt: 'Discuss both views.' }), /250/);
+  const parsedSample = sampleCtx.LPAIVerifier.parseWritingSampleResult(
+    JSON.stringify({
+      targetBand: '8.0–8.5',
+      paragraphs: [
+        { role: 'intro', labelVi: 'Mở bài', en: 'Public investment in education and healthcare remains central to long-term social stability and economic resilience across modern nations worldwide.' },
+        { role: 'body1', labelVi: 'Thân bài 1', en: 'On the one hand, allocating sufficient funding to schools equips young citizens with analytical skills and vocational competence required for competitive labor markets, while reducing structural inequality over successive generations.' },
+        { role: 'body2', labelVi: 'Thân bài 2', en: 'On the other hand, robust public healthcare systems prevent avoidable productivity losses and shield households from catastrophic medical expenses, enabling workers and families to contribute consistently to community prosperity.' },
+        { role: 'conclusion', labelVi: 'Kết bài', en: 'In conclusion, balanced expenditure across both education and healthcare delivers durable social benefits that neither sector can achieve in isolation.' }
+      ],
+      keyPhrases: []
+    }),
+    { taskType: 'task2' }
+  );
+  assert.ok(parsedSample && parsedSample.paragraphs.length === 4 && parsedSample.fullText.includes('Public investment'));
+
+  // 4. Core + ielts (without exams / writing-sample)
+  const ieltsCtx = makeBrowserCtx();
+  runInNewContext(coreCode, ieltsCtx, { filename: 'lp-ai-verifier.js' });
+  runInNewContext(ieltsCode, ieltsCtx, { filename: 'lp-ai-ielts.js' });
+  assert.deepEqual(ieltsCtx.LPAIVerifier._loadedModules, ['ielts']);
+  const ieltsRep = ieltsCtx.LPAIVerifier.buildDeterministicWritingReport('The chart shows steady growth from 2010 to 2020.', { taskType: 'task1', minWords: 150 });
+  assert.equal(ieltsRep.schemaVersion, 2);
+  assert.match(ieltsCtx.LPAIVerifier.renderWritingReportHtml(ieltsRep), /lp-v-report/);
+
+  // 5. SW CORE_ASSETS & HTML script tags parity
+  const swSrc = loadSrc('../sw.js');
+  for (const asset of [
+    './assets/lp-ai-verifier.js',
+    './assets/lp-ai-ielts.js',
+    './assets/lp-ai-writing-sample.js',
+    './assets/lp-ai-exams.js'
+  ]) {
+    assert.ok(swSrc.includes(`"${asset}"`), `sw.js missing ${asset} in CORE_ASSETS`);
+  }
+  const expectedScripts = [
+    ['../ielts/writing/index.html', ['lp-ai-verifier.js?v=14', 'lp-ai-ielts.js?v=1', 'lp-ai-writing-sample.js?v=1']],
+    ['../ielts/speaking/index.html', ['lp-ai-verifier.js?v=14', 'lp-ai-ielts.js?v=1']],
+    ['../library/index.html', ['lp-ai-verifier.js?v=14', 'lp-ai-ielts.js?v=1']],
+    ['../index.html', ['lp-ai-verifier.js?v=14', 'lp-ai-ielts.js?v=1']],
+    ['../toeic/speaking-writing/index.html', ['lp-ai-verifier.js?v=14', 'lp-ai-exams.js?v=1']],
+    ['../hsk/writing/index.html', ['lp-ai-verifier.js?v=14', 'lp-ai-exams.js?v=1']],
+    ['../hsk/speaking/index.html', ['lp-ai-verifier.js?v=14', 'lp-ai-exams.js?v=1']],
+    ['../settings/index.html', ['lp-ai-verifier.js?v=14']],
+    ['./lp-vocab-custom.js', ['lp-ai-verifier.js?v=28']]
+  ];
+  for (const [rel, tokens] of expectedScripts) {
+    const content = loadSrc(rel);
+    for (const tok of tokens) {
+      assert.ok(content.includes(tok), `${rel} missing ${tok}`);
+    }
   }
 });

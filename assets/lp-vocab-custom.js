@@ -156,7 +156,7 @@
     const prefix = String(basePrefix != null ? basePrefix : "../");
     const normPrefix = prefix && !prefix.endsWith("/") ? (prefix + "/") : prefix;
     try {
-      await store.loadScriptOnce(normPrefix + "assets/lp-ai-verifier.js?v=27");
+      await store.loadScriptOnce(normPrefix + "assets/lp-ai-verifier.js?v=28");
     } catch (e) {
       return null;
     }
