@@ -17,6 +17,7 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URISyntaxException
 import java.net.URL
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -293,12 +294,17 @@ class Updater(private val context: Context) {
         val temp = File.createTempFile("pending_update-", ".tmp", updateDir)
         try {
             temp.writeText(json, Charsets.UTF_8)
-            Files.move(
-                temp.toPath(), pendingUpdateFile.toPath(),
-                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING
-            )
+            moveAtomicOrReplace(temp, pendingUpdateFile)
         } finally {
             temp.delete()
+        }
+    }
+
+    private fun moveAtomicOrReplace(src: File, dst: File) {
+        try {
+            Files.move(src.toPath(), dst.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(src.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
     }
 
@@ -394,10 +400,7 @@ class Updater(private val context: Context) {
             verifyApkPackageAndSignature(downloaded, info.versionCode)
             currentCoroutineContext().ensureActive()
             updateDir.mkdirs()
-            Files.move(
-                downloaded.toPath(), target.toPath(),
-                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING
-            )
+            moveAtomicOrReplace(downloaded, target)
             savePendingUpdate(info)
             updateDir.listFiles()?.forEach { file ->
                 if (file != target && file.name.startsWith("update-") && file.name.endsWith(".apk")) {
@@ -411,8 +414,16 @@ class Updater(private val context: Context) {
         }
     }
 
-    fun installApk(apkFile: File, expectedVersionCode: Int = 0): Boolean {
+    fun verifyApkBeforeInstall(apkFile: File, expectedVersionCode: Int) {
         if (expectedVersionCode > 0) verifyApkPackageAndSignature(apkFile, expectedVersionCode)
+    }
+
+    fun installApk(apkFile: File, expectedVersionCode: Int = 0): Boolean {
+        verifyApkBeforeInstall(apkFile, expectedVersionCode)
+        return launchInstallIntent(apkFile)
+    }
+
+    fun launchInstallIntent(apkFile: File): Boolean {
         val canInstall = canInstallPackages()
         val intent = if (canInstall) {
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apkFile)

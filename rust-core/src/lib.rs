@@ -4,6 +4,7 @@ use core::panic::PanicInfo;
 use core::slice;
 
 const HEAP_BASE: usize = 65536;
+const MAX_HEAP_BYTES: usize = 512 * 65536;
 static mut HEAP_PTR: usize = HEAP_BASE;
 
 #[cfg(target_arch = "wasm32")]
@@ -28,10 +29,16 @@ pub extern "C" fn wasm_reset_heap() {
 #[no_mangle]
 pub extern "C" fn wasm_alloc(bytes: i32) -> i32 {
     let raw = if bytes <= 0 { 8usize } else { bytes as usize };
+    if raw > MAX_HEAP_BYTES {
+        return 0;
+    }
     let aligned = (raw + 7) & !7;
     unsafe {
         let ptr = HEAP_PTR;
-        let next = ptr.saturating_add(aligned);
+        let next = match ptr.checked_add(aligned) {
+            Some(v) if v <= MAX_HEAP_BYTES => v,
+            _ => return 0,
+        };
         #[cfg(target_arch = "wasm32")]
         {
             let cur_bytes = wasm32::memory_size(0) * 65536;
@@ -330,6 +337,17 @@ pub extern "C" fn wasm_vad_analyze(
     let rms_ptr = wasm_alloc((total_frames * 4) as i32) as *mut f32;
     let sorted_ptr = wasm_alloc((total_frames * 4) as i32) as *mut f32;
     if rms_ptr.is_null() || sorted_ptr.is_null() {
+        if out_meta_ptr != 0 {
+            let out = unsafe { slice::from_raw_parts_mut(out_meta_ptr as *mut i32, 8) };
+            out[0] = 0;
+            out[1] = n as i32;
+            out[2] = 0;
+            out[3] = total_frames as i32;
+            out[4] = 0;
+            out[5] = 0;
+            out[6] = 0;
+            out[7] = 0;
+        }
         unsafe { restore_heap(mark); }
         return n as i32;
     }

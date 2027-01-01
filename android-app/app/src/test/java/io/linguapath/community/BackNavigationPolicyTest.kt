@@ -71,4 +71,19 @@ class BackNavigationPolicyTest {
         assertEquals("${prefix}hsk/index.html", policy.resolveParentUrl("${prefix}hsk/shooter/index.html", base))
         assertEquals("${prefix}hsk/roadmap/index.html", policy.resolveParentUrl("${prefix}hsk/vocab/index.html?from=roadmap", base))
     }
+
+    @Test
+    fun sameDocumentPathDistinguishesReplaceStateFromCrossPageNavigation() {
+        val base = "https://imizuto.github.io/LinguaPath"
+        assertTrue(policy.isSameDocumentPath("$base/vocab/index.html", "$base/vocab/index.html?lang=zh&deck=hsk1"))
+        assertTrue(policy.isSameDocumentPath("$base/index.html", "$base/index.html#ielts"))
+        assertTrue(policy.isSameDocumentPath("$base/", "$base/index.html"))
+        assertTrue(policy.isSameDocumentPath(base, "$base/index.html?v=1"))
+
+        assertFalse(policy.isSameDocumentPath("$base/vocab/index.html", "$base/index.html"))
+        assertFalse(policy.isSameDocumentPath("$base/ielts/vocab/index.html", "$base/ielts/reading/index.html"))
+        assertFalse(policy.isSameDocumentPath("http://imizuto.github.io/LinguaPath/", "$base/"))
+        assertFalse(policy.isSameDocumentPath("https://evil.com/LinguaPath/", "$base/"))
+        assertFalse(policy.isSameDocumentPath(null, "$base/"))
+    }
 }

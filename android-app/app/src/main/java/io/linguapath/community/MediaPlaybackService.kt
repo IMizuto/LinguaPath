@@ -202,7 +202,15 @@ class MediaPlaybackService : MediaSessionService() {
             ttsManager.stop()
             return START_NOT_STICKY
         }
-        val commands = NativePlaybackHub.accept(intent?.action, this) ?: return super.onStartCommand(intent, flags, startId)
+        val commands = NativePlaybackHub.accept(intent?.action, this)
+        if (commands == null) {
+            if (intent?.getBooleanExtra(EXTRA_STARTED_FOREGROUND, false) == true) {
+                foreground("Đang chuẩn bị âm thanh")
+                if (!ongoing() && exoPlayer.mediaItemCount == 0) finishService()
+                return START_NOT_STICKY
+            }
+            return super.onStartCommand(intent, flags, startId)
+        }
         foreground("Đang chuẩn bị âm thanh")
         commands.forEach(::execute)
         if (!ttsManager.isSpeaking() && exoPlayer.mediaItemCount == 0) finishService()
@@ -218,7 +226,10 @@ class MediaPlaybackService : MediaSessionService() {
             notification.addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(
                 this, R.drawable.ic_media_close), "Dừng đọc", stop).build())
         }
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        } catch (_: Exception) {
+        }
     }
 
     override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
@@ -326,6 +337,7 @@ class MediaPlaybackService : MediaSessionService() {
     companion object {
         private const val NOTIFICATION_ID = 4103
         private const val CHANNEL = "lp_native_playback"
+        const val EXTRA_STARTED_FOREGROUND = "started_foreground"
         const val ACTION_PLAY_URL = "playUrl"
         const val ACTION_PLAY_STAGED = "playStaged"
         const val ACTION_PAUSE = "pause"

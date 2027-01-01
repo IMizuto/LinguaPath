@@ -16,6 +16,56 @@ data class NativeMediaSnapshot(
         .put("durationMs", durationMs).put("rate", rate.toDouble())
 }
 
+internal class PendingLaunchQueue<T>(
+    private val timeoutMs: Long = 8_000L,
+    private val maxPending: Int = 32
+) {
+    private var token: String? = null
+    private var startedAtMs: Long = 0L
+    private val items = ArrayDeque<T>()
+
+    fun expireIfStale(nowMs: Long): Boolean {
+        if (token != null && nowMs - startedAtMs >= timeoutMs) {
+            clear()
+            return true
+        }
+        return false
+    }
+
+    fun isLaunching(nowMs: Long): Boolean {
+        expireIfStale(nowMs)
+        return token != null
+    }
+
+    fun enqueueIfLaunching(item: T, nowMs: Long): Boolean {
+        expireIfStale(nowMs)
+        if (token == null) return false
+        if (items.size >= maxPending) items.removeFirst()
+        items.addLast(item)
+        return true
+    }
+
+    fun beginLaunch(newToken: String, firstItem: T, nowMs: Long) {
+        clear()
+        token = newToken
+        startedAtMs = nowMs
+        items.addLast(firstItem)
+    }
+
+    fun accept(candidateToken: String?): List<T>? {
+        if (candidateToken == null || candidateToken != token) return null
+        val drained = items.toList()
+        clear()
+        return drained
+    }
+
+    fun clear() {
+        token = null
+        startedAtMs = 0L
+        items.clear()
+    }
+}
+
 // Commands and events stay on the main looper. Intent extras never contain a book or a chapter.
 object NativePlaybackHub {
     const val MEDIA = "lp-native-media-state"
@@ -27,9 +77,10 @@ object NativePlaybackHub {
     private var snapshot: NativeMediaSnapshot? = null
     private var speech: JSONObject? = null
     private var instance: MediaPlaybackService? = null
-    private var launchToken: String? = null
-    private val pending = ArrayDeque<JSONObject>()
+    private val launchQueue = PendingLaunchQueue<JSONObject>()
     private var audioStore: NativeAudioStore? = null
+
+    private fun monotonicMs(): Long = System.nanoTime() / 1_000_000L
 
     @Synchronized
     fun store(context: Context): NativeAudioStore = audioStore ?: NativeAudioStore(context.cacheDir).also { audioStore = it }
@@ -51,7 +102,7 @@ object NativePlaybackHub {
         snapshot?.let { emit(MEDIA, it.json()) }
         speech?.let { emit(TTS, it) }
     }
-    fun isActivelyPlaying() = launchToken != null || instance?.ongoing() == true
+    fun isActivelyPlaying() = launchQueue.isLaunching(monotonicMs()) || instance?.ongoing() == true
 
     fun submit(context: Context, command: JSONObject) {
         val service = instance
@@ -59,31 +110,30 @@ object NativePlaybackHub {
             service.execute(command)
             return
         }
-        if (launchToken != null) {
-            pending.addLast(command)
+        val nowMs = monotonicMs()
+        if (launchQueue.enqueueIfLaunching(command, nowMs)) {
             return
         }
         val action = command.optString("action")
         if (action !in setOf("playUrl", "playStaged", "ttsSpeakQueue")) return
         val token = UUID.randomUUID().toString()
-        launchToken = token
-        pending.addLast(command)
-        val intent = Intent(context, MediaPlaybackService::class.java).setAction(token)
+        launchQueue.beginLaunch(token, command, nowMs)
+        val intent = Intent(context, MediaPlaybackService::class.java)
+            .setAction(token)
+            .putExtra(MediaPlaybackService.EXTRA_STARTED_FOREGROUND, true)
         try {
             ContextCompat.startForegroundService(context, intent)
-        } catch (_: IllegalStateException) {
-            launchToken = null
-            pending.clear()
+        } catch (_: Exception) {
+            launchQueue.clear()
             if (action == "ttsSpeakQueue") tts(false, 0, 0, "foreground_unavailable")
             else emit(MEDIA, NativeMediaSnapshot(command.optString("id"), error = "foreground_unavailable").json())
         }
     }
 
     fun accept(token: String?, service: MediaPlaybackService): List<JSONObject>? {
-        if (token == null || token != launchToken) return null
-        launchToken = null
+        val drained = launchQueue.accept(token) ?: return null
         instance = service
-        return pending.toList().also { pending.clear() }
+        return drained
     }
 
     fun detach(service: MediaPlaybackService) {

@@ -460,6 +460,10 @@ class DiskWebCache(
         requestUrl: String = finalUrl
     ): CacheMeta? {
         cacheDir.mkdirs()
+        val declaredLen = conn.contentLengthLong
+        if (declaredLen > MAX_SINGLE_FILE_BYTES) {
+            return null
+        }
         val tempFile = File(cacheDir, "$hash.${tempSeq.incrementAndGet()}.${System.nanoTime()}.tmp")
         var total = 0L
         try {
@@ -498,11 +502,17 @@ class DiskWebCache(
                 size = total,
                 assetVersion = versionTag
             )
-            // Ghi meta tạm trước để giảm tối đa cửa sổ lệch phiên bản nếu thiếu dung lượng đĩa
-            synchronized(snapshotLock) {
-                moveAtomicOrReplace(tempFile, bodyFile)
-                bodyFile.setLastModified(now)
-                writeMetaAtomic(metaFile, meta, hash)
+            // Ghi meta tạm trước khi khóa snapshotLock để giảm tối đa cửa sổ lệch phiên bản nếu đầy đĩa
+            val metaTmp = prepareMetaTempFile(meta, hash)
+            try {
+                synchronized(snapshotLock) {
+                    moveAtomicOrReplace(tempFile, bodyFile)
+                    bodyFile.setLastModified(now)
+                    moveAtomicOrReplace(metaTmp, metaFile)
+                }
+            } catch (e: Exception) {
+                metaTmp.delete()
+                throw e
             }
             return meta
         } catch (_: Exception) {
@@ -711,7 +721,7 @@ class DiskWebCache(
         }
     }
 
-    private fun writeMetaAtomic(file: File, meta: CacheMeta, hash: String) {
+    private fun prepareMetaTempFile(meta: CacheMeta, hash: String): File {
         cacheDir.mkdirs()
         val props = Properties().apply {
             setProperty("url", meta.url)
@@ -728,6 +738,16 @@ class DiskWebCache(
             OutputStreamWriter(tmp.outputStream(), StandardCharsets.UTF_8).use { writer ->
                 props.store(writer, null)
             }
+            return tmp
+        } catch (e: Exception) {
+            tmp.delete()
+            throw e
+        }
+    }
+
+    private fun writeMetaAtomic(file: File, meta: CacheMeta, hash: String) {
+        val tmp = prepareMetaTempFile(meta, hash)
+        try {
             moveAtomicOrReplace(tmp, file)
         } catch (e: Exception) {
             tmp.delete()

@@ -75,4 +75,31 @@ class MediaStateUtilsTest {
         assertNull(MediaStateUtils.normalizeAction("'; alert(1); //"))
         assertNull(MediaStateUtils.normalizeAction("seek"))
     }
+
+    @Test
+    fun pendingLaunchQueueRecoversAfterTimeoutAndBoundsPendingCommands() {
+        val queue = PendingLaunchQueue<String>(timeoutMs = 8_000L, maxPending = 3)
+        assertFalse(queue.isLaunching(1_000L))
+        assertFalse(queue.enqueueIfLaunching("orphan", 1_000L))
+
+        queue.beginLaunch("tok-1", "cmd-1", 1_000L)
+        assertEquals(true, queue.isLaunching(5_000L))
+        assertEquals(true, queue.enqueueIfLaunching("cmd-2", 5_000L))
+        assertEquals(true, queue.enqueueIfLaunching("cmd-3", 5_500L))
+        assertEquals(true, queue.enqueueIfLaunching("cmd-4", 6_000L))
+
+        // Token sai không được xóa trạng thái đang khởi chạy
+        assertNull(queue.accept("wrong-token"))
+        // Quá hạn 8s tự giải phóng để phiên phát sau không bị treo vĩnh viễn
+        assertFalse(queue.isLaunching(9_000L))
+        assertNull(queue.accept("tok-1"))
+
+        // Phiên mới gom đúng thứ tự và giới hạn kích thước maxPending = 3
+        queue.beginLaunch("tok-2", "a", 10_000L)
+        queue.enqueueIfLaunching("b", 10_100L)
+        queue.enqueueIfLaunching("c", 10_200L)
+        queue.enqueueIfLaunching("d", 10_300L)
+        assertEquals(listOf("b", "c", "d"), queue.accept("tok-2"))
+        assertFalse(queue.isLaunching(10_400L))
+    }
 }

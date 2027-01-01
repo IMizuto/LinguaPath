@@ -28,6 +28,7 @@ class WebAudioService : Service() {
     private var currentTitle: String = "LinguaPath"
     private var currentSubtitle: String = "Đang phát bài học âm thanh"
     private var isPlaying: Boolean = false
+    private var isInForeground: Boolean = false
     private var noisyReceiverRegistered: Boolean = false
 
     private val becomingNoisyReceiver = object : BroadcastReceiver() {
@@ -80,10 +81,12 @@ class WebAudioService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val startedAsForeground = intent?.getBooleanExtra(EXTRA_STARTED_FOREGROUND, false) == true
         when (intent?.action) {
             ACTION_UPDATE -> {
                 val nextPlaying = intent.getBooleanExtra(EXTRA_PLAYING, false)
                 if (!MediaCommandBus.hasListener() || (!nextPlaying && !isRunning)) {
+                    if (startedAsForeground && !isInForeground) ensureForegroundBeforeStop()
                     stopPlaybackService()
                 } else {
                     currentTitle = MediaStateUtils.normalizeTitle(intent.getStringExtra(EXTRA_TITLE))
@@ -91,16 +94,42 @@ class WebAudioService : Service() {
                     applyPlaybackState(nextPlaying)
                 }
             }
-            ACTION_PREV -> handleUserMediaAction("previous")
-            ACTION_TOGGLE -> handleUserMediaAction("toggle")
-            ACTION_NEXT -> handleUserMediaAction("next")
+            ACTION_PREV -> {
+                if (startedAsForeground && !isInForeground) ensureForegroundBeforeStop()
+                handleUserMediaAction("previous")
+            }
+            ACTION_TOGGLE -> {
+                if (startedAsForeground && !isInForeground) ensureForegroundBeforeStop()
+                handleUserMediaAction("toggle")
+            }
+            ACTION_NEXT -> {
+                if (startedAsForeground && !isInForeground) ensureForegroundBeforeStop()
+                handleUserMediaAction("next")
+            }
             ACTION_STOP -> {
+                if (startedAsForeground && !isInForeground) ensureForegroundBeforeStop()
                 stopPlaybackService()
                 MediaCommandBus.dispatch("stop")
             }
-            else -> stopPlaybackService()
+            else -> {
+                if (startedAsForeground && !isInForeground) ensureForegroundBeforeStop()
+                stopPlaybackService()
+            }
         }
         return START_NOT_STICKY
+    }
+
+    private fun ensureForegroundBeforeStop() {
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                buildNotification(),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            )
+            isInForeground = true
+        } catch (_: Exception) {
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -175,12 +204,14 @@ class WebAudioService : Service() {
                     buildNotification(),
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
                 )
+                isInForeground = true
                 isRunning = true
             } catch (_: Exception) {
                 stopPlaybackService()
             }
         } else {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+            isInForeground = false
             notificationManager.notify(NOTIFICATION_ID, buildNotification())
         }
     }
@@ -311,6 +342,7 @@ class WebAudioService : Service() {
     private fun stopPlaybackService() {
         isPlaying = false
         isRunning = false
+        isInForeground = false
         mediaSession.isActive = false
         unregisterNoisyReceiver()
         releaseWakeLock()
@@ -339,5 +371,6 @@ class WebAudioService : Service() {
         const val EXTRA_PLAYING = "playing"
         const val EXTRA_TITLE = "title"
         const val EXTRA_SUBTITLE = "subtitle"
+        const val EXTRA_STARTED_FOREGROUND = "started_foreground"
     }
 }

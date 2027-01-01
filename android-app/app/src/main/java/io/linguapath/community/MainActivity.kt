@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -207,6 +208,8 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
             } else {
                 runCatching { capturedFile.delete() }
             }
+        } else if (capturedFile != null && capturedUri !in uris) {
+            runCatching { capturedFile.delete() }
         }
         callback.onReceiveValue(if (uris.isNotEmpty()) uris.toTypedArray() else null)
     }
@@ -274,10 +277,6 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
         )
         val shellPrefs = getSharedPreferences("lp_shell_meta", MODE_PRIVATE)
         val needsShellRefresh = shellPrefs.getInt("last_version_code", -1) != BuildConfig.VERSION_CODE
-        var shellClearedOk = true
-        if (needsShellRefresh) {
-            shellClearedOk = runCatching { diskWebCache.clearShellCache() }.isSuccess
-        }
         androidBridge = AndroidBridge(this)
         updater = Updater(this)
         updaterBridge = AndroidUpdaterBridge(this)
@@ -491,6 +490,7 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
                             )
                             val camIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
                                 putExtra(MediaStore.EXTRA_OUTPUT, outputUri)
+                                clipData = ClipData.newRawUri("", outputUri)
                                 addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
                             if (camIntent.resolveActivity(packageManager) != null) {
@@ -663,32 +663,50 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
             if (WebAudioService.isRunning) runOnUiThread { dispatchMediaActionToWeb(action) }
         }
 
-        if (needsShellRefresh) {
-            val webCacheOk = runCatching { webView.clearCache(false) }.isSuccess
-            if (shellClearedOk && webCacheOk) {
-                shellPrefs.edit().putInt("last_version_code", BuildConfig.VERSION_CODE).apply()
+        val startWebView = {
+            val restored = if (savedInstanceState != null) webView.restoreState(savedInstanceState) else null
+            if (restored == null) {
+                webView.loadUrl(BuildConfig.WEB_BASE_URL)
             }
+            syncBackCallbackState()
         }
-        val restored = if (savedInstanceState != null) webView.restoreState(savedInstanceState) else null
-        if (restored == null) {
-            webView.loadUrl(BuildConfig.WEB_BASE_URL)
+        if (needsShellRefresh) {
+            activityScope.launch {
+                val shellClearedOk = withContext(Dispatchers.IO) {
+                    runCatching { diskWebCache.clearShellCache() }.isSuccess
+                }
+                if (isDestroyed || isFinishing) return@launch
+                val webCacheOk = runCatching { webView.clearCache(false) }.isSuccess
+                if (shellClearedOk && webCacheOk) {
+                    shellPrefs.edit().putInt("last_version_code", BuildConfig.VERSION_CODE).apply()
+                }
+                startWebView()
+            }
+        } else {
+            startWebView()
         }
-        syncBackCallbackState()
         restorePendingUpdateIfAny()
     }
 
     private fun updateBackNavigationUrl(nextUrl: String, documentStarted: Boolean) {
-        if (documentStarted || nextUrl.substringBefore('#') != currentMainUrl.substringBefore('#')) {
+        val inScope = isAppWebScope(nextUrl)
+        val sameDocument = !documentStarted && inScope &&
+            BackNavigationPolicy.isSameDocumentPath(currentMainUrl, nextUrl)
+        val nextPortalRoot = BackNavigationPolicy.isPortalRootUrl(nextUrl)
+        if (!sameDocument) {
             documentGeneration++
             mainReplyProxy = null
             mediaToken = java.util.UUID.randomUUID().toString()
             backDispatchInFlight = false
             webCanHandleBack = false
-            webIsPortalRoot = BackNavigationPolicy.isPortalRootUrl(nextUrl)
+            webIsPortalRoot = nextPortalRoot
+            resetExitArm()
+        } else if (webIsPortalRoot != nextPortalRoot) {
+            webIsPortalRoot = nextPortalRoot
             resetExitArm()
         }
         currentMainUrl = nextUrl
-        if (!isAppWebScope(nextUrl)) mainReplyProxy = null
+        if (!inScope) mainReplyProxy = null
         syncBackCallbackState()
     }
 
@@ -1128,7 +1146,9 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
 
     private suspend fun triggerInstall(info: UpdateInfo, apkFile: File) {
         val launched = try {
-            withContext(Dispatchers.IO) { updater.installApk(apkFile, info.versionCode) }
+            withContext(Dispatchers.IO) { updater.verifyApkBeforeInstall(apkFile, info.versionCode) }
+            if (isDestroyed || isFinishing) return
+            updater.launchInstallIntent(apkFile)
         } catch (e: CancellationException) {
             throw e
         } catch (err: Exception) {
@@ -1257,6 +1277,7 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
                     putExtra(WebAudioService.EXTRA_PLAYING, true)
                     putExtra(WebAudioService.EXTRA_TITLE, title)
                     putExtra(WebAudioService.EXTRA_SUBTITLE, subtitle)
+                    putExtra(WebAudioService.EXTRA_STARTED_FOREGROUND, true)
                 }
                 try {
                     ContextCompat.startForegroundService(this, intent)
@@ -1563,19 +1584,22 @@ class MainActivity : ComponentActivity(), AndroidBridge.Host, AndroidUpdaterBrid
     private fun handleMediaCommand(obj: JSONObject) {
         val action = obj.optString("action")
         if (action in setOf("stageAudioBegin", "stageAudioChunk", "stageAudioFinish")) {
+            if (isDestroyed || stageWorker.isShutdown) return
             val generation = documentGeneration
             val id = obj.optString("stagedId")
-            stageWorker.execute {
-                val store = NativePlaybackHub.store(applicationContext)
-                val ok = when (action) {
-                    "stageAudioBegin" -> store.begin(id, obj.optString("ext"))
-                    "stageAudioChunk" -> store.appendChunk(id, obj.optString("b64"))
-                    else -> store.finish(id)
-                }
-                runOnUiThread {
-                    if (!isDestroyed && generation == documentGeneration) {
-                        NativePlaybackHub.emit(NativePlaybackHub.STAGED, JSONObject()
-                            .put("stagedId", id).put("action", action).put("ok", ok))
+            runCatching {
+                stageWorker.execute {
+                    val store = NativePlaybackHub.store(applicationContext)
+                    val ok = when (action) {
+                        "stageAudioBegin" -> store.begin(id, obj.optString("ext"))
+                        "stageAudioChunk" -> store.appendChunk(id, obj.optString("b64"))
+                        else -> store.finish(id)
+                    }
+                    runOnUiThread {
+                        if (!isDestroyed && generation == documentGeneration) {
+                            NativePlaybackHub.emit(NativePlaybackHub.STAGED, JSONObject()
+                                .put("stagedId", id).put("action", action).put("ok", ok))
+                        }
                     }
                 }
             }

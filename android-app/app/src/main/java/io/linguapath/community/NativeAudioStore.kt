@@ -1,6 +1,7 @@
 package io.linguapath.community
 
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.Base64
@@ -53,7 +54,11 @@ class NativeAudioStore(cacheDir: File, private val fileLimit: Long = 60L shl 20,
         val part = partial(id)
         return runCatching {
             require(part.length() in 1..fileLimit)
-            Files.move(part.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            try {
+                Files.move(part.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            } catch (_: AtomicMoveNotSupportedException) {
+                Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
             dir.listFiles()?.filter { it.nameWithoutExtension == id && it != target }?.forEach { it.delete() }
             target.setLastModified(System.currentTimeMillis())
             true

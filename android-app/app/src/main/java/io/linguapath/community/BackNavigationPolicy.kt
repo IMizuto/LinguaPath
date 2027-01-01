@@ -24,6 +24,38 @@ object BackNavigationPolicy {
     }
 
     /**
+     * Checks whether two URLs refer to the same HTML document (ignoring query/hash),
+     * so history.replaceState/pushState updates do not tear down the active WebMessage bridge.
+     */
+    fun isSameDocumentPath(prevUrl: String?, nextUrl: String?): Boolean {
+        if (prevUrl.isNullOrBlank() || nextUrl.isNullOrBlank()) return false
+        val prev = runCatching { URI(prevUrl.trim().replace(" ", "%20")).normalize() }.getOrNull() ?: return false
+        val next = runCatching { URI(nextUrl.trim().replace(" ", "%20")).normalize() }.getOrNull() ?: return false
+        val prevScheme = prev.scheme?.lowercase() ?: return false
+        val nextScheme = next.scheme?.lowercase() ?: return false
+        val prevHost = prev.host?.lowercase() ?: return false
+        val nextHost = next.host?.lowercase() ?: return false
+        if (prevScheme != nextScheme || prevHost != nextHost) return false
+        if (effectivePort(prev, prevScheme) != effectivePort(next, nextScheme)) return false
+        return canonicalDocPath(prev.rawPath) == canonicalDocPath(next.rawPath)
+    }
+
+    private fun effectivePort(uri: URI, scheme: String): Int {
+        if (uri.port != -1) return uri.port
+        return when (scheme) {
+            "https" -> 443
+            "http" -> 80
+            else -> -1
+        }
+    }
+
+    private fun canonicalDocPath(rawPath: String?): String {
+        val p = rawPath.orEmpty().ifEmpty { "/" }
+        val normalized = p.replace(Regex("/index\\.html?$", RegexOption.IGNORE_CASE), "/")
+        return if (normalized == "/LinguaPath") "/LinguaPath/" else normalized
+    }
+
+    /**
      * Resolves the canonical parent URL for hierarchical Up/Back navigation so course hubs
      * always return to the portal root and never jump back into previously visited lessons.
      */

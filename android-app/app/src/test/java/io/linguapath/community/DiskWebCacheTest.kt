@@ -473,4 +473,45 @@ class DiskWebCacheTest {
             serverThread.join(1000)
         }
     }
+
+    @Test
+    fun rejectsOversizedContentLengthWithoutLeavingOrphanTempFiles() {
+        val serverSocket = ServerSocket(0, 10, InetAddress.getByName("127.0.0.1"))
+        val running = AtomicBoolean(true)
+        val serverThread = Thread {
+            while (running.get()) {
+                val client = try {
+                    serverSocket.accept()
+                } catch (_: SocketException) {
+                    break
+                }
+                try {
+                    client.use { sock ->
+                        val reader = BufferedReader(InputStreamReader(sock.getInputStream(), StandardCharsets.US_ASCII))
+                        while (!reader.readLine().isNullOrEmpty()) { }
+                        val out = sock.getOutputStream()
+                        out.write(
+                            ("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nContent-Length: 70000000\r\nConnection: close\r\n\r\n")
+                                .toByteArray(StandardCharsets.US_ASCII)
+                        )
+                        out.flush()
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }.apply { isDaemon = true; start() }
+
+        try {
+            val baseUrl = "http://127.0.0.1:${serverSocket.localPort}/LinguaPath/"
+            val cacheDir = tempFolder.newFolder("oversized_cache")
+            val cache = DiskWebCache(cacheDir, baseUrl)
+            assertNull(cache.fetchOrServe("${baseUrl}huge.mp3"))
+            assertEquals(0, cache.getCacheStats().fileCount)
+            assertTrue(cacheDir.listFiles().orEmpty().isEmpty())
+        } finally {
+            running.set(false)
+            try { serverSocket.close() } catch (_: Exception) {}
+            serverThread.join(1000)
+        }
+    }
 }

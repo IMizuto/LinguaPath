@@ -394,8 +394,15 @@ function buildCoreWasm() {
       () => b.i32(8).set(raw),
       () => b.get(0).set(raw)
     );
+    // Chặn yêu cầu vượt trần 32 MB (512 pages) trước khi căn chỉnh để tránh tràn 32-bit
+    b.get(raw).i32(33554432).op(OP.i32_gt_u).if_(() => {
+      b.i32(0).op(OP.ret);
+    });
     b.get(raw).i32(7).op(OP.i32_add).i32(-8).op(OP.i32_and).set(aligned);
     b.gget(0).tee(ptr).get(aligned).op(OP.i32_add).set(next);
+    b.get(next).get(ptr).op(OP.i32_lt_u).get(next).i32(33554432).op(OP.i32_gt_u).op(OP.i32_or).if_(() => {
+      b.i32(0).op(OP.ret);
+    });
     b.op(OP.memory_size).emit(0x00).i32(65536).op(OP.i32_mul).set(curBytes);
 
     b.get(next).get(curBytes).op(OP.i32_gt_u).if_(() => {
@@ -786,6 +793,16 @@ function buildCoreWasm() {
     b.get(totalFrames).i32(4).op(OP.i32_mul).call(FN.alloc).set(rmsPtr);
     b.get(totalFrames).i32(4).op(OP.i32_mul).call(FN.alloc).set(sortedPtr);
     b.get(rmsPtr).op(OP.i32_eqz).get(sortedPtr).op(OP.i32_eqz).op(OP.i32_or).if_(() => {
+      b.get(4).i32(0).op(OP.i32_ne).if_(() => {
+        b.get(4).i32(0).storeI32(0);
+        b.get(4).get(n).storeI32(4);
+        b.get(4).i32(0).storeI32(8);
+        b.get(4).get(totalFrames).storeI32(12);
+        b.get(4).i32(0).storeI32(16);
+        b.get(4).i32(0).storeI32(20);
+        b.get(4).i32(0).storeI32(24);
+        b.get(4).i32(0).storeI32(28);
+      });
       b.get(mark).gset(0);
       b.get(n).op(OP.ret);
     });
@@ -1776,7 +1793,7 @@ function buildCoreWasm() {
           },
           () => b.get(qi).i32(1).op(OP.i32_add).set(qi)
         );
-        b.get(qi).get(1).op(OP.i32_ge_s).if_(() => { b.br(1); });
+        b.get(qi).get(1).op(OP.i32_ge_s).if_(() => { b.br(2); });
 
         b.get(qi).set(qStart);
         b.whileLoop(
@@ -1808,7 +1825,7 @@ function buildCoreWasm() {
               },
               () => b.get(di).i32(1).op(OP.i32_add).set(di)
             );
-            b.get(di).get(3).op(OP.i32_ge_s).if_(() => { b.br(1); });
+            b.get(di).get(3).op(OP.i32_ge_s).if_(() => { b.br(2); });
 
             b.get(di).set(dStart);
             b.whileLoop(
@@ -1872,7 +1889,7 @@ function buildCoreWasm() {
             b.get(s).get(bestTok).op(OP.i32_gt_s).if_(() => {
               b.get(s).set(bestTok);
             });
-            b.get(bestTok).i32(1000).op(OP.i32_eq).if_(() => { b.br(1); });
+            b.get(bestTok).i32(1000).op(OP.i32_eq).if_(() => { b.br(2); });
           }
         );
 
@@ -1971,6 +1988,7 @@ async function runTests(wasmBytes) {
   new Float32Array(ex.memory.buffer, vadPtr, vadBuf.length).set(vadBuf);
   const trimmedLen = ex.wasm_vad_analyze(vadPtr, vadBuf.length, 320, 8, metaPtr);
   const meta = new Int32Array(ex.memory.buffer, metaPtr, 8);
+  const vadMeta = Array.from(meta);
   assert(meta[0] >= 1600 && meta[0] <= 4800, `startSample không khớp: ${meta[0]}`);
   assert(meta[1] >= 44800 && meta[1] <= 48000, `endSample không khớp: ${meta[1]}`);
   assert(meta[4] === 2, `pauseCount phải là 2, nhận ${meta[4]}`);
@@ -2029,10 +2047,43 @@ async function runTests(wasmBytes) {
   const dMiss = writeU16(memHelper, 'quantum physics');
   assert.strictEqual(ex.wasm_fuzzy_token_score(qMiss.ptr, qMiss.len, dMiss.ptr, dMiss.len), 0, 'Từ không khớp phải = 0');
 
+  // Test 5: Fuzzy early-exit (bestTok == 1000) & trailing separator edge cases (br depth = 2)
+  ex.wasm_reset_heap();
+  const qExactMulti = writeU16(memHelper, 'grammar ielts   ');
+  const dExactMulti = writeU16(memHelper, 'ielts grammar ' + 'filler '.repeat(30) + '   ');
+  assert.strictEqual(
+    ex.wasm_fuzzy_token_score(qExactMulti.ptr, qExactMulti.len, dExactMulti.ptr, dExactMulti.len),
+    1000,
+    'Multi-token exact match với trailing space phải đạt 1000'
+  );
+
+  // Test 6: wasm_alloc overflow / 32 MB ceiling & wasm_vad_analyze OOM fallback
+  ex.wasm_reset_heap();
+  assert.strictEqual(ex.wasm_alloc(0x7fffffff), 0, 'wasm_alloc phải chặn tràn i32 (0x7fffffff)');
+  assert.strictEqual(ex.wasm_alloc(33554433), 0, 'wasm_alloc phải chặn vượt trần 32 MB');
+  assert.strictEqual(ex.wasm_alloc(16), 65536, 'Heap không được lệch sau khi cấp phát bị từ chối');
+
+  ex.wasm_reset_heap();
+  const oomMetaPtr = ex.wasm_alloc(32);
+  const oomAudioLen = 1600;
+  const oomAudioPtr = ex.wasm_alloc(oomAudioLen * 4);
+  const fillPtr = ex.wasm_alloc(33554432 - 65536 - 32 - oomAudioLen * 4 - 16);
+  assert(fillPtr > 0, 'Cấp phát sát trần 32 MB thất bại');
+  new Int32Array(ex.memory.buffer, oomMetaPtr, 8).fill(-99);
+  const oomTrimLen = ex.wasm_vad_analyze(oomAudioPtr, oomAudioLen, 320, 8, oomMetaPtr);
+  const oomMeta = new Int32Array(ex.memory.buffer, oomMetaPtr, 8);
+  assert.strictEqual(oomTrimLen, oomAudioLen, 'VAD OOM phải trả về nguyên độ dài đầu vào');
+  assert.deepStrictEqual(
+    Array.from(oomMeta),
+    [0, oomAudioLen, 0, 5, 0, 0, 0, 0],
+    'VAD OOM phải ghi meta mặc định an toàn'
+  );
+  ex.wasm_reset_heap();
+
   return {
     bytes: wasmBytes.length,
     detectedF0: Number(detectedF0.toFixed(2)),
-    vadMeta: Array.from(meta),
+    vadMeta,
     scoreEn,
     scoreVi
   };
