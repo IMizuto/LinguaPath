@@ -1755,6 +1755,7 @@
       try { tacticsReleaseFocus(); } catch (e) {}
       tacticsReleaseFocus = null;
     }
+    notifyBackState();
   }
 
   function renderTacticsModalBody(tabId) {
@@ -1879,6 +1880,7 @@
     const dialogEl = bd.querySelector('.lp-tk-modal');
     const closeBtnEl = bd.querySelector('#lpTacticsCloseBtn');
     if (dialogEl) tacticsReleaseFocus = keepDialogFocus(dialogEl, closeBtnEl);
+    notifyBackState();
   }
 
   const backHandlers = new Map();
@@ -1894,6 +1896,11 @@
       if (backHandlers.get(id) === entry) unregisterBackHandler(id);
     };
   }
+  registerBackHandler('s4-tactics-modal', {
+    priority: 92,
+    isOpen: () => Boolean(document.getElementById('lpTacticsBackdrop')?.classList.contains('open')),
+    close: () => { closeTacticsModal(); return true; }
+  });
 
   function unregisterBackHandler(id) {
     backHandlers.delete(id);

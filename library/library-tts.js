@@ -505,6 +505,9 @@
   function init(options) {
     deps = Object.assign(deps, options || {});
     bindEvents();
+    if (global.S4UI && typeof global.S4UI.registerAudioStopper === "function") {
+      global.S4UI.registerAudioStopper(() => stop(true));
+    }
   }
 
   global.LPLibraryTts = {

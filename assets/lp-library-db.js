@@ -599,6 +599,22 @@
       savedWordsCount: Number(meta.savedWordsCount || 0),
       hasAudio: Boolean(meta.hasAudio || meta.audioBlob || (existingAnn && existingAnn.audioBlob)),
       audioName: String(meta.audioName || (existingAnn && existingAnn.audioName) || "").slice(0, 140),
+      isFavorite: Boolean(meta.isFavorite),
+      readStatus: (meta.readStatus && VALID_READ_STATUS[meta.readStatus])
+        ? meta.readStatus
+        : inferReadStatus({
+            currentChapter: clampInt(meta.currentChapter || 0, 0, Math.max(0, chapterRecords.length - 1)),
+            scrollPct: Math.max(0, Math.min(1, Number(meta.scrollPct || 0))),
+            progressPct: Math.max(0, Math.min(100, Number(meta.progressPct || 0))),
+            hasReadingPosition: Boolean(meta.hasReadingPosition)
+          }),
+      readStatusManual: Boolean(meta.readStatusManual),
+      seriesId: meta.seriesId ? String(meta.seriesId).trim().slice(0, 80) : null,
+      seriesOrder: Number.isFinite(Number(meta.seriesOrder)) ? Math.max(0, Math.floor(Number(meta.seriesOrder))) : 0,
+      tags: Array.isArray(meta.tags)
+        ? meta.tags.map((t) => String(t || "").trim().slice(0, 32)).filter(Boolean).slice(0, 12)
+        : [],
+      hasReadingPosition: Boolean(meta.hasReadingPosition),
       byteSize: 0,
       createdAt: Number(meta.createdAt || now),
       lastReadAt: Number(meta.lastReadAt || now)
@@ -706,6 +722,13 @@
       currentChapter: estCh,
       scrollPct: 0,
       progressPct: existing.progressPct || 0,
+      isFavorite: Boolean(existing.isFavorite),
+      readStatus: existing.readStatus || "",
+      readStatusManual: Boolean(existing.readStatusManual),
+      seriesId: existing.seriesId || null,
+      seriesOrder: Number.isFinite(Number(existing.seriesOrder)) ? Math.max(0, Math.floor(Number(existing.seriesOrder))) : 0,
+      tags: Array.isArray(existing.tags) ? existing.tags.slice() : [],
+      hasReadingPosition: Boolean(existing.hasReadingPosition),
       lastReadAt: Date.now()
     });
     const assetsArg = newAssets !== undefined ? newAssets : (nm.assets !== undefined ? nm.assets : []);

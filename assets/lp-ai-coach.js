@@ -168,12 +168,12 @@
         if (!st || typeof st !== 'object' || st.ignored) return;
         var reps = Number(st.reps) || 0;
         var lapses = Number(st.lapses) || 0;
+        var lastReview = Number(st.lastReview) || 0;
         var ease = Number(st.ease) || 2.5;
         var due = Number(st.due) || 0;
-        if (reps > 0) srsTotalLearned++;
-        var isDue = (course === 'hsk')
-          ? (reps > 0 && (!due || due <= now))
-          : ((reps > 0 || lapses > 0 || due > 0) && (!due || due <= now));
+        var learned = reps > 0 || lapses > 0 || lastReview > 0 || (due > 0 && st.source !== 'library');
+        if (learned) srsTotalLearned++;
+        var isDue = learned && (!due || due <= now);
         if (isDue) {
           srsDueCount++;
           srsDueByCourse[course] = (srsDueByCourse[course] || 0) + 1;
@@ -252,6 +252,9 @@
           id: item.id || ('target_' + key),
           term: item.term,
           lang: itemLang,
+          targetCourse: (item.targetCourse && SRS_KEYS[item.targetCourse])
+            ? item.targetCourse
+            : ((item.course && SRS_KEYS[item.course]) ? item.course : (itemLang === 'zh' ? 'hsk' : 'ielts')),
           phonetic: item.phonetic || '',
           meaningVi: item.meaningVi || item.meaningEn || '',
           bookTitle: item.bookTitle || '',
@@ -434,7 +437,9 @@
     (hitItems || []).forEach(function (h) {
       var item = h && h.item;
       if (!item || !item.id || item.sourceTag === 'starter_oer') return;
-      var course = (item.lang === 'zh' || hasHanzi(item.term)) ? 'hsk' : 'ielts';
+      var course = (item.targetCourse && SRS_KEYS[item.targetCourse])
+        ? item.targetCourse
+        : ((item.course && SRS_KEYS[item.course]) ? item.course : ((item.lang === 'zh' || hasHanzi(item.term)) ? 'hsk' : 'ielts'));
       var key = SRS_KEYS[course];
       if (!key) return;
       var srsMap = getStore(key, {});

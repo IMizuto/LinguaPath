@@ -119,7 +119,7 @@
         baseUrl = String(cfg.baseUrl || "").trim();
       } catch (e) {}
     } else {
-      apiKey = readStorageStr("lp_ai_api_key_v1", storage);
+      apiKey = readStorageStr("lp_speaking_gemini_key_v1", storage) || readStorageStr("lp_ai_api_key_v1", storage);
       proxyUrl = readStorageStr("lp_ai_proxy_url_v1", storage) || DEFAULT_PROXY_URL;
       judgePasskey = readStorageStr("lp_ai_judge_passkey_v1", storage);
       model = readStorageStr("lp_ai_verifier_model_v1", storage) || model;

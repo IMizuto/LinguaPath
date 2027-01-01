@@ -26,7 +26,8 @@
   let deps = {
     getBook: () => null,
     getChapterIdx: () => 0,
-    getContentEl: () => document.getElementById("readerContent")
+    getContentEl: () => document.getElementById("readerContent"),
+    onLayoutChanged: null
   };
 
   let currentTranslations = []; // parallel array indexed by data-pidx
@@ -80,10 +81,18 @@
     bodyEl.querySelectorAll(".ps-tr-inline").forEach((n) => n.remove());
   }
 
+  function notifyLayoutChanged() {
+    if (typeof deps.onLayoutChanged === "function") {
+      try { deps.onLayoutChanged(); } catch (e) {}
+    }
+  }
+
   function renderInlineTranslations() {
     clearInlineTranslations();
-    if (prefs.displayMode !== "inline") return;
-    if (!Array.isArray(currentTranslations) || !currentTranslations.some(Boolean)) return;
+    if (prefs.displayMode !== "inline" || !Array.isArray(currentTranslations) || !currentTranslations.some(Boolean)) {
+      notifyLayoutChanged();
+      return;
+    }
     const blocks = getParagraphBlocks();
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
@@ -95,6 +104,7 @@
       line.textContent = String(tr).trim();
       b.el.insertAdjacentElement("afterend", line);
     }
+    notifyLayoutChanged();
   }
 
   async function loadCachedForCurrentChapter() {
@@ -135,6 +145,7 @@
     const cfg = v.getConfig();
     if (!cfg) return false;
     if (String(cfg.apiKey || "").trim()) return true;
+    if (typeof v.canUseProxy === "function") return Boolean(v.canUseProxy(cfg.proxyUrl, cfg.judgePasskey));
     if (String(cfg.judgePasskey || "").trim() && String(cfg.proxyUrl || "").trim()) return true;
     return false;
   }
@@ -157,8 +168,13 @@
       skipEma: true
     });
     const raw = res && res.rawText ? String(res.rawText) : "";
-    const jsonMatch = raw.match(/\{[\s\S]*\}/);
-    const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(raw);
+    let parsed;
+    if (typeof v.parseJsonLenient === "function") {
+      parsed = v.parseJsonLenient(raw);
+    } else {
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(raw);
+    }
     return Array.isArray(parsed && parsed.translations) ? parsed.translations : [];
   }
 
@@ -298,6 +314,7 @@
   async function clearCurrentChapterCache() {
     currentTranslations = [];
     clearInlineTranslations();
+    notifyLayoutChanged();
     await persistCurrent("cleared");
     toast("info", "Đã xóa bản dịch chương hiện tại.");
     updatePanelUi();
@@ -330,6 +347,7 @@
   function setPanelOpen(nextOpen) {
     panelOpen = Boolean(nextOpen);
     updatePanelUi();
+    global.S4UI?.notifyBackState?.();
   }
 
   function bindEvents() {
@@ -366,6 +384,11 @@
   function init(options) {
     deps = Object.assign(deps, options || {});
     bindEvents();
+    global.S4UI?.registerBackHandler?.("lib-translate-panel", {
+      priority: 70,
+      isOpen: () => panelOpen,
+      close: () => { setPanelOpen(false); return true; }
+    });
   }
 
   global.LPLibraryTranslate = {

@@ -1368,18 +1368,22 @@
       byPart.get(pIdx).questions.push(q);
     });
 
+    const safePartFn = /^[A-Za-z0-9_$.]+$/.test(String(onSelectPartFnName || '')) ? String(onSelectPartFnName) : 'void';
     const entries = [...byPart.entries()];
     return `
       <div class="s4-cbt-bottom-bar">
         <div class="s4-cbt-part-tabs" role="tablist" aria-label="Chọn phần câu hỏi">
           ${entries.map(([pIdx, group]) => {
             const doneInPart = group.questions.filter(q => q.isAnswered).length;
-            return `<button type="button" role="tab" aria-selected="${pIdx === activePartIdx}" class="s4-cbt-part-tab ${pIdx === activePartIdx ? 'active' : ''}" onclick="${onSelectPartFnName}(${pIdx})">${group.name} (${doneInPart}/${group.questions.length})</button>`;
+            const partNum = Number(pIdx) || 0;
+            return `<button type="button" role="tab" aria-selected="${pIdx === activePartIdx}" class="s4-cbt-part-tab ${pIdx === activePartIdx ? 'active' : ''}" onclick="${safePartFn}(${partNum})">${group.name} (${doneInPart}/${group.questions.length})</button>`;
           }).join('')}
         </div>
         <div class="s4-cbt-part-groups">
-          ${entries.map(([pIdx, group]) => `
-            <div class="s4-cbt-part-cluster ${pIdx === activePartIdx ? 'active' : ''}" onclick="if(event.target===this||event.target.classList.contains('s4-cbt-part-label')) ${onSelectPartFnName}(${pIdx})">
+          ${entries.map(([pIdx, group]) => {
+            const partNum = Number(pIdx) || 0;
+            return `
+            <div class="s4-cbt-part-cluster ${pIdx === activePartIdx ? 'active' : ''}" onclick="if(event.target===this||event.target.classList.contains('s4-cbt-part-label')) ${safePartFn}(${partNum})">
               <span class="s4-cbt-part-label">${group.name}:</span>
               ${group.questions.map(q => {
                 let cls = '';
@@ -1387,10 +1391,13 @@
                 else if (q.isAnswered) cls = 'answered';
                 if (reviewFlags[q.qid]) cls += ' flagged-review';
                 if (String(currentFocusedQid) === String(q.qid)) cls += ' current-q';
-                return `<button type="button" id="s4PzNav_${q.qid}" class="s4-pz-qnav-btn ${cls}" onclick="window.s4PzScrollToQuestion('${q.qid}', ${q.partIdx})">${q.qNum}</button>`;
+                const qidAttr = escHtml(q.qid);
+                const qPart = Number(q.partIdx) || 0;
+                return `<button type="button" id="s4PzNav_${qidAttr}" class="s4-pz-qnav-btn ${cls}" data-pz-qid="${qidAttr}" data-pz-part="${qPart}" onclick="window.s4PzScrollToQuestion(this.dataset.pzQid, Number(this.dataset.pzPart))">${escHtml(q.qNum)}</button>`;
               }).join('')}
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
         <div class="s4-cbt-bottom-actions">
           <label class="s4-cbt-ctrl-btn" style="cursor:pointer;" title="Đánh dấu câu hỏi này để kiểm tra lại trước khi nộp bài (giống thi máy IDP/BC)">
@@ -1433,6 +1440,25 @@
     }
   }
 
+  const MAX_SUBMISSION_HISTORY = 80;
+  function persistSubmissionList(storageKey, list, label) {
+    const trimmed = Array.isArray(list) ? list.slice(0, MAX_SUBMISSION_HISTORY) : [];
+    while (trimmed.length > 0) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(trimmed));
+        return true;
+      } catch (e) {
+        if (trimmed.length <= 1) {
+          console.error(`Không thể lưu ${label} submission vào localStorage`, e);
+          window.S4UI?.toast?.('warn', `Bộ nhớ trình duyệt đã đầy, không thể lưu lịch sử ${label}. Hãy sao lưu JSON và dọn bớt lịch sử cũ trong Cài đặt.`);
+          return false;
+        }
+        trimmed.pop();
+      }
+    }
+    return false;
+  }
+
   function saveReadingSubmissionRecord(record) {
     const list = getReadingSubmissions();
     const idx = list.findIndex(r => r.id === record.id);
@@ -1441,11 +1467,7 @@
     } else {
       list.unshift(record);
     }
-    try {
-      localStorage.setItem(STORAGE_READ_SUBS, JSON.stringify(list));
-    } catch (e) {
-      console.error('Không thể lưu reading submission vào localStorage', e);
-    }
+    persistSubmissionList(STORAGE_READ_SUBS, list, 'Reading');
     updateTopReadingHistoryCount(); updateTopListeningHistoryCount();
   }
 
@@ -3189,11 +3211,7 @@ YÊU CẦU PHÂN TÍCH & HƯỚNG DẪN CỦA CHUYÊN GIA:
     } else {
       list.unshift(record);
     }
-    try {
-      localStorage.setItem(STORAGE_LISTEN_SUBS, JSON.stringify(list));
-    } catch (e) {
-      console.error('Không thể lưu listening submission vào localStorage', e);
-    }
+    persistSubmissionList(STORAGE_LISTEN_SUBS, list, 'Listening');
     updateTopListeningHistoryCount();
   }
 

@@ -696,13 +696,16 @@
     logActivity(v.id);
   }
 
+  function isLearnedSrs(st) {
+    return !!st && !st.ignored && (st.reps > 0 || st.lapses > 0 || st.lastReview > 0);
+  }
   function isDueWord(v, now) {
     const st = srsMap()[v.id];
-    return !!st && !st.ignored && st.reps > 0 && (!st.due || now >= st.due);
+    return isLearnedSrs(st) && (!st.due || now >= st.due);
   }
   function isTouchedWord(v) {
     const st = srsMap()[v.id];
-    return !!st && (st.ignored || st.reps > 0);
+    return !!st && (st.ignored || isLearnedSrs(st));
   }
 
   function randomMerge(a, b) {
@@ -955,7 +958,7 @@
       const st = map[v.id];
       if (!st) continue;
       if (st.ignored) { s.ignored++; continue; }
-      if (!st.reps || st.reps <= 0) continue;
+      if (!isLearnedSrs(st)) continue;
       s.learning++;
       if (!st.due || now >= st.due) s.due++;
       else if (st.interval >= 7) s.mastered++;
@@ -1320,7 +1323,7 @@
   function filterListWords() {
     const map = srsMap();
     const statusPred = v => {
-      if (listFilter === "learned") return !!(map[v.id] && !map[v.id].ignored && map[v.id].reps > 0);
+      if (listFilter === "learned") return isLearnedSrs(map[v.id]);
       if (listFilter === "ignored") return !!(map[v.id] && map[v.id].ignored);
       if (listFilter === "unseen") return !isTouchedWord(v);
       return true;
@@ -1348,7 +1351,7 @@
     const btn = (k, label) => `<button class="s4v-mode-btn ${listFilter === k ? "active" : ""}" onclick="window.S4VocabEngine.setListFilter('${k}')">${label}</button>`;
     const bar = `<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
       ${btn("all", `Tất cả (${words.length})`)}${btn("unseen", `Chưa học (${cnt(v => !isTouchedWord(v))})`)}
-      ${btn("learned", `Đang học (${cnt(v => map[v.id] && !map[v.id].ignored && map[v.id].reps > 0)})`)}${btn("ignored", `Đã biết (${cnt(v => map[v.id] && map[v.id].ignored)})`)}
+      ${btn("learned", `Đang học (${cnt(v => isLearnedSrs(map[v.id]))})`)}${btn("ignored", `Đã biết (${cnt(v => map[v.id] && map[v.id].ignored)})`)}
       ${q ? `<span class="s4v-stat-chip" style="font-size:12px;color:var(--muted);font-weight:700;margin-left:auto;">${vIcon("search", 13)} Khớp ${f.length} từ</span>` : ""}
     </div>`;
     const rows = f.slice(0, listLimit).map(v => {
@@ -1356,7 +1359,7 @@
       const safeId = escJsAttr(v.id);
       const status = st && st.ignored
         ? `<span class="s4v-badge-status ign">Đã biết</span> <button class="s4v-mode-btn" style="padding:3px 8px;font-size:11.5px;" onclick="window.S4VocabEngine.unignoreWord('${safeId}')">${vIcon("refresh", 12)} Học lại</button>`
-        : (st && st.reps > 0) ? `<span class="s4v-badge-status">Chu kỳ ${Math.max(1, Math.round(st.interval || 1))} ngày</span>`
+        : isLearnedSrs(st) ? `<span class="s4v-badge-status">${st.reps > 0 ? "Chu kỳ " + Math.max(1, Math.round(st.interval || 1)) + " ngày" : "Cần ôn lại"}</span>`
         : `<button class="s4v-skip-btn" style="padding:3px 8px;font-size:11.5px;" onclick="window.S4VocabEngine.markKnown('${safeId}')">${vIcon("check", 12)} Đã biết</button>`;
       return `<div class="s4v-word-card"><div style="flex:1;min-width:230px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">

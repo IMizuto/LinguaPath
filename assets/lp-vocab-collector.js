@@ -76,28 +76,6 @@
     return "ielts";
   }
 
-  function seedCourseSrsRecord(entry) {
-    if (!entry || !entry.id) return;
-    const srsKey = COURSE_SRS_KEYS[entry.targetCourse];
-    if (!srsKey) return;
-    try {
-      const srs = JSON.parse(localStorage.getItem(srsKey) || "{}");
-      if (!srs || typeof srs !== "object") return;
-      if (!srs[entry.id]) {
-        srs[entry.id] = {
-          reps: 0,
-          interval: 0,
-          ease: 2.5,
-          due: Date.now(),
-          lapses: 0,
-          source: "library",
-          updatedAt: Date.now()
-        };
-        localStorage.setItem(srsKey, JSON.stringify(srs));
-      }
-    } catch (e) {}
-  }
-
   function removeCourseSrsRecord(id, course) {
     const srsKey = COURSE_SRS_KEYS[course];
     if (!srsKey || !id) return;
@@ -194,7 +172,7 @@
       norm: normalizeTerm(rawTerm, lang),
       lang: lang,
       targetCourse: targetCourse,
-      phonetic: (payload && payload.phonetic) || enriched.phonetic || (existing && existing.phonetic) || "",
+      phonetic: (payload && (payload.phonetic || payload.pinyin)) || enriched.phonetic || (existing && existing.phonetic) || "",
       pos: (payload && payload.pos) || enriched.pos || (existing && existing.pos) || "",
       meaningVi: (payload && payload.meaningVi) || enriched.meaningVi || (existing && existing.meaningVi) || "",
       meaningEn: (payload && payload.meaningEn) || enriched.meaningEn || (existing && existing.meaningEn) || "",
@@ -210,7 +188,6 @@
 
     map[id] = entry;
     saveMap(map);
-    seedCourseSrsRecord(entry);
     notify("save", entry);
     return entry;
   }

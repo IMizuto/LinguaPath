@@ -223,7 +223,9 @@
 
   function buildGrammarStore() {
     if (store.grammar.ready || !workerScope.S4SearchEngine) return;
-    var rawIeltsBase = workerScope.STUDY4_GRAMMAR_DATA || workerScope.LINGUAPATH_GRAMMAR_DATA || [];
+    var rawIeltsBase = (Array.isArray(workerScope.__LP_GRAMMAR_MANIFEST) && workerScope.__LP_GRAMMAR_MANIFEST.length)
+      ? workerScope.__LP_GRAMMAR_MANIFEST
+      : (workerScope.STUDY4_GRAMMAR_DATA || workerScope.LINGUAPATH_GRAMMAR_DATA || []);
     var rawIeltsV2 = (workerScope.LP_GRAMMAR_FRAMEWORK_V2 && Array.isArray(workerScope.LP_GRAMMAR_FRAMEWORK_V2.items))
       ? workerScope.LP_GRAMMAR_FRAMEWORK_V2.items
       : [];
@@ -320,6 +322,7 @@
       });
     }
     releaseGlobal([
+      "__LP_GRAMMAR_MANIFEST",
       "STUDY4_GRAMMAR_DATA",
       "LINGUAPATH_GRAMMAR_DATA",
       "LP_GRAMMAR_FRAMEWORK_V2",
@@ -373,6 +376,35 @@
       ]
     });
     store.grammar.ready = true;
+  }
+
+  function buildTedStore() {
+    if (store.ted.ready || !workerScope.S4SearchEngine) return;
+    var raw = (Array.isArray(workerScope.__LP_TED_MANIFEST) && workerScope.__LP_TED_MANIFEST.length)
+      ? workerScope.__LP_TED_MANIFEST
+      : (Array.isArray(workerScope.STUDY4_TED_DATA) ? workerScope.STUDY4_TED_DATA : []);
+    var slim = [];
+    for (var i = 0; i < raw.length; i++) {
+      var t = raw[i] || {};
+      slim.push({
+        kind: "ted",
+        id: t.id || ("ted_" + (i + 1)),
+        index: t.index != null ? t.index : (i + 1),
+        title: t.title || "",
+        unit: t.unit || "",
+        podOffsetMs: Number(t.podOffsetMs) || 0
+      });
+    }
+    releaseGlobal(["__LP_TED_MANIFEST", "STUDY4_TED_DATA"]);
+    store.ted.count = slim.length;
+    store.ted.index = workerScope.S4SearchEngine.createIndex(slim, {
+      lazy: true,
+      fields: [
+        { name: "title", get: function (it) { return it.title; }, weight: 2.5 },
+        { name: "unit", get: function (it) { return it.unit; }, weight: 1.2 }
+      ]
+    });
+    store.ted.ready = true;
   }
 
   function loadAiDictAsync() {
@@ -477,6 +509,11 @@
         return { bucket: "grammar", item: h.item, rawScore: h.score, normScore: Math.min(1000, Math.round(h.score / 2.4)), matchedSubIdx: -1 };
       });
     }
+    if (bucketKey === "ted" && store.ted.ready) {
+      return store.ted.index.search(q, { limit: limit }).map(function (h) {
+        return { bucket: "ted", item: h.item, rawScore: h.score, normScore: Math.min(1000, Math.round(h.score / 2.4)), matchedSubIdx: -1 };
+      });
+    }
     if (bucketKey === "ai_dict" && store.aiDict.ready) {
       return store.aiDict.index.search(q, { limit: limit }).map(function (h) {
         return { bucket: "ai_dict", item: h.item, rawScore: h.score, normScore: Math.min(1000, Math.round(h.score / 2.2)), matchedSubIdx: -1 };
@@ -510,9 +547,10 @@
     var bToeic = queryBucket("toeic_vocab", trimmed, DEFAULTS.limitPerBucketInAll, selectedCourse, libraryBooks);
     var bHsk = queryBucket("hsk_vocab", trimmed, DEFAULTS.limitPerBucketInAll, selectedCourse, libraryBooks);
     var bGram = queryBucket("grammar", trimmed, DEFAULTS.limitPerBucketInAll, selectedCourse, libraryBooks);
+    var bTed = queryBucket("ted", trimmed, DEFAULTS.limitPerBucketInAll, selectedCourse, libraryBooks);
     var bAiDict = queryBucket("ai_dict", trimmed, DEFAULTS.limitPerBucketInAll, selectedCourse, libraryBooks);
 
-    var buckets = [bLessons, bIelts, bToeic, bHsk, bGram, bAiDict];
+    var buckets = [bLessons, bIelts, bToeic, bHsk, bGram, bTed, bAiDict];
     var topLeads = [];
     var rest = [];
     for (var b = 0; b < buckets.length; b++) {
@@ -530,13 +568,13 @@
     return {
       items: merged,
       counts: {
-        all: bLessons.length + bIelts.length + bToeic.length + bHsk.length + bGram.length + bAiDict.length,
+        all: bLessons.length + bIelts.length + bToeic.length + bHsk.length + bGram.length + bTed.length + bAiDict.length,
         lessons: bLessons.length,
         ielts_vocab: bIelts.length,
         toeic_vocab: bToeic.length,
         hsk_vocab: bHsk.length,
         grammar: bGram.length,
-        ted: 0,
+        ted: bTed.length,
         ai_dict: bAiDict.length
       },
       elapsedMs: Math.max(0.1, t1 - t0)
@@ -596,6 +634,7 @@
       },
       function () {
         safeImport([
+          "ielts/grammar/data/manifest.js?v=1",
           "ielts/grammar/grammar_framework_v2.js?v=1",
           "hsk/grammar/grammar_data.js?v=3",
           "hsk/grammar/grammar_data_adv.js?v=2",
@@ -604,6 +643,12 @@
           "toeic/grammar/data/grammar_part2.js?v=2"
         ]);
         buildGrammarStore();
+        doneCount = 4;
+        emitProgress();
+      },
+      function () {
+        safeImport(["tedtalks/data/manifest.js?v=1"]);
+        buildTedStore();
         doneCount = 5;
         loadedAll = true;
         loading = false;

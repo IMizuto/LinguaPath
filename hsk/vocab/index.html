@@ -1112,13 +1112,16 @@
       logActivity(id);
     }
 
+    function isLearnedSrs(st) {
+      return Boolean(st && !st.ignored && (st.reps > 0 || st.lapses > 0 || st.lastReview > 0));
+    }
     function isDueWord(w, now) {
       const st = srsMap[w.id];
-      return !!st && !st.ignored && st.reps > 0 && (!st.due || now >= st.due);
+      return isLearnedSrs(st) && (!st.due || now >= st.due);
     }
     function isTouchedWord(w) {
       const st = srsMap[w.id];
-      return !!st && (st.ignored || st.reps > 0);
+      return Boolean(st && (st.ignored || isLearnedSrs(st)));
     }
     function randomMerge(a, b) {
       const out = []; let i = 0, j = 0;
@@ -1403,7 +1406,7 @@
         const st = srsMap[w.id];
         if (!st) continue;
         if (st.ignored) { s.ignored++; continue; }
-        if (!st.reps || st.reps <= 0) continue;
+        if (!isLearnedSrs(st)) continue;
         s.learning++;
         if (!st.due || now >= st.due) s.due++;
         else if (st.interval >= 7) s.mastered++;
@@ -1978,7 +1981,7 @@
       const statusPred = (w) => {
         const st = srsMap[w.id];
         const ignored = Boolean(st && st.ignored);
-        const learned = Boolean(st && !st.ignored && st.reps > 0);
+        const learned = isLearnedSrs(st);
         if (listFilter === "unseen" && (learned || ignored)) return false;
         if (listFilter === "learned" && !learned) return false;
         if (listFilter === "ignored" && !ignored) return false;
@@ -2035,8 +2038,8 @@
           const ex = getPrimaryExample(w);
           const statusHtml = st && st.ignored
             ? `<span class="badge-st ign">Đã biết</span> <button class="skip-btn" onclick="markKnownById('${w.id}',false)">${vIcon("refresh", 12)}<span>Học lại</span></button>`
-            : (st && st.reps > 0)
-              ? `<span class="badge-st">Chu kỳ ${Math.max(1, Math.round(st.interval || 1))} ngày</span>`
+            : isLearnedSrs(st)
+              ? `<span class="badge-st">${st.reps > 0 ? "Chu kỳ " + Math.max(1, Math.round(st.interval || 1)) + " ngày" : "Cần ôn lại"}</span>`
               : `<button class="skip-btn" onclick="markKnownById('${w.id}',true)">${vIcon("skip", 12)}<span>Đã biết</span></button>`;
           return `<div class="list-row">
             <div style="min-width:0;flex:1;">

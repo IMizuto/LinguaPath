@@ -617,8 +617,10 @@
 
   function readMergedDayCounts() {
     const keys = LANG_DAY_KEYS[state.lang] || ["lp_custom_vocab_days_v1"];
+    const customMap = store() && typeof store().readCustomVocabMap === "function" ? store().readCustomVocabMap() : null;
     const byDate = {};
     keys.forEach(function (k) {
+      const isCustom = k === "lp_custom_vocab_days_v1" && customMap;
       try {
         const raw = localStorage.getItem(k);
         if (!raw) return;
@@ -627,8 +629,15 @@
         Object.keys(parsed).forEach(function (d) {
           const arr = parsed[d];
           if (!Array.isArray(arr) || !arr.length) return;
-          if (!byDate[d]) byDate[d] = new Set();
-          arr.forEach(function (id) { byDate[d].add(k + ":" + id); });
+          for (let i = 0; i < arr.length; i++) {
+            const id = arr[i];
+            if (isCustom) {
+              const rec = customMap[id];
+              if (!rec || String(rec.lang || "").toLowerCase() !== state.lang) continue;
+            }
+            if (!byDate[d]) byDate[d] = new Set();
+            byDate[d].add(k + ":" + id);
+          }
         });
       } catch (e) {}
     });
@@ -732,11 +741,14 @@
         const usSet = new Set();
         const zhSet = new Set();
         getScopedWords().forEach(function (w) {
-          if (!w || !w.audio) return;
+          if (!w) return;
+          const ukSrc = w.localUkAudio || (w.audio && w.audio.uk) || "";
+          const usSrc = w.localUsAudio || (w.audio && w.audio.us) || "";
+          const zhSrc = (w.audio && w.audio.zh) || "";
           try {
-            if (w.audio.uk) ukSet.add(new URL(w.audio.uk, location.href).href);
-            if (w.audio.us) usSet.add(new URL(w.audio.us, location.href).href);
-            if (w.audio.zh) zhSet.add(new URL(w.audio.zh, location.href).href);
+            if (ukSrc) ukSet.add(new URL(ukSrc, location.href).href);
+            if (usSrc) usSet.add(new URL(usSrc, location.href).href);
+            if (zhSrc) zhSet.add(new URL(zhSrc, location.href).href);
           } catch (e) {}
         });
         if (!ukSet.size && !usSet.size && !zhSet.size) return null;
@@ -762,7 +774,7 @@
     if (!host || !store()) return;
     syncScrollMode();
     const langStat = store().computeLanguageStats(state.lang);
-    const todayCount = store().countNewLearnedToday(LANG_SRS_KEYS[state.lang] || ["lp_custom_vocab_srs_v1"]);
+    const todayCount = store().countNewLearnedToday(LANG_SRS_KEYS[state.lang] || ["lp_custom_vocab_srs_v1"], Date.now(), null, { lang: state.lang });
     const target = Number(state.prefs.dailyNewLimit) || 20;
     const totalPool = Math.max(langStat.totalCatalog || 0, langStat.learned || 0);
     const unseen = Math.max(0, totalPool - (langStat.learned || 0) - (langStat.ignored || 0));
@@ -981,6 +993,7 @@
     const qMode = state.dueOnly ? "due" : "mix";
     let built = store().buildStudyQueue(scoped, {
       mode: qMode,
+      lang: state.lang,
       queueOrder: state.prefs.queueOrder,
       dailyNewLimit: state.prefs.dailyNewLimit,
       reviewCap: state.prefs.reviewCap
@@ -2732,14 +2745,30 @@
   };
 
   async function loadBuiltInPoolForLang(lang) {
-    const id = lang === "en" ? "ielts_core" : lang === "zh" ? "hsk_core" : "";
-    if (!id) return [];
-    try {
-      const result = await store().loadDeck(id, { basePrefix: BASE_PREFIX });
-      return result.words || [];
-    } catch (err) {
-      return [];
+    const deckIds = lang === "en" ? ["ielts_core", "toeic_core"] : lang === "zh" ? ["hsk_core"] : [];
+    const merged = [];
+    const seen = new Set();
+    const pushAll = function (list) {
+      if (!Array.isArray(list)) return;
+      for (let i = 0; i < list.length; i++) {
+        const w = list[i];
+        if (!w || !w.id || w.isCustom) continue;
+        const k = (w.deckId || "") + ":" + w.id;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        merged.push(w);
+      }
+    };
+    for (let i = 0; i < deckIds.length; i++) {
+      try {
+        const result = await store().loadDeck(deckIds[i], { basePrefix: BASE_PREFIX });
+        pushAll(result.words);
+      } catch (err) {}
     }
+    if (state.lang === lang && Array.isArray(state.pool)) {
+      pushAll(state.pool);
+    }
+    return merged;
   }
 
   function openAddVocab(word) {

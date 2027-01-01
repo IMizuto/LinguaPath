@@ -907,7 +907,7 @@
     var tabsHtml = '<div class="lp-u-tabs" role="tablist">'
       + tabs.map(function (t) {
         var act = activeTab === t.key;
-        return '<button type="button" role="tab" aria-selected="' + (act ? 'true' : 'false') + '" class="lp-u-tab' + (act ? ' active' : '') + '" onclick="window.LPAIVerifier._switchUnifiedTab(\'' + escHtml(panelId) + '\',\'' + escHtml(t.key) + '\')">'
+        return '<button type="button" role="tab" aria-selected="' + (act ? 'true' : 'false') + '" class="lp-u-tab' + (act ? ' active' : '') + '" data-lp-u-act="tab" data-lp-u-panel="' + escHtml(panelId) + '" data-lp-u-key="' + escHtml(t.key) + '">'
           + '<span>' + escHtml(t.label) + '</span>'
           + '<span class="lp-u-tab-sc">' + escHtml(t.badge) + '</span>'
           + '</button>';
@@ -932,7 +932,7 @@
             return '<div class="lp-u-vocab-card">'
               + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">'
               + '  <div><b style="font-size:13.5px;">' + escHtml(vb.word) + '</b>' + (vb.pinyin ? ' <span style="color:var(--primary,#10b981);">(' + escHtml(vb.pinyin) + ')</span>' : '') + (vb.pos ? ' <span style="opacity:0.75;">' + escHtml(vb.pos) + '</span>' : '') + '</div>'
-              + '  <button type="button" class="lp-u-btn" onclick="window.LPAIVerifier._saveUnifiedVocab(\'' + escHtml(panelId) + '\',' + idx + ',this)">+ Lưu SRS</button>'
+              + '  <button type="button" class="lp-u-btn" data-lp-u-act="save-vocab" data-lp-u-panel="' + escHtml(panelId) + '" data-lp-u-idx="' + idx + '">+ Lưu SRS</button>'
               + '</div>'
               + (vb.meaningVi ? '<div>' + escHtml(vb.meaningVi) + '</div>' : '')
               + (vb.replaceFrom ? '<div style="opacity:0.75;">Thay cho: “' + escHtml(vb.replaceFrom) + '”</div>' : '')
@@ -946,9 +946,9 @@
           + '<div class="lp-u-panel-head" style="margin-bottom:6px;">'
           + '  <b style="font-size:12.5px;">3. Bài mẫu nâng cấp chuẩn mực</b>'
           + '  <div style="display:flex;gap:6px;flex-wrap:wrap;">'
-          + '    <button type="button" class="lp-u-btn' + (ui.compareMode ? ' is-active' : '') + '" onclick="window.LPAIVerifier._toggleUnifiedCompare(\'' + escHtml(panelId) + '\')">' + (ui.compareMode ? 'Xem bài mẫu' : 'So sánh Gốc ↔ Nâng cấp') + '</button>'
-          + '    <button type="button" class="lp-u-btn" onclick="window.LPAIVerifier._copyUnifiedSample(\'' + escHtml(panelId) + '\')">' + svgIcon('copy', 13) + '<span>Sao chép</span></button>'
-          + (opts.canSpeak !== false ? ('<button type="button" class="lp-u-btn" onclick="window.LPAIVerifier._speakUnifiedText(\'' + escHtml(panelId) + '\')">' + svgIcon('volume', 13) + '<span>Nghe mẫu</span></button>') : '')
+          + '    <button type="button" class="lp-u-btn' + (ui.compareMode ? ' is-active' : '') + '" data-lp-u-act="toggle-compare" data-lp-u-panel="' + escHtml(panelId) + '">' + (ui.compareMode ? 'Xem bài mẫu' : 'So sánh Gốc ↔ Nâng cấp') + '</button>'
+          + '    <button type="button" class="lp-u-btn" data-lp-u-act="copy-sample" data-lp-u-panel="' + escHtml(panelId) + '">' + svgIcon('copy', 13) + '<span>Sao chép</span></button>'
+          + (opts.canSpeak !== false ? ('<button type="button" class="lp-u-btn" data-lp-u-act="speak-sample" data-lp-u-panel="' + escHtml(panelId) + '">' + svgIcon('volume', 13) + '<span>Nghe mẫu</span></button>') : '')
           + '  </div>'
           + '</div>'
           + (ui.compareMode
@@ -991,8 +991,33 @@
     return '<div class="lp-u-shell" id="lpUBox_' + escHtml(panelId) + '">' + fallbackBanner + heroHtml + tabsHtml + bodyHtml + '</div>';
   }
 
+  var unifiedDelegationBound = false;
+  function ensureUnifiedClickDelegation() {
+    if (unifiedDelegationBound || typeof document === 'undefined' || !document.addEventListener) return;
+    unifiedDelegationBound = true;
+    document.addEventListener('click', function (ev) {
+      var btn = ev && ev.target && ev.target.closest ? ev.target.closest('[data-lp-u-act]') : null;
+      if (!btn) return;
+      var act = btn.getAttribute('data-lp-u-act') || '';
+      var panelId = btn.getAttribute('data-lp-u-panel') || '';
+      if (!panelId) return;
+      if (act === 'tab') {
+        _switchUnifiedTab(panelId, btn.getAttribute('data-lp-u-key') || '');
+      } else if (act === 'save-vocab') {
+        _saveUnifiedVocab(panelId, Number(btn.getAttribute('data-lp-u-idx')), btn);
+      } else if (act === 'toggle-compare') {
+        _toggleUnifiedCompare(panelId);
+      } else if (act === 'copy-sample') {
+        _copyUnifiedSample(panelId);
+      } else if (act === 'speak-sample') {
+        _speakUnifiedText(panelId);
+      }
+    });
+  }
+
   function renderUnifiedExamReportHtml(report, opts) {
     if (!report) return '';
+    ensureUnifiedClickDelegation();
     var o = opts || {};
     var panelId = String(o.panelId || ('u_' + (report.exam || 'exam')));
     UNIFIED_PANELS[panelId] = { report: report, opts: o };
@@ -1065,6 +1090,7 @@
     if (collector && typeof collector.saveWord === 'function') {
       var saved = collector.saveWord({
         term: item.word,
+        phonetic: item.pinyin || '',
         pinyin: item.pinyin || '',
         lang: isHsk ? 'zh' : 'en',
         targetCourse: isHsk ? 'hsk' : 'toeic',

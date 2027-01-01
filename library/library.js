@@ -19,7 +19,8 @@
   const HINT_SEEN_KEY = "lp_library_tap_hint_v1";
   const VOCAB_KEY = "lp_library_vocab_v1";
   const PWA_CACHE_PREFIX = "lp-free-";
-  const PWA_SHELL_CACHE = PWA_CACHE_PREFIX + "shell-v181";
+  const PWA_SHELL_PREFIX = PWA_CACHE_PREFIX + "shell-v";
+  const PWA_SHELL_FALLBACK = PWA_SHELL_PREFIX + "222";
   const PWA_OFFLINE_CACHE = PWA_CACHE_PREFIX + "offline-v1";
   const PWA_WHISPER_CACHE = PWA_CACHE_PREFIX + "whisper-v1";
   const PWA_OWNED_LEGACY_CACHES = new Set([]);
@@ -2471,7 +2472,7 @@
     whisperPromise = new Promise((resolve) => {
       try {
         const s = document.createElement("script");
-        s.src = "../assets/s4-whisper.js?v=9";
+        s.src = "../assets/s4-whisper.js?v=10";
         s.async = true;
         s.onload = () => resolve(Boolean(window.S4Whisper));
         s.onerror = () => { whisperPromise = null; resolve(false); };
@@ -3730,9 +3731,27 @@
     return pwaCoreKeyCache;
   }
 
-  function pwaIsOwnedLegacy(k) {
+  function resolveActiveShellCache(keys) {
+    let bestKey = PWA_SHELL_FALLBACK;
+    let bestVer = -1;
+    if (Array.isArray(keys)) {
+      for (let i = 0; i < keys.length; i++) {
+        const k = String(keys[i] || "");
+        if (!k.startsWith(PWA_SHELL_PREFIX)) continue;
+        const ver = Number.parseInt(k.slice(PWA_SHELL_PREFIX.length), 10);
+        if (Number.isFinite(ver) && ver > bestVer) {
+          bestVer = ver;
+          bestKey = k;
+        }
+      }
+    }
+    return bestKey;
+  }
+
+  function pwaIsOwnedLegacy(k, activeShellCache) {
+    const activeShell = activeShellCache || PWA_SHELL_FALLBACK;
     return PWA_OWNED_LEGACY_CACHES.has(k)
-      || (k.startsWith(PWA_CACHE_PREFIX) && k !== PWA_SHELL_CACHE && k !== PWA_OFFLINE_CACHE && k !== PWA_WHISPER_CACHE);
+      || (k.startsWith(PWA_CACHE_PREFIX) && k !== activeShell && k !== PWA_OFFLINE_CACHE && k !== PWA_WHISPER_CACHE);
   }
 
   async function measureRespBytesFallback(resp) {
@@ -3754,11 +3773,12 @@
     if (typeof caches === "undefined") return empty;
     try {
       const keys = await caches.keys();
+      const activeShell = resolveActiveShellCache(keys);
       const coreKeys = pwaCoreKeySet();
       const scopeBase = pwaScopeBase();
       for (let i = 0; i < keys.length; i++) {
         const k = keys[i];
-        if (k === PWA_SHELL_CACHE) {
+        if (k === activeShell) {
           const cache = await caches.open(k);
           const reqs = await cache.keys();
           for (let j = 0; j < reqs.length; j++) {
@@ -3772,7 +3792,7 @@
         }
         const directBucket = (k === PWA_OFFLINE_CACHE) ? "offline"
           : (k === PWA_WHISPER_CACHE) ? "whisper"
-          : pwaIsOwnedLegacy(k) ? "legacy"
+          : pwaIsOwnedLegacy(k, activeShell) ? "legacy"
           : null;
         if (directBucket) {
           const cache = await caches.open(k);
@@ -3800,6 +3820,7 @@
     if (typeof caches !== "undefined") {
       try {
         const keys = await caches.keys();
+        const activeShell = resolveActiveShellCache(keys);
         const coreKeys = pwaCoreKeySet();
         const scopeBase = pwaScopeBase();
 
@@ -3812,8 +3833,8 @@
         };
 
         const clearRuntimeFallback = async () => {
-          if (!keys.includes(PWA_SHELL_CACHE)) return;
-          const cache = await caches.open(PWA_SHELL_CACHE);
+          if (!keys.includes(activeShell)) return;
+          const cache = await caches.open(activeShell);
           const reqs = await cache.keys();
           for (let i = 0; i < reqs.length; i++) {
             if (!coreKeys.has(pwaCanonicalKey(reqs[i].url))) {
@@ -3899,16 +3920,16 @@
         } else if (target === "whisper") {
           if (keys.includes(PWA_WHISPER_CACHE)) await safeDeleteBucket(PWA_WHISPER_CACHE);
         } else if (target === "legacy") {
-          await Promise.all(keys.filter(pwaIsOwnedLegacy).map((k) => safeDeleteBucket(k)));
+          await Promise.all(keys.filter((k) => pwaIsOwnedLegacy(k, activeShell)).map((k) => safeDeleteBucket(k)));
           await cleanSharedBucketsFallback(true);
         } else if (target === "all-temp") {
           await clearRuntimeFallback();
-          await Promise.all(keys.filter(pwaIsOwnedLegacy).map((k) => safeDeleteBucket(k)));
+          await Promise.all(keys.filter((k) => pwaIsOwnedLegacy(k, activeShell)).map((k) => safeDeleteBucket(k)));
           await cleanSharedBucketsFallback(true);
         } else if (target === "all-caches") {
           await clearRuntimeFallback();
           await Promise.all(
-            keys.filter((k) => k === PWA_OFFLINE_CACHE || k === PWA_WHISPER_CACHE || pwaIsOwnedLegacy(k)).map((k) => safeDeleteBucket(k))
+            keys.filter((k) => k === PWA_OFFLINE_CACHE || k === PWA_WHISPER_CACHE || pwaIsOwnedLegacy(k, activeShell)).map((k) => safeDeleteBucket(k))
           );
           await cleanSharedBucketsFallback(false);
         }
@@ -5128,17 +5149,24 @@
         getContentEl: () => getEl("readerContent"),
         goNextChapter: async () => {
           if (!activeBook || activeChapterIdx + 1 >= Number(activeBook.chapterCount || 1)) return false;
-          await loadChapter(activeChapterIdx + 1, { scrollTop: true });
+          activeChapterIdx += 1;
+          await renderActiveChapter(false, false);
           return true;
         },
-        stopLegacyTts: () => stopChapterTts()
+        stopLegacyTts: () => {
+          stopChapterTts();
+          try { if (readerHtmlAudio && !readerHtmlAudio.paused) readerHtmlAudio.pause(); } catch (e) {}
+        }
       });
     }
     if (window.LPLibraryTranslate && typeof window.LPLibraryTranslate.init === "function") {
       window.LPLibraryTranslate.init({
         getBook: () => activeBook,
         getChapterIdx: () => activeChapterIdx,
-        getContentEl: () => getEl("readerContent")
+        getContentEl: () => getEl("readerContent"),
+        onLayoutChanged: () => {
+          if (readerPrefs.mode === "paged") layoutPagedTrack(false);
+        }
       });
     }
     getEl("btnOpenTtsPro")?.addEventListener("click", () => {

@@ -1725,7 +1725,7 @@
 
   function isLearnedRecord(st) {
     if (!st || typeof st !== "object" || Array.isArray(st) || st.ignored) return false;
-    return Boolean(Number(st.reps || 0) > 0 || st.due || st.lastReview);
+    return Boolean(Number(st.reps || 0) > 0 || Number(st.lapses || 0) > 0 || st.lastReview || (st.due && st.source !== "library"));
   }
 
   function isDueRecord(st, nowMs) {
@@ -1902,19 +1902,21 @@
     let learned = 0;
     let due = 0;
     let mastered = 0;
+    let ignored = 0;
     const ids = new Set();
     for (let i = 0; i < words.length; i++) {
       const w = words[i];
       ids.add(w.id);
       const map = srsMapsByKey[w.srsKey] || {};
       const st = map[w.id];
+      if (st && st.ignored) { ignored++; continue; }
       if (isLearnedRecord(st)) {
         learned++;
         if (isDueRecord(st, nowMs)) due++;
         else if (isMasteredRecord(st, nowMs)) mastered++;
       }
     }
-    return { totalCatalog: words.length, learned: learned, due: due, mastered: mastered, ids: ids };
+    return { totalCatalog: words.length, learned: learned, due: due, mastered: mastered, ignored: ignored, ids: ids };
   }
 
   function computeDeckStats(deckId, nowMs, storage) {
@@ -1960,7 +1962,7 @@
         learned: lib.learned,
         due: lib.due,
         mastered: lib.mastered,
-        ignored: 0
+        ignored: lib.ignored || 0
       };
     }
 
@@ -2012,6 +2014,7 @@
     let learned = 0;
     let due = 0;
     let mastered = 0;
+    let ignored = 0;
     let totalCatalog = 0;
 
     function addDeckStat(key, stat) {
@@ -2019,6 +2022,7 @@
       learned += stat.learned || 0;
       due += stat.due || 0;
       mastered += stat.mastered || 0;
+      ignored += stat.ignored || 0;
       totalCatalog += stat.totalCatalog || 0;
     }
 
@@ -2037,7 +2041,7 @@
       addDeckStat("ielts_core", Object.assign({ totalCatalog: 2206 }, countSrsMap(ieltsMap, now, { excludeSet: libEn.ids, maxNumericIdx: 2206 })));
       addDeckStat("toeic_core", Object.assign({ totalCatalog: 3470 }, countSrsMap(toeicMap, now, { excludeSet: libEn.ids })));
       addDeckStat("ielts_speaking_vocab", Object.assign({ totalCatalog: 9214 }, countSrsMap(spMap, now)));
-      addDeckStat("library_en", { totalCatalog: libEn.totalCatalog, learned: libEn.learned, due: libEn.due, mastered: libEn.mastered, ignored: 0 });
+      addDeckStat("library_en", { totalCatalog: libEn.totalCatalog, learned: libEn.learned, due: libEn.due, mastered: libEn.mastered, ignored: libEn.ignored || 0 });
       // Auxiliary Option A skill SRS
       addDeckStat("ielts_listening", Object.assign({ totalCatalog: 2176, auxiliary: true }, countSrsMap(lisMap, now)));
       addDeckStat("ielts_reading", Object.assign({ totalCatalog: 2969, auxiliary: true }, countSrsMap(readMap, now)));
@@ -2047,7 +2051,7 @@
         [SRS_KEYS.hsk_core.srs]: hskMap
       }, "zh", now);
       addDeckStat("hsk_core", Object.assign({ totalCatalog: 5212 }, countSrsMap(hskMap, now, { excludeSet: libZh.ids })));
-      addDeckStat("library_zh", { totalCatalog: libZh.totalCatalog, learned: libZh.learned, due: libZh.due, mastered: libZh.mastered, ignored: 0 });
+      addDeckStat("library_zh", { totalCatalog: libZh.totalCatalog, learned: libZh.learned, due: libZh.due, mastered: libZh.mastered, ignored: libZh.ignored || 0 });
     }
 
     const customWords = normalizeCustomWords(customMap, lang);
@@ -2094,6 +2098,7 @@
       learned: learned,
       due: due,
       mastered: mastered,
+      ignored: ignored,
       totalCatalog: totalCatalog,
       byDeck: byDeck
     };
@@ -2101,15 +2106,28 @@
 
   /* -------------------- Queue Builder & Search -------------------- */
 
-  function countNewLearnedToday(srsKeysList, nowMs, storage) {
+  function countNewLearnedToday(srsKeysList, nowMs, storage, opts) {
     const today = getTodayStr(nowMs);
+    const filterLang = opts && opts.lang ? String(opts.lang).toLowerCase() : "";
+    let allowedCustomIds = null;
+    if (filterLang && Array.isArray(srsKeysList) && srsKeysList.indexOf(STORAGE_KEYS.customSrs) >= 0) {
+      const customMap = readCustomVocabMap(storage);
+      allowedCustomIds = new Set();
+      Object.keys(customMap).forEach(function (cid) {
+        const rec = customMap[cid];
+        if (rec && String(rec.lang || "").toLowerCase() === filterLang) allowedCustomIds.add(cid);
+      });
+    }
     let count = 0;
     const uniqueKeys = Array.from(new Set(srsKeysList || []));
     uniqueKeys.forEach(function (k) {
       const map = readSrsMap(k, storage);
+      const isCustom = k === STORAGE_KEYS.customSrs && allowedCustomIds !== null;
       const keys = Object.keys(map);
       for (let i = 0; i < keys.length; i++) {
-        const st = map[keys[i]];
+        const id = keys[i];
+        if (isCustom && !allowedCustomIds.has(id)) continue;
+        const st = map[id];
         if (st && !st.ignored && st.firstLearnedDate === today) count++;
       }
     });
@@ -2201,7 +2219,14 @@
     const dueWords = dueList.map(function (x) { return x.word; });
     const newWords = newList.map(function (x) { return x.word; });
 
-    const learnedToday = o.ignoreDailyQuota ? 0 : countNewLearnedToday(srsKeysSeen, now, st);
+    let inferredLang = o.lang ? String(o.lang).toLowerCase() : "";
+    if (!inferredLang && filtered.length) {
+      const firstLang = filtered[0] && filtered[0].lang ? String(filtered[0].lang).toLowerCase() : "";
+      if (firstLang && filtered.every(function (w) { return String(w.lang || "").toLowerCase() === firstLang; })) {
+        inferredLang = firstLang;
+      }
+    }
+    const learnedToday = o.ignoreDailyQuota ? 0 : countNewLearnedToday(srsKeysSeen, now, st, inferredLang ? { lang: inferredLang } : null);
     const remainingNew = o.ignoreDailyQuota ? dailyNewLimit : Math.max(0, dailyNewLimit - learnedToday);
 
     if (mode === "due") {

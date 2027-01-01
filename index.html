@@ -1076,7 +1076,7 @@
     }
     const coachHost = document.getElementById("lpHomeAiCoachHost");
     function loadCoachWhisper() {
-      lpLoadScriptOnce("assets/s4-whisper.js?v=9").then(() => {
+      lpLoadScriptOnce("assets/s4-whisper.js?v=10").then(() => {
         coachHost.removeEventListener("pointerdown", loadCoachWhisper, true);
         coachHost.removeEventListener("click", loadCoachWhisper, true);
       }).catch(() => {});

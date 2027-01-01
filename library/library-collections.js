@@ -347,11 +347,13 @@
     renderColorSwatches();
     renderModalBookLists();
     modal.classList.remove("hidden");
+    global.S4UI?.notifyBackState?.();
     setTimeout(() => nameIn?.focus(), 30);
   }
 
   function closeCollectionModal() {
     getEl("collectionModal")?.classList.add("hidden");
+    global.S4UI?.notifyBackState?.();
   }
 
   async function saveModalCollection() {
@@ -471,6 +473,11 @@
     deps = Object.assign(deps, options || {});
     bindEvents();
     loadCollections();
+    global.S4UI?.registerBackHandler?.("lib-collection-modal", {
+      priority: 86,
+      isOpen: () => Boolean(getEl("collectionModal")?.matches(":not(.hidden)")),
+      close: () => { closeCollectionModal(); return true; }
+    });
   }
 
   global.LPLibraryCollections = {

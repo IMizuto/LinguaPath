@@ -6807,7 +6807,14 @@
       var baseOffline = Object.assign({}, offlineDecision, { source: 'offline' });
       var transcript = String(o.transcript || '').trim();
 
-      var hasProxy = Boolean(global.LPAIVerifier && global.LPAIVerifier.getConfig && global.LPAIVerifier.getConfig().proxyUrl);
+      var aiCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function')
+        ? global.LPAIVerifier.getConfig()
+        : null;
+      var hasProxy = Boolean(
+        aiCfg && global.LPAIVerifier && typeof global.LPAIVerifier.canUseProxy === 'function'
+          ? global.LPAIVerifier.canUseProxy(aiCfg.proxyUrl, aiCfg.judgePasskey)
+          : (aiCfg && aiCfg.proxyUrl && aiCfg.judgePasskey)
+      );
       if (
         o.mode !== 'gemini_hybrid'
         || (!o.apiKey && !hasProxy)
@@ -6894,7 +6901,14 @@
     function buildPart2StopReactionHybrid(input, offlinePart2) {
       var o = input || {};
       var wordLen = String(o.transcript || '').trim().split(/\s+/).filter(Boolean).length;
-      var hasProxy2 = Boolean(global.LPAIVerifier && global.LPAIVerifier.getConfig && global.LPAIVerifier.getConfig().proxyUrl);
+      var aiCfg2 = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function')
+        ? global.LPAIVerifier.getConfig()
+        : null;
+      var hasProxy2 = Boolean(
+        aiCfg2 && global.LPAIVerifier && typeof global.LPAIVerifier.canUseProxy === 'function'
+          ? global.LPAIVerifier.canUseProxy(aiCfg2.proxyUrl, aiCfg2.judgePasskey)
+          : (aiCfg2 && aiCfg2.proxyUrl && aiCfg2.judgePasskey)
+      );
       if (o.mode !== 'gemini_hybrid' || (!o.apiKey && !hasProxy2) || typeof fetch !== 'function' || wordLen < 12) {
         return Promise.resolve(Object.assign({}, offlinePart2, { source: 'offline' }));
       }

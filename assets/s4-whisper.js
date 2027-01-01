@@ -936,6 +936,11 @@
     });
   }
 
+  function normalizeSttLang(opts) {
+    var raw = (opts && (opts.lang || opts.language)) || 'en';
+    return String(raw).trim().slice(0, 8).split('-')[0].toLowerCase() || 'en';
+  }
+
   function transcribeWithCloudApi(wavBlob, opts) {
     var o = opts || {};
     if (!wavBlob || !wavBlob.size || typeof global.fetch !== 'function' || typeof global.FormData !== 'function') {
@@ -954,7 +959,7 @@
     var fd = new global.FormData();
     fd.append('model', model);
     if (model !== 'cx/transcribe') {
-      fd.append('language', o.lang || 'en');
+      fd.append('language', normalizeSttLang(o));
     }
     fd.append('file', wavBlob, 'speech.wav');
 
@@ -1334,6 +1339,15 @@
 
   function runLocalWorkerTranscribe(samples, opts) {
     var o = opts || {};
+    var langNorm = normalizeSttLang(o);
+    if (langNorm !== 'en') {
+      return Promise.resolve({
+        ok: false,
+        transcript: '',
+        reason: 'unsupported_local_lang',
+        error: 'Whisper trên thiết bị chỉ hỗ trợ tiếng Anh (en). Hãy cấu hình BYOK hoặc AI Proxy để nhận diện ngôn ngữ khác.'
+      });
+    }
     if (typeof global.Worker !== 'function') {
       return Promise.resolve({ ok: false, transcript: '', reason: 'worker_unsupported' });
     }
@@ -1364,7 +1378,7 @@
           type: 'transcribe',
           reqId: reqId,
           audio: pcm,
-          lang: o.lang || 'en'
+          lang: langNorm
         }, [pcm.buffer]);
       } catch (err) {
         if (entry && entry.timerId) clearTimeout(entry.timerId);
@@ -1615,7 +1629,7 @@
     var ios = isIosUa();
     var isOnline = !(typeof navigator !== 'undefined' && navigator.onLine === false);
     var pCfg = resolveProxySttConfig(o);
-    var langNorm = String(o.lang || 'en-US').slice(0, 8).split('-')[0].toLowerCase() || 'en';
+    var langNorm = normalizeSttLang(o);
     var baseText = String(o.initialText || '').trim();
 
     // Trên Android & iOS khi đang có mạng: dùng trực tiếp 1 luồng getUserMedia + Live Nova-3 WebSocket + Whisper v3 Turbo (.webm)
@@ -1645,6 +1659,8 @@
         }
         edgeBridge = createLiveCloudSttBridge(stream, {
           lang: langNorm,
+          proxyUrl: pCfg.proxyUrl,
+          judgePasskey: pCfg.judgePasskey,
           initialText: baseText,
           nativeWaitMs: 0,
           onTranscript: function (liveTxt) {
@@ -1685,8 +1701,13 @@
               recRef.onstop = function () {
                 releaseTracks();
                 var fullBlob = chunksRef.length ? new global.Blob(chunksRef, { type: mimeRef }) : null;
-                if (fullBlob && fullBlob.size >= 400) {
-                  transcribeWithProxyWorker(fullBlob, { lang: langNorm, cloudTimeoutMs: 10000 }).then(function (pRes) {
+                if (fullBlob && fullBlob.size >= 400 && fullBlob.size <= 2400000) {
+                  transcribeWithProxyWorker(fullBlob, {
+                    lang: langNorm,
+                    proxyUrl: pCfg.proxyUrl,
+                    judgePasskey: pCfg.judgePasskey,
+                    cloudTimeoutMs: 10000
+                  }).then(function (pRes) {
                     if (pRes && pRes.ok && pRes.transcript) {
                       var polished = mergeSpeechOverlap(baseText, pRes.transcript);
                       currentDisplay = polished;
@@ -1729,7 +1750,7 @@
       if (stopped) return;
       try {
         rec = new SR();
-        rec.lang = o.lang || 'en-US';
+        rec.lang = o.lang || o.language || 'en-US';
         rec.continuous = !android;
         rec.interimResults = true;
         sessionFinal = '';
@@ -1782,13 +1803,20 @@
 
     return {
       stop: function () {
+        var wasStopped = stopped;
         stopped = true;
         if (restartTimer) clearTimeout(restartTimer);
         if (rec) {
           try { rec.onend = null; rec.stop(); } catch (e) {}
           rec = null;
         }
-        return mergeSpeechOverlap(baseText, sessionFinal);
+        var finalText = mergeSpeechOverlap(baseText, sessionFinal);
+        baseText = finalText;
+        sessionFinal = '';
+        if (!wasStopped && typeof o.onEnd === 'function') {
+          try { o.onEnd(finalText); } catch (e) {}
+        }
+        return finalText;
       },
       isStopped: function () { return stopped; }
     };

@@ -633,3 +633,40 @@ test("parseBulkVocabText and exportCustomDeckCsv handle freeform, TSV, bare word
   assert.equal(parsed[1].hanViet, "đột phá");
   assert.equal(parsed[1].lang, "zh");
 });
+
+test("computeLanguageStats includes ignored, ignores unreviewed library seeds, and isolates dailyNewLimit per custom lang", () => {
+  const now = new Date(2026, 11, 31, 10, 0, 0).getTime();
+  const today = LPVocabStore.getTodayStr(now);
+  const storage = createMemoryStorage({
+    s4_vocab_srs_v1: {
+      w_0: { reps: 2, interval: 7, ease: 2.5, due: now + 86400000, lastReview: now },
+      w_1: { ignored: true },
+      libw_ielts_seeded: { reps: 0, interval: 0, ease: 2.5, due: now - 1000, lapses: 0, source: "library" }
+    },
+    lp_library_vocab_v1: {
+      libw_ielts_seeded: { id: "libw_ielts_seeded", term: "seeded", lang: "en", targetCourse: "ielts" }
+    },
+    lp_custom_vocab_v1: {
+      cw_ja_1: { id: "cw_ja_1", deckId: "cdeck_ja", lang: "ja", term: "食べる", meaningVi: "ăn" },
+      cw_ko_1: { id: "cw_ko_1", deckId: "cdeck_ko", lang: "ko", term: "먹다", meaningVi: "ăn" }
+    },
+    lp_custom_vocab_srs_v1: {
+      cw_ja_1: { reps: 1, interval: 1, ease: 2.5, due: now + 86400000, lastReview: now, firstLearnedDate: today }
+    }
+  });
+
+  // Unreviewed legacy library seed is NOT learned
+  assert.equal(LPVocabStore.isLearnedRecord({ reps: 0, interval: 0, due: now, lapses: 0, source: "library" }), false);
+
+  const enStat = LPVocabStore.computeLanguageStats("en", now, storage);
+  assert.equal(enStat.ignored, 1);
+  assert.equal(enStat.learned, 1);
+
+  // Japanese custom word learned today does NOT consume Korean dailyNewLimit
+  assert.equal(LPVocabStore.countNewLearnedToday(["lp_custom_vocab_srs_v1"], now, storage, { lang: "ja" }), 1);
+  assert.equal(LPVocabStore.countNewLearnedToday(["lp_custom_vocab_srs_v1"], now, storage, { lang: "ko" }), 0);
+
+  const koWords = LPVocabStore.normalizeCustomWords(LPVocabStore.readCustomVocabMap(storage), "ko");
+  const koQueue = LPVocabStore.buildStudyQueue(koWords, { mode: "new", lang: "ko", dailyNewLimit: 1 }, now, storage);
+  assert.deepEqual(koQueue.map(w => w.id), ["cw_ko_1"]);
+});

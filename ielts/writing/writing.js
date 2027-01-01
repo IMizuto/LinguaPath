@@ -612,6 +612,7 @@
     return subs;
   }
 
+  const MAX_WRITING_SUBMISSIONS = 80;
   function saveWritingSubmissionRecord(record) {
     const list = getWritingSubmissions();
     const idx = list.findIndex(r => r.id === record.id);
@@ -620,10 +621,23 @@
     } else {
       list.unshift(record); // bài mới nhất lên đầu
     }
-    try {
-      localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(list));
-    } catch (e) {
-      console.error('Không thể lưu submission vào localStorage', e);
+    const capped = list.slice(0, MAX_WRITING_SUBMISSIONS);
+    let saved = false;
+    while (capped.length > 0) {
+      try {
+        localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(capped));
+        saved = true;
+        break;
+      } catch (e) {
+        if (capped.length <= 1) {
+          console.error('Không thể lưu submission vào localStorage', e);
+          break;
+        }
+        capped.pop();
+      }
+    }
+    if (!saved && window.S4UI && typeof window.S4UI.toast === 'function') {
+      window.S4UI.toast('warn', 'Bộ nhớ trình duyệt đã đầy, không thể lưu bài Writing. Hãy vào Cài đặt → Sao lưu JSON và dọn bớt lịch sử cũ.');
     }
     renderLobbyHistory();
   }

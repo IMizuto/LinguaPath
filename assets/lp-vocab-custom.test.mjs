@@ -284,3 +284,21 @@ test("extractVocabFromImage validates size, supports fallback, separates fromIma
   assert.ok(pasted.items[0].aiFields.includes("phonetic"));
   assert.equal(LPVocabStore.hasHanzi(pasted.items[0].term), true);
 });
+
+test("getAiAvailability reads lp_speaking_gemini_key_v1 without preloaded LPAIVerifier", () => {
+  const prevVerifier = globalThis.LPAIVerifier;
+  delete globalThis.LPAIVerifier;
+  try {
+    const map = { lp_speaking_gemini_key_v1: "AIzaFakeTestKey12345" };
+    const storage = { getItem: (k) => (Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null) };
+    const avail = LPVocabCustom.getAiAvailability(storage);
+    assert.equal(avail.hasByok, true);
+    assert.equal(avail.canCallAi, true);
+
+    const empty = LPVocabCustom.getAiAvailability({ getItem: () => null });
+    assert.equal(empty.hasByok, false);
+    assert.equal(empty.canCallAi, false);
+  } finally {
+    if (prevVerifier !== undefined) globalThis.LPAIVerifier = prevVerifier;
+  }
+});

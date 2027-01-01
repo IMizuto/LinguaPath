@@ -1427,3 +1427,42 @@ test('#12b modular split: browser Core & each submodule load independently with 
     }
   }
 });
+
+test('renderUnifiedExamReportHtml uses data-* delegation (no JS onclick string injection) and passes phonetic for HSK SRS', () => {
+  const rep = {
+    exam: 'hsk_writing',
+    scoreDisplay: '78/100',
+    levelLabel: 'Đạt HSK 5',
+    tierLabel: 'Kiểm định AI',
+    summaryVi: 'Tốt',
+    sourceText: '测试',
+    upgradedSample: '这是一个很好的例子。',
+    verification: { verifiedCount: 1, totalChecked: 1, groundingRatePct: 100 },
+    criteria: [{ key: "crit'\\x", label: 'Nội dung', score: 20, max: 25, issues: [] }],
+    vocabTable: [{ word: '突破', pinyin: 'tū pò', pos: 'v', meaningVi: 'đột phá' }]
+  };
+  const html = LPAIVerifier.renderUnifiedExamReportHtml(rep, { panelId: "p'\\1", defaultTab: 'upgrade' });
+  assert.doesNotMatch(html, /onclick="window\.LPAIVerifier\._/);
+  assert.match(html, /data-lp-u-act="tab"/);
+  assert.match(html, /data-lp-u-act="save-vocab"/);
+
+  let savedPayload = null;
+  const prevWin = globalThis.window;
+  globalThis.window = {
+    LPVocabCollector: {
+      saveWord(payload) {
+        savedPayload = payload;
+        return payload;
+      }
+    }
+  };
+  try {
+    LPAIVerifier._saveUnifiedVocab("p'\\1", 0, null);
+  } finally {
+    if (prevWin === undefined) delete globalThis.window;
+    else globalThis.window = prevWin;
+  }
+  assert.equal(savedPayload?.term, '突破');
+  assert.equal(savedPayload?.phonetic, 'tū pò');
+  assert.equal(savedPayload?.targetCourse, 'hsk');
+});

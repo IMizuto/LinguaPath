@@ -346,7 +346,9 @@
 
   function buildGrammarStore() {
     if (store.grammar.ready || !globalScope.S4SearchEngine) return;
-    var rawIeltsBase = globalScope.STUDY4_GRAMMAR_DATA || globalScope.LINGUAPATH_GRAMMAR_DATA || [];
+    var rawIeltsBase = (Array.isArray(globalScope.__LP_GRAMMAR_MANIFEST) && globalScope.__LP_GRAMMAR_MANIFEST.length)
+      ? globalScope.__LP_GRAMMAR_MANIFEST
+      : (globalScope.STUDY4_GRAMMAR_DATA || globalScope.LINGUAPATH_GRAMMAR_DATA || []);
     var rawIeltsV2 = (globalScope.LP_GRAMMAR_FRAMEWORK_V2 && Array.isArray(globalScope.LP_GRAMMAR_FRAMEWORK_V2.items))
       ? globalScope.LP_GRAMMAR_FRAMEWORK_V2.items
       : [];
@@ -443,6 +445,7 @@
       });
     }
     releaseGlobal([
+      "__LP_GRAMMAR_MANIFEST",
       "STUDY4_GRAMMAR_DATA",
       "LINGUAPATH_GRAMMAR_DATA",
       "LP_GRAMMAR_FRAMEWORK_V2",
@@ -502,33 +505,30 @@
 
   function buildTedStore() {
     if (store.ted.ready || !globalScope.S4SearchEngine) return;
-    var raw = globalScope.STUDY4_TED_DATA || [];
+    var raw = (Array.isArray(globalScope.__LP_TED_MANIFEST) && globalScope.__LP_TED_MANIFEST.length)
+      ? globalScope.__LP_TED_MANIFEST
+      : (Array.isArray(globalScope.STUDY4_TED_DATA) ? globalScope.STUDY4_TED_DATA : []);
     var slim = new Array(raw.length);
     for (var i = 0; i < raw.length; i++) {
       var t = raw[i] || {};
-      var rawSubs = Array.isArray(t.subs) ? t.subs : [];
-      var subSlim = new Array(rawSubs.length);
-      for (var s = 0; s < rawSubs.length; s++) {
-        var sub = rawSubs[s] || {};
-        subSlim[s] = {
-          time: Number(sub.time) || 0,
-          en: sub.en || "",
-          vi: sub.vi || ""
-        };
-      }
       slim[i] = {
         kind: "ted",
-        id: t.id || ("ted_" + i),
+        id: t.id || ("ted_" + (i + 1)),
         index: t.index != null ? t.index : (i + 1),
         title: t.title || "",
         unit: t.unit || "",
-        podOffsetMs: Number(t.podOffsetMs) || 0,
-        subs: subSlim
+        podOffsetMs: Number(t.podOffsetMs) || 0
       };
     }
-    releaseGlobal(["STUDY4_TED_DATA"]);
+    releaseGlobal(["__LP_TED_MANIFEST", "STUDY4_TED_DATA"]);
     store.ted.count = slim.length;
-    store.ted.index = globalScope.S4SearchEngine.createSubtitleIndex(slim, { lazy: true });
+    store.ted.index = globalScope.S4SearchEngine.createIndex(slim, {
+      lazy: true,
+      fields: [
+        { name: "title", get: function (it) { return it.title; }, weight: 2.5 },
+        { name: "unit", get: function (it) { return it.unit; }, weight: 1.2 }
+      ]
+    });
     store.ted.ready = true;
   }
 
@@ -771,6 +771,7 @@
       store.doneCount = 3;
       refreshLiveIfOpen();
       return Promise.all([
+        loadScriptOnce("ielts/grammar/data/manifest.js?v=1").catch(function () {}),
         loadScriptOnce("ielts/grammar/grammar_framework_v2.js?v=1").catch(function () {}),
         loadScriptOnce("hsk/grammar/grammar_data.js?v=3"),
         loadScriptOnce("hsk/grammar/grammar_data_adv.js?v=2"),
@@ -782,6 +783,13 @@
       return yieldFrame();
     }).then(function () {
       buildGrammarStore();
+      store.doneCount = 4;
+      refreshLiveIfOpen();
+      return loadScriptOnce("tedtalks/data/manifest.js?v=1").catch(function () {});
+    }).then(function () {
+      return yieldFrame();
+    }).then(function () {
+      buildTedStore();
       store.doneCount = 5;
       store.loadedAll = true;
       store.loading = false;
@@ -956,12 +964,8 @@
           bucket: "ted",
           item: h.item,
           rawScore: h.score,
-          normScore: Math.min(1000, h.score),
-          matchedSubIdx: typeof h.matchedSubIdx === "number" ? h.matchedSubIdx : -1,
-          matchedSubTime: h.matchedSubTime || 0,
-          snippetEn: h.snippetEn || "",
-          snippetVi: h.snippetVi || "",
-          matchCount: h.matchCount || 0
+          normScore: Math.min(1000, Math.round(h.score / 2.4)),
+          matchedSubIdx: -1
         };
       });
     }
